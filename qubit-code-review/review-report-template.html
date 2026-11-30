@@ -206,9 +206,14 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 /* the pill names the kind. Its colour says whether it can block: red a Blocker, purple a problem or question
    that is no Blocker, blue a kind that never blocks (improvement, nit, note); a note, which asks nothing, is dashed */
 .pill-blocking, .pill-non-blocking { text-transform: none; letter-spacing: 0; } /* kind and severity are labels in sentence case; the result pills stay uppercase */
-/* the blocking mark: a no-entry sign after the kind, in the pill's text colour, so it shows on the red pill and turns grey on a done card */
-.block-mark { display: inline-flex; vertical-align: -0.15em; margin-left: 5px; }
-.block-mark svg { width: 1em; height: 1em; }
+/* the blocking mark: a no-entry sign (red disc, bar in the card's colour) beside the pill, so colour is never the only signal;
+   grey on a done card, so a handled Blocker stays recognisable */
+.block-mark { display: inline-flex; align-items: center; margin-left: 5px; }
+.block-mark svg { width: 1.1em; height: 1.1em; display: block; }
+.bm-disc { fill: var(--warn); } .bm-bar { fill: var(--surface); }
+.card .head .block-mark { margin-left: -4px; font-size: 1rem; }
+.chip .block-mark, dt .block-mark { vertical-align: -0.2em; }
+.card.done .bm-disc { fill: var(--muted); }
 .pill-blocking { background: var(--warn); color: var(--accent-fg); border-color: var(--warn); }
 .pill-non-blocking { background: transparent; color: var(--accent); border-color: var(--accent); }
 .pill-non-blocking.pill-kind-problem, .pill-non-blocking.pill-kind-question { background: var(--info-soft); color: var(--info); border-color: var(--info); }
@@ -407,7 +412,7 @@ html, body { overflow-anchor: none; }
       <!-- /slot:summary -->
       <details class="legend"><summary><span data-lang="en">What severities, kinds and aspects mean</span><span data-lang="de">Was Schweregrade, Arten und Aspekte bedeuten</span></summary>
         <dl>
-          <dt><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span><span class="block-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.6 8h6.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></dt><dd><span data-lang="en">Must be resolved; it {{blockerHoldsEn}}. A defect that can be triggered in live use (the change fails at what it promises, or an unhandled case gives a wrong result), a security hole, worse code health (breaks an ADR or a boundary, inverts a dependency, adds a second mechanism or needless complexity, breaks an invariant, leaves a test failing), or a new feature without any test.</span><span data-lang="de">Muss gelöst werden; {{blockerHoldsDe}}. Ein im Live-Betrieb auslösbarer Defekt (die Änderung verfehlt, was sie verspricht, oder ein unbehandelter Fall liefert ein falsches Ergebnis), eine Sicherheitslücke, schlechtere Codequalität (bricht ein ADR oder eine Grenze, kehrt eine Abhängigkeit um, fügt einen zweiten Mechanismus oder unnötige Komplexität hinzu, bricht eine Invariante, lässt einen Test fehlschlagen) oder ein neues Feature ohne jeden Test.</span></dd>
+          <dt><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span><span class="block-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="bm-disc" cx="8" cy="8" r="7.3"/><rect class="bm-bar" x="3.4" y="6.5" width="9.2" height="3" rx=".6"/></svg></span></dt><dd><span data-lang="en">Must be resolved; it {{blockerHoldsEn}}. A defect that can be triggered in live use (the change fails at what it promises, or an unhandled case gives a wrong result), a security hole, worse code health (breaks an ADR or a boundary, inverts a dependency, adds a second mechanism or needless complexity, breaks an invariant, leaves a test failing), or a new feature without any test.</span><span data-lang="de">Muss gelöst werden; {{blockerHoldsDe}}. Ein im Live-Betrieb auslösbarer Defekt (die Änderung verfehlt, was sie verspricht, oder ein unbehandelter Fall liefert ein falsches Ergebnis), eine Sicherheitslücke, schlechtere Codequalität (bricht ein ADR oder eine Grenze, kehrt eine Abhängigkeit um, fügt einen zweiten Mechanismus oder unnötige Komplexität hinzu, bricht eine Invariante, lässt einen Test fehlschlagen) oder ein neues Feature ohne jeden Test.</span></dd>
           <dt><span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></dt><dd><span data-lang="en">No Blocker reason holds; the author decides. The kind says what to do {{changesInEn}}, if anything.</span><span data-lang="de">Kein Blocker-Grund greift; der Autor entscheidet. Die Art sagt, was {{changesInDe}} zu tun ist, falls etwas.</span></dd>
         </dl>
         <dl>{{kindLegend}}</dl>
@@ -417,7 +422,7 @@ html, body { overflow-anchor: none; }
       <div class="filters">
       <div class="chips" id="chips-severity"><span class="lbl"><span data-lang="en">Severity</span><span data-lang="de">Schweregrad</span></span><div class="chip-set">
         <button type="button" class="chip" data-filter="severity" data-value="all" aria-pressed="true"><span data-lang="en">All</span><span data-lang="de">Alle</span></button>
-        <button type="button" class="chip" data-filter="severity" data-value="blocking" aria-pressed="false"><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span><span class="block-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.6 8h6.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+        <button type="button" class="chip" data-filter="severity" data-value="blocking" aria-pressed="false"><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span><span class="block-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="bm-disc" cx="8" cy="8" r="7.3"/><rect class="bm-bar" x="3.4" y="6.5" width="9.2" height="3" rx=".6"/></svg></span></button>
         <button type="button" class="chip" data-filter="severity" data-value="non-blocking" aria-pressed="false"><span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></button>
       </div></div>
       <div class="chips" id="chips-kind"><span class="lbl"><span data-lang="en">Kind</span><span data-lang="de">Art</span></span><div class="chip-set">
@@ -789,8 +794,8 @@ html, body { overflow-anchor: none; }
   var gitlabList = document.getElementById('gitlab-list');
   var gitlabEmpty = document.getElementById('gitlab-empty');
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  var BLOCK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.6 8h6.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  function blockMark(label) { return '<span class="block-mark" role="img" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + BLOCK_SVG + '</span>'; }
+  var BLOCK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle class="bm-disc" cx="8" cy="8" r="7.3"/><rect class="bm-bar" x="3.4" y="6.5" width="9.2" height="3" rx=".6"/></svg>';
+  function blockMark(label, lang) { return '<span class="block-mark" data-lang="' + lang + '" role="img" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + BLOCK_SVG + '</span>'; }
   function pair(v) { return Array.isArray(v) ? '<span data-lang="en">' + esc(v[0]) + '</span><span data-lang="de">' + esc(v[1]) + '</span>' : esc(v); }
   /* finding text: `code` becomes code, a finding id outside code a link to its card, a blank line a new paragraph, a block of
      "- " lines a list, a block of "1. " lines a numbered list, a leading **…** a bold lead */
@@ -954,10 +959,8 @@ html, body { overflow-anchor: none; }
       n += 1;
       html += '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
         '<summary class="head"><span class="id">' + f.id + '</span>' +
-        '<span class="pill pill-' + f.severity + ' pill-kind-' + f.kind + '">' + ['en', 'de'].map(function (lang, i) {
-          return '<span data-lang="' + lang + '">' + esc(KIND_LABEL[f.kind][i]) +
-            (f.severity === 'blocking' ? blockMark(SEVERITY_LABEL.blocking[i]) : '') + '</span>';
-        }).join('') + '</span>' +
+        '<span class="pill pill-' + f.severity + ' pill-kind-' + f.kind + '">' + pair(KIND_LABEL[f.kind]) + '</span>' +
+        (f.severity === 'blocking' ? ['en', 'de'].map(function (lang, i) { return blockMark(SEVERITY_LABEL.blocking[i], lang); }).join('') : '') +
         (ASPECT[f.aspect] ? '<span class="aspect">' + pair(ASPECT[f.aspect]) + '</span>' : '') +
         '<h4>' + richInline(f.t) + '</h4>' +
         '<label class="done-box" title="Done / Erledigt"><input type="checkbox" aria-label="Done / Erledigt" data-done="' + f.id + '"' +
