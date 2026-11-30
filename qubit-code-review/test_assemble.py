@@ -2877,11 +2877,12 @@ class DoneMarkTest(unittest.TestCase):
     LABELS = ("<script>(function(){" + HELP +
               "var copies=function(id){return Array.prototype.map.call(document.querySelectorAll('#'+id+' .glc-copy'),function(b){return b.dataset.copy})};"
               "r.copyF1=copies('F1');r.copyF2=copies('F2');r.locked=document.querySelectorAll('.glc-copy[disabled]').length;"
-              "r.pillDe=[q('#F1 .pill [data-lang=de]').textContent,q('#F2 .pill [data-lang=de]').textContent];r.kw=document.querySelectorAll('.kw').length;"
-              "r.tip=[q('#F1 .pill [data-lang=en]').title,q('#F1 .pill [data-lang=de]').title,q('#F2 .pill [data-lang=en]').title,q('#F2 .pill [data-lang=de]').title];"
-              "r.pill=[q('#F1 .pill [data-lang=en]').textContent,q('#F2 .pill [data-lang=en]').textContent,q('#F1 .pill').className,q('#F2 .pill').className];"
-              "var box=function(){return [q('#F1 .done-box').title,q('#F1 .done-box input').getAttribute('aria-label')]};"
-              "r.doneEn=box();q('[data-set-lang=de]').click();r.doneDe=box();q('[data-set-lang=en]').click();"
+              "r.pillDe=[q('#F1 .pill [data-lang=de]').firstChild.textContent,q('#F2 .pill [data-lang=de]').firstChild.textContent];r.kw=document.querySelectorAll('.kw').length;"
+              "var tips=function(){return [q('#F1 .pill').dataset.tip,q('#F2 .pill').dataset.tip]};"
+              "r.sr=[q('#F1 .pill [data-lang=en] .sr-only').textContent,q('#F2 .pill [data-lang=de] .sr-only').textContent];"
+              "r.pill=[q('#F1 .pill [data-lang=en]').firstChild.textContent,q('#F2 .pill [data-lang=en]').firstChild.textContent,q('#F1 .pill').className,q('#F2 .pill').className];"
+              "var box=function(){return [q('#F1 .done-box').dataset.tip,q('#F1 .done-box input').getAttribute('aria-label'),q('#F1 .done-box').title]};"
+              "r.doneEn=box();r.tipEn=tips();q('[data-set-lang=de]').click();r.doneDe=box();r.tipDe=tips();q('[data-set-lang=en]').click();"
               "chip('kind','improvement').click();r.afterKind=[!!q('#F1'),!!q('#F2')];"
               "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
 
@@ -2904,8 +2905,10 @@ class DoneMarkTest(unittest.TestCase):
         self.assertEqual(r['pill'][:2], ['Problem', 'Improvement'])
         self.assertEqual(r['pillDe'], ['Problem', 'Verbesserung'])
         # the pill names kind and severity on hover, per language
-        self.assertEqual(r['tip'], ['Problem · Blocking', 'Problem · Blockierend', 'Improvement · Non-blocking',
-                                    'Verbesserung · Nicht blockierend'])
+        self.assertEqual(r['tipEn'], ['Problem · Blocking', 'Improvement · Non-blocking'])
+        self.assertEqual(r['tipDe'], ['Problem · Blockierend', 'Verbesserung · Nicht blockierend'])
+        # screen readers hear the severity the tooltip shows
+        self.assertEqual(r['sr'], [' · Blocking', ' · Nicht blockierend'])
         self.assertEqual(r['kw'], 0)
         self.assertIn('pill-blocking', r['pill'][2])
         self.assertIn('pill-non-blocking', r['pill'][3])
@@ -2913,8 +2916,8 @@ class DoneMarkTest(unittest.TestCase):
         self.assertIn('pill-kind-improvement', r['pill'][3])
         self.assertEqual(r['afterKind'], [False, True])
         # the done box's tooltip and accessible name follow the page language
-        self.assertEqual(r['doneEn'], ['Done', 'Done'])
-        self.assertEqual(r['doneDe'], ['Erledigt', 'Erledigt'])
+        self.assertEqual(r['doneEn'], ['Done', 'Done', ''])
+        self.assertEqual(r['doneDe'], ['Erledigt', 'Erledigt', ''])
         for label in ('>Improvement<', '>Verbesserung<', '>Non-blocking<', '>Nicht blockierend<'):
             self.assertIn(label, p.page)
 

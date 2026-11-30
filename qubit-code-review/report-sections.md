@@ -348,22 +348,27 @@ shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
 names the kind, and its colour says whether the finding can block: blocking
-red and filled, the only filled pill, so the fill, not only the hue,
-says blocking (no extra sign: the red pill already carries the severity,
-and a sign beside it repeated it on every Blocker); a non-blocking `problem` or
+red and filled, the only filled pill, its kind in capitals ("PROBLEM"),
+so fill and capitals, not only the hue, say blocking: colours in a row
+read as a scale, while blocking is a category of its own (no extra sign:
+a sign beside the red pill repeated it on every Blocker); a non-blocking `problem` or
 `question`, the kinds that can block, light purple with a purple edge; a
 kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
 `note`, the one kind that asks nothing. Every pill names kind and
 severity as its tooltip ("Problem · Blocking", "Improvement ·
-Non-blocking"; DE "Problem · Blockierend"). The
+Non-blocking"; DE "Problem · Blockierend") and, hidden, for screen
+readers. Tooltips are the page's own (`data-tip`), shown at once on hover
+and keyboard focus; the browser's `title` tooltip comes late and never on
+focus. A tooltip in the page language switches with the language
+(`data-tip-en` / `data-tip-de`). The
 aspect follows the pill as muted text, on every card. The package opens the location line under the title as plain text, before the
 paths.
 
 Internal page: no WCAG contrast ratios; colours are judged by whether they are distinguishable from each other and from neighbouring elements, whether their strength follows the order they encode, and what they mean.
 
 Each card carries a checkbox without visible text in its title line (named
-"Done" or "Erledigt" in the page language for screen readers and as a
-tooltip, switched with the language), for the reader's own
+"Done" or "Erledigt" in the page language for screen readers and as its
+tooltip), for the reader's own
 to-do list. Every card starts folded to its title line, so the cards form
 the complete list of findings; a click on a title line opens the card, and
 "Expand all details" opens every card and disclosure. A tick folds the card
