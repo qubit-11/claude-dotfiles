@@ -230,6 +230,14 @@ findings.json).
   contradiction between sources is a finding candidate, never a fact. A
   ticket that says "merged" or cites another ticket is checked against git
   and Jira.
+- **MR threads** (subject an MR or PR): every discussion of the MR, every
+  page, fetched by the orchestrator after the last reviewer has returned
+  (§4, step 5, Threads), into `$SP/state/threads.json`, never into
+  `$SP/inputs/`. A thread holds two kinds of text. What the author writes in
+  it (a reply, a decision, "fixed in <sha>") states intent and ranks with
+  the description; it is no fact about the code. What a reviewer wrote in it
+  is a claim, like a reviewer's finding: it raises a check, never settles
+  one. Every thread counts, whoever started it.
 - **Standards**, collected mechanically before dispatch: the accepted ADRs
   that name the changed code into `inputs/sources/adr/`, the agent
   instruction files (`CLAUDE.md`, `AGENTS.md`) of the root and of every
@@ -241,7 +249,8 @@ findings.json).
 - An earlier review in the repo is read only after dispatch, by the
   orchestrator only, and only when the user chose to update it
   ([worktree.md](worktree.md), option 2; §4.1). A new independent report
-  reads none.
+  reads none. The MR threads are no earlier review: every run reads them
+  after dispatch (§4, step 5, Threads).
 
 ## 2. Pick the depth and the roster
 
@@ -412,7 +421,7 @@ and, without a shell, the no-shell note. It carries:
 - the output format.
 
 It never carries hypotheses, "check whether X is broken", anyone else's
-findings or a verdict. Never a reviewer of type `fork`
+findings, the MR threads or a verdict. Never a reviewer of type `fork`
 ([tooling.md](tooling.md), Claude subagents).
 
 All Claude reviewers and the codex whole-subject run start in the same
@@ -615,6 +624,40 @@ The steps, in order:
    investigator are followed once more; a third generation goes to
    `notes.consolidation` as not followed. Each bullet and what became of it
    goes to `notes.sideFindings`.
+
+   **Threads** (an MR or PR subject). Once the last reviewer has returned
+   and before any investigator starts, fetch every thread (§1, Sources; the
+   calls as in [re-review.md](re-review.md), Collect, without its scope
+   filter) and match each finding to them by place and by text as
+   re-review.md §3 does, against the finding's `file` and `what` instead of
+   a comment. Matching compares places and words; it judges no code. Record
+   each match in the finding's `threads` as it is made. A matched thread goes
+   to the finding's investigator verbatim (first note, every reply with its
+   author, who resolved it), and its `# Thread` answer decides:
+   - SETTLES: the author's reply states the behaviour as intended, or names
+     a fix that gives the right result for every trigger. The investigator
+     has judged the claim with that statement as part of the description; a
+     refuted claim goes to `notes.refuted` with the thread's note id.
+   - LEAVES: the reply or its fix does not cover a trigger. The finding
+     stays, and its `what` names the reply and the case it leaves.
+   - DECISION: the reply states a decision that itself meets a Blocker
+     reason. The finding stays with `Author decides: YES` among its kind
+     facts, and its `what` quotes the reply's reason and says why it does
+     not settle the Blocker reason.
+
+   A thread no finding matched, whose first note is no system note and
+   which is unresolved or was resolved by someone other than the user, goes
+   to a batch investigator (at most 8 threads each, the thread batch variant
+   in [reviewer-prompt.md](reviewer-prompt.md)): does
+   the case the thread names give the right result at the sha, and does the
+   change that answered it break a caller or reader of the code it changes?
+   A STILL WRONG case becomes a draft finding with the source
+   `thread:<note id>`, matched to that thread and proposed at the batch's
+   severity; a defect in the answering
+   change is a side finding. Both are checked by the table above like any
+   claim. Each such thread and its outcome goes to `notes.threads`. A thread
+   the user resolved is settled by the user and stays out of the batch.
+   When the fetch fails, the run goes on without threads and 4.2 says so.
 6. **Blind rating** (`deep`). After consolidation and before the
    numbering, start the blind severity rating ([tooling.md](tooling.md),
    "Which runs"). The rater may see the claims: it audits severities, it
@@ -955,7 +998,7 @@ One line each; the rule stands where the pointer says.
 
 ### Dispatch
 
-- A prompt naming an earlier review, a suspicion or known problems (§1, §3, tooling.md Hygiene); a `fork` reviewer (§3).
+- A prompt naming an earlier review, the MR threads, a suspicion or known problems (§1, §3, tooling.md Hygiene); a `fork` reviewer (§3).
 - A reviewer pointed at the scratchpad root instead of `inputs/`, or a reviewer git command without the secret-file excludes (§1, §3, reviewer-prompt.md).
 - A reviewer running tests or builds, editing files, or edits checked out away (§2, Roster; tooling.md Hygiene).
 - A `standard` or `deep` run without the report that skips the explorer (§2, Roster).
@@ -970,6 +1013,7 @@ One line each; the rule stands where the pointer says.
 - At `deep`, a refuted or downgraded Blocker claim, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
 - A finding a batch raised to blocking without its own investigator; a check picked by aspect or kind instead of the proposed severity (§4.5).
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).
+- MR threads fetched before the last reviewer returned, saved under `inputs/`, or named in a reviewer prompt; a finding whose thread its investigator did not get; a thread no finding matched left unchecked; an author's reply taken as a fact about the code, or a reviewer's note in a thread taken as evidence (§1, Sources; §4.5, Threads).
 - The orchestrator setting a severity, at any level, or keeping a finding out of a batch by its own reading of the code (§4).
 - Severity by vote count; a disagreement across the Blocker line settled against the Blocker; a claim dropped although one investigator confirmed it (§4.7).
 - A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `verify` does not state the proof; a positive verdict with a Blocker open (Severity).

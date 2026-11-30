@@ -98,6 +98,7 @@ files, the system or process they describe.
   "notes": { "works": "…", "samePass": "…", "questions": ["…"], "good": ["…"],
              "checks": [["<check>", "green | red | skipped", "<detail>"]], "method": [["<source>", "<what it did>", "m:ss", 3, 1]],
              "consolidation": "…", "refuted": ["…"], "withdrawn": ["F<n>: <reason, after publish only>"],
+             "threads": [["<note id>", "<SETTLED | STILL WRONG | ANSWER HOLDS | user-resolved | fetch failed>", "<draft id or ''>"]] /* threads no finding matched (SKILL.md §4, step 5, Threads) */,
              "sideFindings": [["<investigator output name>", "<the bullet>", "<draft id, 'merged into D<n>' or 'not followed'>"]],
              "processed": ["<raw output whose findings are recorded>"],
              "ranking": "<foreign scope ranking and the scopes that got runs>",
@@ -120,6 +121,7 @@ files, the system or process they describe.
                   "fixLeaves": "<the cases the fix leaves>" /* when the checks answered PARTIAL; else left out */,
                   "fixOpen": "<what is open about the fix>" /* when the checks answered OPEN; else left out */,
                   "tickets": ["PROJ-1234"] /* Jira keys of tickets that exist for the finding, added after the review; else left out */,
+                  "threads": [ { "note": 1001, "discussion": "<discussion id>", "result": "settles | leaves | decision" } ] /* MR threads matched to the finding (SKILL.md §4, step 5, Threads); result from its investigator's # Thread; else left out */,
                   "sources": ["<reviewer run>"], "check": "pending | running | batch | investigator | investigator2 | unchecked" } ] }
 ```
 
@@ -198,7 +200,7 @@ only for a GitLab MR (`meta.subjectType` `mr`; any other type fails, since a
 GitHub PR has another anchor scheme and a PR's comments stay plain text): `assemble.py` then links every comment's `path` and `startLine` to
 `<mrUrl>/diffs#<sha1 of the path>_<old>_<new>` (GitLab's line code, worked out
 from `$SP/inputs/change.diff`; a range links to its first line); a line outside the diff hunks links to the file,
-a general MR comment to the MR. Without `mrUrl` the comments stay plain text. The subject's own `!<number>` (with or without `MR `) in `meta.subjectLine` links to `mrUrl` too (a note says so when there is none); the reviewed-up-to row links the head sha to its commit in the same project. Every review report has the same five numbered sections, so a
+a general MR comment to the MR, a `thread` comment to its note (`<mrUrl>#note_<note>`). Without `mrUrl` the comments stay plain text. The subject's own `!<number>` (with or without `MR `) in `meta.subjectLine` links to `mrUrl` too (a note says so when there is none); the reviewed-up-to row links the head sha to its commit in the same project. Every review report has the same five numbered sections, so a
 number means the same thing in every review:
 
 | # | Section | Subsections, in this order |
@@ -492,7 +494,8 @@ one object per finding; the shape, written here with comments:
             why: { text: [...], more: [...] | null }, fix: { text: [...], more: [...] | null },
             verify: { text: [...], more: [...] | null } /* what the investigator or the grounding check read or ran */ },
   gitlab: [{ path: '<path>', startLine: 11, endLine: 13 /* a range, line comment only */,
-             anchor: 'line|file|mr', side: 'old' /* removed lines only */,
+             anchor: 'line|file|mr|thread', side: 'old' /* removed lines only */,
+             note: 1001, discussion: '<discussion id>' /* thread comment only: a reply in that MR thread, no path or lines */,
              text: ['<English comment, no prefix>', '<German comment, no prefix>'] }],
   tickets: ['PROJ-1234'] /* only when tickets exist */ }
 ```
@@ -676,7 +679,7 @@ checked by its own investigator, or `unchecked` after it failed for good;
 severity from the investigators' final severities, a Blocker standing when two
 disagree across the Blocker line; a claim refuted only when every
 investigator refuted it),
-refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for GitLab comments, the cold read (`notes.coldRead`): how many comments a reader without the report read, in how many rounds, how many unclear references, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason. This is the only place a
+refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for an MR, the threads: how many the run read (after the reviewers, who did not see them), how many findings they matched and with which result (settles, leaves, decision), how many threads no finding matched and what their batch found (`notes.threads`), or that the fetch failed; for GitLab comments, the cold read (`notes.coldRead`): how many comments a reader without the report read, in how many rounds, how many unclear references, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason. This is the only place a
 source is named; the findings below carry no attribution.
 
 The consolidation paragraph also names what no run covered: failed runs,
@@ -765,7 +768,9 @@ parsed, never executed, and the report carries exactly the checked array.
   has an id and an `<h3>` first and is in the table of contents;
 - the GitLab rules: `line` and `file` anchors inside the diff, a range
   (`endLine`) in one hunk and on a `line` comment only, the place fields
-  each anchor needs (`path` and `startLine` optional for `mr` only), no old
+  each anchor needs (`path` and `startLine` optional for `mr` only; a
+  `thread` comment has a numeric `note` and a `discussion`, no `path` or
+  lines, and needs `mrUrl`; `note` and `discussion` on no other anchor), no old
   `at` field, limits,
   wording (a missing or empty `change.diff` is a printed note, and the
   anchors are then not checked); `Sie` or `Ihr…` after `.`, `!`, `?` or `:`

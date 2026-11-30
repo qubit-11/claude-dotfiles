@@ -4,7 +4,8 @@
 reviewed MR answered: new commits, replies, threads resolved. The re-review
 checks whether that settles the comments the user posted from a published
 review run. It is no review: no reviewers, no depth, no explorer, no tests, no
-report. Steps 1 to 8 of [SKILL.md](SKILL.md) do not apply, the worktree
+report; its only investigators check the side findings the checkers name in
+the fixes (§4). Steps 1 to 8 of [SKILL.md](SKILL.md) do not apply, the worktree
 question included; only this file does.
 
 - **The posted comment is the measure.** The author read the comment, never
@@ -155,6 +156,15 @@ Your task:
 3. A reply that rejects the comment: does its reason hold against the code
    and the finding's evidence? A limitation the MR description now states
    counts as an answer.
+4. The change that answered the comment: the commits since the review that
+   touch the comment's file or the mechanism the finding or the replies
+   name. Does it break a caller or reader of the code it changes (the
+   region of a standard review)? Each defect it brings is a side finding,
+   with the trigger and the wrong result.
+
+How often a case occurs is no reason either way: a case reachable in live
+use (SKILL.md, Severity) counts, however rare. A case that is still wrong is
+OPEN, never FIXED with a note.
 
 Output format (Markdown, English), exactly:
 
@@ -186,10 +196,22 @@ the reader or includes the writer (the forbidden words in
 gitlab-comments.md). Otherwise: None.)
 
 # Side findings
-(what is wrong in the change since the review and is not this comment: one
-bullet each, `- <what is wrong>, <file:line>, <the trigger and the wrong
-result>`. Do not check them. None: the single line `None.`)
+(what is wrong in the change since the review and is not this comment, the
+defects of task 4 first: one bullet each, `- <what is wrong>, <file:line>,
+<the trigger and the wrong result>, <proposed: blocking | possibly-blocking |
+non-blocking>`. Do not check them. None: the single line `None.`)
 ```
+
+**Side findings are checked.** Once every checker has returned, the side
+findings proposed `blocking` or `possibly-blocking` go to batch
+investigators, at most 8 each (the batch variant in
+[reviewer-prompt.md](reviewer-prompt.md), with the Blocker question and the
+final severity; the diff is `$SP/inputs/since.diff`), all in one turn and
+saved to `$SP/rereview/side-<n>.md`. Two bullets that one change at one
+place removes are one claim. A side finding confirmed `blocking` is a new
+Blocker of the change since the review; the others are listed as not
+blocking. Side findings proposed `non-blocking` are listed unchecked.
+Record each in `$SP/state/rereview.json` with its outcome.
 
 ## 5. The list
 
@@ -208,10 +230,14 @@ Open or to clarify
   Reply draft: "<draft>"
 - …
 
+New Blockers in the fixes (checked)
+- <what is wrong>, <file:line>: <the trigger and the wrong result>. Came with the answer to F<n>.
+
 Not posted: F5 (problem, blocking), F9 (improvement, non-blocking)
-New in the fix, not checked: <side finding, file:line>
+New in the fixes, not blocking: <side finding, file:line> (checked | unchecked)
 
 Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none | yes
+Unposted Blockers: F5
 ```
 
 - **Settled**: titles only (the `t` of `data.json` in the list's language),
@@ -228,11 +254,17 @@ Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none
   by hand to an allowed pair shows its line as before, with the new severity
   and "(changed by hand)".
   Blockers first.
+- **New Blockers in the fixes**: each side finding its batch confirmed
+  `blocking`, with the thread whose answer brought it.
 - **Verdict**: mergeable when every blocking thread is FIXED or ANSWER HOLDS,
-  the pipeline passed (or there is none) and there are no conflicts; a
-  Blocker that is settled only by ANSWER HOLDS reads "mergeable once the
-  answer on F<n> is accepted". Anything else is not mergeable, with each
-  reason. Unposted findings and side findings never change the verdict.
+  no fix brought a new Blocker, the pipeline passed (or there is none) and
+  there are no conflicts; a Blocker that is settled only by ANSWER HOLDS
+  reads "mergeable once the answer on F<n> is accepted". Anything else is not
+  mergeable, with each reason. Unposted findings never change the verdict,
+  but every unposted blocking finding is named in the line under it, so a
+  "mergeable" never hides a Blocker the user chose not to post. A new
+  Blocker of a fix gets no reply draft: it is a finding for a review or for
+  the user to post.
 - An empty block is left out.
 
 ## 6. One question
@@ -257,5 +289,6 @@ before the question and updated after the calls: `{"reviewed": "<sha>",
 "head": "<sha>", "date": "YYYY-MM-DD", "verdict": "<word and reasons>",
 "threads": [{"discussion": "<id>", "note": <id>, "finding": "F<n>" | null,
 "severity": "…", "kind": "…", "result": "…", "resolved": true | false, "replied": true |
-false}]}`. It stays beside `report/`, never inside it. A second re-review at
+false}], "sideFindings": [{"from": "F<n>", "text": "<bullet>", "proposed": "…",
+"final": "blocking | non-blocking | unchecked"}], "unpostedBlockers": ["F<n>"]}`. It stays beside `report/`, never inside it. A second re-review at
 the same head overwrites it.

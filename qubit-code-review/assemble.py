@@ -129,7 +129,9 @@ SUMMARY_WORDS_MAX = 120
 SUMMARY_LINE_IDS_MAX = 3
 
 
-ANCHORS = ['line', 'file', 'mr']
+ANCHORS = ['line', 'file', 'mr', 'thread']
+# a finding's matched MR threads: the result its investigator's # Thread gave (SKILL.md §4, step 5, Threads)
+THREAD_RESULTS = {'settles', 'leaves', 'decision'}
 # verdict word -> its negative; the negative is required exactly when a Blocker is open
 VERDICTS = {'mergeable': 'not mergeable', 'applicable': 'not applicable', 'fit for use': 'not yet'}
 # the German verdict words the translator uses
@@ -723,6 +725,13 @@ def check_spec(spec):
         if 'tickets' in f and not tickets_of(f):
             fail('%s: tickets must list Jira keys (["PROJ-123"]); a finding without a ticket has no tickets field'
                  % f.get('id'))
+        if 'threads' in f:
+            th = f.get('threads')
+            if not (isinstance(th, list) and th and all(
+                    isinstance(x, dict) and is_note_id(x.get('note')) and isinstance(x.get('discussion'), str)
+                    and x.get('discussion') and x.get('result') in THREAD_RESULTS for x in th)):
+                fail('%s: threads must list {note: <number>, discussion: "<id>", result: settles | leaves | decision}; '
+                     'a finding without a matched thread has no threads field' % f.get('id'))
         if 'reason' in f:
             fail("%s: findings carry no reason; a Blocker's verify states the proof" % f.get('id'))
         p = f.get('principle')
@@ -1210,6 +1219,18 @@ def check_comments(spec, w, g):
             fail('%s: anchor %r at %s is not one of %s' % (fid, anchor, at, ', '.join(ANCHORS)))
         if c.get('side') not in (None, 'old'):
             fail('%s: side %r at %s (only "old" or absent)' % (fid, c.get('side'), at))
+        if anchor == 'thread':
+            if not (is_note_id(c.get('note')) and isinstance(c.get('discussion'), str) and c.get('discussion')):
+                fail('%s: a thread comment needs a numeric note and a discussion id' % fid)
+            if path is not None or start is not None or end is not None or c.get('side') is not None:
+                fail('%s: a thread comment at %s has no path, lines or side (it answers in its thread)' % (fid, at))
+            if not spec.get('mrUrl'):
+                fail('%s: a thread comment needs mrUrl (a reply in a GitLab MR thread)' % fid)
+            matched = {x.get('note') for x in (w.get('threads') or []) if isinstance(x, dict)}
+            if c.get('note') not in matched:
+                fail('%s: thread comment on note %r, which is not in the finding\'s threads' % (fid, c.get('note')))
+        elif 'note' in c or 'discussion' in c:
+            fail('%s: note or discussion on a %s comment at %s (only a thread comment has them)' % (fid, anchor, at))
         if path is not None and not (isinstance(path, str) and path):
             fail('%s: path %r is not a file path' % (fid, path))
         elif path is None and anchor in ('line', 'file'):
@@ -1330,6 +1351,11 @@ def is_line(v):
     return isinstance(v, int) and not isinstance(v, bool) and v >= 1
 
 
+def is_note_id(v):
+    """A GitLab note id: a positive integer, like a line number."""
+    return is_line(v)
+
+
 def comment_place(c):
     """A comment's place as text: path, :startLine, –endLine; '' for a general MR comment without a file."""
     start, end = c.get('startLine'), c.get('endLine')
@@ -1337,7 +1363,10 @@ def comment_place(c):
 
 
 def link_key(c):
-    """The key of a comment's link, as in the template's linkKey: path:startLine, plus '|old' for a removed line."""
+    """The key of a comment's link, as in the template's linkKey: path:startLine, plus '|old' for a removed line;
+    note:<id> for a reply in a thread."""
+    if c.get('anchor') == 'thread':
+        return 'note:%s' % c.get('note')
     return '%s:%s%s' % (c.get('path') or '', c.get('startLine') or '', '|old' if c.get('side') == 'old' else '')
 
 
@@ -1380,6 +1409,9 @@ def gitlab_links(spec, data, diff):
             anchor = c.get('anchor')
             if anchor == 'mr':
                 links[link_key(c)] = base
+                continue
+            if anchor == 'thread':
+                links[link_key(c)] = '%s#note_%s' % (base, c.get('note'))
                 continue
             path, start = c.get('path') or '', c.get('startLine')
             href = '%s/diffs#%s' % (base, hashlib.sha1(path.encode()).hexdigest())

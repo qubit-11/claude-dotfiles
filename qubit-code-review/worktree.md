@@ -58,8 +58,9 @@ checkout, without the user having to ask.
      up.
   3. New independent report: a new detached worktree at the subject sha,
      created as below, a new run and a new report at a new link; nothing
-     from the earlier run is read or compared. The old worktree stays
-     untouched.
+     from the earlier run is read or compared. The MR threads are no earlier
+     run: they are read after dispatch as at every run (SKILL.md §1,
+     Sources). The old worktree stays untouched.
 
   Nothing is reused without this question. Never delete, reset, stash or
   check out anything in an existing worktree, the user's changes included.

@@ -100,6 +100,13 @@ of a deleted one).
 | in a file of the diff, outside every hunk | `file` | `path`, `startLine`, the line also named in the text; the path must be in the diff (a renamed, binary or mode-only file counts, without `startLine`) |
 | in a file outside the diff | `mr` | `path`, `startLine`, named in the text |
 | in no file (a missing test, a description that does not match the change) | `mr` | none |
+| a finding with a matched MR thread (SKILL.md §4, step 5, Threads), whatever the line | `thread` | `note` (the thread's first note id, a number) and `discussion` (the thread's id); no `path`, no lines |
+
+A finding matched to a thread answers in that thread: its first entry is the
+`thread` one, never a new thread on the same point. A finding matched to
+several threads answers in the one whose first note names its cause, the
+others are named in its text. A finding that came from a thread
+(`thread:<note id>`) answers in that thread too.
 
 When the cause is a block of adjacent lines (a statement over several lines,
 a condition, a function head), a `line` comment gets `endLine`: the last line
@@ -272,6 +279,15 @@ severity, and so its prefix, stay as decided.
 A finding with `tickets` gets `Ticket: <keys>` as the comment's last line,
 which the renderer appends; the writer never writes it.
 
+A `thread` comment answers a discussion the author already read. It keeps
+the parts of its kind, and its first sentence names the reply it answers in
+a few words, in the author's own terms ("The fix returns 401 now; …", DE
+"Der Fix antwortet jetzt mit 401; …"). Then it says only what the reply
+leaves: for LEAVES the case that still goes wrong and its effect, for
+DECISION why the stated reason does not settle the point (the rule it meets,
+the concrete consequence). It never repeats the thread's first note, and
+never judges the reply ("wrong", "incomplete"): the code stays the subject.
+
 ## Example
 
 The examples show the `google` prefix (Prefix, above). A blocking
@@ -437,4 +453,6 @@ the prefix the run's preset gives (Prefix, above), so a posted comment
 equals what Copy copies. A
 comment with `endLine` gets a `line_range` with `start` and `end` in its
 position, each with its `line_code`, `type` (`new`, or `old` for removed
-lines) and line numbers.
+lines) and line numbers. A `thread` comment is posted as a reply to its
+discussion (`POST …/merge_requests/<n>/discussions/<discussion>/notes`); a
+resolved discussion is reopened only when the user asks for it.

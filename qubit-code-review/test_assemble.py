@@ -1244,6 +1244,53 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment(anchor='lines')])]
         self.fails('anchor')
 
+    # a reply in an existing MR thread (SKILL.md §4, step 5, Threads)
+    def thread_setup(self, **kw):
+        self.p.spec['meta'].update(subjectType='mr')
+        self.p.spec['mrUrl'] = 'https://git.example/g/p/-/merge_requests/1'
+        self.p.findings[0]['threads'] = [{'note': 1001, 'discussion': 'abc123', 'result': 'leaves'}]
+        c = comment(path=None, startLine=None, anchor='thread', note=1001, discussion='abc123')
+        c.update(kw)
+        self.p.cards = [card(self.p.findings[0], [{k: v for k, v in c.items() if v is not None}])]
+
+    def test_thread_comment_passes_and_links_its_note(self):
+        self.thread_setup()
+        self.ok()
+        self.assertIn('https://git.example/g/p/-/merge_requests/1#note_1001', self.p.page)
+        self.assertIn('Antworten in bestehenden Threads', self.p.page)
+
+    def test_thread_comment_needs_note_and_discussion(self):
+        self.thread_setup(note='1001')
+        self.fails('a thread comment needs a numeric note and a discussion id')
+        self.thread_setup(discussion=None)
+        self.fails('a thread comment needs a numeric note and a discussion id')
+
+    def test_thread_comment_has_no_place(self):
+        self.thread_setup(path='src/a.ts', startLine=11)
+        self.fails('a thread comment at src/a.ts:11 has no path, lines or side')
+
+    def test_thread_comment_needs_mr_url(self):
+        self.thread_setup()
+        del self.p.spec['mrUrl']
+        self.fails('a thread comment needs mrUrl')
+
+    def test_thread_comment_needs_a_matched_thread(self):
+        self.thread_setup(note=999)
+        self.fails('thread comment on note 999, which is not in the finding\'s threads')
+
+    def test_note_on_a_line_comment_fails(self):
+        self.p.cards = [card(self.p.findings[0], [comment(note=1, discussion='x')])]
+        self.fails('only a thread comment has them')
+
+    def test_threads_field_shape(self):
+        for bad in ([], [{'note': 1, 'discussion': 'x', 'result': 'fixed'}], [{'note': 'n', 'discussion': 'x', 'result': 'leaves'}],
+                    [{'note': 1, 'result': 'leaves'}]):
+            with self.subTest(bad=bad):
+                self.p.findings[0]['threads'] = bad
+                self.fails('threads must list')
+        self.p.findings[0]['threads'] = [{'note': 1, 'discussion': 'x', 'result': 'settles'}]
+        self.ok()
+
     def test_id_gap_fails(self):
         self.p.findings = [finding('F1'), finding('F3', severity='non-blocking', kind='nit')]
         self.fails('F1..F')
@@ -2596,8 +2643,10 @@ class GitlabLinksTest(unittest.TestCase):
                             {'path': 'src/a.ts', 'startLine': 11, 'anchor': 'line', 'side': 'old'},
                             {'path': 'src/a.ts', 'startLine': 10, 'endLine': 12, 'anchor': 'line'},
                             {'path': 'src/a.ts', 'startLine': 99, 'anchor': 'file'}, {'anchor': 'mr'},
-                            {'path': 'server/guard.ts', 'startLine': 42, 'anchor': 'mr'}]}]
+                            {'path': 'server/guard.ts', 'startLine': 42, 'anchor': 'mr'},
+                            {'anchor': 'thread', 'note': 1001, 'discussion': 'abc'}]}]
         links = assemble.gitlab_links(spec, data, diff)
+        self.assertEqual(links['note:1001'], 'https://git.example/g/p/-/merge_requests/7#note_1001')
         sha = __import__('hashlib').sha1(b'src/a.ts').hexdigest()
         base = 'https://git.example/g/p/-/merge_requests/7'
         self.assertEqual(links['src/a.ts:11'], '%s/diffs#%s_12_11' % (base, sha))   # added line: next old number

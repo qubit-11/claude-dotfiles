@@ -765,7 +765,8 @@ html, body { overflow-anchor: none; }
       tickets: ['PROJ-1234'],
       /* tickets: optional, the Jira keys of tickets that exist for the finding (created after the review, then republished).
          GitLab comments: text is an [en, de] pair without the label prefix (the renderer adds it from kind and severity).
-         anchor 'line' = lines in the MR diff, 'file' = a file in the diff, 'mr' = general MR comment.
+         anchor 'line' = lines in the MR diff, 'file' = a file in the diff, 'mr' = general MR comment,
+         'thread' = a reply in an existing MR thread (note, discussion; no path or lines).
          path and startLine name the place (optional for 'mr'); endLine, on a line comment only, ends a range.
          side 'old' only for removed lines. Every finding has a gitlab entry. See gitlab-comments.md. */
       gitlab: [{ path: '<path>', startLine: 11, endLine: 13, anchor: 'line', text: ['<Finding. Effect. Suggestion.>', '<Befund. Folge. Vorschlag.>'] }] }
@@ -804,7 +805,8 @@ html, body { overflow-anchor: none; }
   var ANCHOR = {
     line: ['line comment in the diff', 'Zeilenkommentar im Diff'],
     file: ['file comment in the diff', 'Dateikommentar im Diff'],
-    mr: ['general MR comment', 'allgemeiner MR-Kommentar']
+    mr: ['general MR comment', 'allgemeiner MR-Kommentar'],
+    thread: ['reply in the existing thread', 'Antwort im bestehenden Thread']
   };
   /* GitLab diff URLs by linkKey, filled by assemble.py from findings.json mrUrl; {} without an MR */
   var GL_LINKS = {{gitlabLinks}};
@@ -873,7 +875,7 @@ html, body { overflow-anchor: none; }
   /* the comment's place as text, as in assemble.py's comment_place; '' for a general MR comment without a file */
   function place(c) { return (c.path || '') + (c.startLine ? ':' + c.startLine + (c.endLine ? '–' + c.endLine : '') : ''); }
   /* the GL_LINKS key, as in assemble.py's link_key */
-  function linkKey(c) { return (c.path || '') + ':' + (c.startLine || '') + (c.side === 'old' ? '|old' : ''); }
+  function linkKey(c) { return c.anchor === 'thread' ? 'note:' + c.note : (c.path || '') + ':' + (c.startLine || '') + (c.side === 'old' ? '|old' : ''); }
   /* a range: the link opens its first line, the hint names the lines to select in GitLab */
   function rangeHint(c) {
     var lines = c.startLine + '–' + c.endLine, old = c.side === 'old';
@@ -885,8 +887,8 @@ html, body { overflow-anchor: none; }
     var side = c.side === 'old' && !range ? ' <span data-lang="en">(old side)</span><span data-lang="de">(alte Seite)</span>' : '';
     var label = pair(range ? rangeHint(c) : ANCHOR[c.anchor]);
     var where, anchor;
-    if (c.anchor === 'mr') {
-      /* the file is outside the diff: the place is text, the link opens the MR */
+    if (c.anchor === 'mr' || c.anchor === 'thread') {
+      /* the file is outside the diff, or the comment answers a thread: the place is text, the link opens the MR or the note */
       where = place(c) ? '<code>' + esc(place(c)) + '</code>' : '';
       anchor = href ? '<a class="glc-anchor" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>'
         : '<span class="glc-anchor">' + label + '</span>';
@@ -910,15 +912,20 @@ html, body { overflow-anchor: none; }
     var items = [];
     findings.forEach(function (f) { if (shown(f)) { (f.gitlab || []).forEach(function (c) { items.push({ f: f, c: c, pos: { path: c.path || '', line: c.startLine || 0 } }); }); } });
     items.sort(function (a, b) {
-      var am = a.c.anchor === 'mr', bm = b.c.anchor === 'mr';
-      if (am !== bm) { return am ? 1 : -1; }
+      /* replies in existing threads first, then line and file comments by place, general MR comments last */
+      var ar = a.c.anchor === 'thread' ? 0 : a.c.anchor === 'mr' ? 2 : 1, br = b.c.anchor === 'thread' ? 0 : b.c.anchor === 'mr' ? 2 : 1;
+      if (ar !== br) { return ar - br; }
       return a.pos.path < b.pos.path ? -1 : a.pos.path > b.pos.path ? 1 : a.pos.line - b.pos.line;
     });
     var html = '', group = null, anchored = {};
+    var GROUP_LABEL = {
+      '\u0000thread': '<span data-lang="en">Replies in existing threads</span><span data-lang="de">Antworten in bestehenden Threads</span>',
+      '\u0000mr': '<span data-lang="en">General MR comments</span><span data-lang="de">Allgemeine MR-Kommentare</span>'
+    };
     items.forEach(function (it) {
-      var g = it.c.anchor === 'mr' ? '' : it.pos.path;
+      var g = it.c.anchor === 'thread' || it.c.anchor === 'mr' ? '\u0000' + it.c.anchor : it.pos.path;
       if (g !== group) {
-        html += '<p class="glc-file">' + (g ? esc(g) : '<span data-lang="en">General MR comments</span><span data-lang="de">Allgemeine MR-Kommentare</span>') + '</p>';
+        html += '<p class="glc-file">' + (GROUP_LABEL[g] || esc(g)) + '</p>';
         group = g;
       }
       html += commentItem(it.f, it.c, true, anchored[it.f.id] ? '' : 'glc-' + it.f.id);
