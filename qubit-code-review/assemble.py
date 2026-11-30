@@ -93,6 +93,9 @@ NON_BLOCKING_KINDS = ('improvement', 'nit', 'note')
 KIND_LABELS = {'problem': ['Problem', 'Problem'], 'question': ['Question', 'Frage'],
                'improvement': ['Improvement', 'Verbesserung'], 'nit': ['Nit', 'Nit'], 'note': ['Note', 'Hinweis']}
 SEVERITY_LABELS = {'blocking': ['Blocker', 'Blocker'], 'non-blocking': ['Not a blocker', 'Kein Blocker']}
+# the comment convention presets: the prefix of each (severity, kind) pair; meta.commentConvention names one
+CONVENTIONS_DIR = Path(__file__).with_name('comment-conventions')
+DEFAULT_CONVENTION = 'google'
 # a ticket a finding refers to: a Jira key
 TICKET_KEY = re.compile(r'[A-Z][A-Z0-9]+-\d+')
 # the aspect filter: key and [en, de] label, in chip order
@@ -583,6 +586,52 @@ def gitlab_on(spec):
     return (spec.get('meta') or {}).get('subjectType', 'branch') in GITLAB_TYPES
 
 
+def convention_name(spec):
+    """The preset meta.commentConvention names, the default when it is absent."""
+    return (spec.get('meta') or {}).get('commentConvention', DEFAULT_CONVENTION)
+
+
+def load_convention(name):
+    """The parsed preset comment-conventions/<name>.json; convention_errors(name) is empty for a usable one."""
+    return json.loads((CONVENTIONS_DIR / (name + '.json')).read_text())
+
+
+def convention_errors(name):
+    """What keeps a comment convention preset from being used, as bare messages; [] when it is usable."""
+    if not isinstance(name, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', name):
+        return ['not a preset name']
+    if not (CONVENTIONS_DIR / (name + '.json')).is_file():
+        return ['no comment-conventions/%s.json' % name]
+    try:
+        preset = load_convention(name)
+    except ValueError:
+        return ['comment-conventions/%s.json is not valid JSON' % name]
+    if not (isinstance(preset, dict) and isinstance(preset.get('label'), str) and preset['label'].strip()
+            and re.fullmatch(r'https://[^\s"\'<>]+', str(preset.get('source'))) and isinstance(preset.get('prefix'), dict)):
+        return ['comment-conventions/%s.json needs a label, a source (an https URL) and a prefix table' % name]
+    table = preset['prefix']
+    if sorted(table) != sorted(SEVERITIES) or not all(isinstance(table[s], dict) for s in SEVERITIES):
+        return ['prefix must hold exactly %s, each a table of kinds' % ' and '.join(SEVERITIES)]
+    errors_here = []
+    allowed = {'blocking': [k for k in KINDS if k not in NON_BLOCKING_KINDS], 'non-blocking': KINDS}
+    values = {}
+    for sev in SEVERITIES:
+        for kind in allowed[sev]:
+            if kind not in table[sev]:
+                errors_here.append('%s %s has no prefix entry' % (sev, kind))
+        for kind, p in table[sev].items():
+            if kind not in allowed[sev]:
+                errors_here.append('%s %s is not an allowed pair' % (sev, kind))
+            elif p is not None and not (isinstance(p, str) and p.strip() and '*' not in p and not p.endswith(':')):
+                errors_here.append('%s %s prefix %r must be null or text without "*" and not ending in ":"' % (sev, kind, p))
+            else:
+                values.setdefault(sev, []).append(p)
+    for i, p in enumerate(values.get('blocking', [])):
+        if p in values.get('non-blocking', []) and p not in values['blocking'][:i]:
+            errors_here.append('the blocking prefix %s is also a non-blocking one' % ('null' if p is None else repr(p)))
+    return errors_here
+
+
 def gitlab_mismatch(spec):
     """True when findings.json gives a gitlab value the subject type contradicts; check_spec flags it once."""
     return 'gitlab' in spec and (spec.get('meta') or {}).get('subjectType', 'branch') in SUBJECT_TYPES \
@@ -614,6 +663,10 @@ def check_spec(spec):
     if gitlab_mismatch(spec):
         fail('gitlab is %s, but subjectType %r %s GitLab comments (leave gitlab out: the subject type decides)' % (
             'true' if spec['gitlab'] else 'false', st, 'has' if gitlab_on(spec) else 'has no'))
+    if gitlab_on(spec):
+        name = convention_name(spec)
+        for e in convention_errors(name):
+            fail('commentConvention %r: %s' % (name, e))
     if spec.get('mrUrl') and not re.fullmatch(r'https://[^\s"\'<>]+', str(spec['mrUrl'])):
         fail('mrUrl must start with https:// and hold no space or quote')
     if spec.get('mrUrl') and st != 'mr':
@@ -1524,6 +1577,15 @@ def fill_template(spec, data, diff, blockers):
         page = page.replace('{{%s}}' % k, esc)
     if not values.get('reference', '').strip():
         page = re.sub(r'[ \t]*<p class="further">.*?</p>(<!--.*?-->)?\n', '', page, count=1)
+    if gitlab_on(spec):
+        preset = load_convention(convention_name(spec))
+        page = page.replace('{{convention}}', script_json(preset['prefix']))
+        page = page.replace('{{conventionLine}}', '%s: <a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (
+            lang_pair(['Comment convention', 'Kommentarkonvention']), html.escape(preset['source'], quote=True),
+            html.escape(preset['label'])))
+    else:
+        page = page.replace('{{convention}}', '{}')
+        page = re.sub(r'[ \t]*<p class="convention">.*?</p>(<!--.*?-->)?\n', '', page, count=1)
     effort = effort_line(meta)
     if effort:
         page = page.replace('{{effortLine}}', effort)
@@ -1728,6 +1790,8 @@ def main():
     if not complete_findings(spec):
         return result('assemble.py stopped: every finding needs an id, a sev, a kind, an aspect and a package')
     blockers = check_spec(spec)
+    if gitlab_on(spec) and convention_errors(convention_name(spec)):
+        return result('assemble.py stopped: the comment convention is needed to build the page')
 
     data_json = d / 'data.json'
     data = []

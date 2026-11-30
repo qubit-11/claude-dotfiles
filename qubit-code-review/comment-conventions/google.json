@@ -1,0 +1,8 @@
+{
+  "label": "Google",
+  "source": "https://google.github.io/eng-practices/review/reviewer/comments.html",
+  "prefix": {
+    "blocking": { "problem": null, "question": null },
+    "non-blocking": { "problem": "Optional", "question": "Optional", "improvement": "Optional", "nit": "Nit", "note": "FYI" }
+  }
+}

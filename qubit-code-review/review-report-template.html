@@ -489,6 +489,7 @@ html, body { overflow-anchor: none; }
       <h3><span data-lang="en">Method and sources</span><span data-lang="de">Methode und Quellen</span></h3>
       <p class="effort">{{effortLine}}</p>
       <p class="further"><span data-lang="en">Further sources</span><span data-lang="de">Weitere Quellen</span>: {{reference}}</p><!-- meta.reference; assemble.py drops the line when it is empty -->
+      <p class="convention">{{conventionLine}}</p><!-- meta.commentConvention; assemble.py drops the line without GitLab comments -->
       <!-- slot:method: method.html, from the findings writer -->
       <div data-lang="en">
         <div class="tbl"><table>
@@ -761,12 +762,9 @@ html, body { overflow-anchor: none; }
       .sort(function (a, b) { return SEV_RANK[a.f.sev] - SEV_RANK[b.f.sev] || KIND_RANK[a.f.kind] - KIND_RANK[b.f.kind] || a.i - b.i; })
       .map(function (x) { return x.f; });
   }
-  /* The comment convention, its only place in code (gitlab-comments.md, Labels: a test keeps both the same):
-     Conventional Comments, https://conventionalcomments.org. LABEL maps our kind to the convention's label,
-     DECORATION our severity to its decoration; the prefix is **<label> (<decoration>):** */
-  var LABEL = { problem: 'issue', question: 'question', improvement: 'suggestion', nit: 'nitpick', note: 'note' };
-  var DECORATION = { 'blocking': 'blocking', 'non-blocking': 'non-blocking' };
-  function prefix(f) { return '**' + LABEL[f.kind] + ' (' + DECORATION[f.sev] + '):** '; }
+  /* the prefix of each (severity, kind) pair: the preset comment-conventions/<meta.commentConvention>.json, null for none */
+  var CONVENTION = {{convention}};
+  function prefix(f) { var p = CONVENTION[f.sev][f.kind]; return p === null ? '' : '**' + p + ':** '; }
   var ANCHOR = {
     line: ['line comment in the diff', 'Zeilenkommentar im Diff'],
     file: ['file comment in the diff', 'Dateikommentar im Diff'],

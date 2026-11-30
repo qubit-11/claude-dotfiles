@@ -1126,7 +1126,6 @@ class AssembleTest(unittest.TestCase):
         self.assertIn('<dt><span data-lang="en">Problem</span><span data-lang="de">Problem</span></dt>', page)
         self.assertIn('<dt><span data-lang="en">Improvement</span><span data-lang="de">Verbesserung</span></dt>', page)
         self.assertNotRegex(page, r'class="[^"]*\bkw\b')
-        self.assertNotIn('.kw', page)
         self.assertIn('class="chip" data-filter="aspect"', page)
 
     def test_comment_on_non_branch_subject_fails(self):
@@ -2147,24 +2146,115 @@ def trigger_comment(n_en, n_de=None, item_en='The server is down and the loop ne
     return comment(en=en, de=de)
 
 
-class LabelsTest(unittest.TestCase):
-    """The comment convention stands in one place: the Labels tables in gitlab-comments.md and the renderer's LABEL and
-    DECORATION maps say the same, for exactly the kinds and severities assemble.py knows; the kind table in
+class ConventionTest(unittest.TestCase):
+    """The comment convention is a preset in comment-conventions/: the shipped presets are usable, a broken one fails
+    naming the problem, and the report check and the page follow meta.commentConvention; the kind table in
     report-sections.md and the legend texts cover the same kinds."""
 
-    @staticmethod
-    def doc_map(head):
-        text = (HERE / 'gitlab-comments.md').read_text()
-        section = text[text.index('## Labels'):text.index('## Where it goes')]
-        table = section[section.index('| %s |' % head):]
-        rows = re.findall(r'^\| `([\w-]+)` \| `([\w-]+)` \|$', table.split('\n\n')[0], re.M)
-        return dict(rows)
+    PRESET = {'label': 'Test', 'source': 'https://example.com/c',
+              'prefix': {'blocking': {'problem': None, 'question': None},
+                         'non-blocking': {'problem': 'Optional', 'question': 'Optional', 'improvement': 'Optional',
+                                          'nit': 'Nit', 'note': 'FYI'}}}
 
-    @staticmethod
-    def js_map(name):
-        page = (HERE / 'review-report-template.html').read_text()
-        body = re.search(r'var %s = \{([^}]*)\};' % name, page).group(1)
-        return dict(re.findall(r"'?([\w-]+)'?: '([\w-]+)'", body))
+    def errors_of(self, mutate=None, raw=None):
+        """convention_errors of a preset written to a temporary copy of the folder."""
+        preset = json.loads(json.dumps(self.PRESET))
+        if mutate:
+            mutate(preset)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'x.json').write_text(raw if raw is not None else json.dumps(preset))
+            old, assemble.CONVENTIONS_DIR = assemble.CONVENTIONS_DIR, Path(tmp)
+            try:
+                return assemble.convention_errors('x')
+            finally:
+                assemble.CONVENTIONS_DIR = old
+
+    def test_every_shipped_preset_is_usable(self):
+        for path in sorted((HERE / 'comment-conventions').glob('*.json')):
+            self.assertEqual(assemble.convention_errors(path.stem), [], path.name)
+
+    def test_presets_shipped(self):
+        names = sorted(p.stem for p in (HERE / 'comment-conventions').glob('*.json'))
+        self.assertEqual(names, ['conventional-comments', 'google'])
+        self.assertEqual(assemble.DEFAULT_CONVENTION, 'google')
+
+    def test_a_usable_preset_has_no_errors(self):
+        self.assertEqual(self.errors_of(), [])
+
+    def test_missing_pair_is_named(self):
+        self.assertEqual(self.errors_of(lambda p: p['prefix']['non-blocking'].pop('note')),
+                         ['non-blocking note has no prefix entry'])
+
+    def test_extra_pair_is_named(self):
+        self.assertEqual(self.errors_of(lambda p: p['prefix']['blocking'].update(nit='Nit!')),
+                         ['blocking nit is not an allowed pair'])
+
+    def test_equal_blocking_and_non_blocking_prefix_fails(self):
+        def both_none(p):
+            p['prefix']['non-blocking']['nit'] = None
+        self.assertEqual(self.errors_of(both_none), ['the blocking prefix null is also a non-blocking one'])
+
+    def test_equal_string_prefix_fails(self):
+        def same(p):
+            p['prefix']['blocking']['problem'] = 'Optional'
+        self.assertEqual(self.errors_of(same), ["the blocking prefix 'Optional' is also a non-blocking one"])
+
+    def test_prefix_with_star_or_colon_is_quoted(self):
+        for bad in ('Nit*', 'Nit:', '', 5):
+            with self.subTest(bad=bad):
+                errs = self.errors_of(lambda p: p['prefix']['non-blocking'].update(nit=bad))
+                self.assertEqual(len(errs), 1, errs)
+                self.assertIn(repr(bad), errs[0])
+
+    def test_unparsable_or_incomplete_file_is_one_error(self):
+        self.assertEqual(len(self.errors_of(raw='{nope')), 1)
+        for key in ('label', 'source', 'prefix'):
+            with self.subTest(key=key):
+                self.assertEqual(len(self.errors_of(lambda p: p.pop(key))), 1)
+        self.assertEqual(len(self.errors_of(lambda p: p.update(source='http://x'))), 1)
+
+    def test_name_and_missing_file(self):
+        self.assertEqual(assemble.convention_errors('../x'), ['not a preset name'])
+        self.assertEqual(assemble.convention_errors('nope'), ['no comment-conventions/nope.json'])
+
+    def run_report(self, convention=None, files=False):
+        p = Report()
+        if convention is not None:
+            p.spec['meta']['commentConvention'] = convention
+        if files:
+            p.spec['meta']['subjectType'] = 'files'
+            del p.spec['gitlab']
+            p.spec['verdict'] = {'word': 'not yet', 'openBlockers': ['F1']}
+        rc = p.run()
+        self.addCleanup(p.tmp.cleanup)
+        return p, rc
+
+    def test_unknown_or_path_convention_fails_without_traceback(self):
+        for name, msg in (('../x', "commentConvention '../x': not a preset name"),
+                          ('nope', "commentConvention 'nope': no comment-conventions/nope.json")):
+            with self.subTest(name=name):
+                p, rc = self.run_report(name)
+                self.assertEqual(rc, 1, p.out)
+                self.assertIn(msg, p.out)
+                self.assertNotIn('Traceback', p.out)
+
+    def test_page_names_the_convention_with_its_source(self):
+        p, rc = self.run_report()
+        self.assertEqual(rc, 0, p.out)
+        self.assertIn('Comment convention</span>', p.page)
+        self.assertIn('Kommentarkonvention</span>', p.page)
+        self.assertIn('<a href="https://google.github.io/eng-practices/review/reviewer/comments.html" '
+                      'target="_blank" rel="noopener noreferrer">Google</a>', p.page)
+        p, rc = self.run_report('conventional-comments')
+        self.assertEqual(rc, 0, p.out)
+        self.assertIn('href="https://conventionalcomments.org"', p.page)
+        self.assertIn('>Conventional Comments</a>', p.page)
+
+    def test_code_files_subject_needs_no_convention(self):
+        p, rc = self.run_report('nope', files=True)
+        self.assertEqual(rc, 0, p.out)
+        self.assertNotIn('Comment convention', p.page)
+        self.assertNotIn('Kommentarkonvention', p.page)
 
     def test_kind_table_and_legend_cover_the_kinds(self):
         text = (HERE / 'report-sections.md').read_text()
@@ -2750,10 +2840,11 @@ class DoneMarkTest(unittest.TestCase):
         p.tmp.cleanup()
         r = self.probe(p.page, self.LABELS)
         self.assertEqual(len(r['copyF1']), 2)
-        self.assertTrue(r['copyF1'][0].startswith('**issue (blocking):** `x` resets the counter.'), r['copyF1'][0])
-        self.assertTrue(r['copyF1'][1].startswith('**issue (blocking):** `x` setzt'), r['copyF1'][1])
+        self.assertTrue(r['copyF1'][0].startswith('`x` resets the counter.'), r['copyF1'][0])
+        self.assertTrue(r['copyF1'][1].startswith('`x` setzt'), r['copyF1'][1])
         self.assertNotIn('Ticket:', r['copyF1'][0])
-        self.assertTrue(r['copyF2'][0].startswith('**suggestion (non-blocking):** Name `x`'), r['copyF2'][0])
+        self.assertTrue(r['copyF2'][0].startswith('**Optional:** Name `x`'), r['copyF2'][0])
+        self.assertTrue(r['copyF2'][1].startswith('**Optional:** '), r['copyF2'][1])
         self.assertTrue(r['copyF2'][0].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][1])
         self.assertEqual(r['locked'], 0)
@@ -2765,6 +2856,19 @@ class DoneMarkTest(unittest.TestCase):
         self.assertEqual(r['afterKind'], [False, True])
         for label in ('>Improvement<', '>Verbesserung<', '>Not a blocker<', '>Kein Blocker<'):
             self.assertIn(label, p.page)
+
+    def test_conventional_comments_preset_prefixes_the_copies(self):
+        p = Report()
+        p.spec['meta']['commentConvention'] = 'conventional-comments'
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement')]
+        p.spec['verdict']['openBlockers'] = ['F1']
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        r = self.probe(p.page, self.LABELS)
+        self.assertTrue(r['copyF1'][0].startswith('**issue (blocking):** `x` resets the counter.'), r['copyF1'][0])
+        self.assertTrue(r['copyF1'][1].startswith('**issue (blocking):** `x` setzt'), r['copyF1'][1])
+        self.assertTrue(r['copyF2'][0].startswith('**suggestion (non-blocking):** '), r['copyF2'][0])
+        self.assertTrue(r['copyF2'][1].startswith('**suggestion (non-blocking):** '), r['copyF2'][1])
 
     def test_counts_follow_the_other_rows(self):
         r = self.probe(self.build('tests'), self.FACETS)

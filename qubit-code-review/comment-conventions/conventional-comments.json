@@ -1,0 +1,8 @@
+{
+  "label": "Conventional Comments",
+  "source": "https://conventionalcomments.org",
+  "prefix": {
+    "blocking": { "problem": "issue (blocking)", "question": "question (blocking)" },
+    "non-blocking": { "problem": "issue (non-blocking)", "question": "question (non-blocking)", "improvement": "suggestion (non-blocking)", "nit": "nitpick (non-blocking)", "note": "note (non-blocking)" }
+  }
+}
