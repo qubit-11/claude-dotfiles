@@ -111,10 +111,10 @@ STRENGTHS = ['batch', 'investigator', 'investigator2']
 CHECKS = STRENGTHS + ['unchecked']
 
 
-def required_check(proposed, sev, depth):
+def required_check(proposed, severity, depth):
     """The weakest check SKILL.md §4 allows for a finding: the stronger of what its strongest proposal needs and what
     its final severity needs, so a finding a batch raised to blocking still needs its own investigator."""
-    if depth == 'deep' or sev == 'blocking' or proposed in ('blocking', 'possibly-blocking'):
+    if depth == 'deep' or severity == 'blocking' or proposed in ('blocking', 'possibly-blocking'):
         return 'investigator'
     return 'batch'
 
@@ -380,8 +380,8 @@ def review_comment(spec, points):
     word = (spec.get('verdict') or {}).get('word', '')
     de_word = VERDICTS_DE.get(word, word)
     verdict = VERDICT_DISPLAY.get(word, [word[:1].upper() + word[1:], de_word[:1].upper() + de_word[1:]])
-    sevs = [f.get('sev') for f in spec['findings']]
-    n, blockers = len(sevs), sevs.count('blocking')
+    severities = [f.get('severity') for f in spec['findings']]
+    n, blockers = len(severities), severities.count('blocking')
     heads = ['**%s.** %d %s, %d %s.' % (verdict[0], n, 'finding' if n == 1 else 'findings', blockers,
                                          'Blocker' if blockers == 1 else 'Blockers'),
              '**%s.** %d %s, %d Blocker.' % (verdict[1], n, 'Finding' if n == 1 else 'Findings', blockers)]
@@ -615,17 +615,17 @@ def convention_errors(name):
     errors_here = []
     allowed = {'blocking': [k for k in KINDS if k not in NON_BLOCKING_KINDS], 'non-blocking': KINDS}
     values = {}
-    for sev in SEVERITIES:
-        for kind in allowed[sev]:
-            if kind not in table[sev]:
-                errors_here.append('%s %s has no prefix entry' % (sev, kind))
-        for kind, p in table[sev].items():
-            if kind not in allowed[sev]:
-                errors_here.append('%s %s is not an allowed pair' % (sev, kind))
+    for severity in SEVERITIES:
+        for kind in allowed[severity]:
+            if kind not in table[severity]:
+                errors_here.append('%s %s has no prefix entry' % (severity, kind))
+        for kind, p in table[severity].items():
+            if kind not in allowed[severity]:
+                errors_here.append('%s %s is not an allowed pair' % (severity, kind))
             elif p is not None and not (isinstance(p, str) and p.strip() and '*' not in p and not p.endswith(':')):
-                errors_here.append('%s %s prefix %r must be null or text without "*" and not ending in ":"' % (sev, kind, p))
+                errors_here.append('%s %s prefix %r must be null or text without "*" and not ending in ":"' % (severity, kind, p))
             else:
-                values.setdefault(sev, []).append(p)
+                values.setdefault(severity, []).append(p)
     for i, p in enumerate(values.get('blocking', [])):
         if p in values.get('non-blocking', []) and p not in values['blocking'][:i]:
             errors_here.append('the blocking prefix %s is also a non-blocking one' % ('null' if p is None else repr(p)))
@@ -642,7 +642,7 @@ def complete_findings(spec):
     """Every finding has an id, a severity, a kind, an aspect and a package; the later checks index them."""
     ok = True
     for i, f in enumerate(spec['findings'], 1):
-        for k in ['id', 'sev', 'kind', 'aspect']:
+        for k in ['id', 'severity', 'kind', 'aspect']:
             if not isinstance(f.get(k), str) or not f[k]:
                 fail('finding %d in findings.json lacks %s' % (i, k))
                 ok = False
@@ -697,16 +697,16 @@ def check_spec(spec):
         for i in ids:
             if i in withdrawn:
                 fail('%s is withdrawn and cannot be reused' % i)
-    ranks = [(SEVERITIES.index(f['sev']), KINDS.index(f['kind'])) for f in fs
-             if f.get('sev') in SEVERITIES and f.get('kind') in KINDS]
+    ranks = [(SEVERITIES.index(f['severity']), KINDS.index(f['kind'])) for f in fs
+             if f.get('severity') in SEVERITIES and f.get('kind') in KINDS]
     if ranks != sorted(ranks) and not meta.get('published'):  # once published, a re-graded finding keeps id and place
         fail('order must be blocking before non-blocking, then by kind (%s)' % ', '.join(KINDS))
     for f in fs:
-        if f.get('sev') not in SEVERITIES:
-            fail('%s: sev %r is not one of %s' % (f.get('id'), f.get('sev'), ', '.join(SEVERITIES)))
+        if f.get('severity') not in SEVERITIES:
+            fail('%s: severity %r is not one of %s' % (f.get('id'), f.get('severity'), ', '.join(SEVERITIES)))
         if f.get('kind') not in KINDS:
             fail('%s: kind %r is not one of %s' % (f.get('id'), f.get('kind'), ', '.join(KINDS)))
-        elif f.get('sev') == 'blocking' and f['kind'] in NON_BLOCKING_KINDS:
+        elif f.get('severity') == 'blocking' and f['kind'] in NON_BLOCKING_KINDS:
             fail('%s: a %s is never a Blocker; a Blocker is a problem or a question (report-sections.md, Kinds)'
                  % (f.get('id'), f['kind']))
         if f.get('proposed') not in PROPOSALS:
@@ -714,12 +714,12 @@ def check_spec(spec):
                 f.get('id'), f.get('proposed'), ', '.join(PROPOSALS)))
         if f.get('check') not in CHECKS:
             fail('%s: check is %r in findings.json (must be %s)' % (f.get('id'), f.get('check'), ', '.join(CHECKS)))
-        sev, proposed, check, depth = f.get('sev'), f.get('proposed'), f.get('check'), meta.get('depth')
-        if sev in SEVERITIES and proposed in PROPOSALS and check in STRENGTHS:
-            need = required_check(proposed, sev, depth)
+        severity, proposed, check, depth = f.get('severity'), f.get('proposed'), f.get('check'), meta.get('depth')
+        if severity in SEVERITIES and proposed in PROPOSALS and check in STRENGTHS:
+            need = required_check(proposed, severity, depth)
             if STRENGTHS.index(check) < STRENGTHS.index(need):
                 fail('%s: a %s finding proposed %s at %s needs check %s or stronger, or unchecked, not %r (dispatch the '
-                     'check; unchecked only after it failed for good)' % (f.get('id'), sev, proposed, depth, need, check))
+                     'check; unchecked only after it failed for good)' % (f.get('id'), severity, proposed, depth, need, check))
         if 'tickets' in f and not tickets_of(f):
             fail('%s: tickets must list Jira keys (["PROJ-123"]); a finding without a ticket has no tickets field'
                  % f.get('id'))
@@ -750,7 +750,7 @@ def check_spec(spec):
         if 'before' in f and not (isinstance(f['before'], str) and f['before'].strip()):
             fail('%s: before in findings.json must name the cases on the target; a finding without any has no '
                  'before field (report-sections.md, Mapping)' % f.get('id'))
-    blockers = [f['id'] for f in fs if f.get('sev') == 'blocking']
+    blockers = [f['id'] for f in fs if f.get('severity') == 'blocking']
     if sorted((spec.get('verdict') or {}).get('openBlockers') or []) != sorted(blockers):
         fail('verdict openBlockers %s differ from the Blocker findings %s' % (
             (spec.get('verdict') or {}).get('openBlockers'), blockers))
@@ -786,7 +786,7 @@ def check_findings(spec, data):
             continue
         if 'sources' in g or 'check' in g:
             fail('%s: data.json carries sources or check; findings name no source' % fid)
-        for k in ['sev', 'kind', 'aspect', 'package', 'file', 'tickets']:
+        for k in ['severity', 'kind', 'aspect', 'package', 'file', 'tickets']:
             if g.get(k) != w.get(k):
                 fail('%s: %s is %r, findings.json says %r' % (fid, k, g.get(k), w.get(k)))
         if not is_pair(g.get('t')):
@@ -865,7 +865,7 @@ def check_card_fields(w, g):
                     if n > DETAIL_PARAGRAPH_MAX:
                         fail('%s: a paragraph of the %s fields.%s.more has %d words, at most %d: one short paragraph '
                              'per point' % (fid, lang, k, n, DETAIL_PARAGRAPH_MAX))
-    if ok and w.get('sev') == 'blocking':
+    if ok and w.get('severity') == 'blocking':
         what_more, verify_more = fields['what']['more'], fields['verify']['more']
         for i, lang in enumerate(['English', 'German']):
             if not (is_pair(what_more) and FILE_LINE.search(what_more[i])):
@@ -1198,7 +1198,7 @@ def check_comments(spec, w, g):
             fail('%s: GitLab comment on a %r subject (comments only for a branch, MR or PR)' % (
                 fid, spec['meta'].get('subjectType')))
         return
-    prefixes = {x for sev in load_convention(convention_name(spec))['prefix'].values() for x in sev.values() if x}
+    prefixes = {x for severity in load_convention(convention_name(spec))['prefix'].values() for x in severity.values() if x}
     if not comments:
         fail('%s: no GitLab comment' % fid)
     if len(comments) > 2:
@@ -1249,7 +1249,7 @@ def check_comments(spec, w, g):
                      'worst first (gitlab-comments.md)' % (fid, lang, at, len(comment_items(t)), len(triggers), listed))
             plain = strip_code(t)
             if PREFIX_START.match(t) or any(re.match(r'\s*%s:' % re.escape(x), t) for x in prefixes):
-                fail('%s: %s GitLab text at %s starts with a prefix; the renderer adds the prefix from kind and sev '
+                fail('%s: %s GitLab text at %s starts with a prefix; the renderer adds the prefix from kind and severity '
                      '(gitlab-comments.md, Prefix)' % (fid, lang, at))
             if w.get('kind') != 'problem':
                 if suggestion + ':' in plain:
@@ -1525,12 +1525,12 @@ def fill_template(spec, data, diff, blockers):
                                                         'Keine GitLab-Kommentare für diese Art von Gegenstand.']) + m.group(2),
                       page, count=1, flags=re.S)
     _, heading, holds, where = SUBJECT_TYPES.get(meta.get('subjectType', 'branch'), SUBJECT_TYPES['branch'])
-    sevs = [f['sev'] for f in spec['findings']]
+    severities = [f['severity'] for f in spec['findings']]
     values = dict((k, str(meta.get(k, ''))) for k in META)
     values.update(subjectHeadingEn=heading[0], subjectHeadingDe=heading[1], blockerHoldsEn=holds[0], blockerHoldsDe=holds[1],
                   changesInEn=where[0], changesInDe=where[1])
-    values.update(nFindings=str(len(sevs)), nBlocking=str(sevs.count('blocking')),
-                  nNonBlocking=str(sevs.count('non-blocking')), verdictClass='fail' if blockers else 'ok')
+    values.update(nFindings=str(len(severities)), nBlocking=str(severities.count('blocking')),
+                  nNonBlocking=str(severities.count('non-blocking')), verdictClass='fail' if blockers else 'ok')
     keys = [k for k, _ in ASPECTS]
     for f in spec['findings']:
         if f['aspect'] not in keys:
@@ -1544,7 +1544,7 @@ def fill_template(spec, data, diff, blockers):
                     % (k, lang_pair(label)) for k, label in used)
     page = page.replace('        <!-- aspectchips: generated by assemble.py from the findings\' aspects -->\n', chips)
     page = page.replace('{{aspects}}', script_json(dict(used)))
-    page = page.replace('{{kindLabels}}', script_json(KIND_LABELS)).replace('{{sevLabels}}', script_json(SEVERITY_LABELS))
+    page = page.replace('{{kindLabels}}', script_json(KIND_LABELS)).replace('{{severityLabels}}', script_json(SEVERITY_LABELS))
     links = gitlab_links(spec, data, diff)
     page = page.replace('{{gitlabLinks}}', script_json(links))
     jira_ticket = str(meta.get('ticket') or '').strip()
@@ -1789,7 +1789,7 @@ def main():
     if spec is None:
         return result('assemble.py stopped: findings.json is needed for every check')
     if not complete_findings(spec):
-        return result('assemble.py stopped: every finding needs an id, a sev, a kind, an aspect and a package')
+        return result('assemble.py stopped: every finding needs an id, a severity, a kind, an aspect and a package')
     blockers = check_spec(spec)
     if gitlab_on(spec) and convention_errors(convention_name(spec)):
         return result('assemble.py stopped: the comment convention is needed to build the page')
@@ -1884,9 +1884,9 @@ def main():
 
     out = d / 'review.html'
     out.write_text(page)
-    sevs = [f.get('sev') for f in spec['findings']]
+    severities = [f.get('severity') for f in spec['findings']]
     print('wrote %s: %d findings (%s), %d slots, de/en blocks %d/%d, %d GitLab links' % (
-        out, len(sevs), ', '.join('%s %d' % (s, sevs.count(s)) for s in SEVERITIES), len(SLOTS), de, en, n_links))
+        out, len(severities), ', '.join('%s %d' % (s, severities.count(s)) for s in SEVERITIES), len(SLOTS), de, en, n_links))
     for n, line in enumerate(page.split('\n'), 1):
         size = len(line.encode('utf-8'))
         if size > READ_PART_BYTES:

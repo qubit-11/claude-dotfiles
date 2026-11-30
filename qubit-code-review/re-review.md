@@ -87,7 +87,7 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
   (`text[0]` or `text[1]`, without the prefix) the note contains in
   substance. Still none or still two: the thread has no finding.
 - **Severity and kind** come from the matched finding in `data.json`
-  (`sev`, `kind`). The note's prefix is read only to see a severity changed
+  (`severity`, `kind`). The note's prefix is read only to see a severity changed
   by hand before posting, through the run's preset (`meta.commentConvention`
   in its `findings.json`, `google` without it;
   [gitlab-comments.md](gitlab-comments.md), Prefix): when the prefix, or

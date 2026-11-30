@@ -107,7 +107,7 @@ files, the system or process they describe.
   "manual": null | { "setup": "<one shared setup: stack, URL, accounts>",
               "steps": [ { "id": "M1", "do": "…", "expect": "…", "flow": "<trace flow it comes from>" } ],
               "withdrawn": ["M<n>: <reason, after publish only>"] },
-  "findings": [ { "id": "F1", "sev": "blocking | non-blocking", "kind": "problem | question | improvement | nit | note",
+  "findings": [ { "id": "F1", "severity": "blocking | non-blocking", "kind": "problem | question | improvement | nit | note",
                   "proposed": "blocking | possibly-blocking | non-blocking" /* the strongest proposal of any source; picks the check */,
                   "aspect": "<aspect key>",
                   "package": "<package>" | ["<EN>", "<DE>"], "file": "<path>:<line>",
@@ -465,7 +465,7 @@ from `data.json`, a JSON array (double-quoted keys and strings, no comments),
 one object per finding; the shape, written here with comments:
 
 ```js
-{ id: 'F1', sev: 'blocking|non-blocking', kind: 'problem|question|improvement|nit|note', aspect: '<aspect key>', package: '<package>' | ['<EN>', '<DE>'], file: '<path>:<line>',
+{ id: 'F1', severity: 'blocking|non-blocking', kind: 'problem|question|improvement|nit|note', aspect: '<aspect key>', package: '<package>' | ['<EN>', '<DE>'], file: '<path>:<line>',
   t: ['<EN title>', '<DE title>'],
   fields: { what: { text: ['<EN>', '<DE>'], more: ['<EN>', '<DE>'] | null },
             why: { text: [...], more: [...] | null }, fix: { text: [...], more: [...] | null },

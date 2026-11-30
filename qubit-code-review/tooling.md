@@ -534,7 +534,7 @@ real tool set.
   list of 1 to 3 points, one line each (at most 20 words): `assemble.py`
   closes 3.5 with them in the review comment. Every text in `data.json`
   is an `[en, de]` pair from the start, written as `["<English>", ""]`; the
-  translator fills index 1. `sev`, `kind` and `tickets` are copied
+  translator fills index 1. `severity`, `kind` and `tickets` are copied
   unchanged. A finding with
   `triggers` lists them in each `what` and in its GitLab comment, in
   `triggers` order (`report-sections.md`, `gitlab-comments.md`). It writes

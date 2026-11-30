@@ -409,10 +409,10 @@ html, body { overflow-anchor: none; }
         <p class="note"><span data-lang="en">Cards are ordered by severity, then by kind, then by weight.</span><span data-lang="de">Karten sind nach Schweregrad, dann nach Art, dann nach Gewicht geordnet.</span></p>
       </details>
       <div class="filters">
-      <div class="chips" id="chips-sev"><span class="lbl"><span data-lang="en">Severity</span><span data-lang="de">Schweregrad</span></span><div class="chip-set">
-        <button type="button" class="chip" data-filter="sev" data-value="all" aria-pressed="true"><span data-lang="en">All</span><span data-lang="de">Alle</span></button>
-        <button type="button" class="chip" data-filter="sev" data-value="blocking" aria-pressed="false"><span data-lang="en">Blocker</span><span data-lang="de">Blocker</span></button>
-        <button type="button" class="chip" data-filter="sev" data-value="non-blocking" aria-pressed="false"><span data-lang="en">Not a blocker</span><span data-lang="de">Kein Blocker</span></button>
+      <div class="chips" id="chips-severity"><span class="lbl"><span data-lang="en">Severity</span><span data-lang="de">Schweregrad</span></span><div class="chip-set">
+        <button type="button" class="chip" data-filter="severity" data-value="all" aria-pressed="true"><span data-lang="en">All</span><span data-lang="de">Alle</span></button>
+        <button type="button" class="chip" data-filter="severity" data-value="blocking" aria-pressed="false"><span data-lang="en">Blocker</span><span data-lang="de">Blocker</span></button>
+        <button type="button" class="chip" data-filter="severity" data-value="non-blocking" aria-pressed="false"><span data-lang="en">Not a blocker</span><span data-lang="de">Kein Blocker</span></button>
       </div></div>
       <div class="chips" id="chips-kind"><span class="lbl"><span data-lang="en">Kind</span><span data-lang="de">Art</span></span><div class="chip-set">
         <button type="button" class="chip" data-filter="kind" data-value="all" aria-pressed="true"><span data-lang="en">All</span><span data-lang="de">Alle</span></button>
@@ -713,10 +713,10 @@ html, body { overflow-anchor: none; }
      No secret values. assemble.py escapes every `<` in the strings, so a closing script tag in a string is safe. */
   var ASPECT = {{aspects}};
   /* labels of the kinds and severities (assemble.py KIND_LABELS, SEVERITY_LABELS), [en, de] pairs */
-  var KIND_LABEL = {{kindLabels}}; var SEV_LABEL = {{sevLabels}};
+  var KIND_LABEL = {{kindLabels}}; var SEVERITY_LABEL = {{severityLabels}};
   /* slot:data: assemble.py writes the checked array from data.json here (the writers' JSON, never executed) */
   var findings = [
-    { id: 'F1', sev: 'non-blocking', kind: 'improvement', aspect: 'design', package: '<package>', file: '<path>:<line>',
+    { id: 'F1', severity: 'non-blocking', kind: 'improvement', aspect: 'design', package: '<package>', file: '<path>:<line>',
       t: ['<title: effect first, one technical term at most>', '<Titel: Wirkung zuerst, höchstens ein Fachbegriff>'],
       /* each field: text, the visible explanation (two to four sentences, exact and readable, no file:line, never starting
          with its label), and more, its details (the evidence and depth: fact plus consequence, file:line allowed) or null.
@@ -728,7 +728,7 @@ html, body { overflow-anchor: none; }
         verify: { text: ['<what the review read or ran>', '<was der Review gelesen oder ausgeführt hat>'], more: ['<how to check it again>', '<wie man es wieder prüft>'] } },
       tickets: ['PROJ-1234'],
       /* tickets: optional, the Jira keys of tickets that exist for the finding (created after the review, then republished).
-         GitLab comments: text is an [en, de] pair without the label prefix (the renderer adds it from kind and sev).
+         GitLab comments: text is an [en, de] pair without the label prefix (the renderer adds it from kind and severity).
          anchor 'line' = lines in the MR diff, 'file' = a file in the diff, 'mr' = general MR comment.
          path and startLine name the place (optional for 'mr'); endLine, on a line comment only, ends a range.
          side 'old' only for removed lines. Every finding has a gitlab entry. See gitlab-comments.md. */
@@ -740,7 +740,7 @@ html, body { overflow-anchor: none; }
   var manual = { setup: ['<one shared setup: stack, URL, accounts>', '<DE>'],
     steps: [{ id: 'M1', do: ['<what to do>', '<DE>'], expect: ['<what you should see>', '<DE>'] }] };
   /* /slot:manual */
-  var state = { sev: 'all', kind: 'all', aspect: 'all', status: 'all' };
+  var state = { severity: 'all', kind: 'all', aspect: 'all', status: 'all' };
   /* "done" marks and the status choice are per viewer: localStorage under the report's key, which survives a republish to the same URL */
   var DONE_KEY = KEY + '-done', STATUS_KEY = KEY + '-status';
   var STATUSES = ['all', 'open', 'done'];
@@ -753,18 +753,18 @@ html, body { overflow-anchor: none; }
   var cards = document.getElementById('cards');
   var empty = document.getElementById('cards-empty');
   /* report order: severity, then kind (assemble.py SEVERITIES, KINDS) */
-  var SEV_RANK = { 'blocking': 0, 'non-blocking': 1 };
+  var SEVERITY_RANK = { 'blocking': 0, 'non-blocking': 1 };
   var KIND_RANK = { problem: 0, question: 1, improvement: 2, nit: 3, note: 4 };
   /* cards by severity, then kind, within a group in list order: a finding re-graded after publish keeps its id but moves to its group */
   function byDisplayOrder(list) {
     return list
       .map(function (f, i) { return { f: f, i: i }; })
-      .sort(function (a, b) { return SEV_RANK[a.f.sev] - SEV_RANK[b.f.sev] || KIND_RANK[a.f.kind] - KIND_RANK[b.f.kind] || a.i - b.i; })
+      .sort(function (a, b) { return SEVERITY_RANK[a.f.severity] - SEVERITY_RANK[b.f.severity] || KIND_RANK[a.f.kind] - KIND_RANK[b.f.kind] || a.i - b.i; })
       .map(function (x) { return x.f; });
   }
   /* the prefix of each (severity, kind) pair: the preset comment-conventions/<meta.commentConvention>.json, null for none */
   var CONVENTION = {{convention}};
-  function prefix(f) { var p = CONVENTION[f.sev][f.kind]; return p === null ? '' : '**' + p + ':** '; }
+  function prefix(f) { var p = CONVENTION[f.severity][f.kind]; return p === null ? '' : '**' + p + ':** '; }
   var ANCHOR = {
     line: ['line comment in the diff', 'Zeilenkommentar im Diff'],
     file: ['file comment in the diff', 'Dateikommentar im Diff'],
@@ -814,7 +814,7 @@ html, body { overflow-anchor: none; }
     if (row === 'status') { return v === 'done' ? !!done[f.id] : !done[f.id]; }
     return f[row] === v;
   }
-  var ROWS = ['sev', 'kind', 'aspect', 'status'];
+  var ROWS = ['severity', 'kind', 'aspect', 'status'];
   function shown(f) { return ROWS.every(function (k) { return matches(f, k, state[k]); }); }
   /* a chip counts the cards it would show together with the other rows' current choice */
   function chipCount(row, v) {
@@ -946,8 +946,8 @@ html, body { overflow-anchor: none; }
       n += 1;
       html += '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
         '<summary class="head"><span class="id">' + f.id + '</span>' +
-        '<span class="pill pill-' + f.sev + '">' + pair([0, 1].map(function (i) {
-          return KIND_LABEL[f.kind][i] + (f.sev === 'blocking' ? ' · ' + SEV_LABEL.blocking[i] : '');
+        '<span class="pill pill-' + f.severity + '">' + pair([0, 1].map(function (i) {
+          return KIND_LABEL[f.kind][i] + (f.severity === 'blocking' ? ' · ' + SEVERITY_LABEL.blocking[i] : '');
         })) + '</span>' +
         (ASPECT[f.aspect] ? '<span class="aspect">' + pair(ASPECT[f.aspect]) + '</span>' : '') +
         '<h4>' + richInline(f.t) + '</h4>' +
