@@ -3091,6 +3091,18 @@ def long_text(repeat):
 
 
 @unittest.skipUnless(render_check.chrome(), 'Chrome not installed')
+class TooltipCssTest(unittest.TestCase):
+    """A tooltip shows on hover and keyboard focus only: a mouse click focuses the done box, and a tooltip bound to
+    :focus-within stayed until the next click elsewhere."""
+
+    def test_tooltips_follow_keyboard_focus_only(self):
+        css = (HERE / 'review-report-template.html').read_text()
+        self.assertIn('[data-tip]:has(:focus-visible)::after', css)
+        self.assertIn('summary:focus-visible > .pill[data-tip]::after', css)
+        for sticky in ['[data-tip]:focus-within', '[data-tip]:focus::after', '[data-tip]:has(:focus)']:
+            self.assertNotIn(sticky, css)
+
+
 class CardRenderTest(unittest.TestCase):
     """A card shows its location line, the four fields, each a paragraph disclosure where it has details, the follow-up and
     the GitLab comments, all visible without a switch; "Expand all details" opens the card disclosures too."""

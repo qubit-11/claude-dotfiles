@@ -368,8 +368,9 @@ kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
 its tooltip ("Blocking", "Non-blocking"; DE "Blockierend", "Nicht
 blockierend"), not its kind, which is its own text; screen readers hear
 the severity as hidden text after the kind. Tooltips are the page's own (`data-tip`), shown at once on hover
-and keyboard focus; the browser's `title` tooltip comes late and never on
-focus. A tooltip in the page language switches with the language
+and keyboard focus (`:focus-visible`, the pill's with its title line's);
+a mouse click leaves none behind; the browser's `title` tooltip comes late
+and never on focus. A tooltip in the page language switches with the language
 (`data-tip-en` / `data-tip-de`). The
 aspect follows the pill as muted text, on every card. The package opens the location line under the title as plain text, before the
 paths.
