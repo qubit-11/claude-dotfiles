@@ -361,8 +361,8 @@ a sign beside the red pill repeated it on every Blocker); a non-blocking `proble
 `question`, the kinds that can block, light purple with a purple edge; a
 kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
 `note`, the one kind that asks nothing. Every pill names kind and
-severity as its tooltip ("Problem · Blocking", "Improvement ·
-Non-blocking"; DE "Problem · Blockierend") and, hidden, for screen
+severity as its tooltip, severity first as in the filter rows ("Blocking ·
+Problem", "Non-blocking · Improvement"; DE "Blockierend · Problem") and, hidden, for screen
 readers. Tooltips are the page's own (`data-tip`), shown at once on hover
 and keyboard focus; the browser's `title` tooltip comes late and never on
 focus. A tooltip in the page language switches with the language
