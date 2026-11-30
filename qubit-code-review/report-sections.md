@@ -348,9 +348,13 @@ shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
 names the kind, and its colour says whether the finding can block: blocking
-red and filled, the kind's label followed by "· Blocking" ("Problem ·
-Blocking", DE "Problem · Blockierend"), so colour is never the only
-signal, not even on a done card, whose pill is grey; a non-blocking `problem` or
+red and filled, the kind's label followed by a no-entry sign (a circle
+with a bar, as Jira marks the priority Blocker), drawn in the pill's text
+colour and named "Blocking" / "Blockierend" as tooltip and for screen
+readers, so colour is never the only signal, not even on a done card,
+whose pill is grey; a sign, not a word, so a list with many Blockers does
+not repeat the severity the colour already shows; the same sign follows
+the "Blocking" chip and the legend term, where it is learnt; a non-blocking `problem` or
 `question`, the kinds that can block, light purple with a purple edge; a
 kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
 `note`, the one kind that asks nothing. The
