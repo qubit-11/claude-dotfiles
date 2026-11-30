@@ -663,8 +663,8 @@ The steps, in order:
    the reviewers proposed, unless a fact the check delivered contradicts it
    (a failure scenario for a proposed `improvement`, something missing, wording
    only, a problem that existed before the change, a step outside the
-   change, a decision only the author can make). A step outside the
-   change goes by the case table under Kinds there: a `problem` when it belongs in the
+   change, a decision only the author can make). A missing
+   step goes by the case table under Kinds there: a `problem` when it belongs in the
    change, else a `question` when no description, doc or ticket declares
    it and a `note` when one does. The severity
    stands first: the kind is chosen among those its severity allows, so a

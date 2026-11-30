@@ -1684,7 +1684,15 @@ class AssembleTest(unittest.TestCase):
                 self.tearDown()
                 self.setUp()
                 self.p.cards = [card(self.p.findings[0], [comment(en=en, de='`x` setzt den Zähler zurück.')])]
-                self.fails('F1: English GitLab text at src/a.ts:11 starts with a label')
+                self.fails('F1: English GitLab text at src/a.ts:11 starts with a prefix')
+
+    def test_comment_text_with_a_plain_preset_prefix_fails(self):
+        for en in ('Nit: Rename `x`.', 'Optional: Rename `x`.', 'FYI: `x` is renamed.'):
+            with self.subTest(en=en):
+                self.tearDown()
+                self.setUp()
+                self.p.cards = [card(self.p.findings[0], [comment(en=en, de='`x` setzt den Zähler zurück.')])]
+                self.fails('F1: English GitLab text at src/a.ts:11 starts with a prefix')
 
     def test_finding_without_check_key_fails_without_traceback(self):
         self.p.findings = [finding()]
@@ -2180,6 +2188,26 @@ class ConventionTest(unittest.TestCase):
     def test_every_shipped_preset_is_usable(self):
         for path in sorted((HERE / 'comment-conventions').glob('*.json')):
             self.assertEqual(assemble.convention_errors(path.stem), [], path.name)
+
+    def test_shipped_presets_match_the_spec_tables(self):
+        google = {'blocking': {'problem': None, 'question': None},
+                  'non-blocking': {'problem': 'Optional', 'question': 'Optional', 'improvement': 'Optional',
+                                   'nit': 'Nit', 'note': 'FYI'}}
+        conventional = {'blocking': {'problem': 'issue (blocking)', 'question': 'question (blocking)'},
+                        'non-blocking': {'problem': 'issue (non-blocking)', 'question': 'question (non-blocking)',
+                                         'improvement': 'suggestion (non-blocking)', 'nit': 'nitpick (non-blocking)',
+                                         'note': 'note (non-blocking)'}}
+        for name, label, source, table in (
+                ('google', 'Google', 'https://google.github.io/eng-practices/review/reviewer/comments.html', google),
+                ('conventional-comments', 'Conventional Comments', 'https://conventionalcomments.org', conventional)):
+            with self.subTest(name=name):
+                preset = assemble.load_convention(name)
+                self.assertEqual(preset['prefix'], table)
+                self.assertEqual((preset['label'], preset['source']), (label, source))
+
+    def test_null_convention_is_the_default(self):
+        self.assertEqual(assemble.convention_name({'meta': {'commentConvention': None}}), 'google')
+        self.assertEqual(assemble.convention_name({'meta': {}}), 'google')
 
     def test_presets_shipped(self):
         names = sorted(p.stem for p in (HERE / 'comment-conventions').glob('*.json'))
@@ -3848,8 +3876,9 @@ class ColdReadInputTest(unittest.TestCase):
         self.build()
         en = self.state('cold-read-input-en.md')
         self.assertEqual(re.findall(r'^## (C\d+)', en, flags=re.M), ['C1', 'C2', 'C3', 'C4'])
-        for word in ('F1', 'F2', 'F3', 'blocking', 'non-blocking', 'problem', 'improvement', 'nit', '**'):
-            self.assertNotIn(word, en)
+        for word in ('F1', 'F2', 'F3', 'blocking', 'non-blocking', 'problem', 'improvement', 'nit'):
+            self.assertIsNone(re.search(r'\b%s\b' % re.escape(word), en), word)
+        self.assertNotIn('**', en)
         labels = json.loads(self.state('cold-read-labels.json'))
         self.assertEqual([labels[k]['finding'] for k in ('C1', 'C2', 'C3', 'C4')], ['F1', 'F2', 'F2', 'F3'])
 

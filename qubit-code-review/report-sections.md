@@ -410,11 +410,11 @@ Design, a name that only breaks a convention is Style.
 
 ### Kinds
 
-The kind says what someone has to do about a finding. The orchestrator
+The kind says what the finding needs from the author. The orchestrator
 decides it after the severity (SKILL.md §4, step 9), like the aspect, from
 the reviewers' `Kind:` lines and the facts the check delivered. The kind is
 independent of the severity, with one exclusion: an `improvement`, a
-`nit` and a `note` are never blocking.
+`nit` and a `note` are never a Blocker.
 
 ```
 blocking      → problem | question
@@ -683,7 +683,7 @@ parsed, never executed, and the report carries exactly the checked array.
 
 - against `findings.json`: same ids F1..Fn (gaps only for ids in
   `notes.withdrawn` after publish, and a withdrawn id never reused), the order by severity and
-  kind, severities, kinds (an `improvement`, `nit` or `note` never blocking), `proposed`,
+  kind, severities, kinds (an `improvement`, `nit` or `note` never a Blocker), `proposed`,
   aspects, packages, locations, `tickets` (Jira keys, the same in `data.json`);
   no finding with a `reason` field (a Blocker's `verify` states
   the proof);

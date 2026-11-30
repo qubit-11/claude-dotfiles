@@ -587,8 +587,8 @@ def gitlab_on(spec):
 
 
 def convention_name(spec):
-    """The preset meta.commentConvention names, the default when it is absent."""
-    return (spec.get('meta') or {}).get('commentConvention', DEFAULT_CONVENTION)
+    """The preset meta.commentConvention names, the default when it is absent or null."""
+    return (spec.get('meta') or {}).get('commentConvention') or DEFAULT_CONVENTION
 
 
 def load_convention(name):
@@ -1198,6 +1198,7 @@ def check_comments(spec, w, g):
             fail('%s: GitLab comment on a %r subject (comments only for a branch, MR or PR)' % (
                 fid, spec['meta'].get('subjectType')))
         return
+    prefixes = {x for sev in load_convention(convention_name(spec))['prefix'].values() for x in sev.values() if x}
     if not comments:
         fail('%s: no GitLab comment' % fid)
     if len(comments) > 2:
@@ -1247,8 +1248,8 @@ def check_comments(spec, w, g):
                 fail('%s: %s GitLab text at %s has %d "- " lines; a finding with %d triggers lists %d, one per trigger, '
                      'worst first (gitlab-comments.md)' % (fid, lang, at, len(comment_items(t)), len(triggers), listed))
             plain = strip_code(t)
-            if PREFIX_START.match(t):
-                fail('%s: %s GitLab text at %s starts with a label; the renderer adds the prefix from kind and sev '
+            if PREFIX_START.match(t) or any(re.match(r'\s*%s:' % re.escape(x), t) for x in prefixes):
+                fail('%s: %s GitLab text at %s starts with a prefix; the renderer adds the prefix from kind and sev '
                      '(gitlab-comments.md, Prefix)' % (fid, lang, at))
             if w.get('kind') != 'problem':
                 if suggestion + ':' in plain:

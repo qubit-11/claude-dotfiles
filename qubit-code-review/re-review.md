@@ -92,12 +92,14 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
   in its `findings.json`, `google` without it;
   [gitlab-comments.md](gitlab-comments.md), Prefix): when the prefix, or
   its absence, is one the preset gives the other severity, that severity
-  wins, since the comment is what the author saw. In `google`, a note
-  without a known non-blocking prefix (`Optional:`, `Nit:`, `FYI:`) reads
+  wins, since the comment is what the author saw; the list line shows it
+  as "Blocker (changed by hand)" or "Not a blocker (changed by hand)". In
+  `google`, a note without a known non-blocking prefix (`Optional:`, `Nit:`, `FYI:`) reads
   as blocking. A severity changed by hand to a pair the model forbids (a
   Blocker of kind `improvement`, `nit` or `note`) is never taken silently:
   the thread keeps the severity from `data.json` until the user decides,
-  and the list names it as changed by hand.
+  and the list names it as changed by hand. The user decides in chat, after
+  the list (§6 has no question for it).
 - **Not posted.** Findings without a thread are named in one line of the
   list, with their severities; they are not checked.
 - Record each match in `$SP/state/rereview.json` as it is made (thread id,
@@ -221,8 +223,10 @@ Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none
   thread without a finding ("comment and finding differ: update the finding,
   then re-review"); a thread whose checker failed for good ("not checked");
   a thread whose severity was changed by hand to a pair the model forbids
-  ("severity changed by hand", for the user to decide; until then it keeps
-  the severity from `data.json`).
+  ("severity changed by hand", for the user to decide in chat; until then it
+  keeps the severity from `data.json`). A thread whose severity was changed
+  by hand to an allowed pair shows its line as before, with the new severity
+  and "(changed by hand)".
   Blockers first.
 - **Verdict**: mergeable when every blocking thread is FIXED or ANSWER HOLDS,
   the pipeline passed (or there is none) and there are no conflicts; a

@@ -267,7 +267,7 @@ belongs in the change itself; a `question` when no description, doc or
 ticket declares it, blocking when "not planned" would break live use; a
 non-blocking `note` naming it for the release when one declares it. A
 follow-up out of scope is a non-blocking `note` with its ticket.
-An `improvement`, a `nit` and a `note` are never blocking.
+An `improvement`, a `nit` and a `note` are never a Blocker.
 
 <Whole-review form, for core and lane reviewers and foreign whole-subject runs:>
 Your task: a thorough review. Look for the focus of your depth and of every
