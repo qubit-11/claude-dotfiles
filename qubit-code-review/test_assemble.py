@@ -1118,7 +1118,7 @@ class AssembleTest(unittest.TestCase):
         self.ok()
         page = self.p.page
         self.assertIn('data-filter="severity" data-value="blocking" aria-pressed="false">'
-                      '<span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span><span class="block-mark"><svg', page)
+                      '<span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span></button>', page)
         self.assertIn('data-filter="severity" data-value="non-blocking" aria-pressed="false">'
                       '<span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></button>', page)
         self.assertIn('data-filter="kind" data-value="problem" aria-pressed="false">'
@@ -2877,8 +2877,7 @@ class DoneMarkTest(unittest.TestCase):
               "var copies=function(id){return Array.prototype.map.call(document.querySelectorAll('#'+id+' .glc-copy'),function(b){return b.dataset.copy})};"
               "r.copyF1=copies('F1');r.copyF2=copies('F2');r.locked=document.querySelectorAll('.glc-copy[disabled]').length;"
               "r.pillDe=[q('#F1 .pill [data-lang=de]').textContent,q('#F2 .pill [data-lang=de]').textContent];r.kw=document.querySelectorAll('.kw').length;"
-              "r.mark=Array.prototype.map.call(document.querySelectorAll('#F1 .head .block-mark'),function(m){return m.title+'|'+m.getAttribute('aria-label')});"
-              "r.markF2=document.querySelectorAll('#F2 .head .block-mark').length;"
+              "r.tip=[q('#F1 .pill [data-lang=en]').title,q('#F1 .pill [data-lang=de]').title,q('#F2 .pill [data-lang=en]').title,q('#F2 .pill [data-lang=de]').title];"
               "r.pill=[q('#F1 .pill [data-lang=en]').textContent,q('#F2 .pill [data-lang=en]').textContent,q('#F1 .pill').className,q('#F2 .pill').className];"
               "chip('kind','improvement').click();r.afterKind=[!!q('#F1'),!!q('#F2')];"
               "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
@@ -2901,9 +2900,9 @@ class DoneMarkTest(unittest.TestCase):
         self.assertEqual(r['locked'], 0)
         self.assertEqual(r['pill'][:2], ['Problem', 'Improvement'])
         self.assertEqual(r['pillDe'], ['Problem', 'Verbesserung'])
-        # the blocking mark follows the pill and names the severity on hover and for screen readers, per language
-        self.assertEqual(r['mark'], ['Blocking|Blocking', 'Blockierend|Blockierend'])
-        self.assertEqual(r['markF2'], 0)
+        # the pill names kind and severity on hover, per language
+        self.assertEqual(r['tip'], ['Problem · Blocking', 'Problem · Blockierend', 'Improvement · Non-blocking',
+                                    'Verbesserung · Nicht blockierend'])
         self.assertEqual(r['kw'], 0)
         self.assertIn('pill-blocking', r['pill'][2])
         self.assertIn('pill-non-blocking', r['pill'][3])

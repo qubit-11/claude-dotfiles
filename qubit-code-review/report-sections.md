@@ -348,18 +348,14 @@ shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
 names the kind, and its colour says whether the finding can block: blocking
-red and filled, followed outside the pill by a no-entry sign (a red
-disc with a bar, as Jira marks the priority Blocker; drawn, not an emoji,
-so it looks the same on every system and turns grey on a done card),
-named "Blocking" / "Blockierend" as tooltip and for screen readers, so
-colour is never the only signal, not even on a done card, whose pill is
-grey; a sign, not a word, so a list with many Blockers does not repeat
-the severity the colour already shows; filled and outside the pill,
-since an outline inside the red pill reads as a minus; the same sign
-follows the "Blocking" chip and the legend term, where it is learnt; a non-blocking `problem` or
+red and filled, the only filled pill, so the fill, not only the hue,
+says blocking (no extra sign: the red pill already carries the severity,
+and a sign beside it repeated it on every Blocker); a non-blocking `problem` or
 `question`, the kinds that can block, light purple with a purple edge; a
 kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
-`note`, the one kind that asks nothing. The
+`note`, the one kind that asks nothing. Every pill names kind and
+severity as its tooltip ("Problem · Blocking", "Improvement ·
+Non-blocking"; DE "Problem · Blockierend"). The
 aspect follows the pill as muted text, on every card. The package opens the location line under the title as plain text, before the
 paths.
 
@@ -371,8 +367,9 @@ to-do list. Every card starts folded to its title line, so the cards form
 the complete list of findings; a click on a title line opens the card, and
 "Expand all details" opens every card and disclosure. A tick folds the card
 (an untick leaves it as it is) and marks the whole card, open or folded (thin green left
-edge, green tick, title in muted grey, severity pill in muted grey with its
-word kept; nothing is struck through, since only part of the line could be,
+edge, green tick, title in muted grey, severity pill in muted grey that keeps its form: filled a Blocker, a
+light fill a non-blocking problem or question, an outline the other kinds,
+dashed a note, so a handled Blocker stays recognisable without colour; nothing is struck through, since only part of the line could be,
 and a strike reads as "withdrawn" or "refuted" in a review), so the done state
 never depends on whether a card is open. Each card sends one signal: an open
 card is coloured by its severity, a done card is grey with a green mark (a red
