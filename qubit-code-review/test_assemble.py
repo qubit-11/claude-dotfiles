@@ -2940,9 +2940,9 @@ class DoneMarkTest(unittest.TestCase):
         self.assertEqual(r['locked'], 0)
         self.assertEqual(r['pill'][:2], ['Problem', 'Improvement'])
         self.assertEqual(r['pillDe'], ['Problem', 'Verbesserung'])
-        # the pill names kind and severity on hover, per language
-        self.assertEqual(r['tipEn'], ['Blocking · Problem', 'Non-blocking · Improvement'])
-        self.assertEqual(r['tipDe'], ['Blockierend · Problem', 'Nicht blockierend · Verbesserung'])
+        # the pill names its severity on hover, per language; its kind is its own text
+        self.assertEqual(r['tipEn'], ['Blocking', 'Non-blocking'])
+        self.assertEqual(r['tipDe'], ['Blockierend', 'Nicht blockierend'])
         # screen readers hear the severity the tooltip shows
         self.assertEqual(r['sr'], [' · Blocking', ' · Nicht blockierend'])
         self.assertEqual(r['kw'], 0)

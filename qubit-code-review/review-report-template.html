@@ -983,7 +983,7 @@ html, body { overflow-anchor: none; }
       html += '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
         '<summary class="head"><span class="id">' + f.id + '</span>' +
         '<span class="pill pill-' + f.severity + ' pill-kind-' + f.kind + '"' +
-        langAttr('data-tip', [0, 1].map(function (i) { return SEVERITY_LABEL[f.severity][i] + ' · ' + KIND_LABEL[f.kind][i]; })) + '>' +
+        langAttr('data-tip', SEVERITY_LABEL[f.severity]) + '>' +
         ['en', 'de'].map(function (lang, i) {
           return '<span data-lang="' + lang + '">' + esc(KIND_LABEL[f.kind][i]) +
             '<span class="sr-only"> · ' + esc(SEVERITY_LABEL[f.severity][i]) + '</span></span>';

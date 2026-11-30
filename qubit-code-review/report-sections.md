@@ -360,10 +360,10 @@ read as a scale, while blocking is a category of its own (no extra sign:
 a sign beside the red pill repeated it on every Blocker); a non-blocking `problem` or
 `question`, the kinds that can block, light purple with a purple edge; a
 kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
-`note`, the one kind that asks nothing. Every pill names kind and
-severity as its tooltip, severity first as in the filter rows ("Blocking ·
-Problem", "Non-blocking · Improvement"; DE "Blockierend · Problem") and, hidden, for screen
-readers. Tooltips are the page's own (`data-tip`), shown at once on hover
+`note`, the one kind that asks nothing. Every pill names its severity as
+its tooltip ("Blocking", "Non-blocking"; DE "Blockierend", "Nicht
+blockierend"), not its kind, which is its own text; screen readers hear
+the severity as hidden text after the kind. Tooltips are the page's own (`data-tip`), shown at once on hover
 and keyboard focus; the browser's `title` tooltip comes late and never on
 focus. A tooltip in the page language switches with the language
 (`data-tip-en` / `data-tip-de`). The
