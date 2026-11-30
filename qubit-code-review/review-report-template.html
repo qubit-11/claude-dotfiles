@@ -214,12 +214,13 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .card dd ul, .card dd ol { margin: 0 0 8px; padding-left: 1.2em; }
 .card dd > div > :last-child, .card dd > :last-child, .card dd .ptxt > :last-child, .card .more-body > div > :last-child { margin-bottom: 0; }
 @media (max-width: 600px) { .card dl { grid-template-columns: minmax(0, 1fr); } .card dt { padding-top: 6px; } }
-.pill { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+/* no letter spacing, unlike the page's other capitals: a Blocker in tracked capitals read too wide beside the other pills */
+.pill { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: 0; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
 /* the pill names the kind. Its colour says whether it can block: red a Blocker, purple a problem or question
    that is no Blocker, blue a kind that never blocks (improvement, nit, note); a note, which asks nothing, is dashed */
-.pill-blocking, .pill-non-blocking { text-transform: none; letter-spacing: 0; } /* kind and severity are labels in sentence case; the result pills stay uppercase */
+.pill-blocking, .pill-non-blocking { text-transform: none; } /* kind and severity are labels in sentence case; the result pills stay uppercase */
 /* a Blocker's kind in capitals: colours in a row read as a scale, capitals set blocking apart as its own category, also in grey */
-.pill-blocking { text-transform: uppercase; letter-spacing: .04em; }
+.pill-blocking { text-transform: uppercase; }
 /* our own tooltip: the browser's title tooltip comes only after a second or two and never on keyboard focus.
    Keyboard focus only (:focus-visible): a click focuses the done box too, and :focus-within kept its tooltip until
    the next click elsewhere. The pill takes no focus of its own: it shows its tooltip with its title line's */
