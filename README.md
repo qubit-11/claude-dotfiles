@@ -76,15 +76,15 @@ The [skills](https://code.claude.com/docs/en/skills) cover the craft of software
 writing a ticket, a merge request description, a review and an explanation in one personal
 style, independent of the working environment and the repository.
 
-| Skill | What it does | Guide |
+| Skill | What it does | Docs |
 | --- | --- | --- |
-| [`qubit-claim-check`](qubit-claim-check/SKILL.md) | checks whether a report, a statement or a hypothesis holds: one verdict per claim with evidence from the code, a run or the web; leaves your checkout as it was, runs another version in a detached spike worktree, and offers what follows (context, a ticket, a drafted reply) | [diagrams](docs/skills/qubit-claim-check.md) |
-| [`qubit-ticket`](qubit-ticket/SKILL.md) | cuts a request into vertical, ready tickets and writes each: what is wrong and what must be true afterwards, never the implementation; creates them in Jira or another tracker | [diagrams](docs/skills/qubit-ticket.md) |
-| [`qubit-ticket-start`](qubit-ticket-start/SKILL.md) | starts work on a ticket: sets up the worktree, checks every claim against the code, reports the root cause or the gap with evidence, then hands over to a plan | [diagrams](docs/skills/qubit-ticket-start.md) |
-| [`qubit-merge-request`](qubit-merge-request/SKILL.md) | writes a layered merge request description: change, design, where to look, how to try it | [diagrams](docs/skills/qubit-merge-request.md) |
-| [`qubit-code-review`](qubit-code-review/SKILL.md) | reviews code changes with several independent AI reviewers, checks every claim, publishes a bilingual report; re-reviews the posted comments once the author answered | [diagrams](docs/skills/qubit-code-review.md) |
-| [`qubit-code-review-response`](qubit-code-review-response/SKILL.md) | answers a review of one's own change: checks every reviewer claim, fixes what the user picks, replies in every thread | [diagrams](docs/skills/qubit-code-review-response.md) |
-| [`qubit-explanation-page`](qubit-explanation-page/SKILL.md) | explains a topic or a change as a page with diagrams and details per paragraph | [diagrams](docs/skills/qubit-explanation-page.md) |
+| [`qubit-claim-check`](qubit-claim-check/SKILL.md) | checks whether a report, a statement or a hypothesis holds: one verdict per claim with evidence from the code, a run or the web; leaves your checkout as it was, runs another version in a detached spike worktree, and offers what follows (context, a ticket, a drafted reply) | [docs](docs/skills/qubit-claim-check.md) |
+| [`qubit-ticket`](qubit-ticket/SKILL.md) | cuts a request into vertical, ready tickets and writes each: what is wrong and what must be true afterwards, never the implementation; creates them in Jira or another tracker | [docs](docs/skills/qubit-ticket.md) |
+| [`qubit-ticket-start`](qubit-ticket-start/SKILL.md) | starts work on a ticket: sets up the worktree, checks every claim against the code, reports the root cause or the gap with evidence, then hands over to a plan | [docs](docs/skills/qubit-ticket-start.md) |
+| [`qubit-merge-request`](qubit-merge-request/SKILL.md) | writes a layered merge request description: change, design, where to look, how to try it | [docs](docs/skills/qubit-merge-request.md) |
+| [`qubit-code-review`](qubit-code-review/SKILL.md) | reviews code changes with several independent AI reviewers, checks every claim, publishes a bilingual report; re-reviews the posted comments once the author answered | [docs](docs/skills/qubit-code-review.md) |
+| [`qubit-code-review-response`](qubit-code-review-response/SKILL.md) | answers a review of one's own change: checks every reviewer claim, fixes what the user picks, replies in every thread | [docs](docs/skills/qubit-code-review-response.md) |
+| [`qubit-explanation-page`](qubit-explanation-page/SKILL.md) | explains a topic or a change as a page with diagrams and details per paragraph | [docs](docs/skills/qubit-explanation-page.md) |
 
 ### Other files
 
