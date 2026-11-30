@@ -127,8 +127,15 @@ details.pt[open] > summary .chev::after { transform: rotate(90deg); }
 .verdict.ok .verdict-icon { background: var(--new); }
 .verdict.fail .verdict-word { background: var(--warn-soft); border-color: var(--warn); }
 .verdict.fail .verdict-icon { background: var(--warn); }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 14px 0 6px; }
-.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+/* the stats: tiles as wide as their content, the total alone, its two parts one group with a shared frame, so they read as its split */
+.stats { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 28px; margin: 14px 0 6px; }
+.stat { display: block; min-width: 120px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; color: inherit; text-decoration: none; }
+.stat-group { display: flex; }
+.stat-group .stat { border-radius: 0; position: relative; }
+.stat-group .stat:first-child { border-radius: 8px 0 0 8px; }
+.stat-group .stat + .stat { border-radius: 0 8px 8px 0; margin-left: -1px; }
+a.stat[href]:hover { border-color: var(--accent); z-index: 1; }
+a.stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
 .stat b { display: block; font-size: 1.5rem; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: .8rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
@@ -322,10 +329,13 @@ html, body { overflow-anchor: none; }
     <p data-lang="en">What the subject is for, in words a user understands. The gist of why it is or is not fit: it works as intended, it does not do what it promises, it breaks something, or it violates the architecture.</p><p data-lang="de">Wofür der Gegenstand da ist, in Worten, die ein User versteht. Der Kern, warum er taugt oder nicht: er funktioniert wie gedacht, er hält nicht, was er verspricht, er macht etwas kaputt oder verletzt die Architektur.</p>
     <!-- /slot:verdict -->
   </div>
+  <!-- each tile jumps: the total to 3.2, a part to the first card of its severity (the cards are sorted by it) -->
   <div class="stats">
-    <div class="stat"><b>{{nFindings}}</b><span>Findings</span></div>
-    <div class="stat"><b>{{nBlocking}}</b><span><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span></span></div>
-    <div class="stat"><b>{{nNonBlocking}}</b><span><span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></span></div>
+    <a class="stat" href="#findings" data-jump="all"><b>{{nFindings}}</b><span>Findings</span></a>
+    <div class="stat-group">
+      <a class="stat" href="#findings" data-jump="blocking"><b>{{nBlocking}}</b><span><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span></span></a>
+      <a class="stat" href="#findings" data-jump="non-blocking"><b>{{nNonBlocking}}</b><span><span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></span></a>
+    </div>
   </div>
 
   <!-- explanation from qubit-explanation-page: background, the MR; visible paragraphs, each with its details where they pay off
@@ -1034,6 +1044,26 @@ html, body { overflow-anchor: none; }
     if (t) { t.open = true; t.scrollIntoView(); }
   }
   window.addEventListener('hashchange', openTarget);
+  /* a stat tile scrolls to 3.2 or to the first card of its severity that shows; when the filters hide every such card,
+     they go back to All first; a tile counting 0 links nowhere */
+  Array.prototype.forEach.call(document.querySelectorAll('.stat[data-jump]'), function (t) {
+    if (t.querySelector('b').textContent.trim() === '0') { t.removeAttribute('href'); t.setAttribute('aria-disabled', 'true'); return; }
+    t.addEventListener('click', function (e) {
+      e.preventDefault();
+      var sev = t.dataset.jump, target = document.getElementById('findings');
+      if (sev !== 'all') {
+        var first = cards.querySelector('.card .pill-' + sev);
+        if (!first) {
+          ROWS.forEach(function (k) { state[k] = 'all'; });
+          try { localStorage.setItem(STATUS_KEY, 'all'); } catch (err) { /* storage unavailable */ }
+          render();
+          first = cards.querySelector('.card .pill-' + sev);
+        }
+        if (first) { target = first.closest('.card'); }
+      }
+      target.scrollIntoView({ block: 'start' });
+    });
+  });
   filterChips.forEach(function (c) {
     c.addEventListener('click', function () {
       state[c.dataset.filter] = c.dataset.value;

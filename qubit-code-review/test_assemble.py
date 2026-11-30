@@ -2861,6 +2861,30 @@ class DoneMarkTest(unittest.TestCase):
         i, j = page.find('<script>'), at_end(page)
         return self.run_page(page[:i] + before + page[i:j] + after + page[j:])
 
+    def test_stat_tiles_jump_to_findings(self):
+        # the total jumps to 3.2, a part to the first card of its severity; a filter that hides it goes back to All
+        r = self.probe(self.build(), "<script>(function(){" + self.HELP +
+                       "var to=[];Element.prototype.scrollIntoView=function(){to.push(this.id)};"
+                       "var tile=function(v){return q('.stat[data-jump='+v+']')};"
+                       "tile('all').click();tile('blocking').click();tile('non-blocking').click();"
+                       "q('.chip[data-filter=severity][data-value=blocking]').click();tile('non-blocking').click();"
+                       "r.to=to;r.sev=q('.chip[data-filter=severity][aria-pressed=true]').dataset.value;"
+                       "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+        self.assertEqual(r['to'], ['findings', 'F1', 'F2', 'F2'])
+        self.assertEqual(r['sev'], 'all')
+
+    def test_stat_tile_counting_zero_links_nowhere(self):
+        p = Report()
+        p.findings = [finding('F1', 'non-blocking', kind='improvement')]
+        p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        r = self.probe(p.page, "<script>(function(){" + self.HELP +
+                       "var b=q('.stat[data-jump=blocking]');r.z=[b.hasAttribute('href'),b.getAttribute('aria-disabled'),"
+                       "q('.stat[data-jump=non-blocking]').hasAttribute('href')];"
+                       "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+        self.assertEqual(r['z'], [False, 'true', True])
+
     def test_pills_start_on_one_line(self):
         # a longer id (F10) and the wider edge of a done card move no pill
         p = Report()

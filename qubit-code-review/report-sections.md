@@ -238,7 +238,13 @@ MR or ticket. The subject row ends with the size of the change ("1,428
 lines changed", without lockfiles and generated code, from `meta.lines`).
 Then the verdict and a stats row that counts the findings only: findings,
 blocking, non-blocking; the number of review runs (`meta.sources`)
-stands in 4.2, not at the top. The subject type comes from `meta.subjectType` (`branch`,
+stands in 4.2, not at the top. The tiles are as wide as their content: the
+total alone, its two parts one group with a shared frame, so they read as
+its split (three equal tiles across the width read as three separate
+figures). Each tile is a link: the total scrolls to 3.2, a part to the
+first card of its severity that shows (the cards are sorted by severity);
+when the filters hide every such card, they go back to All first; a tile
+that counts 0 links nowhere. A tile sets no filter. The subject type comes from `meta.subjectType` (`branch`,
 `mr` for a GitLab MR, `pr` for a GitHub PR, `patch`, `files`;
 `branch` when missing) and sets the
 verdict words and the type's wording in the report.
