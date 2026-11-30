@@ -571,6 +571,10 @@ html, body { overflow-anchor: none; }
     root.dataset.lang = lang;
     root.lang = lang;
     langButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)); });
+    /* an attribute cannot be hidden per language as an element can: a tooltip or accessible name follows the language here */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tip-en]'), function (e) {
+      e.setAttribute(e.dataset.tipAttr, e.getAttribute('data-tip-' + lang));
+    });
     try { localStorage.setItem(KEY + '-lang', lang); } catch (e) { /* storage unavailable */ }
   }
   /* The language switch and the expand-all button keep the reader's place. The most visible marks are the heads: a finding card's title line with its
@@ -943,6 +947,11 @@ html, body { overflow-anchor: none; }
     }
     return '<dl>' + html + '</dl>';
   }
+  var DONE_LABEL = ['Done', 'Erledigt'];
+  /* an attribute in the current language, with both values kept for setLang */
+  function langAttr(name, v) {
+    return ' ' + name + '="' + esc(v[root.dataset.lang === 'de' ? 1 : 0]) + '" data-tip-attr="' + name + '" data-tip-en="' + esc(v[0]) + '" data-tip-de="' + esc(v[1]) + '"';
+  }
   function render() {
     var html = '';
     var n = 0;
@@ -959,7 +968,7 @@ html, body { overflow-anchor: none; }
         }).join('') + '</span>' +
         (ASPECT[f.aspect] ? '<span class="aspect">' + pair(ASPECT[f.aspect]) + '</span>' : '') +
         '<h4>' + richInline(f.t) + '</h4>' +
-        '<label class="done-box" title="Done / Erledigt"><input type="checkbox" aria-label="Done / Erledigt" data-done="' + f.id + '"' +
+        '<label class="done-box"' + langAttr('title', DONE_LABEL) + '><input type="checkbox"' + langAttr('aria-label', DONE_LABEL) + ' data-done="' + f.id + '"' +
         (done[f.id] ? ' checked' : '') + '></label></summary>' +
         '<p class="file"><span class="package">' + pair(f.package) + '</span> · ' + esc(f.file) + '</p>' +
         fields(f) + gitlabBlock(f) + '</details>';

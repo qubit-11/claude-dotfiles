@@ -362,7 +362,8 @@ paths.
 Internal page: no WCAG contrast ratios; colours are judged by whether they are distinguishable from each other and from neighbouring elements, whether their strength follows the order they encode, and what they mean.
 
 Each card carries a checkbox without visible text in its title line (named
-"Done / Erledigt" for screen readers and as a tooltip), for the reader's own
+"Done" or "Erledigt" in the page language for screen readers and as a
+tooltip, switched with the language), for the reader's own
 to-do list. Every card starts folded to its title line, so the cards form
 the complete list of findings; a click on a title line opens the card, and
 "Expand all details" opens every card and disclosure. A tick folds the card

@@ -808,7 +808,8 @@ class AssembleTest(unittest.TestCase):
 
     def test_done_box_has_no_visible_text(self):
         self.ok()
-        self.assertIn('aria-label="Done / Erledigt"', self.p.page)
+        self.assertIn("var DONE_LABEL = ['Done', 'Erledigt'];", self.p.page)
+        self.assertNotIn('Done / Erledigt', self.p.page)
         self.assertNotIn("pair(['Done', 'Erledigt'])", self.p.page)
 
     def test_field_labels_and_expand_all(self):
@@ -2879,6 +2880,8 @@ class DoneMarkTest(unittest.TestCase):
               "r.pillDe=[q('#F1 .pill [data-lang=de]').textContent,q('#F2 .pill [data-lang=de]').textContent];r.kw=document.querySelectorAll('.kw').length;"
               "r.tip=[q('#F1 .pill [data-lang=en]').title,q('#F1 .pill [data-lang=de]').title,q('#F2 .pill [data-lang=en]').title,q('#F2 .pill [data-lang=de]').title];"
               "r.pill=[q('#F1 .pill [data-lang=en]').textContent,q('#F2 .pill [data-lang=en]').textContent,q('#F1 .pill').className,q('#F2 .pill').className];"
+              "var box=function(){return [q('#F1 .done-box').title,q('#F1 .done-box input').getAttribute('aria-label')]};"
+              "r.doneEn=box();q('[data-set-lang=de]').click();r.doneDe=box();q('[data-set-lang=en]').click();"
               "chip('kind','improvement').click();r.afterKind=[!!q('#F1'),!!q('#F2')];"
               "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
 
@@ -2909,6 +2912,9 @@ class DoneMarkTest(unittest.TestCase):
         self.assertIn('pill-kind-problem', r['pill'][2])
         self.assertIn('pill-kind-improvement', r['pill'][3])
         self.assertEqual(r['afterKind'], [False, True])
+        # the done box's tooltip and accessible name follow the page language
+        self.assertEqual(r['doneEn'], ['Done', 'Done'])
+        self.assertEqual(r['doneDe'], ['Erledigt', 'Erledigt'])
         for label in ('>Improvement<', '>Verbesserung<', '>Non-blocking<', '>Nicht blockierend<'):
             self.assertIn(label, p.page)
 
