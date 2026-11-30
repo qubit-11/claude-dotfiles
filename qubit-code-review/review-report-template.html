@@ -203,12 +203,13 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .card dd > div > :last-child, .card dd > :last-child, .card dd .ptxt > :last-child, .card .more-body > div > :last-child { margin-bottom: 0; }
 @media (max-width: 600px) { .card dl { grid-template-columns: minmax(0, 1fr); } .card dt { padding-top: 6px; } }
 .pill { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
-/* the pill names the kind; its style is what the finding asks: red filled a Blocker, light purple a
-   non-blocking change the author may make (problem, question, improvement, nit), a blue outline a note */
+/* the pill names the kind. Its colour says whether it can block: red a Blocker, purple a problem or question
+   that is no Blocker, blue a kind that never blocks (improvement, nit, note); a note, which asks nothing, is dashed */
 .pill-blocking, .pill-non-blocking { text-transform: none; letter-spacing: 0; } /* kind and severity are labels in sentence case; the result pills stay uppercase */
 .pill-blocking { background: var(--warn); color: var(--accent-fg); border-color: var(--warn); }
-.pill-non-blocking { background: var(--info-soft); color: var(--info); border-color: var(--info); }
-.pill-non-blocking.pill-kind-note { background: transparent; color: var(--accent); border-color: var(--accent); }
+.pill-non-blocking { background: transparent; color: var(--accent); border-color: var(--accent); }
+.pill-non-blocking.pill-kind-problem, .pill-non-blocking.pill-kind-question { background: var(--info-soft); color: var(--info); border-color: var(--info); }
+.pill-non-blocking.pill-kind-note { border-style: dashed; }
 .pill-ok { background: var(--new-soft); color: var(--new); border-color: var(--new); }
 .pill-fail { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
 .head .aspect { font-size: .78rem; color: var(--muted); white-space: nowrap; }

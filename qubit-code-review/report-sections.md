@@ -347,12 +347,12 @@ order (`assemble.py`). Every chip
 shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
-names the kind, and its style is the severity: blocking red and filled, the
-kind's label followed by "· Blocker" ("Problem · Blocker"), so colour is
-never the only signal; non-blocking with the kind's label alone, light purple
-with a purple edge when it asks a change the author may make (`problem`,
-`question`, `improvement`, `nit`), a blue outline for a `note`, which asks
-nothing. The
+names the kind, and its colour says whether the finding can block: blocking
+red and filled, the kind's label followed by "· Blocker" ("Problem ·
+Blocker"), so colour is never the only signal; a non-blocking `problem` or
+`question`, the kinds that can block, light purple with a purple edge; a
+kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
+`note`, the one kind that asks nothing. The
 aspect follows the pill as muted text, on every card. The package opens the location line under the title as plain text, before the
 paths.
 
