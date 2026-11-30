@@ -84,11 +84,15 @@ META = ['title', 'key', 'subject', 'subjectLine', 'state', 'author', 'reference'
 SEVERITIES = ['blocking', 'non-blocking']
 # what a source may propose; possibly-blocking is a proposal only, an investigator decides blocking or non-blocking
 PROPOSALS = ['blocking', 'possibly-blocking', 'non-blocking']
-# the kind of a finding, in report order (report-sections.md, Kinds); the GitLab prefix is the label the comment
+# the kind of a finding, in report order (report-sections.md, Kinds); the GitLab prefix is the one the comment
 # convention gives it (gitlab-comments.md, Labels)
-KINDS = ['issue', 'question', 'chore', 'suggestion', 'nitpick', 'note']
+KINDS = ['problem', 'question', 'improvement', 'nit', 'note']
 # the kinds a blocking finding may not have
-NON_BLOCKING_KINDS = ('suggestion', 'nitpick', 'note')
+NON_BLOCKING_KINDS = ('improvement', 'nit', 'note')
+# what the page calls a kind and a severity: [en, de], in the order of KINDS and SEVERITIES
+KIND_LABELS = {'problem': ['Problem', 'Problem'], 'question': ['Question', 'Frage'],
+               'improvement': ['Improvement', 'Verbesserung'], 'nit': ['Nit', 'Nit'], 'note': ['Note', 'Hinweis']}
+SEVERITY_LABELS = {'blocking': ['Blocker', 'Blocker'], 'non-blocking': ['Not a blocker', 'Kein Blocker']}
 # a ticket a finding refers to: a Jira key
 TICKET_KEY = re.compile(r'[A-Z][A-Z0-9]+-\d+')
 # the aspect filter: key and [en, de] label, in chip order
@@ -374,8 +378,10 @@ def review_comment(spec, points):
     de_word = VERDICTS_DE.get(word, word)
     verdict = VERDICT_DISPLAY.get(word, [word[:1].upper() + word[1:], de_word[:1].upper() + de_word[1:]])
     sevs = [f.get('sev') for f in spec['findings']]
-    counts = '%d blocking, %d non-blocking' % (sevs.count('blocking'), sevs.count('non-blocking'))
-    heads = [('**%s.** %s findings.' % (verdict[0], counts)), ('**%s.** %s Findings.' % (verdict[1], counts))]
+    n, blockers = len(sevs), sevs.count('blocking')
+    heads = ['**%s.** %d %s, %d %s.' % (verdict[0], n, 'finding' if n == 1 else 'findings', blockers,
+                                         'Blocker' if blockers == 1 else 'Blockers'),
+             '**%s.** %d %s, %d Blocker.' % (verdict[1], n, 'Finding' if n == 1 else 'Findings', blockers)]
     labels = [('What works well:', 'Copy'), ('Was gut funktioniert:', 'Kopieren')]
     boxes = ''
     for i, lang in enumerate(['en', 'de']):
@@ -516,23 +522,22 @@ ASPECT_TEXT = {
 
 # what each kind means, short, from the kind table in report-sections.md (Kinds); [en, de]
 KIND_TEXT = {
-    'issue': ['something is wrong or missing in the subject; also a problem that existed before the change',
-              'etwas ist falsch oder fehlt im Gegenstand; auch ein Problem, das schon vor der Änderung bestand'],
-    'question': ['only the author can decide it; blocking when one plausible answer is a Blocker',
-                 'nur der Autor kann es entscheiden; blocking, wenn eine plausible Antwort ein Blocker ist'],
-    'chore': ['the code is right, but someone must act outside the repository (infrastructure, migration, release order)',
-              'der Code stimmt, aber jemand muss außerhalb des Repositorys handeln (Infrastruktur, Migration, '
-              'Release-Reihenfolge)'],
-    'suggestion': ['it works and is complete; another way would be better. Never blocking',
-                   'es funktioniert und ist vollständig; ein anderer Weg wäre besser. Nie blocking'],
-    'nitpick': ['wording only: names, comments, docs. Never blocking', 'nur Wortlaut: Namen, Kommentare, Doku. Nie blocking'],
-    'note': ['information only, nobody has to act. Never blocking', 'nur Information, niemand muss handeln. Nie blocking'],
+    'problem': ['something in the change is wrong or missing; also a problem that existed before the change',
+                'etwas in der Änderung ist falsch oder fehlt; auch ein Problem, das schon vor der Änderung bestand'],
+    'question': ['only the author can settle it: a contradiction, an intent, a step outside the change; a Blocker when '
+                 'one plausible answer is one',
+                 'nur der Autor kann es klären: ein Widerspruch, eine Absicht, ein Schritt außerhalb der Änderung; ein '
+                 'Blocker, wenn eine plausible Antwort einer ist'],
+    'improvement': ['it works and is complete; another way would be better. Never a Blocker',
+                    'es funktioniert und ist vollständig; ein anderer Weg wäre besser. Nie ein Blocker'],
+    'nit': ['wording only: names, comments, docs. Never a Blocker', 'nur Wortlaut: Namen, Kommentare, Doku. Nie ein Blocker'],
+    'note': ['information only, nothing to change. Never a Blocker', 'nur Information, nichts zu ändern. Nie ein Blocker'],
 }
 
 
 def kind_legend():
     """The kinds part of the 3.2 reference: every kind with what it means."""
-    return ''.join('<dt class="kw">%s</dt><dd>%s</dd>' % (k, lang_pair(KIND_TEXT[k])) for k in KINDS)
+    return ''.join('<dt>%s</dt><dd>%s</dd>' % (lang_pair(KIND_LABELS[k]), lang_pair(KIND_TEXT[k])) for k in KINDS)
 
 
 def aspect_legend():
@@ -649,8 +654,8 @@ def check_spec(spec):
         if f.get('kind') not in KINDS:
             fail('%s: kind %r is not one of %s' % (f.get('id'), f.get('kind'), ', '.join(KINDS)))
         elif f.get('sev') == 'blocking' and f['kind'] in NON_BLOCKING_KINDS:
-            fail('%s: a %s is never blocking; a blocking finding is an issue, a question or a chore '
-                 '(report-sections.md, Kinds)' % (f.get('id'), f['kind']))
+            fail('%s: a %s is never a Blocker; a Blocker is a problem or a question (report-sections.md, Kinds)'
+                 % (f.get('id'), f['kind']))
         if f.get('proposed') not in PROPOSALS:
             fail('%s: proposed %r is not one of %s: the strongest severity any source proposed' % (
                 f.get('id'), f.get('proposed'), ', '.join(PROPOSALS)))
@@ -1192,12 +1197,12 @@ def check_comments(spec, w, g):
             if PREFIX_START.match(t):
                 fail('%s: %s GitLab text at %s starts with a label; the renderer adds the prefix from kind and sev '
                      '(gitlab-comments.md, Labels)' % (fid, lang, at))
-            if w.get('kind') != 'issue':
+            if w.get('kind') != 'problem':
                 if suggestion + ':' in plain:
-                    fail('%s: %s GitLab text at %s has "%s:", which only an issue has; a %s says its point directly '
+                    fail('%s: %s GitLab text at %s has "%s:", which only a problem has; a %s says its point directly '
                          '(gitlab-comments.md)' % (fid, lang, at, suggestion, w.get('kind')))
             elif (options or isinstance(w.get('fixOpen'), str)) and (question not in plain or suggestion + ':' in plain):
-                fail('%s: %s GitLab text at %s needs "%s" and no "%s:": an issue with options or fixOpen asks instead '
+                fail('%s: %s GitLab text at %s needs "%s" and no "%s:": a problem with options or fixOpen asks instead '
                      'of suggesting (gitlab-comments.md)' % (fid, lang, at, question, suggestion))
 
 
@@ -1478,13 +1483,14 @@ def fill_template(spec, data, diff, blockers):
             fail('%s: aspect %r is not one of %s' % (f['id'], f['aspect'], ', '.join(keys)))
     kinds = [k for k in KINDS if any(f.get('kind') == k for f in spec['findings'])]
     page = page.replace('        <!-- kindchips: generated by assemble.py from the findings\' kinds -->\n', ''.join(
-        '        <button type="button" class="chip kw" data-filter="kind" data-value="%s" aria-pressed="false">%s</button>\n'
-        % (k, k) for k in kinds))
+        '        <button type="button" class="chip" data-filter="kind" data-value="%s" aria-pressed="false">%s</button>\n'
+        % (k, lang_pair(KIND_LABELS[k])) for k in kinds))
     used = [(k, label) for k, label in ASPECTS if any(f['aspect'] == k for f in spec['findings'])]
     chips = ''.join('        <button type="button" class="chip" data-filter="aspect" data-value="%s" aria-pressed="false">%s</button>\n'
                     % (k, lang_pair(label)) for k, label in used)
     page = page.replace('        <!-- aspectchips: generated by assemble.py from the findings\' aspects -->\n', chips)
     page = page.replace('{{aspects}}', script_json(dict(used)))
+    page = page.replace('{{kindLabels}}', script_json(KIND_LABELS)).replace('{{sevLabels}}', script_json(SEVERITY_LABELS))
     links = gitlab_links(spec, data, diff)
     page = page.replace('{{gitlabLinks}}', script_json(links))
     jira_ticket = str(meta.get('ticket') or '').strip()

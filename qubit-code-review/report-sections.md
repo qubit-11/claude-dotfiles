@@ -106,7 +106,7 @@ files, the system or process they describe.
   "manual": null | { "setup": "<one shared setup: stack, URL, accounts>",
               "steps": [ { "id": "M1", "do": "…", "expect": "…", "flow": "<trace flow it comes from>" } ],
               "withdrawn": ["M<n>: <reason, after publish only>"] },
-  "findings": [ { "id": "F1", "sev": "blocking | non-blocking", "kind": "issue | question | chore | suggestion | nitpick | note",
+  "findings": [ { "id": "F1", "sev": "blocking | non-blocking", "kind": "problem | question | improvement | nit | note",
                   "proposed": "blocking | possibly-blocking | non-blocking" /* the strongest proposal of any source; picks the check */,
                   "aspect": "<aspect key>",
                   "package": "<package>" | ["<EN>", "<DE>"], "file": "<path>:<line>",
@@ -297,10 +297,10 @@ template code.
 
 It opens with the findings summary (`summary.html`, written by the findings
 writer): an overview of all findings in seconds, shorter than reading the
-cards. A list by severity, always both in this order: blocking,
-non-blocking; each line says in a few words what those findings are
-about in this review, naming their kinds where that helps ("two issues
-about …, wording nitpicks"), or "none". Every line is an overview, the
+cards. A list by severity, always both in this order: Blocker,
+Not a blocker; each line says in a few words what those findings are
+about in this review, naming their kinds where that helps ("two problems
+about …, wording nits"), or "none". Every line is an overview, the
 blocking line included: the folded cards below are the complete list,
 Blockers first. An
 id stands in a line only when the line singles out one finding the reader
@@ -333,18 +333,16 @@ covers (`assemble.py` `ASPECT_TEXT`, from the aspect table below).
 
 The cards form one list. Four filter rows of plain chips: Severity, Kind,
 Aspect, Status. Each row works the same way: pick one value, `All` / `Alle`
-first. Every chip label is sentence case in both languages, except the
-severity and kind chips, which show the lowercase keywords of the comment
-convention (`blocking`, `issue`) as written, in the code font; the same
-holds for the pill and the severity and kind terms of the reference above
-(class `kw`). The font, not the case, marks a keyword: an aspect is a
-translated label and stays sentence case. The kind row and the aspect row show
+first. Every chip label is sentence case in both languages; the severity and
+kind chips, the pill and the terms of the reference above show the labels
+of the kinds and severities (`assemble.py`, `KIND_LABELS` and
+`SEVERITY_LABELS`), not the keys. The kind row and the aspect row show
 only the values some finding has, in table order (`assemble.py`). Every chip
 shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
 names the kind, and its style is the severity: blocking red and filled, with
-"· blocking" as text, so colour is never the only signal; non-blocking an
+"· Blocker" as text, so colour is never the only signal; non-blocking an
 outline. The aspect follows the pill as muted text, on every card. The
 package opens the location line under the title as plain text, before the
 paths.
@@ -409,31 +407,43 @@ Design, a name that only breaks a convention is Style.
 The kind says what someone has to do about a finding. The orchestrator
 decides it after the severity (SKILL.md §4, step 9), like the aspect, from
 the reviewers' `Kind:` lines and the facts the check delivered. The kind is
-independent of the severity, with one exclusion: a `suggestion`, a
-`nitpick` and a `note` are never blocking.
+independent of the severity, with one exclusion: an `improvement`, a
+`nit` and a `note` are never blocking.
 
 ```
-blocking      → issue | question | chore
-non-blocking  → issue | question | chore | suggestion | nitpick | note
+blocking      → problem | question
+non-blocking  → problem | question | improvement | nit | note
 ```
-
-The test: must someone act, and where? In the subject: `issue`,
-`suggestion` or `nitpick`; outside the repository: `chore`; the author must
-decide first: `question`; nobody: `note`.
 
 | Kind | Means | Severity |
 | --- | --- | --- |
-| `issue` | something is wrong or missing in the subject (a missing test included); also a problem that existed before the change, and its text says so | either |
-| `question` | only the author can decide it: blocking when one plausible answer is a Blocker (SKILL.md, Severity, open question), else non-blocking | either |
-| `chore` | the code is right, but someone must act outside the repository: an infrastructure update, a migration in production, a release order, a secret, a feature flag after the rollout. Blocking for an undeclared release precondition, non-blocking for a declared one. What can be fixed in the repository is an `issue` | either |
-| `suggestion` | it works and is complete; another way would be better | non-blocking |
-| `nitpick` | wording only, by taste or by a written rule: names by convention, comments, docs wording | non-blocking |
-| `note` | information only; nobody has to act | non-blocking |
+| `problem` | something in the change is wrong or missing (a missing test included; also a problem that existed before the change, and its text says so) | either |
+| `question` | the review cannot tell whether there is a problem, or which, without what only the author knows: a contradiction between code, docs, ticket or description; an intent; whether something outside the change that it needs (an update, another ticket, a release step) is planned. The answer settles it or turns it into a problem. Blocking when one plausible answer is a Blocker (SKILL.md, Severity, open question), else non-blocking | either |
+| `improvement` | it works and is complete; another way would be better | non-blocking |
+| `nit` | wording only: names by convention, comments, docs wording | non-blocking |
+| `note` | nothing to change in the change; information, such as a declared release precondition or a follow-up out of scope (with its ticket) | non-blocking |
+
+The kind says what the finding needs from the author: a fix, an answer, a
+consideration, a wording touch, or nothing. That something lies outside the
+repository is the finding's topic, which the aspect carries (Operations,
+Architecture, Documentation), never a kind of its own. A follow-up is a way
+to settle a finding (the `tickets` field), not a kind. There is no `chore`
+kind; where its cases go, by what the comment needs:
+
+| Case | Kind |
+| --- | --- |
+| the missing step belongs in the change itself (the upgrade is part of the MR) | `problem` |
+| a step outside the change that no description, doc or ticket declares | `question`, blocking when "not planned" would break live use (the live-use rule in SKILL.md, Severity, stays; only the kind it names changes) |
+| a step outside the change that is declared | non-blocking `note` naming it for the release |
+| a follow-up out of scope | non-blocking `note` with its ticket |
+
+Declaring a step in the description does not settle the dependency itself;
+the comment can only ask about it or name it.
 
 The order of this table is the order of the list within a severity:
 blocking first, then by kind, then by weight. Kinds the skill does not use:
-`praise` (3.4 says what works well), `todo`, `thought`, `typo`, `polish`,
-`quibble`. The keys live in `assemble.py` (`KINDS`); the label a GitLab
+`chore`, `praise` (3.4 says what works well), `todo`, `thought`, `typo`,
+`polish`, `quibble`. The keys live in `assemble.py` (`KINDS`); the label a GitLab
 comment shows for each is the comment convention's
 ([gitlab-comments.md](gitlab-comments.md), Labels).
 
@@ -450,7 +460,7 @@ from `data.json`, a JSON array (double-quoted keys and strings, no comments),
 one object per finding; the shape, written here with comments:
 
 ```js
-{ id: 'F1', sev: 'blocking|non-blocking', kind: 'issue|question|chore|suggestion|nitpick|note', aspect: '<aspect key>', package: '<package>' | ['<EN>', '<DE>'], file: '<path>:<line>',
+{ id: 'F1', sev: 'blocking|non-blocking', kind: 'problem|question|improvement|nit|note', aspect: '<aspect key>', package: '<package>' | ['<EN>', '<DE>'], file: '<path>:<line>',
   t: ['<EN title>', '<DE title>'],
   fields: { what: { text: ['<EN>', '<DE>'], more: ['<EN>', '<DE>'] | null },
             why: { text: [...], more: [...] | null }, fix: { text: [...], more: [...] | null },
@@ -566,8 +576,8 @@ marked as an example ("e.g. 01.01.2027", DE "z. B. 01.01.2027"); a value from a
 reproduction is named as that ("the reproduction's date 2026-01-01"). A key
 combination names every platform the code binds ("Ctrl+Z / Cmd+Z").
 
-Order: blocking, then non-blocking; within a severity by kind (issue,
-question, chore, suggestion, nitpick, note); within a kind by weight. Ids
+Order: blocking, then non-blocking; within a severity by kind (problem,
+question, improvement, nit, note); within a kind by weight. Ids
 are `F<n>` in that order, free of severity and kind, and never change on a republish. After the
 first publish the orchestrator sets `meta.published: true`; a finding
 re-graded after that keeps its id and its place in `findings.json`, and
@@ -664,7 +674,7 @@ parsed, never executed, and the report carries exactly the checked array.
 
 - against `findings.json`: same ids F1..Fn (gaps only for ids in
   `notes.withdrawn` after publish, and a withdrawn id never reused), the order by severity and
-  kind, severities, kinds (a `suggestion`, `nitpick` or `note` never blocking), `proposed`,
+  kind, severities, kinds (an `improvement`, `nit` or `note` never blocking), `proposed`,
   aspects, packages, locations, `tickets` (Jira keys, the same in `data.json`);
   no finding with a `reason` field (a Blocker's `verify` states
   the proof);
@@ -696,7 +706,7 @@ parsed, never executed, and the report carries exactly the checked array.
   stronger one, or `unchecked` (`required_check` in `assemble.py`);
 - for a branch, MR or PR subject, every finding has 1 or 2 GitLab comments,
   every kind included; no comment text starts with a label prefix, and
-  `Suggestion:` / `Vorschlag:` stands only in an `issue`;
+  `Suggestion:` / `Vorschlag:` stands only in a `problem`;
 - 3.4 one list of 1 to 3 points per language, each at most 20 words;
 - every text inside a language block, every block a complete EN/DE twin
   whose German text is no copy of the English one (the same text with three

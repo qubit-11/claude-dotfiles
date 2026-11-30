@@ -77,11 +77,11 @@ def summary(ids=('F1',)):
     return para('Text %s.' % named, 'Text %s.' % named)
 
 
-def finding(fid='F1', sev='blocking', kind='issue', **kw):
+def finding(fid='F1', sev='blocking', kind='problem', **kw):
     f = {'id': fid, 'sev': sev, 'kind': kind, 'proposed': sev, 'aspect': 'functionality', 'package': 'server',
          'file': 'src/a.ts:11', 'what': 'What happens.', 'why': 'Why it matters.', 'fix': 'The fix.',
          'verify': 'Checked.', 'sources': ['core'], 'check': 'investigator'}
-    if kind == 'nitpick':
+    if kind == 'nit':
         f['aspect'] = 'style'
     f.update(kw)
     return f
@@ -105,8 +105,8 @@ def card(f, gitlab=None):
 
 
 def comment_for(f):
-    """The default comment of a finding: an issue states the problem and a Suggestion, any other kind its point."""
-    if f.get('kind', 'issue') == 'issue':
+    """The default comment of a finding: a problem states the problem and a Suggestion, any other kind its point."""
+    if f.get('kind', 'problem') == 'problem':
         return comment()
     return comment(en='Name `x` after what it counts, e.g. `retries`.', de='`x` nach dem benennen, was es zählt, z. B. `retries`.')
 
@@ -391,17 +391,25 @@ class AssembleTest(unittest.TestCase):
                 self.fails(want)
 
     def test_review_comment_closes_3_5(self):
-        self.p.findings = [finding(), finding('F2', sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(), finding('F2', sev='non-blocking', kind='nit')]
         self.p.frags['good'] = twin('<ul><li>The retry is <code>bounded</code>.</li><li>Tests cover it.</li></ul>',
                                     '<ul><li>Der Retry ist begrenzt.</li><li>Tests decken es ab.</li></ul>')
         self.ok()
-        en = ('**Not mergeable.** 1 blocking, 1 non-blocking findings.\n\nWhat works well:\n'
+        en = ('**Not mergeable.** 2 findings, 1 Blocker.\n\nWhat works well:\n'
               '- The retry is `bounded`.\n- Tests cover it.')
-        de = ('**Nicht mergebar.** 1 blocking, 1 non-blocking Findings.\n\nWas gut funktioniert:\n'
+        de = ('**Nicht mergebar.** 2 Findings, 1 Blocker.\n\nWas gut funktioniert:\n'
               '- Der Retry ist begrenzt.\n- Tests decken es ab.')
         self.assertIn('data-copy="%s"' % html.escape(en), self.p.page)
         self.assertIn('data-copy="%s"' % html.escape(de), self.p.page)
         self.assertLess(self.p.page.index('id="gitlab-empty"'), self.p.page.index('class="glc-review"'))
+
+    def test_review_comment_counts_blockers(self):
+        self.p.findings = [finding(), finding('F2')]
+        self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
+        self.p.frags['good'] = twin('<ul><li>The retry is bounded.</li></ul>', '<ul><li>Der Retry ist begrenzt.</li></ul>')
+        self.ok()
+        self.assertIn('**Not mergeable.** 2 findings, 2 Blockers.', self.p.page)
+        self.assertIn('**Nicht mergebar.** 2 Findings, 2 Blocker.', self.p.page)
 
     def test_no_review_comment_without_gitlab(self):
         self.p.spec['meta']['subjectType'] = 'files'
@@ -573,7 +581,7 @@ class AssembleTest(unittest.TestCase):
         del self.p.spec['manual']
         self.p.spec['meta']['subjectType'] = 'files'
         self.p.spec['gitlab'] = False
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['verdict'] = {'word': 'fit for use', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.ok()
@@ -647,7 +655,7 @@ class AssembleTest(unittest.TestCase):
         del self.p.spec['manual']
         self.p.spec['meta']['subjectType'] = 'files'
         self.p.spec['gitlab'] = False
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['verdict'] = {'word': 'fit for use', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.ok()
@@ -754,7 +762,7 @@ class AssembleTest(unittest.TestCase):
         self.fails('F1: a Blocker needs fields.verify.more')
 
     def test_non_blocker_needs_no_details(self):
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
@@ -837,7 +845,7 @@ class AssembleTest(unittest.TestCase):
         self.assertIn('<p data-lang="en">The MR lets customers book again.', self.p.page)
 
     def test_positive_verdict_needs_its_abstract_too(self):
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
         self.p.frags['verdict'] = ''
         self.fails('verdict.html is empty')
@@ -891,7 +899,7 @@ class AssembleTest(unittest.TestCase):
         self.fails('summary.html: the en text has an id range')
 
     def test_summary_line_with_many_ids_fails(self):
-        self.p.findings = [finding()] + [finding('F%d' % i, sev='non-blocking', kind='nitpick') for i in range(2, 6)]
+        self.p.findings = [finding()] + [finding('F%d' % i, sev='non-blocking', kind='nit') for i in range(2, 6)]
         self.p.spec['meta']['date'] = '2026-11-06'
         self.p.frags['verdict'] = para('The MR does not work yet.', 'Der MR funktioniert noch nicht.')
         self.p.frags['summary'] = twin('<ul><li>Nit: wording (F2, F3, F4, F5).</li></ul>', '<ul><li>Nit: Wortlaut.</li></ul>')
@@ -986,13 +994,13 @@ class AssembleTest(unittest.TestCase):
         self.fails('verdict')
 
     def test_positive_verdict_without_blocker_passes(self):
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.ok()
 
     def test_positive_verdict_with_negative_phrase_elsewhere_passes(self):
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['meta']['subjectType'] = 'files'
         self.p.spec['gitlab'] = False
         self.p.cards = [card(self.p.findings[0])]
@@ -1105,14 +1113,21 @@ class AssembleTest(unittest.TestCase):
         self.principle_run(aspect='tests', principle=None)
         self.ok()
 
-    def test_severity_and_kind_render_as_keywords(self):
-        # keywords in the code font; the aspect chip is a label
+    def test_severity_and_kind_render_as_labels(self):
+        # chips and legend show the label pairs, not the keys; no keyword styling anywhere
         self.ok()
-        self.assertIn('class="chip kw" data-filter="sev" data-value="blocking"', self.p.page)
-        self.assertIn('class="chip kw" data-filter="kind" data-value="issue"', self.p.page)
-        self.assertIn('<dt class="kw">issue</dt>', self.p.page)
-        self.assertIn('class="pill kw pill-', self.p.page)
-        self.assertIn('class="chip" data-filter="aspect"', self.p.page)
+        page = self.p.page
+        self.assertIn('data-filter="sev" data-value="blocking" aria-pressed="false">'
+                      '<span data-lang="en">Blocker</span><span data-lang="de">Blocker</span></button>', page)
+        self.assertIn('data-filter="sev" data-value="non-blocking" aria-pressed="false">'
+                      '<span data-lang="en">Not a blocker</span><span data-lang="de">Kein Blocker</span></button>', page)
+        self.assertIn('data-filter="kind" data-value="problem" aria-pressed="false">'
+                      '<span data-lang="en">Problem</span><span data-lang="de">Problem</span></button>', page)
+        self.assertIn('<dt><span data-lang="en">Problem</span><span data-lang="de">Problem</span></dt>', page)
+        self.assertIn('<dt><span data-lang="en">Improvement</span><span data-lang="de">Verbesserung</span></dt>', page)
+        self.assertNotRegex(page, r'class="[^"]*\bkw\b')
+        self.assertNotIn('.kw', page)
+        self.assertIn('class="chip" data-filter="aspect"', page)
 
     def test_comment_on_non_branch_subject_fails(self):
         self.p.spec['meta']['subjectType'] = 'files'
@@ -1230,23 +1245,23 @@ class AssembleTest(unittest.TestCase):
         self.fails('anchor')
 
     def test_id_gap_fails(self):
-        self.p.findings = [finding('F1'), finding('F3', sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding('F1'), finding('F3', sev='non-blocking', kind='nit')]
         self.fails('F1..F')
 
     def test_withdrawn_gap_after_publish(self):
-        self.p.findings = [finding('F1'), finding('F3', sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding('F1'), finding('F3', sev='non-blocking', kind='nit')]
         self.p.spec['meta']['published'] = True
         self.fails('F2 is missing')
         self.p.spec['notes']['withdrawn'] = ['F2: refuted by the author after publish']
         self.ok()
 
     def test_severity_order_fails(self):
-        self.p.findings = [finding('F1', sev='non-blocking', kind='nitpick'), finding('F2')]
+        self.p.findings = [finding('F1', sev='non-blocking', kind='nit'), finding('F2')]
         self.p.spec['verdict']['openBlockers'] = ['F2']
         self.fails('order')
 
     def test_regrade_after_publish_keeps_id_and_place(self):
-        self.p.findings = [finding('F1'), finding('F2', sev='non-blocking', kind='nitpick'), finding('F3')]
+        self.p.findings = [finding('F1'), finding('F2', sev='non-blocking', kind='nit'), finding('F3')]
         self.p.spec['verdict']['openBlockers'] = ['F1', 'F3']
         self.p.spec['meta']['published'] = True
         self.ok()
@@ -1385,7 +1400,7 @@ class AssembleTest(unittest.TestCase):
         self.assertNotIn('Traceback', self.p.out)
 
     def test_aspect_chips_only_used_in_fixed_order(self):
-        self.p.findings = [finding('F1', aspect='tests'), finding('F2', 'non-blocking', kind='suggestion', aspect='functionality')]
+        self.p.findings = [finding('F1', aspect='tests'), finding('F2', 'non-blocking', kind='improvement', aspect='functionality')]
         self.ok()
         chips = re.findall(r'data-filter="aspect" data-value="(\w+)"', self.p.page)
         self.assertEqual(chips, ['all', 'functionality', 'tests'])
@@ -1456,7 +1471,7 @@ class AssembleTest(unittest.TestCase):
 
     # GitLab comment rules
     def test_nit_without_comment_fails(self):
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [])]
@@ -1590,7 +1605,7 @@ class AssembleTest(unittest.TestCase):
                     self.tearDown()
                     self.setUp()
                     self.p.spec['meta']['depth'] = depth
-                    kind = 'issue' if sev == 'blocking' else 'suggestion'
+                    kind = 'problem' if sev == 'blocking' else 'improvement'
                     self.p.findings = [finding(sev=sev, kind=kind, proposed=proposed, check=check)]
                     if sev != 'blocking':
                         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
@@ -1602,7 +1617,7 @@ class AssembleTest(unittest.TestCase):
                                    % (sev, proposed, depth, need, check))
 
     def test_inline_check_is_gone(self):
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick', check='inline')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit', check='inline')]
         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.fails("F1: check is 'inline' in findings.json")
@@ -1616,8 +1631,8 @@ class AssembleTest(unittest.TestCase):
                 self.fails('F1: proposed %r is not one of blocking, possibly-blocking, non-blocking' % bad)
 
     def test_kind_must_be_known(self):
-        self.p.findings = [finding(kind='praise')]
-        self.fails("F1: kind 'praise' is not one of issue, question, chore, suggestion, nitpick, note")
+        self.p.findings = [finding(kind='issue')]
+        self.fails("F1: kind 'issue' is not one of problem, question, improvement, nit, note")
 
     def test_unknown_severity_fails(self):
         for bad in ('critical', 'Blocking'):
@@ -1628,13 +1643,13 @@ class AssembleTest(unittest.TestCase):
                 self.fails("F1: sev %r is not one of blocking, non-blocking" % bad)
 
     def test_some_kinds_are_never_blocking(self):
-        for kind in ('suggestion', 'nitpick', 'note'):
+        for kind in ('improvement', 'nit', 'note'):
             with self.subTest(kind=kind):
                 self.tearDown()
                 self.setUp()
                 self.p.findings = [finding(kind=kind)]
-                self.fails('F1: a %s is never blocking' % kind)
-        for kind in ('issue', 'question', 'chore'):
+                self.fails('F1: a %s is never a Blocker' % kind)
+        for kind in ('problem', 'question'):
             with self.subTest(kind=kind):
                 self.tearDown()
                 self.setUp()
@@ -1649,20 +1664,20 @@ class AssembleTest(unittest.TestCase):
 
     def test_order_is_severity_then_kind(self):
         self.p.findings = [finding('F1'), finding('F2', sev='non-blocking', kind='note'),
-                           finding('F3', sev='non-blocking', kind='issue')]
+                           finding('F3', sev='non-blocking', kind='problem')]
         self.fails('order must be blocking before non-blocking, then by kind')
         self.tearDown()
         self.setUp()
-        self.p.findings = [finding('F1', kind='question'), finding('F2', kind='issue')]
+        self.p.findings = [finding('F1', kind='question'), finding('F2', kind='problem')]
         self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
         self.fails('order must be blocking before non-blocking, then by kind')
 
-    def test_suggestion_line_only_in_an_issue(self):
-        self.p.findings = [finding(sev='non-blocking', kind='suggestion')]
+    def test_suggestion_line_only_in_a_problem(self):
+        self.p.findings = [finding(sev='non-blocking', kind='improvement')]
         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.fails('F1: English GitLab text at src/a.ts:11 has "Suggestion:", which only an issue has')
+        self.fails('F1: English GitLab text at src/a.ts:11 has "Suggestion:", which only a problem has')
 
     def test_comment_text_carries_no_prefix(self):
         for en in ('**Nit:** Rename `x`.', '**issue (blocking):** `x` resets the counter.'):
@@ -2063,7 +2078,7 @@ class AssembleTest(unittest.TestCase):
         self.assertIn('holds the merge', self.p.page)
 
     def test_files_subject_wording_and_no_gitlab_line(self):
-        self.p.findings = [finding(sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding(sev='non-blocking', kind='nit')]
         self.p.spec['meta']['subjectType'] = 'files'
         self.p.spec['gitlab'] = False
         self.p.spec['verdict'] = {'word': 'fit for use', 'openBlockers': []}
@@ -2151,19 +2166,14 @@ class LabelsTest(unittest.TestCase):
         body = re.search(r'var %s = \{([^}]*)\};' % name, page).group(1)
         return dict(re.findall(r"'?([\w-]+)'?: '([\w-]+)'", body))
 
-    def test_labels_table_is_the_code(self):
-        labels, decorations = self.doc_map('Kind'), self.doc_map('Severity')
-        self.assertEqual(list(labels), assemble.KINDS)
-        self.assertEqual(list(decorations), assemble.SEVERITIES)
-        self.assertEqual(self.js_map('LABEL'), labels)
-        self.assertEqual(self.js_map('DECORATION'), decorations)
-
     def test_kind_table_and_legend_cover_the_kinds(self):
         text = (HERE / 'report-sections.md').read_text()
         rows = re.findall(r'^\| `([\w-]+)` \| .* \| (either|non-blocking) \|$', text, re.M)
         self.assertEqual([k for k, _ in rows], assemble.KINDS)
         self.assertEqual(sorted(k for k, sev in rows if sev == 'non-blocking'), sorted(assemble.NON_BLOCKING_KINDS))
         self.assertEqual(list(assemble.KIND_TEXT), assemble.KINDS)
+        self.assertEqual(list(assemble.KIND_LABELS), assemble.KINDS)
+        self.assertEqual(list(assemble.SEVERITY_LABELS), assemble.SEVERITIES)
         page = (HERE / 'review-report-template.html').read_text()
         rank = re.search(r'var KIND_RANK = \{([^}]*)\};', page).group(1)
         self.assertEqual(re.findall(r'([\w-]+): \d+', rank), assemble.KINDS)
@@ -2574,7 +2584,7 @@ class ManualTestsTest(unittest.TestCase):
             del p.spec['manual']
             p.spec['meta']['subjectType'] = 'files'
             p.spec['gitlab'] = False
-            p.findings = [finding(sev='non-blocking', kind='nitpick')]
+            p.findings = [finding(sev='non-blocking', kind='nit')]
             p.spec['verdict'] = {'word': 'fit for use', 'openBlockers': []}
             p.frags['verdict'] = verdict()
         self.assertEqual(p.run(), 0, p.out)
@@ -2633,7 +2643,7 @@ class SplitPublishRenderTest(unittest.TestCase):
 
     def test_split_page_renders_like_the_single_file(self):
         p = Report()
-        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='suggestion')]
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement')]
         self.assertEqual(p.run(), 0, p.out)
         with tempfile.TemporaryDirectory() as tmp:
             single = Path(tmp, 'single.html')
@@ -2671,7 +2681,7 @@ class DoneMarkTest(unittest.TestCase):
     FACETS = ("<script>(function(){" + HELP +
               "chip('aspect','tests').click();"
               "r.sev={all:n('sev','all'),blocking:n('sev','blocking'),nonBlocking:n('sev','non-blocking')};"
-              "r.kind={all:n('kind','all'),issue:n('kind','issue'),suggestion:n('kind','suggestion'),note:n('kind','note')};"
+              "r.kind={all:n('kind','all'),problem:n('kind','problem'),improvement:n('kind','improvement'),note:n('kind','note')};"
               "r.blockerZero=chip('sev','blocking').classList.contains('zero');"
               "chip('aspect','all').click();chip('sev','blocking').click();"
               "r.aspect={all:n('aspect','all'),functionality:n('aspect','functionality'),tests:n('aspect','tests')};"
@@ -2701,7 +2711,7 @@ class DoneMarkTest(unittest.TestCase):
 
     def build(self, f2_aspect='functionality'):
         p = Report()
-        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='suggestion', aspect=f2_aspect)]
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', aspect=f2_aspect)]
         p.spec['verdict']['openBlockers'] = ['F1']
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
@@ -2727,13 +2737,14 @@ class DoneMarkTest(unittest.TestCase):
     LABELS = ("<script>(function(){" + HELP +
               "var copies=function(id){return Array.prototype.map.call(document.querySelectorAll('#'+id+' .glc-copy'),function(b){return b.dataset.copy})};"
               "r.copyF1=copies('F1');r.copyF2=copies('F2');r.locked=document.querySelectorAll('.glc-copy[disabled]').length;"
-              "r.pill=[q('#F1 .pill').textContent,q('#F2 .pill').textContent,q('#F1 .pill').className,q('#F2 .pill').className];"
-              "chip('kind','suggestion').click();r.afterKind=[!!q('#F1'),!!q('#F2')];"
+              "r.pillDe=[q('#F1 .pill [data-lang=de]').textContent,q('#F2 .pill [data-lang=de]').textContent];r.kw=document.querySelectorAll('.kw').length;"
+              "r.pill=[q('#F1 .pill [data-lang=en]').textContent,q('#F2 .pill [data-lang=en]').textContent,q('#F1 .pill').className,q('#F2 .pill').className];"
+              "chip('kind','improvement').click();r.afterKind=[!!q('#F1'),!!q('#F2')];"
               "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
 
     def test_prefix_ticket_line_pill_and_kind_filter(self):
         p = Report()
-        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='suggestion', tickets=['PROJ-7', 'OPS-2'])]
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', tickets=['PROJ-7', 'OPS-2'])]
         p.spec['verdict']['openBlockers'] = ['F1']
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
@@ -2746,15 +2757,19 @@ class DoneMarkTest(unittest.TestCase):
         self.assertTrue(r['copyF2'][0].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][1])
         self.assertEqual(r['locked'], 0)
-        self.assertEqual(r['pill'][:2], ['issue · blocking', 'suggestion'])
+        self.assertEqual(r['pill'][:2], ['Problem · Blocker', 'Improvement'])
+        self.assertEqual(r['pillDe'], ['Problem · Blocker', 'Verbesserung'])
+        self.assertEqual(r['kw'], 0)
         self.assertIn('pill-blocking', r['pill'][2])
         self.assertIn('pill-non-blocking', r['pill'][3])
         self.assertEqual(r['afterKind'], [False, True])
+        for label in ('>Improvement<', '>Verbesserung<', '>Not a blocker<', '>Kein Blocker<'):
+            self.assertIn(label, p.page)
 
     def test_counts_follow_the_other_rows(self):
         r = self.probe(self.build('tests'), self.FACETS)
         self.assertEqual(r['sev'], {'all': '1', 'blocking': '0', 'nonBlocking': '1'})
-        self.assertEqual(r['kind'], {'all': '1', 'issue': '0', 'suggestion': '1', 'note': None})  # chips only for used kinds
+        self.assertEqual(r['kind'], {'all': '1', 'problem': '0', 'improvement': '1', 'note': None})  # chips only for used kinds
         self.assertTrue(r['blockerZero'])
         self.assertEqual(r['aspect'], {'all': '1', 'functionality': '1', 'tests': '0'})
 
@@ -2818,7 +2833,7 @@ class CardRenderTest(unittest.TestCase):
 
     def test_card_fields_details_and_expand_all(self):
         p = Report()
-        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='suggestion', tickets=['PROJ-7'])]
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', tickets=['PROJ-7'])]
         p.cards = [card(f, [comment_for(f)]) for f in p.findings]
         p.cards[0]['fields']['fix']['text'] = ['**Two steps.** In this order:\n\n1. Stop the job.\n2. Start it again.',
                                                '**Zwei Schritte.** In dieser Reihenfolge:\n\n1. Job anhalten.\n2. Neu starten.']
@@ -3575,7 +3590,7 @@ class MethodWithdrawnTest(unittest.TestCase):
 
     def setUp(self):
         self.p = Report()
-        self.p.findings = [finding('F1'), finding('F3', sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding('F1'), finding('F3', sev='non-blocking', kind='nit')]
         self.p.spec['meta']['published'] = True
         self.p.spec['notes']['withdrawn'] = ['F2: merged into F1 after the first publish']
         self.p.method_withdrawn = False
@@ -3603,7 +3618,7 @@ class MethodWithdrawnTest(unittest.TestCase):
         self.assertIn('method.html: the de text does not name F2, withdrawn after publish', self.p.out)
 
     def test_no_check_without_withdrawn(self):
-        self.p.findings = [finding('F1'), finding('F2', sev='non-blocking', kind='nitpick')]
+        self.p.findings = [finding('F1'), finding('F2', sev='non-blocking', kind='nit')]
         self.p.spec['notes']['withdrawn'] = []
         self.assertEqual(self.p.run(), 0, self.p.out)
 
@@ -3680,9 +3695,9 @@ class ColdReadInputTest(unittest.TestCase):
         (self.sp / 'inputs' / 'change.diff').write_text(COLD_DIFF)
         self.cards = [
             card(finding('F1'), [comment(startLine=11, endLine=12, en='EN one `x`.', de='DE eins `x`.')]),
-            card(finding('F2', sev='non-blocking', kind='suggestion'), [comment(startLine=11, side='old', en='EN old.', de='DE alt.'),
+            card(finding('F2', sev='non-blocking', kind='improvement'), [comment(startLine=11, side='old', en='EN old.', de='DE alt.'),
                                                  comment(anchor='file', startLine=30, en='EN file.', de='DE Datei.')]),
-            card(finding('F3', sev='non-blocking', kind='nitpick'), [comment(path=None, startLine=None, anchor='mr', en='EN mr.', de='DE MR.')]),
+            card(finding('F3', sev='non-blocking', kind='nit'), [comment(path=None, startLine=None, anchor='mr', en='EN mr.', de='DE MR.')]),
         ]
         self.write()
 
@@ -3708,7 +3723,7 @@ class ColdReadInputTest(unittest.TestCase):
         self.build()
         en = self.state('cold-read-input-en.md')
         self.assertEqual(re.findall(r'^## (C\d+)', en, flags=re.M), ['C1', 'C2', 'C3', 'C4'])
-        for word in ('F1', 'F2', 'F3', 'blocking', 'non-blocking', 'issue', 'suggestion', 'nitpick', '**'):
+        for word in ('F1', 'F2', 'F3', 'blocking', 'non-blocking', 'problem', 'improvement', 'nit', '**'):
             self.assertNotIn(word, en)
         labels = json.loads(self.state('cold-read-labels.json'))
         self.assertEqual([labels[k]['finding'] for k in ('C1', 'C2', 'C3', 'C4')], ['F1', 'F2', 'F2', 'F3'])

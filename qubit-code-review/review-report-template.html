@@ -204,14 +204,12 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 @media (max-width: 600px) { .card dl { grid-template-columns: minmax(0, 1fr); } .card dt { padding-top: 6px; } }
 .pill { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
 /* the pill names the kind; its style is the severity: blocking holds the verdict, non-blocking does not */
+.pill-blocking, .pill-non-blocking { text-transform: none; letter-spacing: 0; } /* kind and severity are labels in sentence case; the result pills stay uppercase */
 .pill-blocking { background: var(--warn); color: var(--accent-fg); border-color: var(--warn); }
 .pill-non-blocking { background: transparent; color: var(--accent); border-color: var(--accent); }
 .pill-ok { background: var(--new-soft); color: var(--new); border-color: var(--new); }
 .pill-fail { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
 .head .aspect { font-size: .78rem; color: var(--muted); white-space: nowrap; }
-/* severity and kind are the comment convention's keywords: shown as written, in the code font; an aspect is a label */
-.kw { font-family: var(--font-mono); }
-.pill.kw { text-transform: none; letter-spacing: 0; }
 .pill-skip { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
 .empty { color: var(--muted); font-size: .9rem; padding: 10px 0; }
 .subsec { margin-top: 36px; }
@@ -309,8 +307,8 @@ html, body { overflow-anchor: none; }
   </div>
   <div class="stats">
     <div class="stat"><b>{{nFindings}}</b><span>Findings</span></div>
-    <div class="stat"><b>{{nBlocking}}</b><span>blocking</span></div>
-    <div class="stat"><b>{{nNonBlocking}}</b><span>non-blocking</span></div>
+    <div class="stat"><b>{{nBlocking}}</b><span><span data-lang="en">Blocker</span><span data-lang="de">Blocker</span></span></div>
+    <div class="stat"><b>{{nNonBlocking}}</b><span><span data-lang="en">Not a blocker</span><span data-lang="de">Kein Blocker</span></span></div>
   </div>
 
   <!-- explanation from qubit-explanation-page: background, the MR; visible paragraphs, each with its details where they pay off
@@ -398,13 +396,13 @@ html, body { overflow-anchor: none; }
     </div>
     <div id="findings" class="subsec">
       <h3>Findings</h3>
-      <!-- slot:summary: summary.html, written by the findings writer: a short list by severity (blocking, non-blocking, "none" when empty), a few words each, naming the kinds where they help, an id only where a line singles out one finding, no ranges; then "Related:" with the dependencies that are not obvious, ids only; "Hint:" only for a point the order and severities do not show; at most 120 words; assemble.py adds "Not fully checked" -->
-      <div data-lang="en"><ul><li><b>blocking:</b> what they are about, in a few words.</li><li><b>non-blocking:</b> two issues about …, one suggestion that stands out (F3), wording nitpicks.</li></ul><p><b>Related:</b> F2 is solved by the fix of F1 · F3 and F4 address the same thing.</p><p><b>Hint:</b> only when there is one, e.g. F5 is non-blocking but decides whether the feature is usable on phones.</p></div><div data-lang="de"><ul><li><b>blocking:</b> worum es geht, in wenigen Worten.</li><li><b>non-blocking:</b> zwei issues zu …, eine suggestion, die heraussticht (F3), nitpicks am Wortlaut.</li></ul><p><b>Zusammenhänge:</b> F2 löst sich mit dem Fix von F1 · F3 und F4 betreffen dasselbe.</p><p><b>Hinweis:</b> nur wenn es einen gibt, z. B. F5 ist non-blocking, entscheidet aber, ob das Feature auf Smartphones nutzbar ist.</p></div>
+      <!-- slot:summary: summary.html, written by the findings writer: a short list by severity (Blocker, Not a blocker, "none" when empty), a few words each, naming the kinds where they help, an id only where a line singles out one finding, no ranges; then "Related:" with the dependencies that are not obvious, ids only; "Hint:" only for a point the order and severities do not show; at most 120 words; assemble.py adds "Not fully checked" -->
+      <div data-lang="en"><ul><li><b>Blocker:</b> what they are about, in a few words.</li><li><b>Not a blocker:</b> two problems about …, one improvement that stands out (F3), wording nits.</li></ul><p><b>Related:</b> F2 is solved by the fix of F1 · F3 and F4 address the same thing.</p><p><b>Hint:</b> only when there is one, e.g. F5 is non-blocking but decides whether the feature is usable on phones.</p></div><div data-lang="de"><ul><li><b>Blocker:</b> worum es geht, in wenigen Worten.</li><li><b>Kein Blocker:</b> zwei Probleme zu …, eine Verbesserung, die heraussticht (F3), Nits am Wortlaut.</li></ul><p><b>Zusammenhänge:</b> F2 löst sich mit dem Fix von F1 · F3 und F4 betreffen dasselbe.</p><p><b>Hinweis:</b> nur wenn es einen gibt, z. B. F5 ist non-blocking, entscheidet aber, ob das Feature auf Smartphones nutzbar ist.</p></div>
       <!-- /slot:summary -->
       <details class="legend"><summary><span data-lang="en">What severities, kinds and aspects mean</span><span data-lang="de">Was Schweregrade, Arten und Aspekte bedeuten</span></summary>
         <dl>
-          <dt class="kw">blocking</dt><dd><span data-lang="en">Must be resolved; it {{blockerHoldsEn}}. A defect that can be triggered in live use (the change fails at what it promises, or an unhandled case gives a wrong result), a security hole, worse code health (breaks an ADR or a boundary, inverts a dependency, adds a second mechanism or needless complexity, breaks an invariant, leaves a test failing), or a new feature without any test.</span><span data-lang="de">Muss gelöst werden; {{blockerHoldsDe}}. Ein im Live-Betrieb auslösbarer Defekt (die Änderung verfehlt, was sie verspricht, oder ein unbehandelter Fall liefert ein falsches Ergebnis), eine Sicherheitslücke, schlechtere Codequalität (bricht ein ADR oder eine Grenze, kehrt eine Abhängigkeit um, fügt einen zweiten Mechanismus oder unnötige Komplexität hinzu, bricht eine Invariante, lässt einen Test fehlschlagen) oder ein neues Feature ohne jeden Test.</span></dd>
-          <dt class="kw">non-blocking</dt><dd><span data-lang="en">No Blocker reason holds; the author decides. The kind says what to do {{changesInEn}}, if anything.</span><span data-lang="de">Kein Blocker-Grund greift; der Autor entscheidet. Die Art sagt, was {{changesInDe}} zu tun ist, falls etwas.</span></dd>
+          <dt><span data-lang="en">Blocker</span><span data-lang="de">Blocker</span></dt><dd><span data-lang="en">Must be resolved; it {{blockerHoldsEn}}. A defect that can be triggered in live use (the change fails at what it promises, or an unhandled case gives a wrong result), a security hole, worse code health (breaks an ADR or a boundary, inverts a dependency, adds a second mechanism or needless complexity, breaks an invariant, leaves a test failing), or a new feature without any test.</span><span data-lang="de">Muss gelöst werden; {{blockerHoldsDe}}. Ein im Live-Betrieb auslösbarer Defekt (die Änderung verfehlt, was sie verspricht, oder ein unbehandelter Fall liefert ein falsches Ergebnis), eine Sicherheitslücke, schlechtere Codequalität (bricht ein ADR oder eine Grenze, kehrt eine Abhängigkeit um, fügt einen zweiten Mechanismus oder unnötige Komplexität hinzu, bricht eine Invariante, lässt einen Test fehlschlagen) oder ein neues Feature ohne jeden Test.</span></dd>
+          <dt><span data-lang="en">Not a blocker</span><span data-lang="de">Kein Blocker</span></dt><dd><span data-lang="en">No Blocker reason holds; the author decides. The kind says what to do {{changesInEn}}, if anything.</span><span data-lang="de">Kein Blocker-Grund greift; der Autor entscheidet. Die Art sagt, was {{changesInDe}} zu tun ist, falls etwas.</span></dd>
         </dl>
         <dl>{{kindLegend}}</dl>
         <dl>{{aspectLegend}}</dl>
@@ -413,8 +411,8 @@ html, body { overflow-anchor: none; }
       <div class="filters">
       <div class="chips" id="chips-sev"><span class="lbl"><span data-lang="en">Severity</span><span data-lang="de">Schweregrad</span></span><div class="chip-set">
         <button type="button" class="chip" data-filter="sev" data-value="all" aria-pressed="true"><span data-lang="en">All</span><span data-lang="de">Alle</span></button>
-        <button type="button" class="chip kw" data-filter="sev" data-value="blocking" aria-pressed="false">blocking</button>
-        <button type="button" class="chip kw" data-filter="sev" data-value="non-blocking" aria-pressed="false">non-blocking</button>
+        <button type="button" class="chip" data-filter="sev" data-value="blocking" aria-pressed="false"><span data-lang="en">Blocker</span><span data-lang="de">Blocker</span></button>
+        <button type="button" class="chip" data-filter="sev" data-value="non-blocking" aria-pressed="false"><span data-lang="en">Not a blocker</span><span data-lang="de">Kein Blocker</span></button>
       </div></div>
       <div class="chips" id="chips-kind"><span class="lbl"><span data-lang="en">Kind</span><span data-lang="de">Art</span></span><div class="chip-set">
         <button type="button" class="chip" data-filter="kind" data-value="all" aria-pressed="true"><span data-lang="en">All</span><span data-lang="de">Alle</span></button>
@@ -713,9 +711,11 @@ html, body { overflow-anchor: none; }
      Text fields are [en, de] pairs: the writers fill the English, the translator the German. Ids F<n> in list order, never changed on a republish.
      No secret values. assemble.py escapes every `<` in the strings, so a closing script tag in a string is safe. */
   var ASPECT = {{aspects}};
+  /* labels of the kinds and severities (assemble.py KIND_LABELS, SEVERITY_LABELS), [en, de] pairs */
+  var KIND_LABEL = {{kindLabels}}; var SEV_LABEL = {{sevLabels}};
   /* slot:data: assemble.py writes the checked array from data.json here (the writers' JSON, never executed) */
   var findings = [
-    { id: 'F1', sev: 'non-blocking', kind: 'suggestion', aspect: 'design', package: '<package>', file: '<path>:<line>',
+    { id: 'F1', sev: 'non-blocking', kind: 'improvement', aspect: 'design', package: '<package>', file: '<path>:<line>',
       t: ['<title: effect first, one technical term at most>', '<Titel: Wirkung zuerst, höchstens ein Fachbegriff>'],
       /* each field: text, the visible explanation (two to four sentences, exact and readable, no file:line, never starting
          with its label), and more, its details (the evidence and depth: fact plus consequence, file:line allowed) or null.
@@ -753,7 +753,7 @@ html, body { overflow-anchor: none; }
   var empty = document.getElementById('cards-empty');
   /* report order: severity, then kind (assemble.py SEVERITIES, KINDS) */
   var SEV_RANK = { 'blocking': 0, 'non-blocking': 1 };
-  var KIND_RANK = { issue: 0, question: 1, chore: 2, suggestion: 3, nitpick: 4, note: 5 };
+  var KIND_RANK = { problem: 0, question: 1, improvement: 2, nit: 3, note: 4 };
   /* cards by severity, then kind, within a group in list order: a finding re-graded after publish keeps its id but moves to its group */
   function byDisplayOrder(list) {
     return list
@@ -764,7 +764,7 @@ html, body { overflow-anchor: none; }
   /* The comment convention, its only place in code (gitlab-comments.md, Labels: a test keeps both the same):
      Conventional Comments, https://conventionalcomments.org. LABEL maps our kind to the convention's label,
      DECORATION our severity to its decoration; the prefix is **<label> (<decoration>):** */
-  var LABEL = { issue: 'issue', question: 'question', chore: 'chore', suggestion: 'suggestion', nitpick: 'nitpick', note: 'note' };
+  var LABEL = { problem: 'issue', question: 'question', improvement: 'suggestion', nit: 'nitpick', note: 'note' };
   var DECORATION = { 'blocking': 'blocking', 'non-blocking': 'non-blocking' };
   function prefix(f) { return '**' + LABEL[f.kind] + ' (' + DECORATION[f.sev] + '):** '; }
   var ANCHOR = {
@@ -948,7 +948,9 @@ html, body { overflow-anchor: none; }
       n += 1;
       html += '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
         '<summary class="head"><span class="id">' + f.id + '</span>' +
-        '<span class="pill kw pill-' + f.sev + '">' + esc(f.kind) + (f.sev === 'blocking' ? ' · blocking' : '') + '</span>' +
+        '<span class="pill pill-' + f.sev + '">' + pair([0, 1].map(function (i) {
+          return KIND_LABEL[f.kind][i] + (f.sev === 'blocking' ? ' · ' + SEV_LABEL.blocking[i] : '');
+        })) + '</span>' +
         (ASPECT[f.aspect] ? '<span class="aspect">' + pair(ASPECT[f.aspect]) + '</span>' : '') +
         '<h4>' + richInline(f.t) + '</h4>' +
         '<label class="done-box" title="Done / Erledigt"><input type="checkbox" aria-label="Done / Erledigt" data-done="' + f.id + '"' +
