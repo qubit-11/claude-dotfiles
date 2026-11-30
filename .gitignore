@@ -10,3 +10,5 @@ _profiles/*/
 # Claude Code's local files: worktrees and personal settings
 .claude/worktrees/
 .claude/settings.local.json
+# design specs and implementation plans are working documents and stay local
+docs/superpowers/
