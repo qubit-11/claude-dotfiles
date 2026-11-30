@@ -2841,11 +2841,11 @@ class DoneMarkTest(unittest.TestCase):
     READ_STATUS = ("<script>(function(){" + HELP +
                    "document.documentElement.setAttribute('data-probe',JSON.stringify([pressed('status'),n('status','all')]))})()</script>")
 
-    def run_page(self, html, height=900):
+    def run_page(self, html, height=900, width=1280):
         with tempfile.TemporaryDirectory() as tmp:
             page = Path(tmp, 'page.html')
             page.write_text(html)
-            res = render_check.probe(render_check.chrome(), page.as_uri(), 1280, str(Path(tmp, 'profile')), height)
+            res = render_check.probe(render_check.chrome(), page.as_uri(), width, str(Path(tmp, 'profile')), height)
         self.assertIsNotNone(res, 'probe did not run')
         return json.loads(res.replace('&quot;', '"'))
 
@@ -2860,6 +2860,40 @@ class DoneMarkTest(unittest.TestCase):
     def probe(self, page, after, before=''):
         i, j = page.find('<script>'), at_end(page)
         return self.run_page(page[:i] + before + page[i:j] + after + page[j:])
+
+    # per filter row: left edge of All, of the first value chip, of the first chip of each wrapped line, the line count
+    CHIP_LAYOUT = ("<script>(function(){var r={};['severity','kind','aspect','status'].forEach(function(f){"
+                   "var cs=[].slice.call(document.querySelectorAll('.chip[data-filter=\"'+f+'\"]'));"
+                   "var all=cs[0].getBoundingClientRect(),vals=cs.slice(1).map(function(c){return c.getBoundingClientRect()});"
+                   "var wrapped=vals.filter(function(b,i){return i>0&&b.top>vals[i-1].top+1});"
+                   "r[f]={all:Math.round(all.left),allRight:Math.round(all.right),first:Math.round(vals[0].left),"
+                   "wrapped:wrapped.map(function(b){return Math.round(b.left)}),"
+                   "lines:new Set(vals.map(function(b){return Math.round(b.top)})).size}});"
+                   "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+
+    def chip_layout(self, width):
+        p = Report()
+        p.findings = [finding('F1')] + [
+            finding('F%d' % (i + 2), 'non-blocking', kind='improvement', aspect=a,
+                    **({'principle': None} if a in ('architecture', 'design') else {}))
+            for i, (a, _) in enumerate(assemble.ASPECTS[1:])]
+        p.spec['verdict']['openBlockers'] = ['F1']
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        j = at_end(p.page)
+        return self.run_page(p.page[:j] + self.CHIP_LAYOUT + p.page[j:], width=width)
+
+    def test_wrapped_chip_line_starts_under_the_first_value(self):
+        # All has a column of its own: a wrapped line starts under the first value chip, and the rows' values line up
+        for width in (600, 400):
+            r = self.chip_layout(width)
+            self.assertGreater(r['aspect']['lines'], 1, (width, r))
+            firsts = {row['first'] for row in r.values()}
+            self.assertEqual(len(firsts), 1, (width, r))
+            self.assertEqual(len({row['all'] for row in r.values()}), 1, (width, r))
+            for row in r.values():
+                self.assertGreater(row['first'], row['allRight'], (width, r))
+                self.assertEqual(row['wrapped'], [row['first']] * (row['lines'] - 1), (width, r))
 
     def test_stat_tiles_jump_to_findings(self):
         # the total jumps to 3.2, a part to the first card of its severity; a filter that hides it goes back to All

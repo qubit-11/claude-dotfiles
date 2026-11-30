@@ -344,7 +344,9 @@ covers (`assemble.py` `ASPECT_TEXT`, from the aspect table below).
 
 The cards form one list. Four filter rows of plain chips: Severity, Kind,
 Aspect, Status. Each row works the same way: pick one value, `All` / `Alle`
-first. Every chip label is sentence case in both languages; the severity and
+first. The rows share a label column and an `All` column; a row too long for
+one line wraps under its first value chip, not under `All`, so the values of
+all four rows start at the same edge. Every chip label is sentence case in both languages; the severity and
 kind chips, the pill and the terms of the reference above show the labels
 of the kinds and severities (`assemble.py`, `KIND_LABELS` and
 `SEVERITY_LABELS`), not the keys, in the text font, never as code. The kind
