@@ -1,0 +1,157 @@
+# qubit-code-review
+
+Reviews a branch, merge request, pull request, patch or set of files with several independent reviewers and publishes a bilingual report.
+
+Skill file: [SKILL.md](../../qubit-code-review/SKILL.md)
+
+## Flow
+
+```mermaid
+flowchart TD
+    A["Subject: branch, MR, PR, patch or files"] --> B["1 Frame: worktree, target, sources, standards"]
+    B --> Q{"Something unclear?"}
+    Q -->|"yes"| U["Ask the user"]
+    U --> B
+    Q -->|"no"| C["2 Pick depth and roster"]
+    C --> D["3 Dispatch all reviewers in parallel<br/>same prompt, no hints"]
+    D --> E["4 Consolidate: merge, grounding check,<br/>investigators, severity, kind, aspect"]
+    E --> F["5 Findings list in chat"]
+    F --> G{"skip-report?"}
+    G -->|"yes"| Z["Done"]
+    G -->|"no"| H["6 Writers, translator, cold read"]
+    H --> I["assemble.py checks"]
+    I -->|"fails"| H
+    I -->|"passes"| J["Publish the report"]
+    J --> K["User posts the GitLab comments"]
+    K --> L["Author answers or pushes fixes"]
+    L --> M["re-review"]
+```
+
+From dispatch until the report is published the run asks nothing; open points go into the method section.
+
+## Who reviews
+
+```mermaid
+flowchart LR
+    subgraph S["standard"]
+        S1["Core reviewer<br/>whole subject"]
+        S2["Architecture reviewer<br/>reads beyond the diff"]
+        S3["Lane reviewer per area<br/>up to 4"]
+        S4["Requirements reviewer"]
+        S5["Explorer: traces only"]
+        S6["Codex: whole subject + architecture"]
+    end
+    subgraph D["deep adds"]
+        D1["Attacker lens x2"]
+        D2["Consumers lens x2"]
+        D3["Production lens x2"]
+        D4["Codex: lenses, lanes,<br/>blind severity rating"]
+        D5["Own investigator per finding<br/>second one on doubt"]
+        D6["Follow-up per Blocker"]
+    end
+    S --> D
+```
+
+`standard` covers the change and what it reaches directly. `deep` adds stored data, attacker paths, partners, rollout and the running system.
+
+## Severity: Blocker or not
+
+```mermaid
+flowchart TD
+    R["Reviewers propose"] --> P{"Strongest proposal"}
+    P -->|"blocking"| I1["Own investigator:<br/>does a Blocker reason hold?"]
+    P -->|"possibly-blocking"| I2["Own investigator:<br/>does the change create the trigger?"]
+    P -->|"non-blocking"| I3["standard: batch investigator<br/>deep: own investigator"]
+    I1 --> V{"Investigator decides"}
+    I2 --> V
+    I3 --> V
+    V -->|"a: broken intent or gap in live use"| B["Blocker"]
+    V -->|"b: vulnerability"| B
+    V -->|"c: worse code health"| B
+    V -->|"d: new feature without a test"| B
+    V -->|"open question, one answer is a Blocker"| B
+    V -->|"none holds"| N["Not a blocker"]
+    B --> M{"Any Blocker open?"}
+    N --> M
+    M -->|"yes"| X["not mergeable"]
+    M -->|"no"| Y["mergeable"]
+```
+
+The orchestrator never sets a severity; only an investigator does. Data key: `severity` = `blocking` or `non-blocking`.
+
+## Kind and aspect
+
+```mermaid
+flowchart LR
+    F["Finding"] --> SEV["Severity<br/>what it means for the merge"]
+    F --> KIND["Kind<br/>what it needs from the author"]
+    F --> ASP["Aspect<br/>what part of the review it falls under"]
+    SEV -->|"Blocker"| K1["problem, question"]
+    SEV -->|"Not a blocker"| K2["problem, question,<br/>improvement, nit, note"]
+```
+
+Severity is decided first; the kind is picked among those the severity allows. The aspect is independent of both.
+
+| Kind | Needs from the author |
+| --- | --- |
+| `problem` | a fix: something is wrong or missing |
+| `question` | an answer only the author can give |
+| `improvement` | a consideration: works, another way is better |
+| `nit` | a wording touch |
+| `note` | nothing: information only |
+
+| Aspect | | |
+| --- | --- | --- |
+| Functionality | Architecture | Design |
+| Security | Operations | Performance |
+| Usability | Tests | Documentation |
+| Style | | |
+
+## From finding to GitLab comment
+
+```mermaid
+flowchart LR
+    F["Finding<br/>severity + kind"] --> C{"Profile key<br/>commentConvention"}
+    C -->|"google, the default"| G["google.json"]
+    C -->|"conventional-comments"| CC["conventional-comments.json"]
+    G --> P["Prefix"]
+    CC --> P
+    P --> T["Comment: **Prefix:** text"]
+```
+
+| Severity | Kind | `google` | `conventional-comments` |
+| --- | --- | --- | --- |
+| Blocker | problem | no prefix | `issue (blocking)` |
+| Blocker | question | no prefix | `question (blocking)` |
+| Not a blocker | problem | `Optional` | `issue (non-blocking)` |
+| Not a blocker | question | `Optional` | `question (non-blocking)` |
+| Not a blocker | improvement | `Optional` | `suggestion (non-blocking)` |
+| Not a blocker | nit | `Nit` | `nitpick (non-blocking)` |
+| Not a blocker | note | `FYI` | `note (non-blocking)` |
+
+The model stores only the keys; the presets live in [`comment-conventions/`](../../qubit-code-review/comment-conventions/).
+
+## Re-review
+
+```mermaid
+flowchart TD
+    A["Find the published run"] --> B["Collect threads, replies, new commits"]
+    B --> C["Match each thread to its finding"]
+    C --> D["One checker per thread, in parallel"]
+    D --> E["List: Settled / Open or to clarify,<br/>reply drafts, verdict, CI"]
+    E --> Q{"One question:<br/>resolve? post replies?"}
+    Q -->|"approved"| R["Resolve, reply, reopen"]
+    Q -->|"no"| Z["Nothing posted"]
+```
+
+The posted comment is the measure, not the finding. Approving and merging stay with the user.
+
+## Commands
+
+| Command | Review | Report |
+| --- | --- | --- |
+| `/qubit-code-review [standard]` | depth `standard` | yes |
+| `/qubit-code-review deep` | depth `deep` | yes |
+| `/qubit-code-review [standard\|deep] skip-report` | yes | no |
+| `/qubit-code-review publish-report` | no | for a finished run |
+| `/qubit-code-review re-review` | no, checks posted comments | no |
