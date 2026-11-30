@@ -341,15 +341,16 @@ Aspect, Status. Each row works the same way: pick one value, `All` / `Alle`
 first. Every chip label is sentence case in both languages; the severity and
 kind chips, the pill and the terms of the reference above show the labels
 of the kinds and severities (`assemble.py`, `KIND_LABELS` and
-`SEVERITY_LABELS`), not the keys, in the text font, never as code. The kind row and the aspect row show
-only the values some finding has, in table order (`assemble.py`). Every chip
+`SEVERITY_LABELS`), not the keys, in the text font, never as code. The kind
+row and the aspect row show only the values some finding has, in table
+order (`assemble.py`). Every chip
 shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
 names the kind, and its style is the severity: blocking red and filled, the
 kind's label followed by "· Blocker" ("Problem · Blocker"), so colour is
-never the only signal; non-blocking an outline with the kind's label. The aspect follows the pill as muted text, on every card. The
-package opens the location line under the title as plain text, before the
+never the only signal; non-blocking an outline with the kind's label. The
+aspect follows the pill as muted text, on every card. The package opens the location line under the title as plain text, before the
 paths.
 
 Internal page: no WCAG contrast ratios; colours are judged by whether they are distinguishable from each other and from neighbouring elements, whether their strength follows the order they encode, and what they mean.
@@ -713,8 +714,12 @@ parsed, never executed, and the report carries exactly the checked array.
   of what `proposed`, the final severity and `meta.depth` need), or a
   stronger one, or `unchecked` (`required_check` in `assemble.py`);
 - for a branch, MR or PR subject, every finding has 1 or 2 GitLab comments,
-  every kind included; no comment text starts with a label prefix, and
+  every kind included; no comment text starts with a prefix, and
   `Suggestion:` / `Vorschlag:` stands only in a `problem`;
+- for a branch, MR or PR subject, `meta.commentConvention` (absent:
+  `google`) names a usable preset in `comment-conventions/`: every allowed
+  pair of severity and kind and no other, blocking recognisable
+  ([gitlab-comments.md](gitlab-comments.md), Prefix);
 - 3.4 one list of 1 to 3 points per language, each at most 20 words;
 - every text inside a language block, every block a complete EN/DE twin
   whose German text is no copy of the English one (the same text with three

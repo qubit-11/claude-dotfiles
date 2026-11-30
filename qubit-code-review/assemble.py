@@ -373,8 +373,8 @@ def check_good(root):
 
 
 def review_comment(spec, points):
-    """The closing review comment to copy at the end of 3.5: the verdict, the count of blocking and non-blocking
-    findings and the 3.4 points, [en, de]; '' for a subject without GitLab comments."""
+    """The closing review comment to copy at the end of 3.5: the verdict, the count of findings and of Blockers
+    and the 3.4 points, [en, de]; '' for a subject without GitLab comments."""
     if not gitlab_on(spec):
         return ''
     word = (spec.get('verdict') or {}).get('word', '')

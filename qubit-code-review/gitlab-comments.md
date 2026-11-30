@@ -30,8 +30,9 @@ which `assemble.py` checks before it builds the page:
 1. It covers every allowed pair of severity and kind
    ([report-sections.md](report-sections.md), Kinds), and no other.
 2. Blocking is recognisable: no blocking prefix equals a non-blocking one,
-   and no prefix counts as a value of its own. A re-review reads the
-   severity back from the prefix ([re-review.md](re-review.md)).
+   and no prefix counts as a value of its own. A re-review takes the
+   severity from `data.json` and reads the prefix only to see a severity
+   changed by hand ([re-review.md](re-review.md)).
 
 `google` is [Google's code review practice](https://google.github.io/eng-practices/review/reviewer/comments.html)
 as it is: a comment without a prefix must be addressed, and only what may

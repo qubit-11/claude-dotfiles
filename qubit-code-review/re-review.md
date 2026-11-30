@@ -96,7 +96,8 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
   without a known non-blocking prefix (`Optional:`, `Nit:`, `FYI:`) reads
   as blocking. A severity changed by hand to a pair the model forbids (a
   Blocker of kind `improvement`, `nit` or `note`) is never taken silently:
-  the list names it as changed by hand, and the user decides.
+  the thread keeps the severity from `data.json` until the user decides,
+  and the list names it as changed by hand.
 - **Not posted.** Findings without a thread are named in one line of the
   list, with their severities; they are not checked.
 - Record each match in `$SP/state/rereview.json` as it is made (thread id,
@@ -220,7 +221,8 @@ Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none
   thread without a finding ("comment and finding differ: update the finding,
   then re-review"); a thread whose checker failed for good ("not checked");
   a thread whose severity was changed by hand to a pair the model forbids
-  ("severity changed by hand", for the user to decide).
+  ("severity changed by hand", for the user to decide; until then it keeps
+  the severity from `data.json`).
   Blockers first.
 - **Verdict**: mergeable when every blocking thread is FIXED or ANSWER HOLDS,
   the pipeline passed (or there is none) and there are no conflicts; a

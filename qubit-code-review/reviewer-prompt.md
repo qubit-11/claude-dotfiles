@@ -179,7 +179,10 @@ Severity, by what the finding means for the merge:
   met, and the finding is a non-blocking `note` whose text names the
   precondition for the release; if none of them does, live use is
   today's setup, the failure is judged as it is, and the finding is a
-  `question` whether the step is planned.
+  `question` whether the step is planned. A step that belongs in the
+  change itself (a migration the MR should hold) is a `problem`; only a
+  step outside the change is a `question` (undeclared) or a non-blocking
+  `note` (declared).
   For (a): a broken intent is a Blocker whatever its harm, because the
   change claims what it does not do; quote the intent from the code, a
   comment, a test name, a commit message, the description or an ADR, never
@@ -583,7 +586,8 @@ CONFIRMED with the severity the description earns without the rule.
 # Kind facts
 - Missing: YES | NO (something the subject needs is absent: a test, a case, a check)
 - Wording only: YES | NO (names, comments, docs wording; nothing else changes)
-- Outside the repository: YES | NO (the code is right; someone must act elsewhere: infrastructure, a migration in production, a release order)
+- Outside the change: YES | NO (someone must act elsewhere: infrastructure, a migration in production, a release order)
+- Declared: YES | NO (for a step outside the change: quote the description, doc or ticket that declares it)
 - Author decides: YES | NO (only the author can say whether it is intended)
 
 # Side findings
