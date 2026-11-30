@@ -79,6 +79,7 @@ repository then leaves out more files, never fewer. Read them with `secret-files
 | `ticketProjects` | ticket, status line | the keys of the tracker projects the team works in. Tickets and repositories are many-to-many, so no repository holds a key; to pick a project, `qubit-ticket` reads each key's name and description from the tracker |
 | `secretFiles` | code-review, explanation-page | secret files every repository of the company may have; added to each repository's |
 | `reposRoot` | code-review (`deep`) | the folder that holds the checkouts named by `dir`; default: the folder beside the main checkout |
+| `commentConvention` | code-review | the comment convention preset for the review's GitLab comments, a file name in `qubit-code-review/comment-conventions/` without `.json` (`google`, `conventional-comments`); default `google` |
 
 ## Repository config.json
 
