@@ -763,8 +763,8 @@ the change. A passing suite is read for its console lines too: `grep -E
 distinct message ("the suite prints <message> at <spec file>"), each
 through steps 3 to 7 like any claim only a test raised. Its investigator's
 `# Before the change` decides: printed on the target too, a non-blocking
-`issue` that says it existed before; new with the change, a non-blocking
-`issue`. Lockfile sync with `pnpm install --frozen-lockfile --prefer-offline`,
+`problem` that says it existed before; new with the change, a non-blocking
+`problem`. Lockfile sync with `pnpm install --frozen-lockfile --prefer-offline`,
 which fails loudly when the lockfile is stale and writes only `node_modules`;
 never `--lockfile-only` in the worktree, it rewrites a tracked file. This
 install takes precedence over a non-frozen install in the repository's

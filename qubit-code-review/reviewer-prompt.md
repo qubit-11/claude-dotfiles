@@ -69,7 +69,7 @@ they tell an agent to read apply too. A finding that rests on a rule quotes
 the rule and names its file. A rule that protects a boundary, an invariant
 or the structure (model imports through the barrel, dependency placement)
 is judged as reason (a) when it can be triggered, else (c); a style rule
-(semicolons, braces, naming) is non-blocking, a `nitpick`. A rule in a code comment is judged
+(semicolons, braces, naming) is non-blocking, a `nit`. A rule in a code comment is judged
 like one in an instruction file. Performance and Usability block only through (a).
 A rule from the UI guidelines counts as a style rule unless the guidelines
 mark it mandatory. The
@@ -176,9 +176,10 @@ Severity, by what the finding means for the merge:
   infrastructure version, a migration or another release that must
   come first) counts as follows: if the description, the repository's
   docs or the ticket declare the precondition, live use means it is
-  met, and the finding is non-blocking, a `chore` whose text names the
+  met, and the finding is a non-blocking `note` whose text names the
   precondition for the release; if none of them does, live use is
-  today's setup, and the failure is judged as it is.
+  today's setup, the failure is judged as it is, and the finding is a
+  `question` whether the step is planned.
   For (a): a broken intent is a Blocker whatever its harm, because the
   change claims what it does not do; quote the intent from the code, a
   comment, a test name, a commit message, the description or an ADR, never
@@ -190,7 +191,7 @@ Severity, by what the finding means for the merge:
   cost and the same effect. Fix effort never sets the severity.
   For (c): one broken boundary or inverted dependency is enough; only what
   the change introduces or makes worse (an old problem it touches is a
-  non-blocking `issue` whose text says it existed before);
+  non-blocking `problem` whose text says it existed before);
   an enforced invariant counts like a rule in a comment, whether or not a
   live path triggers it today, but only if all data and values met it
   before the change; an owned invariant is what the module exists
@@ -218,7 +219,7 @@ Severity, by what the finding means for the merge:
   that value. When the change routes its new case through a mechanism
   that at the merge base already rewrites the same field of a stored
   document after the save (quote it at the merge base), this reason does
-  not apply to the change: the finding is a non-blocking `issue` about
+  not apply to the change: the finding is a non-blocking `problem` about
   that mechanism that names the new case, since fixing it here would grow
   the scope; a copy of that pattern at a new place is the change's own. A
   defect the new case causes on a live path keeps its own reason (a).
@@ -241,19 +242,29 @@ Severity, by what the finding means for the merge:
 - non-blocking: no Blocker reason holds. Whatever it asks for (a fix, a
   better way, a wording, nothing) is its kind, not its severity.
 
-Kind, by what someone has to do (a proposal; the orchestrator decides it
-after the severity). Must someone act, and where?
-- in the subject: `issue` (something is wrong or missing, a missing test
-  included; also a problem that existed before the change), `suggestion`
-  (it works and is complete, another way would be better), `nitpick`
-  (wording only: names by convention, comments, docs wording);
-- outside the repository: `chore` (the code is right, but someone must act:
-  an infrastructure update, a migration in production, a release order, a
-  secret, a feature flag after the rollout); what can be fixed in the
-  repository is an `issue`;
-- the author must decide first: `question`;
-- nobody: `note` (information only).
-A `suggestion`, a `nitpick` and a `note` are never blocking.
+Kind, by what the finding needs from the author (a proposal; the
+orchestrator decides it after the severity):
+- a fix: `problem` (something in the change is wrong or missing, a missing
+  test included; also a problem that existed before the change, and its
+  text says so);
+- an answer: `question` (the review cannot tell whether there is a
+  problem, or which, without what only the author knows: a contradiction
+  between code, docs, ticket or description; an intent; whether something
+  outside the change that it needs is planned);
+- a consideration: `improvement` (it works and is complete; another way
+  would be better);
+- a wording touch: `nit` (wording only: names by convention, comments, docs
+  wording);
+- nothing: `note` (information only, such as a declared release
+  precondition or a follow-up out of scope with its ticket).
+That a step lies outside the repository (an infrastructure update, a
+migration in production, a release order, a secret, a feature flag after
+the rollout) is its aspect, not its kind. The step is a `problem` when it
+belongs in the change itself; a `question` when no description, doc or
+ticket declares it, blocking when "not planned" would break live use; a
+non-blocking `note` naming it for the release when one declares it. A
+follow-up out of scope is a non-blocking `note` with its ticket.
+An `improvement`, a `nit` and a `note` are never blocking.
 
 <Whole-review form, for core and lane reviewers and foreign whole-subject runs:>
 Your task: a thorough review. Look for the focus of your depth and of every
@@ -403,7 +414,7 @@ yet, per subject type>)
 ## F<n>: <short title>
 - Severity: blocking | possibly-blocking | non-blocking
 - Blocker reason: (a) | (b) | (c) | (d) (blocking and possibly-blocking only; for possibly-blocking also what is open)
-- Kind: issue | question | chore | suggestion | nitpick | note
+- Kind: problem | question | improvement | nit | note
 - Aspect: Functionality | Architecture | Design | Security | Operations | Performance | Usability | Tests | Documentation | Style
 - Package: <package | module or file group, per subject type>
 - Location: <repo-relative path>:<line> (one or more)

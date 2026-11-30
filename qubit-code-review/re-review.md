@@ -86,11 +86,17 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
   anchor) or two findings match by place: the candidate whose comment text
   (`text[0]` or `text[1]`, without the prefix) the note contains in
   substance. Still none or still two: the thread has no finding.
-- **Severity and kind** come from the note's prefix, since the comment is
-  the measure: `**<label> (<decoration>):**` ([gitlab-comments.md](gitlab-comments.md),
-  Labels), e.g. `**issue (blocking):**` is a blocking `issue`. A note
-  without such a prefix (posted before the convention, or edited) has an
-  unknown severity: the list names it as such, and the user decides.
+- **Severity and kind** come from the matched finding in `data.json`
+  (`sev`, `kind`). The note's prefix is read only to see a severity changed
+  by hand before posting, through the run's preset (`meta.commentConvention`
+  in its `findings.json`, `google` without it;
+  [gitlab-comments.md](gitlab-comments.md), Prefix): when the prefix, or
+  its absence, is one the preset gives the other severity, that severity
+  wins, since the comment is what the author saw. In `google`, a note
+  without a known non-blocking prefix (`Optional:`, `Nit:`, `FYI:`) reads
+  as blocking. A severity changed by hand to a pair the model forbids (a
+  Blocker of kind `improvement`, `nit` or `note`) is never taken silently:
+  the list names it as changed by hand, and the user decides.
 - **Not posted.** Findings without a thread are named in one line of the
   list, with their severities; they are not checked.
 - Record each match in `$SP/state/rereview.json` as it is made (thread id,
@@ -194,12 +200,12 @@ Settled
 - F7 <title>
 
 Open or to clarify
-- [F2 · issue (blocking) · open](<note link>): <what is missing, one or two sentences>.
+- [F2 · problem · Blocker · open](<note link>): <what is missing, one or two sentences>.
   Author: "<the reply, shortened>". <"Resolved by the author." when so>
   Reply draft: "<draft>"
 - …
 
-Not posted: F5 (issue, blocking), F9 (suggestion, non-blocking)
+Not posted: F5 (problem, Blocker), F9 (improvement, not a blocker)
 New in the fix, not checked: <side finding, file:line>
 
 Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none | yes
@@ -212,7 +218,9 @@ Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none
   OPEN and CLARIFY threads; a blocking thread whose result is ANSWER HOLDS (it
   settles on the author's word, so the user sees it); a DIFFERS thread and a
   thread without a finding ("comment and finding differ: update the finding,
-  then re-review"); a thread whose checker failed for good ("not checked").
+  then re-review"); a thread whose checker failed for good ("not checked");
+  a thread whose severity was changed by hand to a pair the model forbids
+  ("severity changed by hand", for the user to decide).
   Blockers first.
 - **Verdict**: mergeable when every blocking thread is FIXED or ANSWER HOLDS,
   the pipeline passed (or there is none) and there are no conflicts; a

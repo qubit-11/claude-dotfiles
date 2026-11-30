@@ -76,6 +76,7 @@ files, the system or process they describe.
 { "meta": { "title": "Review MR !<n>", "key": "review-mr-<n>", "subject": "MR !<n>",
             "name": "<2 to 5 words, at most 40 characters: what the subject is about>", "ticket": "<ticket key, e.g. PROJ-1234, if any>",
             "ticketBrowseUrl": "<the profile's ticketBrowseUrl, e.g. https://example.atlassian.net/browse/, if any>",
+            "commentConvention": "<the profile's commentConvention, e.g. conventional-comments, if any; google without it>",
             "subjectType": "branch | mr | pr | patch | files",
             "subjectLine": "<for an MR: !n · branch → target; no ticket, no sha>", "state": "<the branch head sha the review covers>", "author": "<name, for the GitLab comments; not shown>",
             "reference": "<further sources the review read: ADRs, rule files, documents, other tickets; not the subject's MR or ticket>", "depth": "standard | deep", "date": "YYYY-MM-DD",
@@ -138,6 +139,10 @@ plain text everywhere. Every key of its project is a Jira link in all report tex
 line included); the GitLab comment texts stay plain, since they are copied into
 GitLab. A key inside a branch name or path stays text. The ids of known
 findings in the fragments link to their cards, as in the cards.
+`commentConvention` names the comment convention preset
+([gitlab-comments.md](gitlab-comments.md), Prefix); without it the review
+uses `google`. With GitLab comments, `assemble.py` fails a name without a
+usable preset.
 `effort` records how much ran and how long, for the first line of 4.2, which
 `assemble.py` builds from it (no writer touches it). Each phase has `started`
 and `ended`, ISO 8601 times with a time zone (`date -u
@@ -336,14 +341,14 @@ Aspect, Status. Each row works the same way: pick one value, `All` / `Alle`
 first. Every chip label is sentence case in both languages; the severity and
 kind chips, the pill and the terms of the reference above show the labels
 of the kinds and severities (`assemble.py`, `KIND_LABELS` and
-`SEVERITY_LABELS`), not the keys. The kind row and the aspect row show
+`SEVERITY_LABELS`), not the keys, in the text font, never as code. The kind row and the aspect row show
 only the values some finding has, in table order (`assemble.py`). Every chip
 shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
-names the kind, and its style is the severity: blocking red and filled, with
-"· Blocker" as text, so colour is never the only signal; non-blocking an
-outline. The aspect follows the pill as muted text, on every card. The
+names the kind, and its style is the severity: blocking red and filled, the
+kind's label followed by "· Blocker" ("Problem · Blocker"), so colour is
+never the only signal; non-blocking an outline with the kind's label. The aspect follows the pill as muted text, on every card. The
 package opens the location line under the title as plain text, before the
 paths.
 
@@ -427,8 +432,8 @@ The kind says what the finding needs from the author: a fix, an answer, a
 consideration, a wording touch, or nothing. That something lies outside the
 repository is the finding's topic, which the aspect carries (Operations,
 Architecture, Documentation), never a kind of its own. A follow-up is a way
-to settle a finding (the `tickets` field), not a kind. There is no `chore`
-kind; where its cases go, by what the comment needs:
+to settle a finding (the `tickets` field), not a kind. Where a step
+outside the change or a follow-up goes, by what the comment needs:
 
 | Case | Kind |
 | --- | --- |
@@ -441,11 +446,10 @@ Declaring a step in the description does not settle the dependency itself;
 the comment can only ask about it or name it.
 
 The order of this table is the order of the list within a severity:
-blocking first, then by kind, then by weight. Kinds the skill does not use:
-`chore`, `praise` (3.4 says what works well), `todo`, `thought`, `typo`,
-`polish`, `quibble`. The keys live in `assemble.py` (`KINDS`); the label a GitLab
-comment shows for each is the comment convention's
-([gitlab-comments.md](gitlab-comments.md), Labels).
+blocking first, then by kind, then by weight. The keys live in
+`assemble.py` (`KINDS`); the prefix a GitLab comment shows for each pair of
+severity and kind is the comment convention's
+([gitlab-comments.md](gitlab-comments.md), Prefix).
 
 The aspect keys and labels live in `assemble.py` (`ASPECTS`); `assemble.py` fails on
 any other key. The package is the repository's own name for it (its glossary
@@ -475,7 +479,8 @@ one object per finding; the shape, written here with comments:
 finding of it, every kind included. One entry per
 place a comment goes, usually one; written by the findings writer under the rules
 in [gitlab-comments.md](gitlab-comments.md). The renderer adds the bold
-prefix from kind and severity (`**issue (blocking):**`), puts the block at the end of the card and builds the GitLab
+prefix the comment convention gives kind and severity (`**Nit:**` in
+`google`, none for a Blocker), puts the block at the end of the card and builds the GitLab
 comments section from the same entries, so the two cannot drift. `text` is an
 `[en, de]` pair like every other text: the report shows the language of the
 switch, and Copy copies the one on screen, which is what gets posted.
@@ -602,11 +607,11 @@ file in path order (the MR's file list), by line within a file, general MR
 comments last. Each entry links back to its finding and has a copy button that
 copies the prefixed text; where the viewer blocks the clipboard, the button
 selects the text for Cmd/Ctrl+C. It follows the four filter rows, so
-"blocking" with "Open" shows exactly the comments still to be posted before a merge.
+"Blocker" with "Open" shows exactly the comments still to be posted before a merge.
 The subsection ends with the review comment, to post once when the review is
 done (GitLab's review summary or a general MR comment), copyable in both
-languages: the verdict in bold, the count of blocking and non-blocking
-findings, then "What works well:" with the 3.4 points. `assemble.py` builds
+languages: the verdict in bold, the count of findings and of Blockers
+("2 findings, 1 Blocker"), then "What works well:" with the 3.4 points. `assemble.py` builds
 it from `verdict.word`, `findings.json` and `good.html`; no writer writes it.
 For a subject without GitLab comments the subsection holds one line instead: "No GitLab
 comments for this subject type." / "Keine GitLab-Kommentare für diese Art von
@@ -624,7 +629,10 @@ First, the two lines `assemble.py` builds from `meta.effort`, one per phase,
 for example "Review, 30 min: 9 reviewers (7 Claude, 2 Codex) and
 15 investigators (Claude)." and "Report, 18 min: 3 writers (Claude)." Then
 the line Further sources / Weitere Quellen from `meta.reference` (ADRs, rule
-files, documents, other tickets the review read; left out when empty). Then a
+files, documents, other tickets the review read; left out when empty). Then
+the line Comment convention / Kommentarkonvention, which `assemble.py`
+writes from `meta.commentConvention`: the preset's label, linked to its
+source (left out for a subject without GitLab comments). Then a
 table: source with tool version, what it did, run time, how many findings it
 raised, how many of those only it raised (`–` for investigators and tests;
 the explorer counts the findings its discrepancy list raised). The column headers, exactly: Source / Quelle, What

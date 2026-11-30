@@ -2146,6 +2146,14 @@ def trigger_comment(n_en, n_de=None, item_en='The server is down and the loop ne
     return comment(en=en, de=de)
 
 
+def without_cc(text):
+    """The text without the `### conventional-comments` subsection, the one place the old labels belong."""
+    if '### conventional-comments' not in text:
+        return text
+    head, rest = text.split('### conventional-comments', 1)
+    return head + rest[rest.index('\n## '):] if '\n## ' in rest else head
+
+
 class ConventionTest(unittest.TestCase):
     """The comment convention is a preset in comment-conventions/: the shipped presets are usable, a broken one fails
     naming the problem, and the report check and the page follow meta.commentConvention; the kind table in
@@ -2267,6 +2275,19 @@ class ConventionTest(unittest.TestCase):
         page = (HERE / 'review-report-template.html').read_text()
         rank = re.search(r'var KIND_RANK = \{([^}]*)\};', page).group(1)
         self.assertEqual(re.findall(r'([\w-]+): \d+', rank), assemble.KINDS)
+
+    def test_gitlab_comments_names_the_presets(self):
+        text = (HERE / 'gitlab-comments.md').read_text()
+        section = text[text.index('## Prefix'):text.index('## Where it goes')]
+        for name in ('google', 'conventional-comments'):
+            self.assertIn('`%s`' % name, section)
+        self.assertNotIn('**issue (blocking):**', without_cc(section))
+
+    def test_no_old_kind_keys_in_the_instructions(self):
+        for name in ('SKILL.md', 'report-sections.md', 'reviewer-prompt.md', 'gitlab-comments.md', 're-review.md', 'tooling.md'):
+            text = without_cc((HERE / name).read_text())
+            for old in ('`chore`', '`nitpick`', '`issue`', 'kind: issue', "kind: 'issue'", '**issue ('):
+                self.assertNotIn(old, text, name)
 
 
 class TriggersTest(unittest.TestCase):

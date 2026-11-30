@@ -4,29 +4,69 @@ For a branch, MR or PR, every finding gets the comment a team member will post
 on the MR: the finding's `gitlab` field (format in
 [report-sections.md](report-sections.md)). The findings writer writes it in
 step 6, from the settled finding in `findings.json`, after its severity is set.
-Posting happens only when asked. The renderer adds the prefix from the
-finding's kind and severity (`**issue (blocking):**`,
-`**nitpick (non-blocking):**`; Labels, below), so a reader sees at once what
+Posting happens only when asked. The renderer puts the prefix of the comment
+convention before the text (Prefix, below), so a reader sees at once what
 holds the merge and what can be skipped.
 
-## Labels
+## Prefix
 
-The comments follow [Conventional Comments](https://conventionalcomments.org):
-`**<label> (<decoration>):** <subject>`, then the discussion. This section
-and the two maps in the template are the convention's only place: the
-review decides severity and kind (SKILL.md §4), and a change of convention
-changes only the maps below and the renderer's `LABEL` and `DECORATION` in
-`review-report-template.html`; `test_assemble.py` keeps them the same.
-Conventional Comments labels a comment; the skill labels a finding, and
-each of its comments carries the finding's label.
+The review decides severity and kind (SKILL.md §4); a comment convention
+only marks them in the comment. A convention is a preset,
+`comment-conventions/<name>.json`: for each allowed pair of severity and
+kind, the prefix the renderer puts before the text, or none. Two presets
+ship, `google` (the default) and `conventional-comments`. The profile names
+one (`profile.py get commentConvention`), the orchestrator records it as
+`meta.commentConvention` in `findings.json`, and without it the review uses
+`google`. The comment text itself (its parts per kind, `Suggestion:` and
+`Question:`, the word limit, the forbidden words) is the kind's, whatever
+the convention (What it says, below).
+
+The renderer writes a prefix as `**<prefix>:** ` before the text, and
+nothing where the preset has none; Copy copies exactly that. The prefix is
+the same in the English and the German comment. `text` never starts with a
+prefix; `assemble.py` fails one that does. Every preset meets two rules,
+which `assemble.py` checks before it builds the page:
+
+1. It covers every allowed pair of severity and kind
+   ([report-sections.md](report-sections.md), Kinds), and no other.
+2. Blocking is recognisable: no blocking prefix equals a non-blocking one,
+   and no prefix counts as a value of its own. A re-review reads the
+   severity back from the prefix ([re-review.md](re-review.md)).
+
+`google` is [Google's code review practice](https://google.github.io/eng-practices/review/reviewer/comments.html)
+as it is: a comment without a prefix must be addressed, and only what may
+be skipped is marked. The skill only maps its kinds onto Google's words,
+since Google has no kinds.
+
+| Severity | Kind | Prefix |
+| --- | --- | --- |
+| `blocking` | `problem`, `question` | none |
+| `non-blocking` | `problem`, `question`, `improvement` | `Optional` |
+| `non-blocking` | `nit` | `Nit` |
+| `non-blocking` | `note` | `FYI` |
+
+A Blocker carries no prefix: in a team without a convention every comment
+is read as a Blocker already (every open thread holds the merge), so an
+unmarked comment is read right. What such a team lacks is the signal for
+what may be skipped, and that is where the prefix goes. The prefix alone
+does not let a team merge with such threads open; that takes a team
+agreement (the author may resolve `Optional:`, `Nit:` and `FYI:` threads
+without a change, and the reviewer may approve with only those open), which
+is the team's, not the skill's.
+
+### conventional-comments
+
+`conventional-comments` is for a team that uses
+[Conventional Comments](https://conventionalcomments.org): the prefix is
+`<label> (<decoration>)`, the kind maps to the label one to one and the
+severity to the decoration.
 
 | Kind | Label |
 | --- | --- |
-| `issue` | `issue` |
+| `problem` | `issue` |
 | `question` | `question` |
-| `chore` | `chore` |
-| `suggestion` | `suggestion` |
-| `nitpick` | `nitpick` |
+| `improvement` | `suggestion` |
+| `nit` | `nitpick` |
 | `note` | `note` |
 
 | Severity | Decoration |
@@ -34,10 +74,13 @@ each of its comments carries the finding's label.
 | `blocking` | `blocking` |
 | `non-blocking` | `non-blocking` |
 
-The prefix always carries the decoration, and it stays English in the
-German text too: label and decoration are the convention's keywords, and a
-re-review reads them back ([re-review.md](re-review.md)). `text` never
-starts with a prefix; `assemble.py` fails one that does.
+The decoration always stands, also where the label implies it (`nitpick`):
+a bare label would not say whether it blocks, and rule 2 would fail. Labels
+the convention offers that no kind maps to: `praise` (3.4 of the report says
+what works well), `chore` and `todo` (a small necessary change, outside or
+inside the change, is a `problem` or a `question`), `thought` (an
+`improvement` or a `note`), and the extended `typo`, `polish` and `quibble`
+(a `nit`).
 
 ## Where it goes
 
@@ -91,11 +134,11 @@ The comment is generated, not written by the person who posts it, so it
 describes and never speaks for anyone, in either language. Short, precise,
 on point and neutral: the code is the subject of every sentence that
 describes it ("`x` resets …", "The route responds …"; "`x` setzt … zurück",
-"Die Route antwortet …"); the change a `suggestion`, a `chore` or a
-`nitpick` names, and the change after `Suggestion:`, is an infinitive
+"Die Route antwortet …"); the change an `improvement` or a `nit` names,
+and the change after `Suggestion:`, is an infinitive
 ("Read the limit from …"; DE "Das Limit aus … lesen"), never an address.
 No word addresses the reader or includes the writer (the forbidden words in
-"Check before publishing"). The renderer adds the prefix (Labels, above);
+"Check before publishing"). The renderer adds the prefix (Prefix, above);
 `text` starts directly with the subject.
 
 The parts follow the kind. Each starts with its subject, the point in one
@@ -103,16 +146,15 @@ sentence, then the discussion:
 
 | Kind | Subject | Then |
 | --- | --- | --- |
-| `issue` | the finding: what goes wrong | the effect, then `Suggestion:` or `Question:` (the parts below) |
-| `suggestion` | the improvement itself ("Read the limit from `config.maxRetries`.") | its benefit, one sentence |
+| `problem` | the finding: what goes wrong | the effect, then `Suggestion:` or `Question:` (the parts below) |
 | `question` | the question, ending in "?" | its basis: what in the code or the description raises it |
-| `chore` | the step outside the repository ("Update Redis to 7.2 before this release.") | why: what fails without it |
-| `nitpick` | the change ("`cnt` → `count`.") | nothing, or the rule it follows |
-| `note` | the information | nothing |
+| `improvement` | the improvement itself ("Read the limit from `config.maxRetries`.") | its benefit, one sentence |
+| `nit` | the change ("`cnt` → `count`.") | nothing, or the rule it follows |
+| `note` | the information ("This release needs Redis 7.2, as the description states.") | nothing |
 
-`Suggestion:` (DE `Vorschlag:`) stands only in an `issue`: there it marks
-the way out after the problem, while a `suggestion` is the way out itself.
-100 words at most in all (code blocks do not count). An `issue` is these
+`Suggestion:` (DE `Vorschlag:`) stands only in a `problem`: there it marks
+the way out after the problem, while an `improvement` is the way out itself.
+100 words at most in all (code blocks do not count). A `problem` is these
 parts, in this order:
 
 1. **Finding** (DE Befund): what the commented code does and where that
@@ -136,7 +178,7 @@ parts, in this order:
    already happened with `LANG=en`."; DE "Auf dem Zielbranch trat das
    bereits mit `LANG=en` auf."), so the author sees that the fix covers those cases too.
 2. **Effect** (DE Folge), one sentence: the concrete case in which it goes
-   wrong and what then happens. For a non-blocking issue, that case is when it starts
+   wrong and what then happens. For a non-blocking problem, that case is when it starts
    to hurt: "Once `X` is enabled, …" (DE "Sobald `X` aktiv ist, …").
    A finding with `triggers` (two or more) has a list here instead: a blank
    line, then one line per trigger, each starting with "- ", the case and
@@ -153,7 +195,7 @@ parts, in this order:
    example code block (```` ```ts ````) the author checks and adapts. A GitLab
    `suggestion` block, which the author can apply with one click, only when
    the change is tiny and certain and only rewords the commented lines (a
-   comment, docs, a string, a `nitpick`) and replaces them exactly; on a
+   comment, docs, a string, a `nit`) and replaces them exactly; on a
    range it holds every line from `startLine` to `endLine`. A change to code
    logic is never a `suggestion` block.
    A finding with `fixLeaves` adds one sentence after the suggestion: the
@@ -170,7 +212,7 @@ parts, in this order:
    removes the other error. With `fixOpen`, one question on what is open,
    from `fixOpen`. These two labels, `Suggestion:` (always one fix) and
    `Question:`, are the only ones of this part; they name its content, not
-   the severity. An `issue` with an open fix stays an `issue`: the problem
+   the severity. A `problem` with an open fix stays a `problem`: the problem
    is certain, only the way out is open. A `question` is one where only the
    author can say whether there is a problem at all.
 
@@ -231,7 +273,8 @@ which the renderer appends; the writer never writes it.
 
 ## Example
 
-A blocking `issue`, posted as `**issue (blocking):** ` and the text:
+The examples show the `google` prefix (Prefix, above). A blocking
+`problem`, posted without a prefix, the text alone:
 
 ```text
 `retryCount` is reset to `0` in the `catch` instead of incremented. If the target server stays unreachable, the loop in `sendWithRetry` never ends and blocks the queue.
@@ -245,7 +288,7 @@ Suggestion: increment `retryCount` in the `catch` and stop at `MAX_RETRIES`.
 Vorschlag: `retryCount` im `catch` erhöhen und ab `MAX_RETRIES` abbrechen.
 ```
 
-A blocking Design `issue` with two `triggers` and a `principle`; the principle is the
+A blocking Design `problem` with two `triggers` and a `principle`; the principle is the
 reason inside the first sentence:
 
 ```text
@@ -266,7 +309,7 @@ Suggestion: drop `openSeats` and count the bookings of the course when it is rea
 Vorschlag: `openSeats` entfernen und die Buchungen des Kurses beim Lesen zählen.
 ```
 
-A non-blocking `suggestion`, posted as `**suggestion (non-blocking):** ` and the text;
+A non-blocking `improvement`, posted as `**Optional:** ` and the text;
 the subject is the improvement, no `Suggestion:`:
 
 ```text
@@ -277,8 +320,8 @@ Read the retry limit from `config.maxRetries` instead of the literal `3` in `sen
 Das Retry-Limit aus `config.maxRetries` lesen statt aus dem Literal `3` in `sendWithRetry`. Die anderen Sender der Queue nehmen es schon von dort, so stellt eine Einstellung alle ein.
 ```
 
-A non-blocking `nitpick` on a comment line, a tiny and certain rewording, so a
-GitLab `suggestion` block:
+A non-blocking `nit` on a comment line, posted as `**Nit:** ` and the text; a
+tiny and certain rewording, so a GitLab `suggestion` block:
 
 ````text
 The comment names the old limit.
@@ -296,8 +339,8 @@ The comment names the old limit.
 forbidden words, finding ids and tool names. For a finding with `triggers`,
 each language has one "- " line per trigger, three at most, and the trigger
 lines count towards the word limit. No text starts with a prefix
-(`**…:**`). `Suggestion:` (DE `Vorschlag:`) stands only in an `issue`; an
-`issue` with `options` or `fixOpen` has `Question:` (DE `Frage:`) in each
+(`**…:**`). `Suggestion:` (DE `Vorschlag:`) stands only in a `problem`; a
+`problem` with `options` or `fixOpen` has `Question:` (DE `Frage:`) in each
 language and no `Suggestion:`. With GitLab comments, `notes.coldRead`
 records the cold read (below), its counts adding up. The forbidden words, as whole
 words:
@@ -388,7 +431,9 @@ the MR's head right before the first post (`glab mr view <n> -F json`, field
 posts nothing: tell the user both shas and let them choose between
 reviewing the new commits first and posting anyway, since a comment on a
 moved MR can land on the wrong line or on code that is gone. The same head:
-post each comment once, at its anchor, in the language the user names. A
+post each comment once, at its anchor, in the language the user names, with
+the prefix the run's preset gives (Prefix, above), so a posted comment
+equals what Copy copies. A
 comment with `endLine` gets a `line_range` with `start` and `end` in its
 position, each with its `line_code`, `type` (`new`, or `old` for removed
 lines) and line numbers.

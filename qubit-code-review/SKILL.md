@@ -120,8 +120,9 @@ occurs only when a release precondition is unmet (an infrastructure
 version, a migration or another release that must come first) counts as
 follows: if the description, the repository's docs or the ticket declare
 the precondition, live use means it is met, and the finding is a
-non-blocking `chore` whose text names the precondition for the release; if none of them
-does, live use is today's setup, and the failure is judged as it is.
+non-blocking `note` whose text names the precondition for the release; if none of them
+does, live use is today's setup, the failure is judged as it is, and the
+finding is a `question` whether the step is planned.
 
 The rules for (c) and (d), for rules in instruction files and code comments,
 and for personal data stand in the shared prompt only
@@ -268,7 +269,7 @@ At every depth, or the report is broken, not less sure:
 What a depth makes more likely, in order of weight. The user corrects by hand
 only what gets their attention, and attention follows the severity: a
 Blocker is always read, a non-blocking finding less, the less the more its
-kind asks nothing (a `nitpick` or a `note` barely); a missing finding cannot
+kind asks nothing (a `nit` or a `note` barely); a missing finding cannot
 be corrected at all.
 
 | Quality | Holds when | An error, recoverable by hand? |
@@ -446,7 +447,7 @@ The steps, in order:
    `$SP/report/findings.json` (format in
    [report-sections.md](report-sections.md); `meta.effort.review.started`
    from `$SP/state/review-started.txt`; `meta.name`, a 2-to-5-word name from
-   the MR title or the ticket summary, `meta.ticket`, and `meta.ticketBrowseUrl` from `profile.py get ticketBrowseUrl`) and write every decision into it
+   the MR title or the ticket summary, `meta.ticket`, `meta.ticketBrowseUrl` from `profile.py get ticketBrowseUrl`, and `meta.commentConvention` from `profile.py get commentConvention`, left out when it prints `null`, so `google` applies) and write every decision into it
    as it falls: a new or merged finding with its `sources`; each raw output
    in `notes.processed` once its findings are recorded; a check as `running`
    while its investigator works, then the strength of the check that ran:
@@ -587,7 +588,7 @@ The steps, in order:
    | (c) unneeded complexity | does the code use the flexibility it adds? Would a simpler version meet the description? Which concrete cost does the complexity bring by itself (which future change gets harder, what a reader will misunderstand), apart from defects other findings already name (the orchestrator lists the findings located in the same mechanism, one line each, so the investigator can leave them out)? A defect inside the mechanism that is its own finding counts there, not here |
    | (c) owned invariant | is the invariant what the module exists for (quote its name, docs or the description), do the module's own types and checks accept the input, and does the module's state break the invariant after it? |
    | (c) enforced invariant | does the code enforce it, did all data meet it before the change, and does the change write data that breaks it, write around it (a raw update, validators switched off), or hand an unchanged consumer a value its check rejects? |
-   | (c) user-owned value | is it a value a user edits and saves in this system (quote the edit and the save path), not one a stated rule gives to another system; does the change, not the target, alter what the system returns as that value or stores, after the save (a display derived from it does not count); does a load plus a save change the stored value; is it neither a default before the first save nor a one-time reset written to storage at the event that ends what the value depends on; does the change route its new case through a mechanism that at the merge base already rewrites the same field of a stored document after the save (quote it at the merge base: then non-blocking, an `issue` about that existing mechanism that names the new case), or add its own (a copy of that pattern counts as its own)? |
+   | (c) user-owned value | is it a value a user edits and saves in this system (quote the edit and the save path), not one a stated rule gives to another system; does the change, not the target, alter what the system returns as that value or stores, after the save (a display derived from it does not count); does a load plus a save change the stored value; is it neither a default before the first save nor a one-time reset written to storage at the event that ends what the value depends on; does the change route its new case through a mechanism that at the merge base already rewrites the same field of a stored document after the save (quote it at the merge base: then non-blocking, a `problem` about that existing mechanism that names the new case), or add its own (a copy of that pattern counts as its own)? |
    | (c) broken existing test | did the test pass on the target before the change, does it fail on the subject because of the change, and does the change leave it neither fixed nor disabled with a ticket? |
    | (c) repo rule | does the quoted rule stand in the named instruction file, does it apply to this path, and does the change break it? |
    | (a) or (c) rule in a comment | does the quoted comment stand in the touched file, and does the change break what it demands? |
@@ -657,12 +658,15 @@ The steps, in order:
    decides all three by the tables, without reading the code; the
    reviewers' `Aspect:` and `Kind:` lines are input. The kind is the one
    the reviewers proposed, unless a fact the check delivered contradicts it
-   (a failure scenario for a proposed `suggestion`, something missing, wording
+   (a failure scenario for a proposed `improvement`, something missing, wording
    only, a problem that existed before the change, a step outside the
-   repository, a decision only the author can make). The severity stands
-   first: the kind is chosen among those its severity allows, so a proposed
-   `suggestion` that its check decided blocking becomes an `issue`, a
-   `question` or a `chore`. Then the principle: the
+   repository, a decision only the author can make). A step outside the
+   change goes by the case table under Kinds there: a `problem` when it belongs in the
+   change, else a `question` when no description, doc or ticket declares
+   it and a `note` when one does. The severity
+   stands first: the kind is chosen among those its severity allows, so a
+   proposed `improvement` that its check decided blocking becomes a
+   `problem` or a `question`. Then the principle: the
    one its check confirmed or named (`# Principle`), else the one a source
    named when the check failed for good, `null` when the check answered
    NONE. Only an Architecture or Design finding carries the field, always;
@@ -678,7 +682,7 @@ The steps, in order:
     raised it and what refuted it, in the chat list and the method section.
 11. **Ids.** Ids stay drafts (`D<n>`) until every check has returned, the
     rating's investigators included. Then one step orders the list (blocking
-    first, then by kind: issue, question, chore, suggestion, nitpick, note),
+    first, then by kind: problem, question, improvement, nit, note),
     numbers them `F<n>` in list order and rewrites every draft id in `verdict` and `notes`. Ids are
     severity-free and never change on a republish. A finding withdrawn after
     the first publish (refuted later, answered by the author, or merged into
@@ -726,15 +730,15 @@ Sources: <roster, foreign runs> · <n> investigators · <n> claims refuted
 M1  <do> → <expect>
 M2  …
 ── blocking ──
-F1  issue · <file:line> · <aspect>
+F1  problem · <file:line> · <aspect>
     <title: the effect first>
     What:    <one sentence>
     Impact:  <one sentence>
     Fix:     <one sentence>
     Checked: <one sentence: investigator, or unchecked and why, and the proof that decided it>
 ── non-blocking ──
-F2  issue · … the same lines (issue, question, chore)
-F3  suggestion · <file:line>  <one line> (suggestion, nitpick, note)
+F2  problem · … the same lines (problem, question)
+F3  improvement · <file:line>  <one line> (improvement, nit, note)
 
 Tests/lint: <summary line per suite; failures by name>
 Refuted:    <claim> (raised by <source>; refuted by <what>), one per line
@@ -965,7 +969,7 @@ One line each; the rule stands where the pointer says.
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).
 - The orchestrator setting a severity, at any level, or keeping a finding out of a batch by its own reading of the code (§4).
 - Severity by vote count; a disagreement across the Blocker line settled against the Blocker; a claim dropped although one investigator confirmed it (§4.7).
-- A severity other than blocking or non-blocking (possibly-blocking is a proposal only); a `suggestion`, `nitpick` or `note` that is blocking; a Blocker whose reason does not hold; a Blocker whose `verify` does not state the proof; a positive verdict with a Blocker open (Severity).
+- A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `verify` does not state the proof; a positive verdict with a Blocker open (Severity).
 - A severity lowered because the code is behind a flag, not linked or in a draft MR (Severity, live use).
 - A rule or comment finding without the quoted rule; a style rule rated blocking; a code-health (c) Blocker for a problem the change did not introduce or worsen (reviewer-prompt.md, Conventions and Severity).
 

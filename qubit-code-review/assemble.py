@@ -85,7 +85,7 @@ SEVERITIES = ['blocking', 'non-blocking']
 # what a source may propose; possibly-blocking is a proposal only, an investigator decides blocking or non-blocking
 PROPOSALS = ['blocking', 'possibly-blocking', 'non-blocking']
 # the kind of a finding, in report order (report-sections.md, Kinds); the GitLab prefix is the one the comment
-# convention gives it (gitlab-comments.md, Labels)
+# convention gives it (gitlab-comments.md, Prefix)
 KINDS = ['problem', 'question', 'improvement', 'nit', 'note']
 # the kinds a blocking finding may not have
 NON_BLOCKING_KINDS = ('improvement', 'nit', 'note')
@@ -757,7 +757,7 @@ def check_spec(spec):
     return blockers
 
 
-# a comment text that already carries a label prefix (**issue (blocking):**)
+# a comment text that already carries a prefix (**Nit:**)
 PREFIX_START = re.compile(r'\s*\*\*[^*\n]{1,40}:\*\*')
 
 
@@ -1249,7 +1249,7 @@ def check_comments(spec, w, g):
             plain = strip_code(t)
             if PREFIX_START.match(t):
                 fail('%s: %s GitLab text at %s starts with a label; the renderer adds the prefix from kind and sev '
-                     '(gitlab-comments.md, Labels)' % (fid, lang, at))
+                     '(gitlab-comments.md, Prefix)' % (fid, lang, at))
             if w.get('kind') != 'problem':
                 if suggestion + ':' in plain:
                     fail('%s: %s GitLab text at %s has "%s:", which only a problem has; a %s says its point directly '
