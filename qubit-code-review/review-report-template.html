@@ -12,7 +12,7 @@
 :root {
   --bg: #f4f6f8; --surface: #ffffff; --surface-2: #eaeef3; --fg: #1b2430; --muted: #5a6778; --line: #d6dde6;
   --accent: #23579f; --accent-soft: #e3ecf8; --accent-fg: #ffffff; --new: #0d8a78; --new-soft: #dff3ee;
-  --warn: #b4261f; --warn-soft: #fbe5e3; --mid: #9a5b00; --mid-soft: #fff1d6; --info: #6d3fb0;
+  --warn: #b4261f; --warn-soft: #fbe5e3; --mid: #9a5b00; --mid-soft: #fff1d6; --info: #6d3fb0; --info-soft: #efe8f9;
   --font-display: "IBM Plex Serif", Georgia, serif;
   --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
@@ -21,13 +21,13 @@
   :root:not([data-theme="light"]) {
     --bg: #10161d; --surface: #182029; --surface-2: #212b36; --fg: #e5eaf0; --muted: #9aa6b4; --line: #2b3745;
     --accent: #85adf0; --accent-soft: #1d2d45; --accent-fg: #10161d; --new: #43c2ad; --new-soft: #153b36;
-    --warn: #ff7b72; --warn-soft: #3d1f1d; --mid: #f0b35a; --mid-soft: #3b2d14; --info: #c4a5f5; color-scheme: dark;
+    --warn: #ff7b72; --warn-soft: #3d1f1d; --mid: #f0b35a; --mid-soft: #3b2d14; --info: #c4a5f5; --info-soft: #2a2140; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #10161d; --surface: #182029; --surface-2: #212b36; --fg: #e5eaf0; --muted: #9aa6b4; --line: #2b3745;
   --accent: #85adf0; --accent-soft: #1d2d45; --accent-fg: #10161d; --new: #43c2ad; --new-soft: #153b36;
-  --warn: #ff7b72; --warn-soft: #3d1f1d; --mid: #f0b35a; --mid-soft: #3b2d14; --info: #c4a5f5; color-scheme: dark;
+  --warn: #ff7b72; --warn-soft: #3d1f1d; --mid: #f0b35a; --mid-soft: #3b2d14; --info: #c4a5f5; --info-soft: #2a2140; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 84px; }
@@ -203,10 +203,12 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .card dd > div > :last-child, .card dd > :last-child, .card dd .ptxt > :last-child, .card .more-body > div > :last-child { margin-bottom: 0; }
 @media (max-width: 600px) { .card dl { grid-template-columns: minmax(0, 1fr); } .card dt { padding-top: 6px; } }
 .pill { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
-/* the pill names the kind; its style is the severity: blocking holds the verdict, non-blocking does not */
+/* the pill names the kind; its style is what the finding asks: red filled a Blocker, light purple a
+   non-blocking change the author may make (problem, question, improvement, nit), a blue outline a note */
 .pill-blocking, .pill-non-blocking { text-transform: none; letter-spacing: 0; } /* kind and severity are labels in sentence case; the result pills stay uppercase */
 .pill-blocking { background: var(--warn); color: var(--accent-fg); border-color: var(--warn); }
-.pill-non-blocking { background: transparent; color: var(--accent); border-color: var(--accent); }
+.pill-non-blocking { background: var(--info-soft); color: var(--info); border-color: var(--info); }
+.pill-non-blocking.pill-kind-note { background: transparent; color: var(--accent); border-color: var(--accent); }
 .pill-ok { background: var(--new-soft); color: var(--new); border-color: var(--new); }
 .pill-fail { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
 .head .aspect { font-size: .78rem; color: var(--muted); white-space: nowrap; }
@@ -946,7 +948,7 @@ html, body { overflow-anchor: none; }
       n += 1;
       html += '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
         '<summary class="head"><span class="id">' + f.id + '</span>' +
-        '<span class="pill pill-' + f.severity + '">' + pair([0, 1].map(function (i) {
+        '<span class="pill pill-' + f.severity + ' pill-kind-' + f.kind + '">' + pair([0, 1].map(function (i) {
           return KIND_LABEL[f.kind][i] + (f.severity === 'blocking' ? ' · ' + SEVERITY_LABEL.blocking[i] : '');
         })) + '</span>' +
         (ASPECT[f.aspect] ? '<span class="aspect">' + pair(ASPECT[f.aspect]) + '</span>' : '') +

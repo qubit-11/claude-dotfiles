@@ -2902,6 +2902,8 @@ class DoneMarkTest(unittest.TestCase):
         self.assertEqual(r['kw'], 0)
         self.assertIn('pill-blocking', r['pill'][2])
         self.assertIn('pill-non-blocking', r['pill'][3])
+        self.assertIn('pill-kind-problem', r['pill'][2])
+        self.assertIn('pill-kind-improvement', r['pill'][3])
         self.assertEqual(r['afterKind'], [False, True])
         for label in ('>Improvement<', '>Verbesserung<', '>Not a blocker<', '>Kein Blocker<'):
             self.assertIn(label, p.page)
