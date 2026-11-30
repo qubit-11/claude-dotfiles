@@ -2861,6 +2861,18 @@ class DoneMarkTest(unittest.TestCase):
         i, j = page.find('<script>'), at_end(page)
         return self.run_page(page[:i] + before + page[i:j] + after + page[j:])
 
+    def test_pills_start_on_one_line(self):
+        # a longer id (F10) and the wider edge of a done card move no pill
+        p = Report()
+        p.findings = [finding('F%d' % i, 'non-blocking', kind='improvement') for i in range(1, 11)]
+        p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        r = self.probe(p.page, "<script>(function(){" + self.HELP + "q('[data-done=F2]').click();"
+                       "r.left=['F1','F2','F10'].map(function(i){return Math.round(q('#'+i+' .pill').getBoundingClientRect().left)});"
+                       "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+        self.assertEqual(len(set(r['left'])), 1, r['left'])
+
     def test_cards_start_folded_tick_marks_and_status_filters(self):
         r = self.probe(self.build(), self.PROBE)
         self.assertEqual(r['start'], [False, False, False, '2', '2', '0'])   # every card starts folded

@@ -545,7 +545,9 @@ reason needs (SKILL.md, Severity): the trigger in live use, the exploit path, th
 ADR or rule it breaks, or that no test exists.
 
 A card is a foldable `details.card` with the done mark, folded at the start. Its title line
-holds the id, the severity pill, the aspect and the title `t`: the
+holds the id (as wide as the longest id of the report, and a done card's
+wider edge takes its width from the padding, so every pill starts on one
+line), the severity pill, the aspect and the title `t`: the
 effect first, at most one technical term, no paths, no numbers. Under it
 stands the location line (package · file), then the four fields under the
 labels What, Impact, Fix, Checked (DE Was, Auswirkung, Lösung, Geprüft),
