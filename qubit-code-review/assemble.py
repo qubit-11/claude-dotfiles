@@ -92,7 +92,7 @@ NON_BLOCKING_KINDS = ('improvement', 'nit', 'note')
 # what the page calls a kind and a severity: [en, de], in the order of KINDS and SEVERITIES
 KIND_LABELS = {'problem': ['Problem', 'Problem'], 'question': ['Question', 'Frage'],
                'improvement': ['Improvement', 'Verbesserung'], 'nit': ['Nit', 'Nit'], 'note': ['Note', 'Hinweis']}
-SEVERITY_LABELS = {'blocking': ['Blocker', 'Blocker'], 'non-blocking': ['Not a blocker', 'Kein Blocker']}
+SEVERITY_LABELS = {'blocking': ['Blocking', 'Blockierend'], 'non-blocking': ['Non-blocking', 'Nicht blockierend']}
 # the comment convention presets: the prefix of each (severity, kind) pair; meta.commentConvention names one
 CONVENTIONS_DIR = Path(__file__).with_name('comment-conventions')
 DEFAULT_CONVENTION = 'google'

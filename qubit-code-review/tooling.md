@@ -555,7 +555,7 @@ real tool set.
   language, no details, no ids, no code, no verdict word: what the subject
   is for, then the gist of why it is or is not fit (report-sections.md,
   Header). The findings summary (`summary.html`) opens 3.2: a list by
-  severity ("Blocker", "Not a blocker" / "Kein Blocker", "none" when empty), a few words
+  severity ("Blocking", "Non-blocking" / "Blockierend", "Nicht blockierend", "none" when empty), a few words
   each, naming the kinds where they help, the blocking line included (the folded cards are the full list), an
   id only where a line singles out one finding, above all architecture or
   design (no lists, no ranges), then

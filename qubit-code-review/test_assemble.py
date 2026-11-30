@@ -1118,9 +1118,9 @@ class AssembleTest(unittest.TestCase):
         self.ok()
         page = self.p.page
         self.assertIn('data-filter="severity" data-value="blocking" aria-pressed="false">'
-                      '<span data-lang="en">Blocker</span><span data-lang="de">Blocker</span></button>', page)
+                      '<span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span></button>', page)
         self.assertIn('data-filter="severity" data-value="non-blocking" aria-pressed="false">'
-                      '<span data-lang="en">Not a blocker</span><span data-lang="de">Kein Blocker</span></button>', page)
+                      '<span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></button>', page)
         self.assertIn('data-filter="kind" data-value="problem" aria-pressed="false">'
                       '<span data-lang="en">Problem</span><span data-lang="de">Problem</span></button>', page)
         self.assertIn('<dt><span data-lang="en">Problem</span><span data-lang="de">Problem</span></dt>', page)
@@ -2897,15 +2897,15 @@ class DoneMarkTest(unittest.TestCase):
         self.assertTrue(r['copyF2'][0].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][1])
         self.assertEqual(r['locked'], 0)
-        self.assertEqual(r['pill'][:2], ['Problem · Blocker', 'Improvement'])
-        self.assertEqual(r['pillDe'], ['Problem · Blocker', 'Verbesserung'])
+        self.assertEqual(r['pill'][:2], ['Problem · Blocking', 'Improvement'])
+        self.assertEqual(r['pillDe'], ['Problem · Blockierend', 'Verbesserung'])
         self.assertEqual(r['kw'], 0)
         self.assertIn('pill-blocking', r['pill'][2])
         self.assertIn('pill-non-blocking', r['pill'][3])
         self.assertIn('pill-kind-problem', r['pill'][2])
         self.assertIn('pill-kind-improvement', r['pill'][3])
         self.assertEqual(r['afterKind'], [False, True])
-        for label in ('>Improvement<', '>Verbesserung<', '>Not a blocker<', '>Kein Blocker<'):
+        for label in ('>Improvement<', '>Verbesserung<', '>Non-blocking<', '>Nicht blockierend<'):
             self.assertIn(label, p.page)
 
     def test_conventional_comments_preset_prefixes_the_copies(self):

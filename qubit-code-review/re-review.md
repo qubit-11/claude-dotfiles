@@ -93,7 +93,7 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
   [gitlab-comments.md](gitlab-comments.md), Prefix): when the prefix, or
   its absence, is one the preset gives the other severity, that severity
   wins, since the comment is what the author saw; the list line shows it
-  as "Blocker (changed by hand)" or "Not a blocker (changed by hand)". In
+  as "blocking (changed by hand)" or "non-blocking (changed by hand)". In
   `google`, a note without a known non-blocking prefix (`Optional:`, `Nit:`, `FYI:`) reads
   as blocking. A severity changed by hand to a pair the model forbids (a
   Blocker of kind `improvement`, `nit` or `note`) is never taken silently:
@@ -203,12 +203,12 @@ Settled
 - F7 <title>
 
 Open or to clarify
-- [F2 · problem · Blocker · open](<note link>): <what is missing, one or two sentences>.
+- [F2 · problem · blocking · open](<note link>): <what is missing, one or two sentences>.
   Author: "<the reply, shortened>". <"Resolved by the author." when so>
   Reply draft: "<draft>"
 - …
 
-Not posted: F5 (problem, Blocker), F9 (improvement, not a blocker)
+Not posted: F5 (problem, blocking), F9 (improvement, non-blocking)
 New in the fix, not checked: <side finding, file:line>
 
 Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none | yes

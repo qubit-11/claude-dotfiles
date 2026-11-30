@@ -65,13 +65,13 @@ flowchart TD
     I1 --> V{"Investigator decides"}
     I2 --> V
     I3 --> V
-    V -->|"a: broken intent or gap in live use"| B["Blocker"]
+    V -->|"a: broken intent or gap in live use"| B["Blocking"]
     V -->|"b: vulnerability"| B
     V -->|"c: worse code health"| B
     V -->|"d: new feature without a test"| B
     V -->|"open question, one answer is a Blocker"| B
-    V -->|"none holds"| N["Not a blocker"]
-    B --> M{"Any Blocker open?"}
+    V -->|"none holds"| N["Non-blocking"]
+    B --> M{"Any blocking finding open?"}
     N --> M
     M -->|"yes"| X["not mergeable"]
     M -->|"no"| Y["mergeable"]
@@ -86,8 +86,8 @@ flowchart LR
     F["Finding"] --> SEV["Severity<br/>what it means for the merge"]
     F --> KIND["Kind<br/>what it needs from the author"]
     F --> ASP["Aspect<br/>what part of the review it falls under"]
-    SEV -->|"Blocker"| K1["problem, question"]
-    SEV -->|"Not a blocker"| K2["problem, question,<br/>improvement, nit, note"]
+    SEV -->|"Blocking"| K1["problem, question"]
+    SEV -->|"Non-blocking"| K2["problem, question,<br/>improvement, nit, note"]
 ```
 
 Severity is decided first; the kind is picked among those the severity allows. The aspect is independent of both.
@@ -121,13 +121,13 @@ flowchart LR
 
 | Severity | Kind | `google` | `conventional-comments` |
 | --- | --- | --- | --- |
-| Blocker | problem | no prefix | `issue (blocking)` |
-| Blocker | question | no prefix | `question (blocking)` |
-| Not a blocker | problem | `Optional` | `issue (non-blocking)` |
-| Not a blocker | question | `Optional` | `question (non-blocking)` |
-| Not a blocker | improvement | `Optional` | `suggestion (non-blocking)` |
-| Not a blocker | nit | `Nit` | `nitpick (non-blocking)` |
-| Not a blocker | note | `FYI` | `note (non-blocking)` |
+| Blocking | problem | no prefix | `issue (blocking)` |
+| Blocking | question | no prefix | `question (blocking)` |
+| Non-blocking | problem | `Optional` | `issue (non-blocking)` |
+| Non-blocking | question | `Optional` | `question (non-blocking)` |
+| Non-blocking | improvement | `Optional` | `suggestion (non-blocking)` |
+| Non-blocking | nit | `Nit` | `nitpick (non-blocking)` |
+| Non-blocking | note | `FYI` | `note (non-blocking)` |
 
 The model stores only the keys; the presets live in [`comment-conventions/`](../../qubit-code-review/comment-conventions/).
 

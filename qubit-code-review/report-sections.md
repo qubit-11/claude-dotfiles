@@ -302,8 +302,8 @@ template code.
 
 It opens with the findings summary (`summary.html`, written by the findings
 writer): an overview of all findings in seconds, shorter than reading the
-cards. A list by severity, always both in this order: Blocker,
-Not a blocker; each line says in a few words what those findings are
+cards. A list by severity, always both in this order: Blocking,
+Non-blocking (DE Blockierend, Nicht blockierend); each line says in a few words what those findings are
 about in this review, naming their kinds where that helps ("two problems
 about …, wording nits"), or "none". Every line is an overview, the
 blocking line included: the folded cards below are the complete list,
@@ -348,8 +348,9 @@ shows its count: the number of cards it would show together with the other
 rows' current choice; a chip whose count is 0 stays in place, dimmed, so the
 rows never jump while filtering. The pill is the only pill on a card: it
 names the kind, and its colour says whether the finding can block: blocking
-red and filled, the kind's label followed by "· Blocker" ("Problem ·
-Blocker"), so colour is never the only signal; a non-blocking `problem` or
+red and filled, the kind's label followed by "· Blocking" ("Problem ·
+Blocking", DE "Problem · Blockierend"), so colour is never the only
+signal, not even on a done card, whose pill is grey; a non-blocking `problem` or
 `question`, the kinds that can block, light purple with a purple edge; a
 kind that never blocks a blue outline (`improvement`, `nit`), dashed for a
 `note`, the one kind that asks nothing. The
@@ -611,7 +612,7 @@ file in path order (the MR's file list), by line within a file, general MR
 comments last. Each entry links back to its finding and has a copy button that
 copies the prefixed text; where the viewer blocks the clipboard, the button
 selects the text for Cmd/Ctrl+C. It follows the four filter rows, so
-"Blocker" with "Open" shows exactly the comments still to be posted before a merge.
+"Blocking" with "Open" shows exactly the comments still to be posted before a merge.
 The subsection ends with the review comment, to post once when the review is
 done (GitLab's review summary or a general MR comment), copyable in both
 languages: the verdict in bold, the count of findings and of Blockers
