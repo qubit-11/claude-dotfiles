@@ -68,7 +68,8 @@ of the root and of every directory above a changed path are in
 they tell an agent to read apply too. A finding that rests on a rule quotes
 the rule and names its file. A rule that protects a boundary, an invariant
 or the structure (model imports through the barrel, dependency placement)
-is judged as reason (a) when it can be triggered, else (c); a style rule
+is judged as reason (a) when it can be triggered, else (c), whether or not a
+hook or a pipeline enforces it; a style rule
 (semicolons, braces, naming) is non-blocking, a `nit`. A rule in a code comment is judged
 like one in an instruction file. Slowness or a usability flaw is no
 code-health worsening under (c): it blocks only as a defect in live use (a).
@@ -154,7 +155,7 @@ Severity, by what the finding means for the merge:
   (c) a change that makes the code health worse: it breaks an accepted ADR or
   an enforced boundary, inverts a dependency direction, adds a second
   mechanism next to an existing one, adds complexity or generality the
-  change does not need, leaves an invariant its module owns to the
+  change does not need (unused code included, below), leaves an invariant its module owns to the
   callers (an input that the module's own types and checks accept
   breaks the invariant the module exists to keep), or breaks an
   invariant the code enforces (a schema
@@ -169,21 +170,52 @@ Severity, by what the finding means for the merge:
   (d) a missing test: a new feature with no test at all.
   Live use here: <what live use means for this subject type, from SKILL.md, Severity>.
   Code not switched on yet (a flag off, a route not linked, a draft) is
-  judged as if it were; an input the code's own types or schema reject does
-  not count. A request a legitimate user builds by hand counts only on a
-  documented public API; one built by an attacker or another tenant is
-  judged under (b).
+  judged as if it were. Unused code (dead code: code the change adds that
+  nothing in the code base calls, imports, registers or requests) is
+  judged on two separate counts. Its existence is reason (c), unneeded
+  complexity, unless the description, the ticket, a code comment or the
+  author's reply in an MR thread states it as intended (quote it): then
+  its existence, and that of what it needs in live code only to exist (a
+  dependency, a config key, a value it would read), is a non-blocking
+  `note`. Its defects are judged as if it were used the way its name, its
+  docs or the stated intent say: a gap, a broken intent or a vulnerability
+  that use would trigger is a Blocker under its own reason, stated intent
+  or not, since whoever wires it up later relies on it being safe. A
+  mounted route or endpoint is used code, not unused code, whether or not
+  a client calls it: its defects are judged as in live use, and a request
+  an attacker or another tenant builds under (b). An input the code's
+  own types or schema reject does not count. A request a legitimate user
+  builds by hand counts only on a documented public API; one built by an
+  attacker or another tenant is judged under (b).
   A failure that occurs only when a release precondition is unmet (an
   infrastructure version, a migration or another release that must
   come first) counts as follows: if the description, the repository's
-  docs or the ticket declare the precondition, live use means it is
-  met, and the finding is a non-blocking `note` whose text names the
-  precondition for the release; if none of them does, live use is
-  today's setup, the failure is judged as it is, and the finding is a
-  `question` whether the step is planned. A step that belongs in the
+  docs, the ticket or the author's reply in an MR thread declare the
+  precondition, live use means it is met, and the finding is a
+  non-blocking `note` whose text names the precondition for the release;
+  if none of them does, live use is today's setup, the failure is judged
+  as it is, and the finding is a `question` whether the step is planned.
+  Declared means written: a text names the step or the setting (quote
+  it), for this change or as the standing procedure for every change of
+  its kind; a mechanism that only tooling, a hook or a config carries out,
+  with no text naming it as a step before the release, is not declared,
+  nor is a setting the text does not name (a text that names a component
+  declares that component, not each setting it needs). A step that belongs in the
   change itself (a migration the MR should hold) is a `problem`; only a
   step outside the change is a `question` (undeclared) or a non-blocking
   `note` (declared).
+  A defect counts when the change gives a wrong result that the same
+  situation did not give at the merge base: the same user or caller in the
+  same state (a running session with a running session, a first login with
+  a first login), never one situation before against another after. A
+  wrong result the description, the ticket, a code comment or the author's
+  reply in an MR thread accepts is a declared limitation, not a defect.
+  What fails only because the target branch moved since the merge base (a
+  merge conflict, a lint rule or a check the target switched on that the
+  merge gate runs) is no Blocker of its own: a non-blocking `problem`
+  whose text names the target's commit, resolved when the branch is
+  updated; the gate shows it. A break the merged code has in live use that
+  no gate catches keeps its own reason.
   For (a): a broken intent is a Blocker whatever its harm, because the
   change claims what it does not do; quote the intent from the code, a
   comment, a test name, a commit message, the description or an ADR, never
@@ -243,41 +275,18 @@ Severity, by what the finding means for the merge:
   could not settle (is the trigger reachable in live use, is it intended).
   Name the reason and what is open. In doubt between blocking or
   non-blocking and this, propose this: an investigator decides.
-- non-blocking: no Blocker reason holds. Whatever it asks for (a fix, a
-  better way, a wording, nothing) is its kind, not its severity.
+- non-blocking: no Blocker reason holds. Name the Blocker reason that comes
+  closest and the fact, with file:line, that rules it out; without such a
+  fact, propose possibly-blocking.
+Every proposal states its reason: for blocking the Blocker reason and the
+facts it rests on, for possibly-blocking also what is open, for
+non-blocking the closest reason and the fact that rules it out. What a
+finding asks of the author (a fix, a better way, a wording, nothing) does
+not enter the severity.
 
-Kind, by what the finding needs from the author (a proposal; the
-orchestrator decides it from the facts the check delivered), each with the
-severities it allows:
-- a fix: `problem` (something in the change is wrong or missing, a missing
-  test included; also a problem that existed before the change, and its
-  text says so); blocking or non-blocking;
-- an answer: `question` (the review cannot tell whether there is a
-  problem, or which, without what only the author knows: a contradiction
-  between code, docs, ticket or description; an intent; whether something
-  outside the change that it needs is planned); blocking or non-blocking;
-- a consideration: `improvement` (it works and is complete; another way
-  would be better); non-blocking only;
-- a wording touch: `nit` (wording only: names by convention, comments, docs
-  wording); non-blocking only;
-- nothing: `note` (information only, such as a declared release
-  precondition or a follow-up out of scope with its ticket); non-blocking
-  only.
-That a step lies outside the repository (an infrastructure update, a
-migration in production, a release order, a secret, a feature flag after
-the rollout) is its aspect, not its kind. The step is a `problem` when it
-belongs in the change itself; a `question` when no description, doc or
-ticket declares it, blocking when "not planned" would break live use; a
-non-blocking `note` naming it for the release when one declares it. A
-follow-up out of scope is a non-blocking `note` with its ticket.
-
-Aspect, kind and severity each follow from the facts of the finding (the
-code, the trigger, the wrong result, the quoted intent), not from one
-another. Argue a severity only with facts and the severity scale, never
-with the kind or the aspect: a label summarises the facts and drops the
-one that decides. Then check: when the kind list does not allow the kind
-and the severity you derived together, one of the two derivations is
-wrong; check the facts again.
+The severity follows from the facts of the finding only (the code, the
+trigger, the wrong result, the quoted intent). Do not sort a finding into a
+kind or an aspect: both are assigned after the checks, from their facts.
 
 <Whole-review form, for core and lane reviewers and foreign whole-subject runs:>
 Your task: a thorough review. Look for the focus of your depth and of every
@@ -433,15 +442,16 @@ judgment and rests on the lines above it)
 - Failure scenario: concrete input or state, then the wrong result; only
   the conditions the failure needs (a step from a ticket's reproduction
   that the code does not need is left out)
-- Aspect: Functionality | Architecture | Design | Security | Operations | Performance | Usability | Tests | Documentation | Style
-- Kind: problem | question | improvement | nit | note
-- Principle: Architecture and Design only: the recognised design principle,
-  pattern or ADR (by its title) that the code breaks, in one sentence; for
-  any other aspect leave the line out. A name a developer can look up,
-  never one you form
+- Principle: only when a design choice made the finding possible: the
+  recognised design principle, pattern or ADR (by its title) that the code
+  breaks, in one sentence; else leave the line out. A name a developer can
+  look up, never one you form
 - Suggested fix: one or two sentences
-- Blocker reason: (a) | (b) | (c) | (d) (blocking and possibly-blocking only; for possibly-blocking also what is open)
 - Severity: blocking | possibly-blocking | non-blocking
+- Reason: blocking: the Blocker reason (a) | (b) | (c) | (d) and the facts
+  (file:line); possibly-blocking: the reason and what is open;
+  non-blocking: the closest Blocker reason and the fact (file:line) that
+  rules it out
 - Confidence: High | Medium | Low
 
 # Open questions for the author
@@ -525,9 +535,10 @@ code and following callers whether the claim holds, and whether its Blocker
 reason holds (see the severity scale): <the investigator question for the
 claim's reason, from SKILL.md §4; for a defect: can it be triggered in live
 use, which setup, which user or caller, which input; code not switched on
-yet counts as switched on; a failure that needs an unmet release
-precondition: do the description, the repository's docs or the ticket
-declare it (quote it)?>. One exception to the read-only rules: to reproduce the
+yet counts as switched on; unused code: its existence and its defects
+are judged separately (see the severity scale); a failure that needs an unmet release
+precondition: do the description, the repository's docs, the ticket or the
+author's reply in an MR thread name it in writing (quote it)?>. One exception to the read-only rules: to reproduce the
 claim you may create, read and run files inside
 <scratchpad>/investigate/<draft id>/ only, never in the subject.
 <Only when a thread matches (SKILL.md §4, step 5, Threads): "The merge
@@ -676,8 +687,8 @@ every other check uses the single investigator variant with the same
 question and final severity): at most 8 claims, mostly from the same file,
 numbered by id. Each claim carries its
 question (does a Blocker reason hold, and does this change create the
-trigger or make it reachable?), the severities and kinds the sources
-proposed and the principle a source named. The output block, principle,
+trigger or make it reachable?), the severities the sources proposed
+with their reasons, and the principle a source named. The output block, principle,
 facts and final severity included, repeats once per claim,
 headed by the id; `# Side findings` comes once, after the last claim.
 

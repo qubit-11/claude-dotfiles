@@ -716,7 +716,8 @@ def check_spec(spec):
         if f.get('kind') not in KINDS:
             fail('%s: kind %r is not one of %s' % (f.get('id'), f.get('kind'), ', '.join(KINDS)))
         elif f.get('severity') == 'blocking' and f['kind'] in NON_BLOCKING_KINDS:
-            fail('%s: a %s is never a Blocker; a Blocker is a problem or a question (report-sections.md, Kinds)'
+            fail('%s: a %s is never a Blocker; take the kind again: a problem when it needs a fix, a question when only the '
+                 'author decides; the severity stands (SKILL.md §4, step 9)'
                  % (f.get('id'), f['kind']))
         if f.get('proposed') not in PROPOSALS:
             fail('%s: proposed %r is not one of %s: the strongest severity any source proposed' % (

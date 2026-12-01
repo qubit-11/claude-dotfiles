@@ -436,9 +436,10 @@ Design, a name that only breaks a convention is Style.
 
 The kind says what the finding needs from the author. The orchestrator
 decides it after the checks (SKILL.md §4, step 9), like the aspect, from
-the reviewers' `Kind:` lines and the facts the check delivered. The kind
-follows from the facts, not from the severity; the Severity column below
-is the one place that says which severities each kind allows.
+the facts the checks delivered; no reviewer proposes one. The kind
+is assigned once the severity is final, only among the kinds the Severity
+column below allows for it, the one place that says which severities each
+kind allows; it never changes the severity.
 
 | Kind | Means | Severity |
 | --- | --- | --- |

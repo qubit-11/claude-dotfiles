@@ -100,7 +100,7 @@ severity; its kind says it (§4, step 9).
 
 | Severity | Definition | Merge |
 | --- | --- | --- |
-| blocking | (a) a defect that can be triggered in live use of the subject: a broken intent (a mechanism the change adds fails on a live path to do what its quoted intent says, whatever the harm) or a gap (an unhandled case with no stated intent whose live trigger gives a user, stored data or availability a wrong result); (b) a vulnerability; (c) a change that makes the code health worse: it breaks an accepted ADR or an enforced boundary, inverts a dependency direction, adds a second mechanism next to an existing one, adds complexity or generality the change does not need, leaves an invariant its module owns to the callers (an input that the module's own types and checks accept breaks the invariant the module exists to keep), or breaks an invariant the code enforces (a schema validator or required field, a unique index, a type, a consumer's strict check of a value it receives) by writing data or handing over a value that breaks it, instead of changing the invariant or migrating the consumer, changes after the save a value a user edits and saves in this system, in what the system returns as that value or stores, beyond a technical form that a load and a save leave the same, or leaves an existing test failing that passed before the change, without fixing it or disabling it visibly with a ticket; (d) a missing test: a new feature with no test at all | waits for it |
+| blocking | (a) a defect that can be triggered in live use of the subject: a broken intent (a mechanism the change adds fails on a live path to do what its quoted intent says, whatever the harm) or a gap (an unhandled case with no stated intent whose live trigger gives a user, stored data or availability a wrong result); (b) a vulnerability; (c) a change that makes the code health worse: it breaks an accepted ADR or an enforced boundary, inverts a dependency direction, adds a second mechanism next to an existing one, adds complexity or generality the change does not need (unused code included, below), leaves an invariant its module owns to the callers (an input that the module's own types and checks accept breaks the invariant the module exists to keep), or breaks an invariant the code enforces (a schema validator or required field, a unique index, a type, a consumer's strict check of a value it receives) by writing data or handing over a value that breaks it, instead of changing the invariant or migrating the consumer, changes after the save a value a user edits and saves in this system, in what the system returns as that value or stores, beyond a technical form that a load and a save leave the same, or leaves an existing test failing that passed before the change, without fixing it or disabling it visibly with a ticket; (d) a missing test: a new feature with no test at all | waits for it |
 | non-blocking | no Blocker reason holds | allowed |
 
 Live use, per subject type (the reviewer prompt's placeholder line is filled
@@ -112,20 +112,55 @@ from this):
 | code files or a directory | running or calling them as the code base does, or as their docs say, with any value those callers can pass |
 
 Code that is not switched on yet is judged as if it were: a flag that is
-off, a route not yet linked or a draft MR never lowers a severity. An input
+off, a route not yet linked or a draft MR never lowers a severity.
+Unused code (dead code: code the change adds that nothing in the code base
+calls, imports, registers or requests) is judged on two separate counts.
+Its existence is reason (c), unneeded complexity, unless a source states it
+as intended (the description, the ticket, a code comment, or the author's
+reply in an MR thread; quote it): then its existence is a non-blocking
+`note`, and so is the existence of what it needs in live code only to exist
+(a dependency, a config key, a value it would read). Its defects are judged
+as if it were switched on, used the way its name, its docs or the stated
+intent say: a gap, a broken intent or a vulnerability that use would
+trigger is a Blocker under its own reason, whether or not the code is
+stated as intended, since whoever wires it up later relies on it being
+safe to use. A mounted route or endpoint is used code, not unused code,
+whether or not a client calls it: it runs and can be requested, so its
+defects are judged as in live use, and a request an attacker or another
+tenant builds is judged under (b). An input
 that the code's own types or schema reject does not count. A request a
 legitimate user builds by hand counts only on a documented public API; one
 built by an attacker or another tenant is judged under (b). A failure that
 occurs only when a release precondition is unmet (an infrastructure
 version, a migration or another release that must come first) counts as
-follows: if the description, the repository's docs or the ticket declare
-the precondition, live use means it is met, and the finding is a
-non-blocking `note` whose text names the precondition for the release; if none of them
-does, live use is today's setup, the failure is judged as it is, and the
-finding is a `question` whether the step is planned. A step that belongs in
-the change itself (a migration the MR should hold) is a `problem`; only a
-step outside the change is a `question` (undeclared) or a non-blocking
-`note` (declared).
+follows: if the description, the repository's docs, the ticket or the
+author's reply in an MR thread declare the precondition, live use means it
+is met, and the finding is a non-blocking `note` whose text names the
+precondition for the release; if none of them does, live use is today's
+setup, the failure is judged as it is, and the finding is a `question`
+whether the step is planned. Declared means written: a text names the step
+or the setting (quote it), for this change or as the standing procedure
+for every change of its kind. A mechanism that only tooling, a hook or a
+config carries out, with no text naming it as a step before the release,
+is not declared; nor is a setting the text does not name (a text that names
+a component declares that component, not each setting it needs). A step
+that belongs in the change itself (a migration the MR should hold) is a
+`problem`; only a step outside the change is a `question` (undeclared) or a
+non-blocking `note` (declared).
+
+A defect counts when the change gives a wrong result that the same situation
+did not give at the merge base: the same user or caller in the same state (a
+running session with a running session, a first login with a first login),
+never one situation before against another after. A wrong result the
+description, the ticket, a code comment or the author's reply in an MR
+thread accepts is a declared limitation, not a defect.
+
+What fails only because the target branch moved since the merge base (a
+merge conflict, a lint rule or a check the target switched on that the merge
+gate runs) is no Blocker of its own: a non-blocking `problem` whose text
+names the target's commit, resolved when the branch is updated; the gate
+shows it. A break the merged code has in live use that no gate catches keeps
+its own reason.
 
 The rules for (c) and (d), for rules in instruction files and code comments,
 and for personal data stand in the shared prompt only
@@ -154,7 +189,13 @@ every reviewer, investigator and rater judges by that text.
 - **Proposals.** Reviewers and raters propose one of three:
   `blocking`, `possibly-blocking` (a Blocker reason may hold but hangs on
   something the source could not settle: is the trigger reachable in live
-  use, is it intended; in doubt, this one) or `non-blocking`. The strongest
+  use, is it intended; in doubt, this one) or `non-blocking`. Every
+  proposal states its reason: the Blocker reason and its facts for
+  `blocking`, also what is open for `possibly-blocking`, and for
+  `non-blocking` the closest Blocker reason and the fact (file:line) that
+  rules it out. A `non-blocking` proposal without that fact counts as
+  `possibly-blocking`; the orchestrator applies this when it records the
+  proposals, without judging the fact. The strongest
   proposal of any source is the finding's `proposed` and picks its check
   (§4, step 5); investigators decide only `blocking` or `non-blocking`.
 - A non-blocking finding's `why` says when it starts to hurt, when such a
@@ -603,7 +644,8 @@ The steps, in order:
    | (c) enforced invariant | does the code enforce it, did all data meet it before the change, and does the change write data that breaks it, write around it (a raw update, validators switched off), or hand an unchanged consumer a value its check rejects? |
    | (c) user-owned value | is it a value a user edits and saves in this system (quote the edit and the save path), not one a stated rule gives to another system; does the change, not the target, alter what the system returns as that value or stores, after the save (a display derived from it does not count); does a load plus a save change the stored value; is it neither a default before the first save nor a one-time reset written to storage at the event that ends what the value depends on; does the change route its new case through a mechanism that at the merge base already rewrites the same field of a stored document after the save (quote it at the merge base: then non-blocking, a `problem` about that existing mechanism that names the new case), or add its own (a copy of that pattern counts as its own)? |
    | (c) broken existing test | did the test pass on the target before the change, does it fail on the subject because of the change, and does the change leave it neither fixed nor disabled with a ticket? |
-   | (c) repo rule | does the quoted rule stand in the named instruction file, does it apply to this path, and does the change break it? |
+   | (c) unused code | does anything in the code base call, import, register or request the code? If nothing does: does the description, the ticket, a code comment or the author's reply in an MR thread state it as intended (quote it)? A defect inside it is a claim of its own, judged as if the code were used |
+   | (c) repo rule | does the quoted rule stand in the named instruction file, or in a document it tells an agent to read, does it apply to this path, and does the change break it? A rule binds whether or not a hook or a pipeline enforces it |
    | (a) or (c) rule in a comment | does the quoted comment stand in the touched file, and does the change break what it demands? |
    | (a) undone fix | does the named commit fix what the change brings back? |
    | (a) open question | does only the author's answer decide (quote the description and the ticket on the point, or show they are silent)? For a ticket contradiction: does the description leave it unaddressed? For behaviour outside the goal: which user, caller, stored data or module sees it, and why does it not follow from the quoted goal? Would the plausible unwanted answer be a Blocker? Any proof missing: not a Blocker |
@@ -635,7 +677,9 @@ The steps, in order:
    each match in the finding's `threads` as it is made. A matched thread goes
    to the finding's investigator verbatim (first note, every reply with its
    author, who resolved it), and its `# Thread` answer decides:
-   - SETTLES: the author's reply states the behaviour as intended, or names
+   - SETTLES: the author's reply states the behaviour as intended (for
+     unused code: states it as intended, which settles its existence, not a
+     defect inside it, Severity), or names
      a fix that gives the right result for every trigger. The investigator
      has judged the claim with that statement as part of the description; a
      refuted claim goes to `notes.refuted` with the thread's note id.
@@ -702,22 +746,17 @@ The steps, in order:
    in, each finding gets exactly one aspect, its main one, one kind and its
    package (the aspect table, the kind table and the package rule in
    [report-sections.md](report-sections.md), Findings 3.2); the orchestrator
-   decides all three by the tables, without reading the code; the
-   reviewers' `Aspect:` and `Kind:` lines are input. The kind is the one
-   the reviewers proposed, unless a fact the check delivered contradicts it
-   (a failure scenario for a proposed `improvement`, something missing, wording
-   only, a problem that existed before the change, a step outside the
-   change, a decision only the author can make). A missing
+   decides all three by the tables, without reading the code, from the
+   facts the checks delivered; no reviewer or investigator proposes a kind
+   or an aspect, so no label reaches a severity before it is final. A missing
    step goes by the case table under Kinds there: a `problem` when it belongs in the
    change, else a `question` when no description, doc or ticket declares
-   it and a `note` when one does. The kind follows from the facts, as the
-   severity does, never from the severity, and neither from the aspect.
-   When the kind table does not allow the kind and the severity together,
-   the severity stands, since an investigator checked it with evidence,
-   and the kind is taken again from the check's facts among those the
-   table allows (a proposed `improvement` decided blocking becomes a
-   `problem`, or a `question` when only the author decides); the finding's
-   `verify` names the contradiction. Then the principle: the
+   it and a `note` when one does. The kind is assigned once the severity
+   is final, and only among the kinds the table allows for it: a Blocker is
+   a `problem` when it needs a fix, a `question` when only the author's
+   answer decides; a non-blocking finding gets the kind its facts say, any
+   of the five. The aspect never decides the kind, and a kind never sends a
+   finding back to a check or changes its severity. Then the principle: the
    one its check confirmed or named (`# Principle`), else the one a source
    named when the check failed for good, `null` when the check answered
    NONE. Only an Architecture or Design finding carries the field, always;
@@ -1018,10 +1057,15 @@ One line each; the rule stands where the pointer says.
 - A finding checked more weakly than the check table requires for its depth, or not at all, unless its investigator failed for good and the method section (report-sections.md, 4.2) names it; a `check` that names a weaker check than the one that ran (§4.5).
 - At `deep`, a refuted or downgraded Blocker claim, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
 - A finding a batch raised to blocking without its own investigator; a check picked by aspect or kind instead of the proposed severity (§4.5).
+- A kind or an aspect asked of a reviewer or shown to an investigator; a severity changed, or a check started, because of a kind (§4, step 9).
+- A `non-blocking` proposal without the closest Blocker reason and a fact that rules it out, taken as `non-blocking` instead of `possibly-blocking` (Severity, Proposals).
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).
 - MR threads fetched before the last reviewer returned, saved under `inputs/`, or named in a reviewer prompt; a finding whose thread its investigator did not get; a thread no finding matched left unchecked; an author's reply taken as a fact about the code, or a reviewer's note in a thread taken as evidence (§1, Sources; §4.5, Threads).
 - The orchestrator setting a severity, at any level, or keeping a finding out of a batch by its own reading of the code (§4).
 - Severity by vote count; a disagreement across the Blocker line settled against the Blocker; a claim dropped although one investigator confirmed it (§4.7).
+- Unused code stated as intended, or what it needs only to exist, kept blocking for its existence; a defect inside unused code lowered because the code is unused or stated as intended (Severity).
+- A release precondition counted as declared because tooling, a hook or a config carries it out, with no text naming it (Severity).
+- A defect judged against another situation at the merge base than the one it occurs in; a merge conflict or a check the target switched on made a Blocker of its own (Severity).
 - A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `verify` does not state the proof; a positive verdict with a Blocker open (Severity).
 - A severity lowered because the code is behind a flag, not linked or in a draft MR (Severity, live use).
 - A rule or comment finding without the quoted rule; a style rule rated blocking; a code-health (c) Blocker for a problem the change did not introduce or worsen (reviewer-prompt.md, Conventions and Severity).
