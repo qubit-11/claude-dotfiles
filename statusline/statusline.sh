@@ -5,7 +5,7 @@
 # ↻ = time left until the limit resets (dimmed; hidden when unknown or past).
 # All values come from the JSON Claude Code sends on stdin, so every
 # profile (claude1, claude2, ...) shows its own account's limits.
-# Colours: green = fine, orange = warning, red = act now.
+# Colours: green = fine, yellow = warning, red = act now.
 # Claude Code sends ctx and limits only after the session's first response.
 # Until then ctx shows a dimmed "-" and limits their last known value, "~23%".
 
@@ -15,16 +15,16 @@
 # limits are never or barely reached, auto-compact comes first). Whichever
 # limit is hit first wins.
 # Evidence: Opus 4.6 long-context retrieval ~93% at 256k, ~76% at 1M tokens.
-CTX_ORANGE_TOKENS=250000
+CTX_YELLOW_TOKENS=250000
 CTX_RED_TOKENS=500000
-CTX_ORANGE_WINDOW_PCT=80
+CTX_YELLOW_WINDOW_PCT=80
 CTX_RED_WINDOW_PCT=90
-# Limits: orange = only one more big task fits, red = less than one fits.
+# Limits: yellow = only one more big task fits, red = less than one fits.
 # One big task (median implementation, measured from session history
 # 2026-11-25): ~30% of the 5h window, ~6% of the 7d window.
-#   orange from 100 - 2*task, red from 100 - task
-LIMIT_5H_ORANGE=40;  LIMIT_5H_RED=70
-LIMIT_7D_ORANGE=88;  LIMIT_7D_RED=94
+#   yellow from 100 - 2*task, red from 100 - task
+LIMIT_5H_YELLOW=40;  LIMIT_5H_RED=70
+LIMIT_7D_YELLOW=88;  LIMIT_7D_RED=94
 
 # Ticket keys in the folder and branch name become clickable links to the
 # tracker. Tracker URL and keys come from the profile of the session's folder
@@ -77,15 +77,15 @@ account=${account:-?}
 [[ $effort != "-" ]] && model+=" ${effort}"
 
 dim=$'\e[2m' reset=$'\e[0m'
-green=$'\e[32m' orange=$'\e[38;5;208m' red=$'\e[31m'
+green=$'\e[32m' yellow=$'\e[33m' red=$'\e[31m'
 sep=" ${dim}│${reset} "
 
 round() { printf '%.0f' "$1"; }
 
-# colour_for VALUE ORANGE_FROM RED_FROM
+# colour_for VALUE YELLOW_FROM RED_FROM
 colour_for() {
   if   (( $1 >= $3 )); then printf '%s' "$red"
-  elif (( $1 >= $2 )); then printf '%s' "$orange"
+  elif (( $1 >= $2 )); then printf '%s' "$yellow"
   else                      printf '%s' "$green"; fi
 }
 
@@ -154,12 +154,12 @@ if [[ $ctx_pct != "-" ]]; then
   ctx_pct=$(round "$ctx_pct")
   tokens=0; [[ $ctx_tokens != "-" ]] && tokens=$ctx_tokens
   if   (( tokens >= CTX_RED_TOKENS || ctx_pct >= CTX_RED_WINDOW_PCT )); then ctx_colour=$red
-  elif (( tokens >= CTX_ORANGE_TOKENS || ctx_pct >= CTX_ORANGE_WINDOW_PCT )); then ctx_colour=$orange
+  elif (( tokens >= CTX_YELLOW_TOKENS || ctx_pct >= CTX_YELLOW_WINDOW_PCT )); then ctx_colour=$yellow
   fi
 fi
 
-five_colour=""; [[ $five != "-" ]] && five_colour=$(colour_for "$five" $LIMIT_5H_ORANGE $LIMIT_5H_RED)
-week_colour=""; [[ $week != "-" ]] && week_colour=$(colour_for "$week" $LIMIT_7D_ORANGE $LIMIT_7D_RED)
+five_colour=""; [[ $five != "-" ]] && five_colour=$(colour_for "$five" $LIMIT_5H_YELLOW $LIMIT_5H_RED)
+week_colour=""; [[ $week != "-" ]] && week_colour=$(colour_for "$week" $LIMIT_7D_YELLOW $LIMIT_7D_RED)
 
 # wrap_name ICON NAME MAX [FIRST]: "ICON NAME" split over lines of at most MAX
 # columns. FIRST = columns left on a line already begun: the name then starts
