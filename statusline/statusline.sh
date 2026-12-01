@@ -22,11 +22,13 @@ CTX_RED_TOKENS=500000
 CTX_YELLOW_WINDOW_PCT=80
 CTX_RED_WINDOW_PCT=90
 # Limits: yellow = only one more big task fits, red = less than one fits.
-# One big task (median implementation, measured from session history
-# 2026-11-25): ~30% of the 5h window, ~6% of the 7d window.
 #   yellow from 100 - 2*task, red from 100 - task
+# One big task, measured from session history (implementations, 1% of the
+# 5h window ~0.74M Opus-input-token equivalents, 2026-12-01): 5h median 26%,
+# p75 39%; 7d median 6%, p75 9%. Task set to 30% (5h) and 10% (7d): multiples
+# of 5, rounded towards an earlier warning, since the data is not precise.
 LIMIT_5H_YELLOW=40;  LIMIT_5H_RED=70
-LIMIT_7D_YELLOW=88;  LIMIT_7D_RED=94
+LIMIT_7D_YELLOW=80;  LIMIT_7D_RED=90
 
 # Ticket keys in the folder and branch name become clickable links to the
 # tracker. Tracker URL and keys come from the profile of the session's folder
