@@ -527,16 +527,23 @@ ASPECT_TEXT = {
 
 # what each kind means, short, from the kind table in report-sections.md (Kinds); [en, de]
 KIND_TEXT = {
-    'problem': ['something in the change is wrong or missing; also a problem that existed before the change',
-                'etwas in der Änderung ist falsch oder fehlt; auch ein Problem, das schon vor der Änderung bestand'],
-    'question': ['only the author can settle it: a contradiction, an intent, a step outside the change; a Blocker when '
-                 'one plausible answer is one',
-                 'nur der Autor kann es klären: ein Widerspruch, eine Absicht, ein Schritt außerhalb der Änderung; ein '
-                 'Blocker, wenn eine plausible Antwort einer ist'],
+    'problem': ['something in the change is wrong or missing, a missing test included, or a problem that existed '
+                'before the change. Can be a Blocker',
+                'etwas in der Änderung ist falsch oder fehlt, auch ein Test, oder ein Problem, das schon vor der '
+                'Änderung bestand. Kann ein Blocker sein'],
+    'question': ['only the author can say whether there is a problem: a contradiction, an intent, whether a needed '
+                 'step outside the change is planned. A Blocker when a plausible answer would make it one',
+                 'nur der Autor kann sagen, ob ein Problem vorliegt: ein Widerspruch, eine Absicht, ob ein nötiger '
+                 'Schritt außerhalb der Änderung geplant ist. Ein Blocker, wenn eine plausible Antwort es dazu machen '
+                 'würde'],
     'improvement': ['it works and is complete; another way would be better. Never a Blocker',
                     'es funktioniert und ist vollständig; ein anderer Weg wäre besser. Nie ein Blocker'],
-    'nit': ['wording only: names, comments, docs. Never a Blocker', 'nur Wortlaut: Namen, Kommentare, Doku. Nie ein Blocker'],
-    'note': ['information only, nothing to change. Never a Blocker', 'nur Information, nichts zu ändern. Nie ein Blocker'],
+    'nit': ['wording only: names by convention, the wording of comments and docs. Never a Blocker',
+            'nur Wortlaut: Namen nach Konvention, Formulierung von Kommentaren und Doku. Nie ein Blocker'],
+    'note': ['information only, nothing to do in the change: a declared release precondition, a follow-up out of '
+             'scope. Never a Blocker',
+             'nur Information, an der Änderung ist nichts zu tun: eine deklarierte Release-Vorbedingung, ein '
+             'Folgeticket außerhalb des Umfangs. Nie ein Blocker'],
 }
 
 

@@ -2346,6 +2346,12 @@ class ConventionTest(unittest.TestCase):
         self.assertEqual([k for k, _ in rows], assemble.KINDS)
         self.assertEqual(sorted(k for k, severity in rows if severity == 'non-blocking'), sorted(assemble.NON_BLOCKING_KINDS))
         self.assertEqual(list(assemble.KIND_TEXT), assemble.KINDS)
+        # every legend text names the severities its kind allows, as the table's Severity column says
+        for k in assemble.KINDS:
+            en, de = assemble.KIND_TEXT[k]
+            never = k in assemble.NON_BLOCKING_KINDS
+            self.assertEqual(['Never a Blocker' in en, 'Nie ein Blocker' in de], [never, never], k)
+            self.assertEqual(['Blocker' in en, 'Blocker' in de], [True, True], k)
         self.assertEqual(list(assemble.KIND_LABELS), assemble.KINDS)
         self.assertEqual(list(assemble.SEVERITY_LABELS), assemble.SEVERITIES)
         page = (HERE / 'review-report-template.html').read_text()
