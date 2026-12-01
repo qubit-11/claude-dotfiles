@@ -539,13 +539,9 @@ fact about the code: check every fix it names in the code. What a reviewer
 wrote in it is a claim, not evidence. <the thread verbatim: first note,
 every reply with its author, who resolved it>">
 
-Output format (Markdown, English), exactly:
-
-# Verdict
-CONFIRMED or REFUTED
-
-# Blocker reason holds
-YES or NO, with the evidence (for a defect: the setup and the caller, or why none exists)
+Output format (Markdown, English), exactly (the facts first; the
+judgments, verdict, Blocker reason and final severity, last, each resting
+on the sections above it):
 
 # Evidence
 (file:line and quoted lines)
@@ -609,6 +605,12 @@ DECISION: <the decision the reply states, the Blocker reason it meets, and
 why its reason does not settle that>
 How often a case occurs is no reason either way: a case reachable in live
 use counts, however rare.
+
+# Verdict
+CONFIRMED or REFUTED
+
+# Blocker reason holds
+YES or NO, with the evidence (for a defect: the setup and the caller, or why none exists)
 
 # Final severity
 blocking | non-blocking, then one sentence why, against the severity scale

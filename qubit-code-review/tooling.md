@@ -716,7 +716,8 @@ A Claude subagent has failed when `save_output.py` exits 3 (its run ended on
 an API error: a session limit, an overload) or 1 (no output at all), or when
 the saved output lacks a heading of its format: `# Summary` and `# Findings`
 for a reviewer (as for a foreign run; an empty `# Findings` is a result),
-`# Mechanism trace` for the explorer, `# Verdict` for an investigator. Then:
+`# Mechanism trace` for the explorer, `# Verdict` for an investigator (it
+stands near the end, so an output cut short lacks it). Then:
 
 1. Resume it once with SendMessage (same agent, its context intact), asking
    for the output in its format; save again.
