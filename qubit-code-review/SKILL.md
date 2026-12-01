@@ -85,6 +85,7 @@ Files:
   checks of `assemble.py`
 - [gitlab-comments.md](gitlab-comments.md): the GitLab comments
 - `ground_check.py`: the grounding check (§4)
+- `find_runs.py`: the earlier runs of the subject in every review worktree (§1, worktree.md)
 - `cold_read_input.py`: the cold reader's input, each GitLab comment beside
   its code and each card's title and field cores (§6.2)
 - from `qubit-explanation-page`: `page_check.py`, the page checks
@@ -217,9 +218,10 @@ findings.json).
   4.2 says so.
 - **Worktree.** A branch, MR, PR or patch is reviewed in its own worktree:
   follow [worktree.md](worktree.md) before anything else. Stop and ask the
-  user where it says so: no remote at all; a review worktree that already
-  exists for the subject (stop, update the existing report, or a new
-  independent report); a HEAD that is not an ancestor of the sha; a branch checked out
+  user where it says so: no remote at all; a review worktree or an earlier
+  run that already exists for the subject (`find_runs.py`; stop, update the
+  existing report, in its worktree or a new one, or a new independent
+  report); a HEAD that is not an ancestor of the sha; a branch checked out
   elsewhere. Code files need no worktree.
 - **Target.** Branch and target (default: the main branch, `profile.py get
   mainBranch`, else the remote's `HEAD`). The target is always the
@@ -517,7 +519,8 @@ The steps, in order:
    **Update of an earlier report** ([worktree.md](worktree.md), option 2).
    After dispatch, `findings.json` starts as the earlier run's, not empty:
    copy only `report/findings.json` and `report/publish/manifest.json` from
-   the earlier run folder into `$SP/report/`, never its `state/` or
+   the earlier run folder (in the run's worktree; in a new worktree, the
+   copy `copy-run.sh` made of it) into `$SP/report/`, never its `state/` or
    `inputs/` (they belong to the new run). An earlier report whose findings
    carry the old severities (Blocker, Optional, Nit, FYI) cannot be updated:
    the run reviews from scratch. Its ids, `meta.published`,
@@ -1037,6 +1040,7 @@ One line each; the rule stands where the pointer says.
 - An option recommended in the worktree question; an update of an earlier report published as a new artifact, or a new independent report that reads the earlier one (worktree.md, §1).
 - In an update, an earlier finding dropped because the new run did not raise it again, or kept at a new sha without the re-check (§4.1).
 - A reused worktree not brought to the sha, or re-run in while dirty; HEAD recorded as the subject sha without comparing (worktree.md).
+- An update not offered because the earlier worktree is dirty or behind a rebase; an update in a new worktree without the earlier run folder copied into it first (worktree.md, option 2).
 - A worktree that still holds `.envrc` (worktree.md); the `.env` links to `.example.env` may stay.
 - A Bash call in a worktree session that is neither a bundled script with a literal path nor a plain command: a heredoc, a variable spliced into `python3 -c` text, `$(…)` as an argument, `cd "$VAR"`, git inside control flow, several commands in one call, a script or git call followed by `; echo $?`, an unquoted variable (tooling.md, Shell calls).
 

@@ -31,31 +31,39 @@ checkout, without the user having to ask.
     the local target (the report and `subject.txt` say "local target, not
     fetched"), or stop. This is the one case where the local target branch
     stands in for `<remote>/<target>`.
-- When a `REVIEW-` worktree for the subject already exists (it holds the
-  same branch, or is detached at an earlier commit of it), stop and ask the
-  user before anything else happens in it. The question names the
-  worktree; its HEAD against the subject sha, and whether HEAD is an
-  ancestor of the sha (`git merge-base --is-ancestor HEAD <sha>`); whether
-  it is clean (`git status --porcelain` prints nothing; the excluded run
-  folder does not show), else the changed files; and whether it holds
-  earlier run folders (`review-runs/`), with the earlier report's link and
-  the sha it reviewed. The options, worded neutrally and without a
+- A `REVIEW-` worktree belongs to the subject when it holds the same
+  branch, or when one of its run folders reviewed the subject: `python3
+  <skill dir>/find_runs.py <main checkout> <MR or PR web URL, else
+  meta.subject>` lists every such run in every `REVIEW-` worktree, newest
+  first. When one exists, stop and ask the user before anything else
+  happens in it. The question names each such worktree; its HEAD against
+  the subject sha, and whether HEAD is an ancestor of the sha (`git
+  merge-base --is-ancestor HEAD <sha>`); whether it is clean (`git status
+  --porcelain` prints nothing; the excluded run folder does not show), else
+  the changed files; and its earlier runs, with each report's link and the
+  sha it reviewed. The options, worded neutrally and without a
   recommendation: which one fits depends on why the user reviews again,
   which the skill cannot know.
   1. Stop: the user checks the worktree first.
-  2. Update the existing report: a new run in this worktree whose findings
-     are consolidated with the earlier run's, and the earlier report is
-     republished at its link (SKILL.md §4.1, Update of an earlier report).
-     With new commits since the earlier run, every earlier finding is
-     checked again at the new sha. Offered only when the worktree is clean,
-     its HEAD is an ancestor of the sha, and an earlier run folder holds a
-     `report/findings.json` of a published report (`meta.published`; else the
-     question says why it is missing); the
-     worktree is then brought to the sha as below. With several earlier
-     runs, the one whose report is published (`meta.published`) and newest.
-     A worktree with changes (an earlier write, a test run, the user's own
-     edits or dev stack) is never re-run in; option 1 lets the user clean it
-     up.
+  2. Update the existing report: a new run whose findings are consolidated
+     with the earlier run's, and the earlier report is republished at its
+     link (SKILL.md §4.1, Update of an earlier report). The reviewers run
+     blind as in every run; only the orchestrator reads the earlier run,
+     after dispatch. With new commits since the earlier run, every earlier
+     finding is checked again at the new sha. Offered when a run folder of
+     the subject holds a `report/findings.json` of a published report
+     (`meta.published`; else the question says why it is missing); with
+     several, the first published one `find_runs.py` lists. Where the run
+     goes, which the question says:
+     - the worktree that holds that run folder, brought to the sha as
+       below, when it is clean and its HEAD is an ancestor of the sha;
+     - else a new detached worktree at the sha, created as for option 3,
+       into whose run folder `bash <skill dir>/scripts/copy-run.sh <old
+       worktree> <new worktree> review-runs <meta.runName>` first copies the
+       earlier run folder whole, so the record of every run stays in one
+       place. A worktree with changes (an earlier write, a test run, the
+       user's own edits or dev stack) or behind a rebase or force-push is
+       never re-run in; it stays as it is.
   3. New independent report: a new detached worktree at the subject sha,
      created as below, a new run and a new report at a new link; nothing
      from the earlier run is read or compared. The MR threads are no earlier
@@ -64,7 +72,8 @@ checkout, without the user having to ask.
 
   Nothing is reused without this question. Never delete, reset, stash or
   check out anything in an existing worktree, the user's changes included.
-- A new detached worktree (option 3) goes into the directory
+- A new detached worktree (option 3, or option 2 when the earlier
+  worktree cannot be reused) goes into the directory
   `REVIEW-<ticket>-<name>-<short sha>`, created with `git worktree add
   --detach <dir> <sha>` where the repository's worktree procedure puts
   manually created worktrees, never by a hook or command that branches off
@@ -103,9 +112,9 @@ checkout, without the user having to ask.
   - or stop.
 
   Never force the add, and never review in the other checkout. A detached
-  review worktree is created only by the user's choice (option 3 above, or
-  an answer to one of these questions); the patch worktree below is the
-  exception.
+  review worktree is created only by the user's choice (option 2 or 3
+  above, or an answer to one of these questions); the patch worktree below
+  is the exception.
 
 ## Patch
 

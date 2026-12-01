@@ -3839,6 +3839,75 @@ class SaveRunScriptTest(unittest.TestCase):
         self.assertEqual((self.wt / 'review-runs' / 'n' / 'core.md').read_text(), 'first run')
 
 
+class UpdateInNewWorktreeTest(unittest.TestCase):
+    """find_runs.py finds the earlier runs of a subject in every REVIEW- worktree, newest first; scripts/copy-run.sh
+    copies one whole into a new worktree for an update there (worktree.md, option 2)."""
+
+    URL = 'https://git.example.org/team/app/-/merge_requests/7'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self.repo = t / 'repo'
+        git = lambda *a: subprocess.run(['git', '-C', str(self.repo), *a], check=True, capture_output=True)
+        subprocess.run(['git', 'init', '-q', str(self.repo)], check=True)
+        git('-c', 'user.email=t@example.org', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'init')
+        self.wts = {}
+        for name in ['REVIEW-x-branch', 'REVIEW-x-branch-abc1234', 'FEAT-x-own']:
+            git('worktree', 'add', '-q', '--detach', str(t / name))
+            self.wts[name] = t / name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_folder(self, wt, name, url=URL, published=True, runs=None, date='2026-11-01'):
+        d = self.wts[wt] / 'review-runs' / name / 'report'
+        d.mkdir(parents=True)
+        meta = {'state': 'a' * 40, 'published': published, 'date': date, 'artifactUrl': 'https://claude.ai/artifact/' + name}
+        if runs:
+            meta['runs'] = runs
+        d.joinpath('findings.json').write_text(json.dumps({'meta': meta, 'mrUrl': url}))
+        (self.wts[wt] / 'review-runs' / (name + '.html')).write_text('<p>report</p>')
+        return d.parent
+
+    def find(self, key=URL):
+        out = subprocess.run([sys.executable, '-I', str(HERE / 'find_runs.py'), str(self.repo), key], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        return [l.split('\t') for l in out.stdout.splitlines()]
+
+    def test_finds_runs_in_every_review_worktree_newest_first(self):
+        self.run_folder('REVIEW-x-branch', 'old', date='2026-10-20')
+        self.run_folder('REVIEW-x-branch-abc1234', 'new', runs=[{'date': '2026-11-30'}, {'date': '2026-12-01'}])
+        self.run_folder('REVIEW-x-branch-abc1234', 'other-mr', url=self.URL.replace('/7', '/8'))
+        self.run_folder('FEAT-x-own', 'not-a-review')
+        rows = self.find()
+        self.assertEqual([r[1] for r in rows], ['new', 'old'])
+        self.assertEqual(rows[0][3:6], ['yes', '2', '2026-12-01'])
+        self.assertTrue(rows[0][0].endswith('REVIEW-x-branch-abc1234'))
+
+    def test_subject_without_url_matches_by_meta_subject(self):
+        d = self.wts['REVIEW-x-branch'] / 'review-runs' / 'b' / 'report'
+        d.mkdir(parents=True)
+        d.joinpath('findings.json').write_text(json.dumps({'meta': {'subject': 'branch feat/x', 'date': '2026-11-01'}}))
+        self.assertEqual([r[1] for r in self.find('branch feat/x')], ['b'])
+        self.assertEqual(self.find(), [])
+
+    def test_copy_run_copies_the_folder_whole_and_leaves_the_old_one(self):
+        old = self.run_folder('REVIEW-x-branch', 'run-a')
+        (old / 'core.md').write_text('first run')
+        new = self.wts['REVIEW-x-branch-abc1234']
+        out = subprocess.run(['bash', str(HERE / 'scripts' / 'copy-run.sh'), str(self.wts['REVIEW-x-branch']), str(new),
+                              'review-runs', 'run-a'], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertEqual((new / 'review-runs' / 'run-a' / 'core.md').read_text(), 'first run')
+        self.assertTrue((new / 'review-runs' / 'run-a.html').exists())
+        self.assertTrue((old / 'core.md').exists())
+        again = subprocess.run(['bash', str(HERE / 'scripts' / 'copy-run.sh'), str(self.wts['REVIEW-x-branch']), str(new),
+                                'review-runs', 'run-a'], capture_output=True, text=True)
+        self.assertEqual(again.returncode, 1)
+        self.assertIn('exists', again.stdout)
+
+
 class SourcesScriptTest(unittest.TestCase):
     """scripts/sources.sh writes the commit messages and the MR description; a failed glab stops the review."""
 

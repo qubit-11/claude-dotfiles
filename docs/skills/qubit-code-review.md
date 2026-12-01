@@ -107,6 +107,17 @@ Severity is decided first; the kind is picked among those the severity allows. T
 | Usability | Tests | Documentation |
 | Style | | |
 
+## A second review of the same MR
+
+The skill finds earlier reports of the MR in every review worktree and asks first. In both choices the reviewers run blind.
+
+| Choice | After the review | Report |
+| --- | --- | --- |
+| Update | earlier findings matched and re-checked at the new commit; none dropped for not being found again | the earlier link |
+| New independent report | no matching | a new link |
+
+An update runs in the earlier worktree when it is clean and not behind a rebase, else in a new one that takes a copy of the earlier run.
+
 ## Finding card
 
 The title says what happens. Each field opens with its core, one to three sentences; its details hold the rest.

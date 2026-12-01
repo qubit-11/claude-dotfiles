@@ -912,7 +912,9 @@ is printed above it.
   scratchpad is gone copies these three back into a fresh scratchpad, sets
   `meta.scratchpad` to it, and continues from there. An update of an earlier
   report ([worktree.md](worktree.md), option 2) keeps the earlier run's folder
-  and name (`meta.run` does not change) and saves as a republish with a sixth
+  and name (`meta.run` does not change); in a new worktree that folder is the
+  copy `scripts/copy-run.sh` made of the earlier one, the old worktree's stays
+  as it was. It saves as a republish with a sixth
   argument `rerun-<this session's run id>`, so its raw outputs, `state/` and
   `inputs/` land in that subfolder and the earlier run's stay; the
   consolidated `report/` stays at the top. The name is the stored
