@@ -1,6 +1,6 @@
 ---
 name: qubit-merge-request-cleanup
-description: "Removes what merged or closed merge requests or pull requests leave behind: worktrees (own work and reviews), local branches whose remote branch is gone, review run folders, and the review reports published from them. Reads each item's merge request state from the host, keeps anything with unpushed work or without a merge request, shows one table and removes only after the user's OK. Use when the user asks to clean up, tidy or prune worktrees, local branches or review reports, or asks which of them are done or can go. Not for work whose merge request is still open (removing it is the user's call), or for remote branches, merge requests, tickets and comments."
+description: "Removes what merged or closed merge requests or pull requests leave behind: worktrees (own work and reviews), local branches whose remote branch is gone, review run folders, and the review reports published from them. Reads each item's merge request state from the host, keeps anything with unpushed work or without a merge request, removes clean items at once, asks only about uncertain ones, and ends with one report: what was removed and what could be orphaned. Use when the user asks to clean up, tidy or prune worktrees, local branches or review reports, or asks which of them are done or can go. Not for work whose merge request is still open (removing it is the user's call), or for remote branches, merge requests, tickets and comments."
 ---
 
 # Merge request cleanup
@@ -90,7 +90,7 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    mark it `+`) or its message is: the same subject and body among
    `git log --format=%B <merge base of tip and head sha>..<head sha>`. What is left is
    work that never reached a merge request, usually a fix committed and not pushed before
-   the merge. That should not happen, so it is a warning: its row names each such
+   the merge. That should not happen, so it is a warning: its ask row names each such
    commit, and the user looks at it before naming the row.
 
    Keep wins over ask, ask over remove. A worktree's verdict covers its branch and its
@@ -106,24 +106,23 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
      git -C <worktree> status --porcelain --ignored | sed -n 's/^!! //p' \
        | git -C <worktree> check-ignore -v --stdin | grep 'info/exclude'
      ```
-5. **Show the tables and ask.** First the items to remove, then the items to ask about,
-   each in this shape (the Item cell: the worktree folder, the branch, or the run
-   folder's name):
+
+   A worktree to remove with any such file becomes an ask row: unseen files.
+5. **Ask, only about the ask rows.** Without ask rows there is no question: invoking the
+   skill is the OK for the remove rows. With ask rows, show only them, in this shape
+   (the Item cell: the worktree folder, the branch, or the run folder's name), and
+   nothing else: no remove rows, no kept items.
 
    ```md
-   | Item | Merge request | Goes | Unseen files |
-   | --- | --- | --- | --- |
-   | REVIEW-proj-12-login | !41 merged | worktree, branch `ab/PROJ-12-login`, 1 run folder, 2 reports | — |
-   | `cd/PROJ-9-export` | !37 closed | branch | — |
+   | Item | Merge request | Goes | Why | Unseen files |
+   | --- | --- | --- | --- | --- |
+   | REVIEW-proj-12-login | !41 merged | worktree, branch `ab/PROJ-12-login`, 1 run folder | remote branch still there | — |
+   | DEV-proj-9-export | !37 closed | worktree, branch `cd/PROJ-9-export` | unseen files | `docs/plans/export.md` |
    ```
 
-   The ask table has one more column, Why, with its verdict from step 3. Below them,
-   the kept items, one line each with all their reasons; items kept only because a
-   merge request is open are counted (worktrees and branches without a worktree), not
-   listed. Then one AskUserQuestion: remove all rows of the first table, remove some
-   (the user names them, from either table), or nothing. An ask row is only removed
-   when the user names it. Nothing is removed before the answer.
-6. **Remove,** item by item, in this order:
+   Then one AskUserQuestion: remove all of them, some (the user names them), or none.
+   An ask row is only removed when the user names it.
+6. **Remove** the remove rows and the named ask rows, item by item, in this order:
    1. **Reports:** the Artifact tool, `action: "delete"`, per URL; each delete has its
       own confirmation. A report already gone is noted. A report not deleted keeps its
       run folder, and with it its worktree: the link is stored nowhere else.
@@ -135,11 +134,21 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    4. **Run folders outside a worktree:** `rm -r` on the folder, and on its `.html` copy
       beside it when there is one.
    5. **Exclude lines:** the lines of `info/exclude` (below
-      `git rev-parse --git-common-dir`) that name a removed run folder.
+      `git -C <main checkout> rev-parse --path-format=absolute --git-common-dir`) that
+      name a removed run folder.
 
    Then `git -C <main checkout> worktree prune`.
-7. **Report** one line per removed item, then the kept items that need the user: changes,
-   unpushed commits, a stash, not merged back, a refusal.
+7. **Report,** the only text the user reads after step 1, in two parts:
+   - **Removed:** one line per removed item with its merge request; a report already
+     gone is said in that line.
+   - **Could be orphaned:** one line per kept item that nothing anchors, with all its
+     reasons: no merge request, own unpushed commits (counted), changes, a stash, not
+     merged back, git's refusal. An item with an open merge request appears only for own
+     commits missing from that merge request, each named by its subject: its changes and
+     stashes are ongoing work.
+
+   Nothing else: no items kept only for an open merge request, not even counted, and no
+   ask row the user just kept.
 
 ## Never
 
@@ -147,6 +156,6 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
   (`git branch --merged`, `merge-base`) as proof of a merge.
 - Remove an item without a merge request, with changes, with own unpushed commits or with
   a stash; remove an ask row the user did not name.
-- `git worktree remove --force`, or delete anything before the user's answer in step 5.
+- `git worktree remove --force`, or remove an ask row before the user's answer in step 5.
 - Delete a remote branch, a merge request, a ticket, a comment, or a published page that
   no run folder names.

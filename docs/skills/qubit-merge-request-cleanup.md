@@ -13,17 +13,21 @@ flowchart TD
   A3 --> A4["Read each item's merge requests<br/>from the host"]
   A4 --> A5{"Every merge request<br/>merged or closed?"}
   A5 -->|"no, or none"| A6["Keep, with the reason"]
-  A5 -->|"yes"| A7{"Changes, own unpushed commits,<br/>a stash, not merged back?"}
+  A5 -->|"yes"| A7{"Changes, a stash,<br/>not merged back?"}
   A7 -->|"yes"| A6
-  A7 -->|"no"| A8["Candidate, or ask row"]
-  A8 --> A9["List ignored own files<br/>the removal would drop"]
-  A9 --> A10{"Ask: remove which rows?"}
-  A10 -->|"none"| A11["Stop"]
-  A10 -->|"rows"| A12["Delete reports, then worktree,<br/>then branch, then run folders"]
-  A12 --> A13["Report removed and kept items"]
+  A7 -->|"no"| A8["Candidate"]
+  A8 --> A9{"Remote branch still there,<br/>commits missing from the merge request,<br/>or ignored own files the removal drops?"}
+  A9 -->|"yes"| A10{"Ask: remove which of these?"}
+  A9 -->|"no"| A12["Remove: reports, then worktree,<br/>then branch, then run folders"]
+  A10 -->|"named"| A12
+  A10 -->|"not named"| A13
+  A6 --> A13["One report: removed,<br/>and what could be orphaned"]
+  A12 --> A13
 ```
 
-The merge request's state on the host decides, never the folder name or git ancestry. Local branches count only when their remote branch is gone, so long-lived branches never show up. Two cases go to a second table and are removed only when the user names them: a worktree whose branch still exists on the remote, and, as a warning, own commits that no merge request head contains by patch or by message: work that never reached a merge request, such as a fix committed and not pushed before the merge. A rebase changes a commit's patch but keeps its message, so rebased commits count as contained.
+The merge request's state on the host decides, never the folder name or git ancestry. Local branches count only when their remote branch is gone, so long-lived branches never show up. Clean items go without a question: invoking the skill is the OK. Three cases are asked about, and only those rows are shown: a worktree whose branch still exists on the remote, a worktree whose removal would drop ignored own files (such as a plan), and, as a warning, own commits that no merge request head contains by patch or by message: work that never reached a merge request, such as a fix committed and not pushed before the merge. A rebase changes a commit's patch but keeps its message, so rebased commits count as contained.
+
+The run ends with one report: what was removed, and what could be orphaned because nothing anchors it (no merge request, unpushed commits, changes, a stash, not merged back). Items kept only for an open merge request are not mentioned; such an item appears only for own commits missing from its merge request.
 
 ## Removal order
 
