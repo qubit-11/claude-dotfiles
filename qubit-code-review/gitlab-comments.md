@@ -156,15 +156,26 @@ that tells a reader who stops there what the comment is about and why it
 matters, the effect before the mechanism and before the change. When
 anything follows the core, a blank line separates it, so the core stands as
 a paragraph of its own; a comment that is only its core is one paragraph.
+
+The core answers what happens (what breaks, gets better or is to be
+decided), to whom where it is not obvious (a feature, a user, stored data),
+and when: its condition, the situation in which it happens ("once a user
+without `team` exists"). The condition is never the cause. Everything else
+follows in the next paragraph: why it happens (the cause, the change, the
+mechanism), where (files, lines, functions), options, lists, the reference
+to a thread reply, context clauses ("With X now …", "Since …") and what to
+do. The core has no word limit; what keeps it short is what it leaves out,
+so it never drops its condition to save words.
+
 The kind decides what the core is and what follows:
 
 | Kind | Core (first paragraph) | Then |
 | --- | --- | --- |
 | `problem` | what breaks, in the terms of the feature or the data a user sees, with its condition | the finding, the effect, then `Suggestion:` or `Question:` (the parts below) |
-| `question` | the question, ending in "?", naming what depends on its answer where a user or stored data is affected ("May the search skip users without `team`?", not "Should `isValidUser` check `team`?") | its basis: what in the code or the description raises it |
+| `question` | the decision as one plain question, ending in "?", asked by its consequence where a user or stored data is affected, without its options ("May the search skip users without `team`?", not "Should `isValidUser` check `team`, or should the reset skip such users?") | its basis: what in the code or the description raises it, then the options |
 | `improvement` | what gets better, for a user, for the maintenance or for the operation ("One setting would tune the retry limit of every queue sender.") | what the code does today, then `Suggestion:` and the change |
-| `nit` | the change ("`cnt` → `count`.") | nothing, or the rule it follows |
-| `note` | the information ("This release needs Redis 7.2.") | nothing, or its context ("The description lists it under 'Deploy'.") |
+| `nit` | the change, without the list of its places ("`cnt` → `count`.") | nothing, the places, or the rule it follows |
+| `note` | the information, without an enumeration ("This release needs four settings before the first deploy.") | nothing, the enumeration, or its context ("The description lists it under 'Deploy'.") |
 
 `Suggestion:` (DE `Vorschlag:`) stands in a `problem` and an `improvement`:
 it marks the way out after the problem or after what the code does today.
@@ -184,8 +195,9 @@ parts, in this order:
    many cases there are ("… in two cases."). An Architecture or Design
    finding without a concrete consequence leads with what the change makes
    harder ("Every new write path has to update `openSeats` too.").
-   A `thread` comment's core also names the reply it answers, and an
-   `unchecked` one's core is the observed fact (both below).
+   A `thread` comment's core is what still breaks, and the reply it
+   answers opens the next paragraph; an `unchecked` one's core is the
+   observed fact (both below).
 2. **Finding** (DE Befund): what the commented code does and where that
    goes wrong, the identifier in backticks; where the cause lies in another
    file, that one place as `path:line`. When the cause is the shape of a
@@ -303,11 +315,12 @@ A finding with `tickets` gets `Ticket: <keys>` as the comment's last line,
 which the renderer appends; the writer never writes it.
 
 A `thread` comment answers a discussion the author already read. It keeps
-the parts of its kind, and its core names the reply it answers in a few
-words, in the author's own terms, together with what still breaks or stays
-open ("The 401 fix still leaves a refresh from an old session at 403.", DE
-"Mit dem 401-Fix bleibt ein Refresh aus einer alten Sitzung bei 403."); for a
-`question`, the core is the question, referring to the reply. Then it says only what the reply
+the parts of its kind. Its core says what still breaks or stays open, like
+any core, without the reply ("A refresh from a session before the deploy
+still gets 403.", DE "Ein Refresh aus einer Sitzung vor dem Deploy bekommt
+weiterhin 403."). The next paragraph opens with the reply it answers, in a
+few words and in the author's own terms ("The fix returns 401 now, but …",
+DE "Der Fix antwortet jetzt mit 401, aber …"). Then it says only what the reply
 leaves: for LEAVES the case that still goes wrong and its effect, for
 DECISION why the stated reason does not settle the point (the rule it meets,
 the concrete consequence). It never repeats the thread's first note, and
@@ -443,8 +456,9 @@ The writer still checks the facts:
   to their core, with the same facts and no new ones; no condition is
   dropped from a case and none is added, and no word such as "every" or
   "all" and no general term ("the browser language") reaches further than
-  in the finding ("an English browser"); the core says what breaks, gets
-  better or is asked, not how, and keeps the finding's condition; a finding with a
+  in the finding ("an English browser"); the core says what happens, to
+  whom and when, never why, where, which options or what to do, and keeps
+  the finding's condition; a finding with a
   `principle` names it inside its finding part as the reason, never in a
   sentence of its own; one without names none.
 - No value from a secret file, no finding id, no reviewer or tool name.
@@ -485,7 +499,10 @@ Cold reader.
   on its answer; for any other comment (a change or a piece of
   information, whose reason may follow in the next paragraph), the point
   comes only later (it explains the mechanism instead, names only an
-  identifier, or the point comes later); `calque`, German only, a sentence that reads as translated
+  identifier, or the point comes later); also a first paragraph that
+  carries more than what happens, to whom and when: a cause or mechanism,
+  a place, options, a list, the reference to a thread reply, a context
+  clause or the fix; `calque`, German only, a sentence that reads as translated
   (an English idiom word for word, a wrong gender, English word order), with
   an idiomatic rewrite. Then, per label, `mismatch`: a difference between the
   English and the German claim. A label without an item is `ok`.
