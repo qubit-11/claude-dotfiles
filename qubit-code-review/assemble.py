@@ -1163,9 +1163,10 @@ def sentence_count(text):
 
 def core_missing(text, kind, labels, unchecked=False):
     """Every comment opens with its core (gitlab-comments.md, What it says): the first paragraph is one sentence and
-    no list; a list of places is one paragraph whose first line is the core. A problem or an improvement has at
-    least two paragraphs (the core, then the finding or what the code does today) before the paragraph that starts
-    with a label (Suggestion:, Question:); a question's core ends with "?"."""
+    no list; a list of places is one paragraph whose first line is the core. A problem, an improvement or a question
+    has at least two paragraphs (the core, then the finding, what the code does today or the basis) before the
+    paragraph that starts with a label (Suggestion:, Question:); an unchecked finding's comment is its core and its
+    question. The core of a question or an unchecked finding states; it is no question."""
     paras = [p for p in re.split(r'\n\s*\n', re.sub(r'```.*?```', 'code', text, flags=re.S).strip()) if p.strip()]
     if not paras or paras[0].lstrip().startswith('- '):
         return True
@@ -1174,9 +1175,9 @@ def core_missing(text, kind, labels, unchecked=False):
     core = lines[0] if places else paras[0]
     if paras[0].lstrip(' *').startswith(labels) or sentence_count(core) > 1:
         return True
-    if kind == 'question' and not unchecked and not core.rstrip().endswith('?'):
+    if (kind == 'question' or unchecked) and core.rstrip().endswith('?'):
         return True
-    if kind in ('problem', 'improvement') and not places:
+    if kind in ('problem', 'improvement', 'question') and not places and not unchecked:
         n = next((i for i, p in enumerate(paras) if p.lstrip(' *').startswith(labels)), len(paras))
         return n < 2
     return False
@@ -1280,7 +1281,7 @@ def check_comments(spec, w, g):
                  'du/dein/dich/dir/euch/euer/ich/wir/uns/unser/bitte/Sie/Ihr/Ihnen)' % (fid, at))
         if TOOL_OR_ID.search(strip_code(en)) or TOOL_OR_ID.search(strip_code(de)):
             fail('%s: GitLab text at %s names a tool name or finding id' % (fid, at))
-        triggers, options = triggers_of(w), options_of(w)
+        triggers = triggers_of(w)
         listed = min(len(triggers), 3) if triggers else 0
         for lang, t, suggestion, question in (('English', en, 'Suggestion', 'Question:'), ('German', de, 'Vorschlag', 'Frage:')):
             if triggers and len(comment_items(t)) != listed:
@@ -1290,22 +1291,38 @@ def check_comments(spec, w, g):
             if PREFIX_START.match(t) or any(re.match(r'\s*%s:' % re.escape(x), t) for x in prefixes):
                 fail('%s: %s GitLab text at %s starts with a prefix; the renderer adds the prefix from kind and severity '
                      '(gitlab-comments.md, Prefix)' % (fid, lang, at))
-            if core_missing(t, w.get('kind'), (suggestion + ':', question), w.get('check') == 'unchecked'):
-                fail('%s: %s GitLab text at %s does not open with its core: one sentence as the first paragraph (a '
-                     'question ending in "?"), and for a problem or an improvement the finding or what the code does '
-                     'today as a paragraph of its own before the "%s:" (gitlab-comments.md, What it says)'
-                     % (fid, lang, at, suggestion))
-            if w.get('kind') == 'improvement' and suggestion + ':' not in plain:
+            unchecked = w.get('check') == 'unchecked'
+            if core_missing(t, w.get('kind'), (suggestion + ':', question), unchecked):
+                fail('%s: %s GitLab text at %s does not open with its core: one sentence as the first paragraph, a '
+                     'statement for a question, and for a problem, an improvement or a question the finding, what the '
+                     'code does today or the basis as a paragraph of its own before the label (gitlab-comments.md, '
+                     'What it says)' % (fid, lang, at))
+            if w.get('kind') == 'improvement' and not unchecked and suggestion + ':' not in plain:
                 fail('%s: %s GitLab text at %s needs "%s:": an improvement names what gets better first, then the '
                      'change (gitlab-comments.md)' % (fid, lang, at, suggestion))
+            asks = w.get('kind') == 'question' or unchecked
+            paras = [x for x in re.split(r'\n\s*\n', plain.strip()) if x.strip()]
+            if asks:
+                if suggestion + ':' in plain or not paras or not paras[-1].lstrip(' *').startswith(question):
+                    fail('%s: %s GitLab text at %s needs "%s" as its last paragraph and no "%s:": a question or an '
+                         'unchecked finding asks what the review cannot settle, last (gitlab-comments.md)'
+                         % (fid, lang, at, question, suggestion))
+            elif question in plain:
+                fail('%s: %s GitLab text at %s has "%s", which only a question or an unchecked finding has; a %s '
+                     'names what is proven (gitlab-comments.md)' % (fid, lang, at, question, w.get('kind')))
             if w.get('kind') not in ('problem', 'improvement'):
-                if suggestion + ':' in plain:
+                if suggestion + ':' in plain and not asks:
                     fail('%s: %s GitLab text at %s has "%s:", which only a problem or an improvement has; a %s says its '
                          'point directly (gitlab-comments.md)' % (fid, lang, at, suggestion, w.get('kind')))
-            elif (w.get('kind') == 'problem' and (options or isinstance(w.get('fixOpen'), str))
-                    and (question not in plain or suggestion + ':' in plain)):
-                fail('%s: %s GitLab text at %s needs "%s" and no "%s:": a problem with options or fixOpen asks instead '
-                     'of suggesting (gitlab-comments.md)' % (fid, lang, at, question, suggestion))
+            elif w.get('kind') == 'problem' and not unchecked:
+                open_fix = isinstance(w.get('fixOpen'), str)
+                proposes = suggestion + ':' in plain or '```suggestion' in t
+                if open_fix and proposes:
+                    fail('%s: %s GitLab text at %s has "%s:", but the fix is open (fixOpen): the comment ends with its '
+                         'finding (gitlab-comments.md)' % (fid, lang, at, suggestion))
+                elif not open_fix and not proposes:
+                    fail('%s: %s GitLab text at %s needs "%s:": a problem whose fix is clear proposes it '
+                         '(gitlab-comments.md)' % (fid, lang, at, suggestion))
 
 
 # ---------------------------------------------------------------- diff and links

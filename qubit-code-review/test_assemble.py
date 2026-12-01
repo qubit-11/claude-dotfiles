@@ -106,8 +106,12 @@ def card(f, gitlab=None):
 
 def comment_for(f):
     """The default comment of a finding: its core first, then for a problem or an improvement the rest and a
-    Suggestion, for a question its basis, any other kind its point alone."""
+    Suggestion, for a question its basis and its Question, for an unchecked finding its Question, any other kind its
+    point alone."""
     kind = f.get('kind', 'problem')
+    if f.get('check') == 'unchecked':
+        return comment(en='The queue stops after a failed send.\n\nQuestion: why does `x` reset?',
+                       de='Die Queue hält nach einem gescheiterten Senden an.\n\nFrage: Warum setzt `x` zurück?')
     if kind == 'problem':
         return comment()
     if kind == 'improvement':
@@ -116,8 +120,10 @@ def comment_for(f):
                        de='Der Zähler wäre nach dem lesbar, was er zählt.\n\n`x` nennt keine Einheit.\n\nVorschlag: `x` nach dem '
                           'benennen, was es zählt, z. B. `retries`.')
     if kind == 'question':
-        return comment(en='May the queue drop a message after a failed send?\n\nThe `catch` resets `x`.',
-                       de='Darf die Queue eine Nachricht nach einem gescheiterten Senden verwerfen?\n\nDer `catch` setzt `x` zurück.')
+        return comment(en='The queue drops a message after a failed send.\n\nThe `catch` resets `x`.\n\nQuestion: may the '
+                          'queue drop it?',
+                       de='Die Queue verwirft eine Nachricht nach einem gescheiterten Senden.\n\nDer `catch` setzt `x` '
+                          'zurück.\n\nFrage: Darf die Queue sie verwerfen?')
     return comment(en='Name `x` after what it counts, e.g. `retries`.', de='`x` nach dem benennen, was es zählt, z. B. `retries`.')
 
 
@@ -1360,10 +1366,10 @@ class AssembleTest(unittest.TestCase):
                 self.fails('addresses a person')
 
     def test_correct_text_is_not_flagged(self):
-        cases = [('The loop over `i` never ends.\n\nIt blocks.\n\nSuggestion: bound `i`.', 'Die Queue hält an.\n\n`x` setzt zurück.'),
-                 ('The value, i.e. `retryCount`, resets.\n\nIt loops.\n\nSuggestion: keep it.', 'Die Queue hält an.\n\n`x` setzt zurück.'),
-                 ('The I/O call blocks the queue.\n\nIt stalls.\n\nSuggestion: make it async.', 'Die Queue hält an.\n\n`x` setzt zurück.'),
-                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDie Funktion `f` wirft. Sie gibt dann `null` zurück.')]
+        cases = [('The loop over `i` never ends.\n\nIt blocks.\n\nSuggestion: bound `i`.', 'Die Queue hält an.\n\n`x` setzt zurück.\n\nVorschlag: `x` erhöhen.'),
+                 ('The value, i.e. `retryCount`, resets.\n\nIt loops.\n\nSuggestion: keep it.', 'Die Queue hält an.\n\n`x` setzt zurück.\n\nVorschlag: `x` erhöhen.'),
+                 ('The I/O call blocks the queue.\n\nIt stalls.\n\nSuggestion: make it async.', 'Die Queue hält an.\n\n`x` setzt zurück.\n\nVorschlag: `x` erhöhen.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDie Funktion `f` wirft. Sie gibt dann `null` zurück.\n\nVorschlag: `x` erhöhen.')]
         for en, de in cases:
             with self.subTest(en=en):
                 self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
@@ -1473,9 +1479,26 @@ class AssembleTest(unittest.TestCase):
 
     def test_unchecked_problem_with_fact_then_question_passes(self):
         self.p.findings = [finding(check='unchecked')]
-        self.p.cards = [card(self.p.findings[0], [comment(en='The queue may stop after a failed send.\n\nWhy does `x` reset?',
-                                                          de='Die Queue hält nach einem Fehler womöglich an.\n\nWarum setzt `x` zurück?')])]
+        self.p.cards = [card(self.p.findings[0], [comment(en='The queue may stop after a failed send.\n\nQuestion: why does `x` reset?',
+                                                          de='Die Queue hält nach einem Fehler womöglich an.\n\nFrage: Warum setzt `x` zurück?')])]
         self.ok()
+
+    def test_unchecked_problem_with_suggestion_fails(self):
+        self.p.findings = [finding(check='unchecked')]
+        self.p.cards = [card(self.p.findings[0], [comment()])]
+        self.fails('needs "Question:" as its last paragraph')
+
+    def test_problem_with_question_fails(self):
+        en = 'The queue stops once a send fails.\n\n`x` resets the counter.\n\nQuestion: should `x` count up?'
+        de = 'Die Queue hält an, sobald ein Senden scheitert.\n\n`x` setzt den Zähler zurück.\n\nFrage: Soll `x` hochzählen?'
+        self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
+        self.fails('has "Question:", which only a question or an unchecked finding has')
+
+    def test_problem_without_suggestion_fails(self):
+        en = 'The queue stops once a send fails.\n\n`x` resets the counter. The loop never ends.'
+        de = 'Die Queue hält an, sobald ein Senden scheitert.\n\n`x` setzt den Zähler zurück. Die Schleife endet nie.'
+        self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
+        self.fails('needs "Suggestion:": a problem whose fix is clear proposes it')
 
     def test_core_with_abbreviation_and_path_is_one_sentence(self):
         en = 'The search misses e.g. admins of `a.b.ts` once one logs in.\n\n`x` resets.\n\nSuggestion: increment `x`.'
@@ -1498,10 +1521,30 @@ class AssembleTest(unittest.TestCase):
                       'Eine Einstellung würde alle Sender steuern.\n\n`x` enthält `3`.\n\nVorschlag: `config.max` lesen.')
         self.fails(self.CORE_FAILS)
 
-    def test_question_core_ends_with_a_question_mark(self):
-        self.kind_run('question', 'The `catch` resets `x`. May the queue drop a message?',
-                      'Darf die Queue eine Nachricht verwerfen?\n\nDer `catch` setzt `x` zurück.')
+    def test_question_core_as_a_question_fails(self):
+        self.kind_run('question', 'May the queue drop a message?\n\nThe `catch` resets `x`.\n\nQuestion: may it?',
+                      'Die Queue verwirft eine Nachricht.\n\nDer `catch` setzt `x` zurück.\n\nFrage: Darf sie das?')
         self.fails(self.CORE_FAILS)
+
+    def test_question_with_core_basis_and_question_passes(self):
+        self.kind_run('question', 'The queue drops a message after a failed send.\n\nThe `catch` resets `x`.\n\nQuestion: may it?',
+                      'Die Queue verwirft eine Nachricht.\n\nDer `catch` setzt `x` zurück.\n\nFrage: Darf sie das?')
+        self.ok()
+
+    def test_question_without_basis_fails(self):
+        self.kind_run('question', 'The queue drops a message after a failed send.\n\nQuestion: may it?',
+                      'Die Queue verwirft eine Nachricht.\n\nFrage: Darf sie das?')
+        self.fails(self.CORE_FAILS)
+
+    def test_question_without_question_label_fails(self):
+        self.kind_run('question', 'The queue drops a message after a failed send.\n\nThe `catch` resets `x`. May it?',
+                      'Die Queue verwirft eine Nachricht.\n\nDer `catch` setzt `x` zurück. Darf sie das?')
+        self.fails('needs "Question:" as its last paragraph')
+
+    def test_question_label_not_last_fails(self):
+        self.kind_run('question', 'The queue drops a message.\n\nThe `catch` resets `x`.\n\nQuestion: may it?\n\nIt loops.',
+                      'Die Queue verwirft eine Nachricht.\n\nDer `catch` setzt `x` zurück.\n\nFrage: Darf sie das?')
+        self.fails('needs "Question:" as its last paragraph')
 
     def test_note_of_one_sentence_passes(self):
         self.kind_run('note', 'This release needs Redis 7.2.', 'Dieses Release braucht Redis 7.2.')
@@ -2096,14 +2139,14 @@ class AssembleTest(unittest.TestCase):
                 self.fails('addresses a person')
 
     def test_ordinary_words_near_forbidden_ones_pass(self):
-        cases = [('The US region times out.\n\nThe user waits.\n\nSuggestion: retry `x`.', 'Die Queue hält an.\n\nDie Funktion `f` liefert ihr Ergebnis zu spät.'),
-                 ('The status stays open.\n\nIt loops.\n\nSuggestion: close it.', 'Die Queue hält an.\n\nDer Euro-Betrag wird gerundet. Die Summe stimmt nicht.'),
-                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nSie gibt `null` zurück. Die Liste bleibt leer.'),
-                 ('Requests to the us-east-1 region time out.\n\nThey fail.\n\nSuggestion: retry `x`.', 'Die Queue hält an.\n\nDie Deinstallation entfernt den Dienst nicht.'),
-                 ('The us2 shard stays stale.\n\nIt drifts.\n\nSuggestion: resync `x`.', 'Die Queue hält an.\n\nDer Dienst wird deinitialisiert. Er bleibt stehen.'),
-                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDas Objekt ist unserialisierbar.'),
-                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDie Funktion endet. Ihr Rückgabewert fehlt.'),
-                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nIhre Länge wird nicht geprüft.')]
+        cases = [('The US region times out.\n\nThe user waits.\n\nSuggestion: retry `x`.', 'Die Queue hält an.\n\nDie Funktion `f` liefert ihr Ergebnis zu spät.\n\nVorschlag: `x` erhöhen.'),
+                 ('The status stays open.\n\nIt loops.\n\nSuggestion: close it.', 'Die Queue hält an.\n\nDer Euro-Betrag wird gerundet. Die Summe stimmt nicht.\n\nVorschlag: `x` erhöhen.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nSie gibt `null` zurück. Die Liste bleibt leer.\n\nVorschlag: `x` erhöhen.'),
+                 ('Requests to the us-east-1 region time out.\n\nThey fail.\n\nSuggestion: retry `x`.', 'Die Queue hält an.\n\nDie Deinstallation entfernt den Dienst nicht.\n\nVorschlag: `x` erhöhen.'),
+                 ('The us2 shard stays stale.\n\nIt drifts.\n\nSuggestion: resync `x`.', 'Die Queue hält an.\n\nDer Dienst wird deinitialisiert. Er bleibt stehen.\n\nVorschlag: `x` erhöhen.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDas Objekt ist unserialisierbar.\n\nVorschlag: `x` erhöhen.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDie Funktion endet. Ihr Rückgabewert fehlt.\n\nVorschlag: `x` erhöhen.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nIhre Länge wird nicht geprüft.\n\nVorschlag: `x` erhöhen.')]
         for en, de in cases:
             with self.subTest(en=en):
                 self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
@@ -2575,16 +2618,17 @@ class TriggersTest(unittest.TestCase):
         self.run_ok()
 
 
-def options_comment(en_q='Question: should `x` get a new name, which fixes both cases, or is the effect accepted?',
-                    de_q='Frage: Soll `x` einen neuen Namen bekommen, was beide Fälle behebt, oder gilt der Effekt als akzeptiert?'):
+def options_comment(en_q='Suggestion: give `x` a new name, which fixes both cases.',
+                    de_q='Vorschlag: `x` umbenennen, was beide Fälle behebt.'):
     en = 'A session that spans the deploy shows the old value.\n\n`x` reads every stored value as a pick. A session that spans the deploy shows the old value.\n\n' + en_q
     de = 'Eine Sitzung über das Deployment zeigt den alten Wert.\n\n`x` liest jeden gespeicherten Wert als Auswahl. Eine Sitzung über das Deployment zeigt den alten Wert.\n\n' + de_q
     return comment(en=en, de=de)
 
 
 class OptionsTest(unittest.TestCase):
-    """A finding whose checks answered OPTIONS or OPEN asks instead of suggesting; before names the cases the target
-    already had (gitlab-comments.md, What it says)."""
+    """A finding whose checks answered OPTIONS suggests the recommended one; one whose fix is open (OPEN, or OPTIONS
+    without a recommendation) proposes none and asks nothing; before names the cases the target already had
+    (gitlab-comments.md, What it says)."""
 
     def setUp(self):
         self.p = Report()
@@ -2593,7 +2637,7 @@ class OptionsTest(unittest.TestCase):
         self.p.tmp.cleanup()
 
     def build(self, f=None, gitlab=None):
-        f = f or finding(options=['A new cookie name: fixes both cases.', 'State it in the description: fixes none.'])
+        f = f or finding(options=['A new cookie name: fixes both cases.', 'Reset it on logout: fixes one.'])
         self.p.findings, self.p.cards = [f], [card(f, gitlab or [options_comment()])]
 
     def run_ok(self):
@@ -2605,7 +2649,7 @@ class OptionsTest(unittest.TestCase):
         self.assertEqual(rc, 1, self.p.out)
         self.assertIn(text, self.p.out)
 
-    def test_options_ask(self):
+    def test_options_suggest_the_recommended_one(self):
         self.build()
         self.run_ok()
 
@@ -2613,30 +2657,37 @@ class OptionsTest(unittest.TestCase):
         self.build(f=finding(options=['Only one.']))
         self.run_fails('options in findings.json must list at least two options')
 
-    def test_options_with_suggestion_fail(self):
-        self.build(gitlab=[options_comment(de_q='Vorschlag: `x` umbenennen.')])
-        self.run_fails('German GitLab text at src/a.ts:11 needs "Frage:" and no "Vorschlag:"')
+    def test_options_with_question_fail(self):
+        self.build(gitlab=[options_comment(de_q='Frage: Soll `x` umbenannt werden?')])
+        self.run_fails('German GitLab text at src/a.ts:11 has "Frage:", which only a question or an unchecked finding has')
 
     def test_triggers_and_options(self):
         f = finding(triggers=triggers(2), options=['A: fixes both.', 'B: fixes none.'])
-        en = '`x` resets the counter:\n\n- Case one goes wrong.\n- Case two goes wrong.\n\nQuestion: A, which fixes both, or B?'
-        de = '`x` setzt den Zähler zurück:\n\n- Fall eins geht schief.\n- Fall zwei geht schief.\n\nFrage: A, was beide behebt, oder B?'
+        en = '`x` resets the counter:\n\n- Case one goes wrong.\n- Case two goes wrong.\n\nSuggestion: A, which fixes both.'
+        de = '`x` setzt den Zähler zurück:\n\n- Fall eins geht schief.\n- Fall zwei geht schief.\n\nVorschlag: A, was beide behebt.'
         c = card(f, [comment(en=en, de=de)])
         c['fields']['trigger']['more'] = [trigger_more(2), trigger_more(2, 'Der Zähler ist eine Differenz von Ereignissen.', 'Fall %d geht schief.')]
         self.p.findings, self.p.cards = [f], [c]
         self.run_ok()
 
-    def test_open_fix_asks(self):
+    def test_open_fix_ends_with_its_finding(self):
         f = finding(fixOpen='Where the language is applied again is open.')
-        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.\n\nQuestion: where should `x` apply the language again?'
-        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` die Sprache erneut anwenden?'
+        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.'
+        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.'
         self.p.findings, self.p.cards = [f], [card(f, [comment(en=en, de=de)])]
         self.run_ok()
 
     def test_open_fix_with_suggestion_fails(self):
         f = finding(fixOpen='Where the language is applied again is open.')
         self.p.findings, self.p.cards = [f], [card(f, [comment()])]
-        self.run_fails('needs "Question:" and no "Suggestion:"')
+        self.run_fails('has "Suggestion:", but the fix is open (fixOpen)')
+
+    def test_open_fix_with_question_fails(self):
+        f = finding(fixOpen='Where the language is applied again is open.')
+        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.\n\nQuestion: where should `x` apply it?'
+        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` sie anwenden?'
+        self.p.findings, self.p.cards = [f], [card(f, [comment(en=en, de=de)])]
+        self.run_fails('has "Question:", which only a question or an unchecked finding has')
 
     def test_open_fix_with_options_fails(self):
         f = finding(fixOpen='Open.', options=['A: a.', 'B: b.'])
@@ -2653,17 +2704,24 @@ class OptionsTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment()])]
         self.run_ok()
 
-    def test_open_fix_asks(self):
+    def test_open_fix_ends_with_its_finding(self):
         f = finding(fixOpen='Where the language is applied again is open.')
-        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.\n\nQuestion: where should `x` apply the language again?'
-        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` die Sprache erneut anwenden?'
+        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.'
+        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.'
         self.p.findings, self.p.cards = [f], [card(f, [comment(en=en, de=de)])]
         self.run_ok()
 
     def test_open_fix_with_suggestion_fails(self):
         f = finding(fixOpen='Where the language is applied again is open.')
         self.p.findings, self.p.cards = [f], [card(f, [comment()])]
-        self.run_fails('needs "Question:" and no "Suggestion:"')
+        self.run_fails('has "Suggestion:", but the fix is open (fixOpen)')
+
+    def test_open_fix_with_question_fails(self):
+        f = finding(fixOpen='Where the language is applied again is open.')
+        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.\n\nQuestion: where should `x` apply it?'
+        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` sie anwenden?'
+        self.p.findings, self.p.cards = [f], [card(f, [comment(en=en, de=de)])]
+        self.run_fails('has "Question:", which only a question or an unchecked finding has')
 
     def test_open_fix_with_options_fails(self):
         f = finding(fixOpen='Open.', options=['A: a.', 'B: b.'])

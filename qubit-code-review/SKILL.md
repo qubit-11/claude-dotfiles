@@ -624,7 +624,8 @@ The steps, in order:
    An investigator is a fresh subagent with the exact claim, its suggested
    fix, the file, and the investigator variant of the shared prompt. A fix it
    calls HARMFUL is replaced in `fix` by the one it names. Its OPTIONS
-   become `options`, PARTIAL `fixLeaves`, OPEN `fixOpen`, and its
+   become `options` (with `Recommended: NONE`, `fixOpen`), PARTIAL
+   `fixLeaves`, OPEN `fixOpen`, and its
    `# Before the change` other than NONE becomes `before` ([report-sections.md](report-sections.md), Mapping). Its
    `# Failure scenario` replaces a source's case when the two differ in
    their conditions. A Blocker reason
@@ -754,7 +755,9 @@ The steps, in order:
    it and a `note` when one does. The kind is assigned once the severity
    is final, and only among the kinds the table allows for it: a Blocker is
    a `problem` when it needs a fix, a `question` when only the author's
-   answer decides; a non-blocking finding gets the kind its facts say, any
+   answer decides; a finding whose fix options include accepting the
+   behaviour (a limitation stated in the description) is a `question` at
+   either severity, since an accepted limitation is no defect; a non-blocking finding gets the kind its facts say, any
    of the five. The aspect never decides the kind, and a kind never sends a
    finding back to a check or changes its severity. Then the principle: the
    one its check confirmed or named (`# Principle`), else the one a source

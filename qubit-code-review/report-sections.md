@@ -120,9 +120,9 @@ files, the system or process they describe.
                   "triggers": [ { "trigger": "<case>", "wrong": "<wrong result>" } ] /* two or more, worst first; else left out */,
                   "removes": ["F<n>"] /* other findings this finding's fix also removes (SKILL.md §4, step 3, Shared fix); else left out */,
                   "before": "<the cases in which the target already gave the wrong result>" /* from the checks' # Before the change; else left out */,
-                  "options": ["<option>: <the cases it fixes or leaves, its cost>"] /* two or more, the recommended one first, when the checks answered OPTIONS; else left out */,
+                  "options": ["<option>: <the cases it fixes or leaves, its cost>"] /* two or more, the recommended one first, when the checks answered OPTIONS with a recommendation; else left out */,
                   "fixLeaves": "<the cases the fix leaves>" /* when the checks answered PARTIAL; else left out */,
-                  "fixOpen": "<what is open about the fix>" /* when the checks answered OPEN; else left out */,
+                  "fixOpen": "<what is open about the fix>" /* when the checks answered OPEN, or OPTIONS with "Recommended: NONE"; else left out */,
                   "tickets": ["PROJ-1234"] /* Jira keys of tickets that exist for the finding, added after the review; else left out */,
                   "threads": [ { "note": 1001, "discussion": "<discussion id>", "result": "settles | leaves | decision" } ] /* MR threads matched to the finding (SKILL.md §4, step 5, Threads); result from its investigator's # Thread; else left out */,
                   "sources": ["<reviewer run>"], "check": "pending | running | batch | investigator | investigator2 | unchecked" } ] }
@@ -446,7 +446,7 @@ kind allows; it never changes the severity.
 | Kind | Means | Severity |
 | --- | --- | --- |
 | `problem` | something in the change is wrong or missing (a missing test included; also a problem that existed before the change, and its text says so) | either |
-| `question` | the review cannot tell whether there is a problem, or which, without what only the author knows: a contradiction between code, docs, ticket or description; an intent; whether something outside the change that it needs (an update, another ticket, a release step) is planned. The answer settles it or turns it into a problem. Blocking when one plausible answer is a Blocker (SKILL.md, Severity, open question), else non-blocking | either |
+| `question` | the review cannot tell whether there is a problem, or which, without what only the author knows: a contradiction between code, docs, ticket or description; an intent; whether something outside the change that it needs (an update, another ticket, a release step) is planned. The answer settles it or turns it into a problem. A finding whose fix options include accepting the behaviour (a limitation stated in the description) is a `question`: an accepted limitation is no defect, so only the answer says whether there is a problem. Blocking when one plausible answer is a Blocker (SKILL.md, Severity, open question), else non-blocking | either |
 | `improvement` | it works and is complete; another way would be better | non-blocking |
 | `nit` | wording only: names by convention, comments, docs wording | non-blocking |
 | `note` | nothing to change in the change; information, such as a declared release precondition or a follow-up out of scope (with its ticket) | non-blocking |
@@ -527,13 +527,16 @@ reviewer's claim. `principle` names the principles the checks confirmed or
 named in their `# Principle` sections (SKILL.md §4), all of them when they
 differ; `null` when they answered NONE. A check's `# Before the change`
 other than NONE becomes `before`, and its `trigger` and `fields.trigger.more`
-say it in one sentence. A check's OPTIONS become `options`, one entry per
-option, the recommended one first; `fields.fix.text` names the recommended
-one and that there are others, `fix` and `fields.fix.more` name every
-option and say why the recommended one (from the check's
-`Recommended:` line). A check's
-PARTIAL becomes `fixLeaves`, its OPEN `fixOpen`; `fix` and
-`fields.fix.text` say what is left or open.
+say it in one sentence. A check's OPTIONS with a recommendation become
+`options`, one entry per option, the recommended one first;
+`fields.fix.text` names the recommended one and that there are others, `fix`
+and `fields.fix.more` name every option and say why the recommended one
+(from the check's `Recommended:` line). A check's OPTIONS with
+`Recommended: NONE` become `fixOpen`, the fact the choice depends on, and
+`fix` and `fields.fix.more` name every option; when that fact is whether a
+limitation is accepted (an option states it in the description), the
+finding is a `question` (Kinds). A check's PARTIAL becomes `fixLeaves`,
+its OPEN `fixOpen`; `fix` and `fields.fix.text` say what is left or open.
 
 A finding with a `principle` (only Architecture and Design carry one) gives
 it inside its `cause`, in the consolidated text and in `fields.cause.text`: the
@@ -606,8 +609,9 @@ up to the faulty spot, and `fields.evidence.more`: what the review read or ran
 and how the reader can check it again (a file to read, a test, a request, a
 command). The way out carries the label "Fix" (DE "Lösung"); the GitLab
 comment keeps its own `Suggestion:` (DE `Vorschlag:`), since it is posted to
-the author as a proposal, or `Question:` (DE `Frage:`) for a finding with
-`options` or `fixOpen` (gitlab-comments.md, What it says).
+the author as a proposal; a `problem` with `fixOpen` has none, and a
+`question` or an `unchecked` finding ends with `Question:` (DE `Frage:`)
+instead (gitlab-comments.md, What it says).
 
 A finding with `triggers` (SKILL.md §4, Merge) shows every trigger in
 `fields.trigger.more`, so no reader misses a reason the fix has to cover. Its

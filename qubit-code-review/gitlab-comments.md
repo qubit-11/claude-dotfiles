@@ -157,8 +157,8 @@ matters, the effect before the mechanism and before the change. When
 anything follows the core, a blank line separates it, so the core stands as
 a paragraph of its own; a comment that is only its core is one paragraph.
 
-The core answers what happens (what breaks, gets better or is to be
-decided), to whom where it is not obvious (a feature, a user, stored data),
+The core answers what happens (what breaks, gets better, or depends on an
+open point), to whom where it is not obvious (a feature, a user, stored data),
 and when: its trigger, the situation in which it happens ("once a user
 without `team` exists"). The trigger is never the cause. Everything else
 follows in the next paragraph: why it happens (the cause, the change, the
@@ -171,14 +171,28 @@ The kind decides what the core is and what follows:
 
 | Kind | Core (first paragraph) | Then |
 | --- | --- | --- |
-| `problem` | what breaks, in the terms of the feature or the data a user sees, with its trigger | the finding, the effect, then `Suggestion:` or `Question:` (the parts below) |
-| `question` | the decision as one plain question, ending in "?", asked by its consequence where a user or stored data is affected, without its options ("May the search skip users without `team`?", not "Should `isValidUser` check `team`, or should the reset skip such users?") | its basis: what in the code or the description raises it, then the options |
+| `problem` | what breaks, in the terms of the feature or the data a user sees, with its trigger | the finding, the effect, then `Suggestion:` when the fix is clear (the parts below) |
+| `question` | what depends on the open point, as a statement, in the terms of the feature or the data a user sees, with its trigger ("The search skips every user without `team`.") | its basis: what in the code, the description or the ticket leaves the point open; then `Question:` and the question |
 | `improvement` | what gets better, for a user, for the maintenance or for the operation ("One setting would tune the retry limit of every queue sender.") | what the code does today, then `Suggestion:` and the change |
 | `nit` | the change, without the list of its places ("`cnt` → `count`.") | nothing, the places, or the rule it follows |
 | `note` | the information, without an enumeration ("This release needs four settings before the first deploy.") | nothing, the enumeration, or its context ("The description lists it under 'Deploy'.") |
 
 `Suggestion:` (DE `Vorschlag:`) stands in a `problem` and an `improvement`:
 it marks the way out after the problem or after what the code does today.
+It is a proposal the author may take or leave, and it stands only where the
+fix is clear: one fix, or one of several the check recommends. A `problem`
+whose fix is open ends with its finding: the review has too little context
+to propose a way, and the author knows the code better.
+
+`Question:` (DE `Frage:`) stands in a `question` and in the comment of an
+`unchecked` finding, as their last paragraph, and nowhere else: it marks
+what the review needs an answer to, because the material it read does not
+settle whether there is a problem at all (an intent, a contradiction between
+sources, a step outside the repository). A `question` is a possible problem
+whose answer settles it or turns it into a problem; a `problem` is one the
+code and the sources prove, whose fix the author picks. The core of either
+is a statement, never the question: the reply in the thread answers the
+last paragraph, so the question stands last.
 
 No word limit, and no part is padded: every part is cut to its own core, as
 the core is. It holds only what the author needs to understand the point
@@ -251,21 +265,15 @@ A `problem` is these parts, in this order:
    logic is never a `suggestion` block.
    A finding with `fixLeaves` adds one sentence after the suggestion: the
    cases the change leaves ("The login page keeps the browser language.").
-   A finding with `options` or `fixOpen` has **`Question:`** (DE
-   **`Frage:`**) instead of the suggestion, since the review cannot pick
-   the fix and the author decides. With `options`, one question in the
-   order of `options` that names each option and, where the words allow,
-   what it fixes ("Should the pick get its own cookie name, which fixes
-   both cases, or is the one-time effect accepted and stated in the
-   description?"), then one sentence with the recommended option and its
-   reason when the check gave one ("The own cookie name is the safer
-   choice, since it also covers returning visitors."); a finding with `removes` says it in the option that
-   removes the other error. With `fixOpen`, one question on what is open,
-   from `fixOpen`. These two labels, `Suggestion:` (always one fix) and
-   `Question:`, are the only ones of this part; they name its content, not
-   the severity. A `problem` with an open fix stays a `problem`: the problem
-   is certain, only the way out is open. A `question` is one where only the
-   author can say whether there is a problem at all.
+   A finding with `options` suggests the first of them, the one the check
+   recommends, and may give its reason in one sentence ("Suggestion: give
+   the pick its own cookie name, which also covers returning visitors.");
+   the other options stay on the card. A finding with `fixOpen` has no
+   part 4: the comment ends with its finding, and a fact any fix has to
+   keep may close the finding as a fact, never as a proposal ("The load
+   balancer also calls `/status`, without a token."). A `problem`
+   never has `Question:`: the problem is proven, only the way out is open,
+   and the author picks it.
 
 The comment uses the author's words, so the author understands it without
 the report. Every noun that names a thing of the code or the domain is one
@@ -316,9 +324,9 @@ words. Further callers, numbers, second effects of one trigger and
 alternatives stay in the report. Every identifier and path in
 backticks. The comment of a finding no investigator could settle
 (`unchecked`) asks instead of stating: its core is the observed fact, in the
-terms of the feature where it can be, then after a blank line one sentence
-starting with "Why" or "Should" (DE "Warum" or "Sollte"); its kind and
-severity, and so its prefix, stay as decided.
+terms of the feature where it can be, then after a blank line `Question:`
+(DE `Frage:`) and one question, whatever its kind; its kind and severity,
+and so its prefix, stay as decided.
 
 A finding with `tickets` gets `Ticket: <keys>` as the comment's last line,
 which the renderer appends; the writer never writes it.
@@ -382,6 +390,25 @@ Die freien Plätze eines Kurses weichen in zwei Fällen von seinen Buchungen ab.
 Vorschlag: `openSeats` entfernen und die Buchungen des Kurses beim Lesen zählen.
 ```
 
+A blocking `question`, posted without a prefix; the core says what depends
+on the open point, the question stands last:
+
+```text
+The search leaves out every user without `team`.
+
+`isValidUser` now requires `team`, while the description names only the new filter.
+
+Question: is the search meant to skip users without `team`?
+```
+
+```text
+Die Suche lässt jeden User ohne `team` aus.
+
+`isValidUser` verlangt jetzt `team`, die Beschreibung nennt nur den neuen Filter.
+
+Frage: Soll die Suche User ohne `team` auslassen?
+```
+
 A non-blocking `improvement`, posted as `**Optional:** ` and the text; the
 core is what gets better, then what the code does today, then the change:
 
@@ -434,14 +461,15 @@ The comment names the old limit.
 forbidden words, finding ids and tool names. For a finding with `triggers`,
 each language has one "- " line per trigger, three at most. No text starts with a prefix
 (`**…:**`). Every comment opens with its core: the first paragraph (for a
-list of places, its first line) is one sentence, and no list. A `problem`
-or an `improvement` has at least two paragraphs before its `Suggestion:` or
-`Question:` paragraph (the core, then the finding or what the code does
-today), a list of places excepted; a `question` ends its core with "?".
-`Suggestion:` (DE `Vorschlag:`) stands only in a `problem` or an
-`improvement`, and every `improvement` has it; a
-`problem` with `options` or `fixOpen` has `Question:` (DE `Frage:`) in each
-language and no `Suggestion:`. With GitLab comments, `notes.coldRead`
+list of places, its first line) is one sentence, and no list. A `problem`,
+an `improvement` or a `question` has at least two paragraphs before its
+`Suggestion:` or `Question:` paragraph (the core, then the finding, what the
+code does today or the basis), a list of places and an `unchecked` finding
+excepted. `Suggestion:` (DE `Vorschlag:`) stands only in a `problem` or an
+`improvement`, and every `improvement` has it, and every `problem` except
+one with `fixOpen`, which has none. `Question:` (DE `Frage:`) stands only in
+a `question` and an `unchecked` finding, each of which ends with a paragraph
+that starts with it, and their core is no question (it does not end in "?"). With GitLab comments, `notes.coldRead`
 records the cold read (below), its counts adding up. The forbidden words, as whole
 words:
 
@@ -504,11 +532,12 @@ Cold reader.
   `ref`: a developer looks it up, the code never shows it), or a pronoun or
   demonstrative ("it", "this method") that two things of the comment fit;
   `core`, a first paragraph that is not the comment's point: for a comment
-  with a `Suggestion:` or `Question:` paragraph, it does not say what breaks
+  with a `Suggestion:` paragraph, or one that describes a fault without
+  one, it does not say what breaks
   or gets better for a feature, the data a user sees or the maintenance,
-  and under which trigger; for a question, it does not name the
-  consequence the decision is about (its options belong in the next
-  paragraph, so a core without them is no item); for any other comment (a change or a piece of
+  and under which trigger; for a comment with a `Question:` paragraph, it
+  does not state what depends on the open point, or it asks the question
+  itself instead of stating; for any other comment (a change or a piece of
   information, whose reason may follow in the next paragraph), the point
   comes only later (it explains the mechanism instead, names only an
   identifier, or the point comes later); also a first paragraph that
