@@ -130,8 +130,8 @@ def comment(path='src/a.ts', startLine=11, anchor='line',
     return {k: v for k, v in c.items() if v is not None}
 
 
-def cold_read(comments, rounds=1, ref=0, core=0, calque=0, mismatch=0, fixed=None, left=(), cards=1):
-    items = {'ref': ref, 'core': core, 'calque': calque, 'mismatch': mismatch}
+def cold_read(comments, rounds=1, ref=0, core=0, calque=0, mismatch=0, fixed=None, left=(), cards=1, excess=0):
+    items = {'ref': ref, 'core': core, 'excess': excess, 'calque': calque, 'mismatch': mismatch}
     return {'comments': comments, 'cards': cards, 'rounds': rounds, 'items': items,
             'fixed': sum(items.values()) - len(left) if fixed is None else fixed, 'left': list(left)}
 
@@ -1105,13 +1105,9 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment(en='`x` resets, as codex found in F1. It loops.\n\nSuggestion: fix `x`.')])]
         self.fails('tool name or finding id')
 
-    def test_long_comment_fails(self):
-        long = ' '.join(['word'] * 98) + '.\n\nSuggestion: fix `x`.'
-        self.p.cards = [card(self.p.findings[0], [comment(en=long)])]
-        self.fails('over the word limit (100 words, a list line 20)')
-
-    def test_comment_at_the_word_limit_passes(self):
-        full = 'The queue stops.\n\n' + ' '.join(['word'] * 94) + '.\n\nSuggestion: fix `x`.'
+    def test_comment_has_no_word_limit(self):
+        # brevity is a content rule the cold read judges (excess); nothing counts words
+        full = 'The queue stops.\n\n' + ' '.join(['word'] * 180) + '.\n\nSuggestion: fix `x`.'
         self.p.cards = [card(self.p.findings[0], [comment(en=full)])]
         self.ok()
 
@@ -1529,10 +1525,11 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment(en='The queue stops.\n\n' + first + ' It loops. It blocks.\n\nSuggestion: fix `x`.')])]
         self.ok()
 
-    def test_list_line_over_its_limit_fails(self):
+    def test_long_list_line_passes(self):
+        # no count on a list line; the cold read names what the comment loses nothing without (excess)
         en = '`a` is stale in two places:\n- `a.md:1` ' + ' '.join(['word'] * 22) + '\n- `b.md:2` old name\n\nSuggestion: fix them.'
         self.p.cards = [card(self.p.findings[0], [comment(en=en)])]
-        self.fails('words')
+        self.ok()
 
     def test_suggestion_block_code_is_exempt(self):
         code = '\n'.join(['    let x = 1;'] * 30)
@@ -2564,13 +2561,13 @@ class TriggersTest(unittest.TestCase):
         self.build(n=3, gitlab=[trigger_comment(3, 4)])
         self.run_fails('German GitLab text at src/a.ts:11 has 4 "- " lines; a finding with 3 triggers lists 3')
 
-    def test_trigger_lines_count_towards_the_word_limit(self):
+    def test_long_trigger_lines_pass(self):
         self.build(n=3, gitlab=[trigger_comment(3, item_en=' '.join(['word'] * 31) + '.')])
-        self.run_fails('English GitLab text at src/a.ts:11 is over the word limit (100 words, the trigger lines included)')
+        self.run_ok()
 
-    def test_place_list_lines_stay_outside_the_limit(self):
-        # without triggers, a list of places keeps its rule: each line up to 20 words, outside the total
-        item = ' '.join(['word'] * 19) + '.'
+    def test_long_place_list_lines_pass(self):
+        # no count on a list of places either
+        item = ' '.join(['word'] * 30) + '.'
         en = '`x` is stale in four places:\n\n' + '\n'.join('- `a%d`: %s' % (i, item) for i in range(4)) + '\n\nSuggestion: update them.'
         de = '`x` ist an vier Stellen veraltet:\n\n' + '\n'.join('- `a%d`: %s' % (i, item) for i in range(4)) + '\n\nVorschlag: aktualisieren.'
         f = finding()
@@ -3926,7 +3923,8 @@ class ColdReadTest(unittest.TestCase):
         self.assertIn(text, self.p.out)
 
     def test_items_fixed_and_left_pass(self):
-        self.p.spec['notes']['coldRead'] = cold_read(1, rounds=2, ref=2, calque=1, left=['F1 calque: the German term is the glossary word'])
+        self.p.spec['notes']['coldRead'] = cold_read(1, rounds=2, ref=2, excess=1, calque=1,
+                                                     left=['F1 calque: the German term is the glossary word'])
         self.run_ok()
 
     def test_missing_fails_before_publish(self):
@@ -3974,6 +3972,10 @@ class ColdReadTest(unittest.TestCase):
         self.run_fails("notes.coldRead.left 'F9 ref: no such finding' is not")
         self.p.spec['notes']['coldRead'] = cold_read(1, ref=1, fixed=0, left=['F1 tone: other type'])
         self.run_fails("notes.coldRead.left 'F1 tone: other type' is not")
+
+    def test_excess_item_counts(self):
+        self.p.spec['notes']['coldRead'] = cold_read(1, excess=2, fixed=1, left=['F1 excess: the example is the evidence'])
+        self.run_ok()
 
 
 class MethodColdReadTest(unittest.TestCase):

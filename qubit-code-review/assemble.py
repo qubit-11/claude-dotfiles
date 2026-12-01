@@ -166,7 +166,7 @@ MANUAL_ID = re.compile(r'^M[1-9]\d*$')
 NO_MANUAL_TYPES = {'files'}
 MANUAL_TEXT = ['do', 'expect']
 # what the cold reader names in a GitLab comment (gitlab-comments.md, Cold read)
-COLD_READ_TYPES = ('ref', 'core', 'calque', 'mismatch')
+COLD_READ_TYPES = ('ref', 'core', 'excess', 'calque', 'mismatch')
 # what a writer puts in the German side of a text it changed after the translator ran (tooling.md, Translator)
 PLACEHOLDER = 'TODO-DE'
 TICKET = re.compile(r'^[A-Z][A-Z0-9]*-\d+$')
@@ -1010,7 +1010,7 @@ def check_cold_read(spec, data, notes):
             and isinstance(items, dict) and sorted(items) == sorted(COLD_READ_TYPES) and all(is_count(v) for v in items.values())
             and is_count(cr.get('fixed')) and isinstance(cr.get('left'), list)):
         fail('notes.coldRead must be {"comments": n, "cards": n, "rounds": 1 or 2, "items": {"ref": n, "core": n, '
-             '"calque": n, "mismatch": n}, '
+             '"excess": n, "calque": n, "mismatch": n}, '
              '"fixed": n, "left": ["F<n> <type>: <reason>"]} (gitlab-comments.md, Cold read)')
         return
     if cr['comments'] != n:
@@ -1221,23 +1221,6 @@ def addresses_person(en, de):
     return False
 
 
-COMMENT_WORDS = 100
-
-
-def too_long(text, triggers=False):
-    """Up to COMMENT_WORDS words in all, the label included; code blocks are exempt.
-    A finding that lists several places has one list line (up to 20 words) per place, outside the total;
-    the trigger lines of a finding with triggers count towards the total."""
-    lines = re.sub(r'```.*?```', ' ', text, flags=re.S).splitlines()
-    if triggers:
-        return len(' '.join(re.sub(r'^\s*- ', '', l) for l in lines).split()) > COMMENT_WORDS
-    items = [l for l in lines if l.lstrip().startswith('- ')]
-    if any(len(l.split()) > 21 for l in items):
-        return True
-    rest = ' '.join(l for l in lines if not l.lstrip().startswith('- '))
-    return len(rest.split()) > COMMENT_WORDS
-
-
 def check_comments(spec, w, g):
     fid, comments = w['id'], g.get('gitlab') or []
     if gitlab_mismatch(spec):
@@ -1300,11 +1283,6 @@ def check_comments(spec, w, g):
         triggers, options = triggers_of(w), options_of(w)
         listed = min(len(triggers), 3) if triggers else 0
         for lang, t, suggestion, question in (('English', en, 'Suggestion', 'Question:'), ('German', de, 'Vorschlag', 'Frage:')):
-            if triggers and too_long(t, triggers=True):
-                fail('%s: %s GitLab text at %s is over the word limit (%d words, the trigger lines included)' % (
-                    fid, lang, at, COMMENT_WORDS))
-            elif not triggers and too_long(t):
-                fail('%s: %s GitLab text at %s is over the word limit (%d words, a list line 20)' % (fid, lang, at, COMMENT_WORDS))
             if triggers and len(comment_items(t)) != listed:
                 fail('%s: %s GitLab text at %s has %d "- " lines; a finding with %d triggers lists %d, one per trigger, '
                      'worst first (gitlab-comments.md)' % (fid, lang, at, len(comment_items(t)), len(triggers), listed))

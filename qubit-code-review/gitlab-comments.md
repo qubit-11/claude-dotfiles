@@ -18,7 +18,7 @@ ship, `google` (the default) and `conventional-comments`. The profile names
 one (`profile.py get commentConvention`), the orchestrator records it as
 `meta.commentConvention` in `findings.json`, and without it the review uses
 `google`. The comment text itself (its parts per kind, `Suggestion:` and
-`Question:`, the word limit, the forbidden words) is the kind's, whatever
+`Question:`, the brevity, the forbidden words) is the kind's, whatever
 the convention (What it says, below).
 
 The renderer writes a prefix as `**<prefix>:** ` before the text, and
@@ -120,7 +120,7 @@ One entry per finding, on the line where the cause sits; two at most. The
 second only for a second file of the diff that the author has to edit and
 would not reach from the first comment. A finding that lists several small
 places (stale docs, wrong names) is one list entry: one line per place, the
-place in backticks and what is stale in a few words, then the `Suggestion:`.
+place in backticks and what is stale in a few words, no more, then the `Suggestion:`.
 The line above the list is the core ("Three docs still name the removed
 `foo`:").
 
@@ -133,7 +133,7 @@ Every comment exists in English and German. The report shows the one that
 matches the language switch, and Copy copies the one on screen: the team
 discusses in both languages, the reviewer picks per thread. The findings
 writer writes the English; the translator writes the German by the same
-rules, word limit included, shortening the German rather than dropping a
+rules, brevity included, cutting German filler rather than dropping a
 fact. The translator writes the German from the finding, with the English
 comment as the template for its facts, not sentence by sentence: German word
 order, no English technical idiom carried over word for word (a field that
@@ -179,8 +179,17 @@ The kind decides what the core is and what follows:
 
 `Suggestion:` (DE `Vorschlag:`) stands in a `problem` and an `improvement`:
 it marks the way out after the problem or after what the code does today.
-100 words at most in all (code blocks do not count). A `problem` is these
-parts, in this order:
+
+No word limit, and no part is padded: every part is cut to its own core, as
+the core is. It holds only what the author needs to understand the point
+and act on it, each fact once. Out go filler words ("basically", "in this
+case", "actually"; DE "eigentlich", "grundsätzlich", "in diesem Fall"), a
+restatement of the core or of another part, hedges ("might potentially"),
+and background that changes nothing for the author. What fits none of the
+parts (a second cause, the weighing of options, the evidence path) stays on
+the card in the report, whose details hold it.
+
+A `problem` is these parts, in this order:
 
 1. **Core** (DE Kern), a paragraph of its own, one short sentence: what
    breaks, named by the feature, the page or the data it touches (the
@@ -421,10 +430,9 @@ The comment names the old limit.
 
 `assemble.py` checks the mechanical rules and fails the report: `line` and
 `file` anchors inside the diff, a range in one hunk with `endLine` after
-`startLine` and on a `line` comment only, the place fields each anchor needs, at most two entries, the word limit,
+`startLine` and on a `line` comment only, the place fields each anchor needs, at most two entries,
 forbidden words, finding ids and tool names. For a finding with `triggers`,
-each language has one "- " line per trigger, three at most, and the trigger
-lines count towards the word limit. No text starts with a prefix
+each language has one "- " line per trigger, three at most. No text starts with a prefix
 (`**…:**`). Every comment opens with its core: the first paragraph (for a
 list of places, its first line) is one sentence, and no list. A `problem`
 or an `improvement` has at least two paragraphs before its `Suggestion:` or
@@ -510,13 +518,18 @@ Cold reader.
   belongs to another field or its details (the cause in the trigger, a
   place, a list, options, the fix in the cause), or a title and cores that
   together do not say what happens, when, to whom and why (a card gets no
-  `ref`: it is read without the code its details cite); `calque`, German only, a sentence that reads as translated
+  `ref`: it is read without the code its details cite); `excess`, in a
+  comment, a word, clause or sentence the comment loses nothing without: a
+  filler word, a restatement of the core or of another part, a hedge,
+  background that changes nothing for the author, or a part that carries
+  more than its role (a second cause, weighed options, an evidence path);
+  `calque`, German only, a sentence that reads as translated
   (an English idiom word for word, a wrong gender, English word order), with
   an idiomatic rewrite. Then, per label, `mismatch`: a difference between the
   English and the German claim. A label without an item is `ok`.
 - **Routing.** The orchestrator maps the labels to findings with the labels
-  file. A `ref` or a `core` in the English goes to the findings writer; one in the
-  German only and every `calque` go to the translator; a `mismatch` goes to
+  file. A `ref`, a `core` or an `excess` in the English goes to the findings
+  writer; one in the German only and every `calque` go to the translator; a `mismatch` goes to
   the writer when the English is wrong, else to the translator. A changed
   English text then goes to the translator with its German set to `TODO-DE`,
   as for any fix ([tooling.md](tooling.md), Translator). The orchestrator
@@ -527,7 +540,7 @@ Cold reader.
   changed since the first round. What that round names is
   fixed or left; there is no third round.
 - **Record.** `notes.coldRead` in `findings.json`, both rounds together:
-  `{"comments": <n>, "cards": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "core": <n>,
+  `{"comments": <n>, "cards": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "core": <n>, "excess": <n>,
   "calque": <n>, "mismatch": <n>}, "fixed": <n>, "left": ["F<n> <type>: <reason>"]}`.
   `comments` is the number of comments in `data.json`, `cards` the number of
   cards, all of them read;

@@ -596,7 +596,7 @@ real tool set.
   field is translated (a `more` that is `null` stays `null`). The GitLab
   comments are translated too; for the comments it also gets
   gitlab-comments.md and `$SP/inputs/sources/glossary/` and keeps its rules
-  and word limit. It gets the
+  and their brevity. It gets the
   secret-file rule and the data rule too, and the German verdict words
   `assemble.py` checks: mergebar / nicht mergebar, anwendbar / nicht
   anwendbar, einsatzbereit / noch nicht. When a
@@ -631,7 +631,8 @@ real tool set.
      (the name of a design principle, pattern or ADR, such as "single source of truth", is no ref: a developer looks it up)
      (a general word such as "the formula", "the page" or "the group" that points at one specific thing counts when that thing is not named there)
      (a pronoun or demonstrative such as "it", "this method" or "that value" counts when two things of the comment fit it);
-     - core: "<the first paragraph as written>": the first paragraph is not the comment's point: for a comment with a "Suggestion:" or "Question:" paragraph, it does not say what breaks or gets better for a feature, the data a user sees or the maintenance, and under which trigger; for a question, it does not name the consequence the decision is about (its options belong in the next paragraph, so a core without them is no item); for any other comment (a change or a piece of information, whose reason may follow in the next paragraph), the point comes only later (it explains the mechanism instead, names only an identifier, or the point comes later); also a first paragraph that carries more than what happens, to whom and when: a cause or mechanism ("With X now …", "since …"), a place, options ("…, or …?"), a list, the reference to a thread reply, or the fix.
+     - core: "<the first paragraph as written>": the first paragraph is not the comment's point: for a comment with a "Suggestion:" or "Question:" paragraph, it does not say what breaks or gets better for a feature, the data a user sees or the maintenance, and under which trigger; for a question, it does not name the consequence the decision is about (its options belong in the next paragraph, so a core without them is no item); for any other comment (a change or a piece of information, whose reason may follow in the next paragraph), the point comes only later (it explains the mechanism instead, names only an identifier, or the point comes later); also a first paragraph that carries more than what happens, to whom and when: a cause or mechanism ("With X now …", "since …"), a place, options ("…, or …?"), a list, the reference to a thread reply, or the fix;
+     - excess: "<the words as written>": a word, clause or sentence the comment loses nothing without: a filler word, a restatement of the core or of another part, a hedge, background that changes nothing for the author, or a part that carries more than its role (a second cause, weighed options, an evidence path).
      For each card label (K1, K2, …) write:
      claim: what the card says happens, when, to whom and why, in one or two sentences of your own;
      - core: "<field>: <its text as written>": the field holds what belongs to another field or to details (the cause in the trigger, a place, a list, options, the fix in the cause); or "title": the title and the cores together do not say what happens, when, to whom and why.
@@ -639,7 +640,7 @@ real tool set.
      Write these English notes to <SP>/state/<name>-en.md with the Write tool before you go on.
   2. Run: python3 -I <skill dir>/cold_read_input.py --de <SP>/report <worktree> --name <name> <--since>
      It writes <SP>/state/<name>-input-de.md only once your English notes exist. Read that file. For each label write
-     claim, ref and core as in step 1 (a card: claim and core), then:
+     claim, ref, core and excess as in step 1 (a card: claim and core), then:
      - calque: "<German sentence as written>" → "<idiomatic German>": an English idiom carried over word for word, a wrong
        gender, English word order, a word no German developer would use there.
   3. Then, per label, compare your English and German claim:
@@ -649,14 +650,14 @@ real tool set.
   ## English
   ### C<n>
   claim: …
-  ok | - ref: … | - core: …
+  ok | - ref: … | - core: … | - excess: …
   ### K<n>
   claim: …
   ok | - core: …
   ## German
   ### C<n>
   claim: …
-  ok | - ref: … | - core: … | - calque: …
+  ok | - ref: … | - core: … | - excess: … | - calque: …
   ### K<n>
   claim: …
   ok | - core: … | - calque: …

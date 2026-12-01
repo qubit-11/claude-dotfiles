@@ -901,7 +901,8 @@ package, principle, verdict or consolidated text, or reads raw reviewer outputs.
    read): one reader without the report reads each comment beside its code
    and each card's title and field cores, English first, then German, and
    names unclear references, a comment whose first paragraph or a card field
-   whose core is not its core, translated German and
+   whose core is not its core, words or parts a comment loses nothing
+   without, translated German and
    differences between the languages. Its items go back to the
    findings writer or the translator, one more cold read covers the changed
    comments and cards, and `notes.coldRead` records the result before `assemble.py`.
