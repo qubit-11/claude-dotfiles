@@ -14,7 +14,7 @@ flowchart TD
   A4 --> A5["Set up the worktree<br/>install in the background"]
   A5 --> A6["Investigate every claim<br/>unit tests as baseline"]
   A6 --> A7["Diagnosis in chat<br/>and as a file"]
-  A7 --> A8["Stop: wait for answers<br/>to open questions"]
+  A7 --> A8["Stop: wait for answers,<br/>or the go on intent and decisions"]
   A8 -.->|"question for the author"| A13["Draft a ticket comment<br/>post only after OK"]
   A8 --> A9{"Few lines in one file?"}
   A9 -->|"yes"| A10{"Ask: skip the plan?"}
@@ -51,20 +51,23 @@ A directory or branch in the way: stop and tell the user; never delete, force, r
 
 ```mermaid
 flowchart TD
-  C1{"Ticket kind"}
+  C0["Intent: one sentence<br/>in own words"] --> C1{"Ticket kind"}
   C1 -->|"bug"| C2{"Evidence proves<br/>one cause?"}
   C2 -->|"yes"| C3["Cause: with file and line"]
   C2 -->|"no"| C4["Cause candidates:<br/>each with what decides"]
   C1 -->|"feature"| C5["Gap and touch points<br/>migration yes or no"]
-  C3 --> C6["Claims table: holds,<br/>does not hold, cannot be checked"]
+  C3 --> C6{"Claim changes<br/>the build?"}
   C4 --> C6
   C5 --> C6
-  C6 --> C7{"Open question, unchecked row<br/>or cause candidates?"}
+  C6 -->|"yes"| C10["Table row:<br/>does not hold, or needs a decision"]
+  C6 -->|"no"| C11["Holds: line,<br/>or left out"]
+  C10 --> C7{"Open question, decision row<br/>or cause candidates?"}
+  C11 --> C7
   C7 -->|"yes"| C8["Judgement: questions needed"]
   C7 -->|"no"| C9["Judgement: simple"]
 ```
 
-Below the head: open questions with who answers them, the tests with their baseline, and the approach in three lines.
+Below the findings: the decisions settled by the intent or the current behaviour, the open questions that neither settles, the tests with their baseline, and the approach in three lines.
 
 ## Commands
 

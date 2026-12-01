@@ -11,10 +11,13 @@ Work on a ticket starts the same way every time: read the ticket, set up a workt
 compare the ticket with the code, find what is open. This skill does all of it from one
 call, `/qubit-ticket-start <KEY or link>`, and ends with a diagnosis and then a plan.
 
-A ticket usually describes a symptom or a wish. The diagnosis adds what only the code
-can say: why the bug happens, or what a feature is really missing and where it lands.
-It is the start of the implementation, so it is exact: every claim is checked, and
-every finding has evidence you read yourself.
+A ticket usually describes a symptom or a wish. The diagnosis first states the
+ticket's intent in your own words, so the user sees at a glance whether it was
+understood, then adds what only the code can say: why the bug happens, or what a
+feature is really missing and where it lands. It is the start of the implementation,
+so it is exact: every claim is checked, and every finding has evidence you read
+yourself. It shows only the findings that change the build, decides what the intent or
+the current behaviour settles, and asks the rest.
 
 The user's session drives the ticket from start to plan. Explore agents may search,
 but they only read, and their findings are evidence only after you have read the cited
@@ -52,8 +55,10 @@ from branch names.
    with the key anywhere in it (path or query). Use the tracker's case for the ticket
    and the branch, lower case for the worktree directory. Read the ticket, its comments,
    its linked tickets and its attachments. Decide bug or feature by the issue type; ask
-   when the type does not tell. Split the ticket into numbered claims
-   ([FORMAT.md](FORMAT.md), Claims). Done when you have the claims and the kind.
+   when the type does not tell. Write the ticket's intent in one sentence: what is
+   different once it is done. Split the ticket into numbered claims
+   ([FORMAT.md](FORMAT.md), Findings). Done when you have the intent, the claims and
+   the kind.
 
 2. **Pre-check, before you create anything.** Fetch the remote first. Then look for
    work that exists, matching the key case-insensitively and not followed by a digit
@@ -99,21 +104,27 @@ from branch names.
      (`Build and tests`). Run the relevant unit specs as a baseline. For a bug, write a
      test that reproduces it when that is cheap. List the e2e specs with their commands (`e2e`);
      do not run them.
-   Done when every claim has a finding and you can state the cause or the gap.
+   - **Decide what is settled:** a question that the ticket's intent or the current
+     behaviour answers is a decision; note it with its basis. A fork that neither
+     settles is an open question.
+   Done when every claim has a finding, every question is a decision or an open
+   question, and you can state the cause or the gap.
 
 5. **Report.** Write the diagnosis by [FORMAT.md](FORMAT.md) and run its checklist. Show
    it in the chat and save it as `<ignored folder>/tickets/<KEY>-diagnose.md` in the
    worktree, or in the main checkout when there is none. Done when both exist and match.
 
-6. **Stop** and wait for the user's answers to the open questions. When a question is
-   for the ticket author, draft it in the chat; post it as a ticket comment only after
-   the user's explicit OK. Done when every open question is answered or the user moves on.
+6. **Stop** and wait for the user's answers to the open questions, or for their go on
+   the intent and the decisions when there are none. When a question is for the ticket
+   author, draft it in the chat; post it as a ticket comment only after the user's
+   explicit OK. Done when every open question is answered, or the user gave the go or
+   moved on.
 
 7. **Plan.** Write the plan as `<ignored folder>/plans/<KEY>-plan.md` in the worktree,
    so a new session there can carry it out without this conversation. When the skill
    `superpowers:writing-plans` is available, write it with that skill, the diagnosis
    file as its spec, and skip its execution handoff. Either way the plan holds:
-   - a link to the diagnosis file and the answers to its open questions;
+   - a link to the diagnosis file, its decisions and the answers to its open questions;
    - the tasks in order, each with the files it changes, the test that proves it (a
      failing test first for a bug), and the command whose output shows it is done;
    - the e2e specs to run at the end, with their commands.
