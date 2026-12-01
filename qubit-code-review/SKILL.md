@@ -660,8 +660,8 @@ The steps, in order:
    **Side findings.** Every investigator output (a batch's too) is read to
    its `# Side findings` section. Each bullet becomes a draft finding with
    the source `side:<output name>`, goes through the grounding check and
-   gets its check by the table above; a bullet that names no severity counts
-   as `possibly-blocking`. A side finding merges into an existing finding
+   gets its check by the table above, from the severity its bullet
+   proposes. A side finding merges into an existing finding
    only when the same change at the same place removes it (step 3); the
    same cause that needs a change at another place is a new finding. Side findings of a side finding's
    investigator are followed once more; a third generation goes to

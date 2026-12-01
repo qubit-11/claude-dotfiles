@@ -637,8 +637,9 @@ CONFIRMED with the severity the description earns without the rule.
 # Side findings
 (what you saw while checking that is wrong but not part of this claim: one
 bullet each, `- <what is wrong>, <file:line>, <the trigger and the wrong
-result>`; the same cause on another path counts. Do not check them. None:
-the single line `None.`)
+result>, <proposed: blocking | possibly-blocking | non-blocking>, <reason>`,
+proposed with its reason as the severity scale says; the same cause on
+another path counts. Do not check them. None: the single line `None.`)
 ```
 
 Thread batch (SKILL.md §4, step 5, Threads: the threads no finding matched,
@@ -679,7 +680,9 @@ Then once, after the last thread:
 # Side findings
 (defects in the answering changes, question 2, and anything else wrong you
 saw: one bullet each, `- <what is wrong>, <file:line>, <the trigger and the
-wrong result>`. Do not check them. None: the single line `None.`)
+wrong result>, <proposed: blocking | possibly-blocking | non-blocking>,
+<reason>`, proposed with its reason as the severity scale says. Do not
+check them. None: the single line `None.`)
 ```
 
 Batch (where the check table in SKILL.md §4 sends a candidate to a batch;
