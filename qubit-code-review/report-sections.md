@@ -103,8 +103,8 @@ files, the system or process they describe.
              "processed": ["<raw output whose findings are recorded>"],
              "ranking": "<foreign scope ranking and the scopes that got runs>",
              "manualPublished": ["<manual test ids on the page at the last publish>"],
-             "coldRead": { "comments": 16, "rounds": 1, "items": { "ref": 2, "lead": 0, "calque": 3, "mismatch": 0 }, "fixed": 4,
-                           "left": ["F<n> <ref | lead | calque | mismatch>: <reason>"] } /* with GitLab comments; gitlab-comments.md, Cold read */ },
+             "coldRead": { "comments": 16, "rounds": 1, "items": { "ref": 2, "core": 0, "calque": 3, "mismatch": 0 }, "fixed": 4,
+                           "left": ["F<n> <ref | core | calque | mismatch>: <reason>"] } /* with GitLab comments; gitlab-comments.md, Cold read */ },
   "manual": null | { "setup": "<one shared setup: stack, URL, accounts>",
               "steps": [ { "id": "M1", "do": "…", "expect": "…", "flow": "<trace flow it comes from>" } ],
               "withdrawn": ["M<n>: <reason, after publish only>"] },
@@ -676,7 +676,7 @@ checked by its own investigator, or `unchecked` after it failed for good;
 severity from the investigators' final severities, a Blocker standing when two
 disagree across the Blocker line; a claim refuted only when every
 investigator refuted it),
-refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for an MR, the threads: how many the run read (after the reviewers, who did not see them), how many findings they matched and with which result (settles, leaves, decision), how many threads no finding matched and what their batch found (`notes.threads`), or that the fetch failed; for GitLab comments, the cold read (`notes.coldRead`): how many comments a reader without the report read, in how many rounds, how many unclear references, comments without a lead that says what breaks, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason. This is the only place a
+refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for an MR, the threads: how many the run read (after the reviewers, who did not see them), how many findings they matched and with which result (settles, leaves, decision), how many threads no finding matched and what their batch found (`notes.threads`), or that the fetch failed; for GitLab comments, the cold read (`notes.coldRead`): how many comments a reader without the report read, in how many rounds, how many unclear references, comments whose first paragraph is not their core, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason. This is the only place a
 source is named; the findings below carry no attribution.
 
 The consolidation paragraph also names what no run covered: failed runs,
@@ -737,8 +737,12 @@ parsed, never executed, and the report carries exactly the checked array.
   of what `proposed`, the final severity and `meta.depth` need), or a
   stronger one, or `unchecked` (`required_check` in `assemble.py`);
 - for a branch, MR or PR subject, every finding has 1 or 2 GitLab comments,
-  every kind included; no comment text starts with a prefix, and
-  `Suggestion:` / `Vorschlag:` stands only in a `problem`;
+  every kind included; no comment text starts with a prefix, every
+  comment opens with its core (one sentence as the first paragraph; a
+  `problem` or an `improvement` with the finding or what the code does
+  today as a paragraph of its own before `Suggestion:`), and
+  `Suggestion:` / `Vorschlag:` stands only in a `problem` or an
+  `improvement`, always in an `improvement`;
 - for a branch, MR or PR subject, `meta.commentConvention` (absent:
   `google`) names a usable preset in `comment-conventions/`: every allowed
   pair of severity and kind and no other, blocking recognisable

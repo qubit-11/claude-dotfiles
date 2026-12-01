@@ -169,7 +169,7 @@ MANUAL_ID = re.compile(r'^M[1-9]\d*$')
 NO_MANUAL_TYPES = {'files'}
 MANUAL_TEXT = ['do', 'expect']
 # what the cold reader names in a GitLab comment (gitlab-comments.md, Cold read)
-COLD_READ_TYPES = ('ref', 'lead', 'calque', 'mismatch')
+COLD_READ_TYPES = ('ref', 'core', 'calque', 'mismatch')
 # what a writer puts in the German side of a text it changed after the translator ran (tooling.md, Translator)
 PLACEHOLDER = 'TODO-DE'
 TICKET = re.compile(r'^[A-Z][A-Z0-9]*-\d+$')
@@ -1024,7 +1024,7 @@ def check_cold_read(spec, data, notes):
     if not (isinstance(cr, dict) and is_count(cr.get('comments')) and cr.get('rounds') in (1, 2)
             and isinstance(items, dict) and sorted(items) == sorted(COLD_READ_TYPES) and all(is_count(v) for v in items.values())
             and is_count(cr.get('fixed')) and isinstance(cr.get('left'), list)):
-        fail('notes.coldRead must be {"comments": n, "rounds": 1 or 2, "items": {"ref": n, "lead": n, "calque": n, '
+        fail('notes.coldRead must be {"comments": n, "rounds": 1 or 2, "items": {"ref": n, "core": n, "calque": n, '
              '"mismatch": n}, '
              '"fixed": n, "left": ["F<n> <type>: <reason>"]} (gitlab-comments.md, Cold read)')
         return
@@ -1157,16 +1157,39 @@ def comment_items(text):
     return [l for l in re.sub(r'```.*?```', ' ', text, flags=re.S).splitlines() if l.lstrip().startswith('- ')]
 
 
-def lead_missing(text, labels):
-    """A problem's comment opens with its lead, a paragraph of its own before the finding: at least two paragraphs
-    precede the one that starts with a label (Suggestion:, Question:), and the first is no list. A list of places
-    (gitlab-comments.md, Where it goes) is one paragraph whose first line is the lead."""
+# abbreviations whose full stop ends no sentence (gitlab-comments.md, What it says: the core is one sentence)
+ABBREVIATION = re.compile(r'(?<!\w)(?:e\.\s?g|i\.\s?e|etc|vs|approx|z\.\s?B|d\.\s?h|u\.\s?a|bzw|ca|Nr|usw|vgl|ggf|inkl|evtl|'
+                          r'bspw|s\.\s?o|s\.\s?u)\.', re.I)
+
+
+def sentence_count(text):
+    """Sentence ends in a text: a full stop, ? or ! before a space or the end, outside code spans, quotes and
+    abbreviations."""
+    t = re.sub(r'`[^`]*`', 'x', text)
+    t = re.sub(r'"[^"\n]*"|“[^”\n]*”|„[^“”\n]*[“”]', 'q', t)
+    t = ABBREVIATION.sub('x', t)
+    return len(re.findall(r'[.!?](?=\s|$)', t.strip()))
+
+
+def core_missing(text, kind, labels, unchecked=False):
+    """Every comment opens with its core (gitlab-comments.md, What it says): the first paragraph is one sentence and
+    no list; a list of places is one paragraph whose first line is the core. A problem or an improvement has at
+    least two paragraphs (the core, then the finding or what the code does today) before the paragraph that starts
+    with a label (Suggestion:, Question:); a question's core ends with "?"."""
     paras = [p for p in re.split(r'\n\s*\n', re.sub(r'```.*?```', 'code', text, flags=re.S).strip()) if p.strip()]
-    n = next((i for i, p in enumerate(paras) if p.lstrip(' *').startswith(labels)), len(paras))
-    if not n or paras[0].lstrip().startswith('- '):
+    if not paras or paras[0].lstrip().startswith('- '):
         return True
     lines = paras[0].split('\n')
-    return n < 2 and not (len(lines) > 1 and all(l.lstrip().startswith('- ') for l in lines[1:]))
+    places = len(lines) > 1 and all(l.lstrip().startswith('- ') for l in lines[1:])
+    core = lines[0] if places else paras[0]
+    if paras[0].lstrip(' *').startswith(labels) or sentence_count(core) > 1:
+        return True
+    if kind == 'question' and not unchecked and not core.rstrip().endswith('?'):
+        return True
+    if kind in ('problem', 'improvement') and not places:
+        n = next((i for i, p in enumerate(paras) if p.lstrip(' *').startswith(labels)), len(paras))
+        return n < 2
+    return False
 
 
 def check_trigger_lists(w, g):
@@ -1293,16 +1316,20 @@ def check_comments(spec, w, g):
             if PREFIX_START.match(t) or any(re.match(r'\s*%s:' % re.escape(x), t) for x in prefixes):
                 fail('%s: %s GitLab text at %s starts with a prefix; the renderer adds the prefix from kind and severity '
                      '(gitlab-comments.md, Prefix)' % (fid, lang, at))
-            if (w.get('kind') == 'problem' and c.get('anchor') != 'thread' and w.get('check') != 'unchecked'
-                    and lead_missing(t, (suggestion + ':', question))):
-                fail('%s: %s GitLab text at %s does not open with a lead: a problem starts with one sentence on what '
-                     'breaks, a paragraph of its own before the finding (gitlab-comments.md, What it says)'
-                     % (fid, lang, at))
-            if w.get('kind') != 'problem':
+            if core_missing(t, w.get('kind'), (suggestion + ':', question), w.get('check') == 'unchecked'):
+                fail('%s: %s GitLab text at %s does not open with its core: one sentence as the first paragraph (a '
+                     'question ending in "?"), and for a problem or an improvement the finding or what the code does '
+                     'today as a paragraph of its own before the "%s:" (gitlab-comments.md, What it says)'
+                     % (fid, lang, at, suggestion))
+            if w.get('kind') == 'improvement' and suggestion + ':' not in plain:
+                fail('%s: %s GitLab text at %s needs "%s:": an improvement names what gets better first, then the '
+                     'change (gitlab-comments.md)' % (fid, lang, at, suggestion))
+            if w.get('kind') not in ('problem', 'improvement'):
                 if suggestion + ':' in plain:
-                    fail('%s: %s GitLab text at %s has "%s:", which only a problem has; a %s says its point directly '
-                         '(gitlab-comments.md)' % (fid, lang, at, suggestion, w.get('kind')))
-            elif (options or isinstance(w.get('fixOpen'), str)) and (question not in plain or suggestion + ':' in plain):
+                    fail('%s: %s GitLab text at %s has "%s:", which only a problem or an improvement has; a %s says its '
+                         'point directly (gitlab-comments.md)' % (fid, lang, at, suggestion, w.get('kind')))
+            elif (w.get('kind') == 'problem' and (options or isinstance(w.get('fixOpen'), str))
+                    and (question not in plain or suggestion + ':' in plain)):
                 fail('%s: %s GitLab text at %s needs "%s" and no "%s:": a problem with options or fixOpen asks instead '
                      'of suggesting (gitlab-comments.md)' % (fid, lang, at, question, suggestion))
 

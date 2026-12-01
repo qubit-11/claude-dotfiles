@@ -105,9 +105,19 @@ def card(f, gitlab=None):
 
 
 def comment_for(f):
-    """The default comment of a finding: a problem states the problem and a Suggestion, any other kind its point."""
-    if f.get('kind', 'problem') == 'problem':
+    """The default comment of a finding: its core first, then for a problem or an improvement the rest and a
+    Suggestion, for a question its basis, any other kind its point alone."""
+    kind = f.get('kind', 'problem')
+    if kind == 'problem':
         return comment()
+    if kind == 'improvement':
+        return comment(en='The counter would read as what it counts.\n\n`x` names no unit.\n\nSuggestion: name `x` after what it '
+                          'counts, e.g. `retries`.',
+                       de='Der Zähler wäre nach dem lesbar, was er zählt.\n\n`x` nennt keine Einheit.\n\nVorschlag: `x` nach dem '
+                          'benennen, was es zählt, z. B. `retries`.')
+    if kind == 'question':
+        return comment(en='May the queue drop a message after a failed send?\n\nThe `catch` resets `x`.',
+                       de='Darf die Queue eine Nachricht nach einem gescheiterten Senden verwerfen?\n\nDer `catch` setzt `x` zurück.')
     return comment(en='Name `x` after what it counts, e.g. `retries`.', de='`x` nach dem benennen, was es zählt, z. B. `retries`.')
 
 
@@ -120,8 +130,8 @@ def comment(path='src/a.ts', startLine=11, anchor='line',
     return {k: v for k, v in c.items() if v is not None}
 
 
-def cold_read(comments, rounds=1, ref=0, lead=0, calque=0, mismatch=0, fixed=None, left=()):
-    items = {'ref': ref, 'lead': lead, 'calque': calque, 'mismatch': mismatch}
+def cold_read(comments, rounds=1, ref=0, core=0, calque=0, mismatch=0, fixed=None, left=()):
+    items = {'ref': ref, 'core': core, 'calque': calque, 'mismatch': mismatch}
     return {'comments': comments, 'rounds': rounds, 'items': items,
             'fixed': sum(items.values()) - len(left) if fixed is None else fixed, 'left': list(left)}
 
@@ -1401,42 +1411,86 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
         self.ok()
 
-    # a problem opens with its lead (gitlab-comments.md, What it says)
-    NO_LEAD_EN = '`x` resets the counter. The loop never ends.\n\nSuggestion: increment `x`.'
-    NO_LEAD_DE = '`x` setzt den Zähler zurück. Die Schleife endet nie.\n\nVorschlag: `x` erhöhen.'
+    # every comment opens with its core (gitlab-comments.md, What it says)
+    NO_CORE_EN = '`x` resets the counter. The loop never ends.\n\nSuggestion: increment `x`.'
+    NO_CORE_DE = '`x` setzt den Zähler zurück. Die Schleife endet nie.\n\nVorschlag: `x` erhöhen.'
+    CORE_FAILS = 'does not open with its core'
 
-    def test_problem_without_lead_fails(self):
-        self.p.cards = [card(self.p.findings[0], [comment(en=self.NO_LEAD_EN)])]
-        self.fails('English GitLab text at src/a.ts:11 does not open with a lead')
+    def kind_run(self, kind, en, de='Die Queue hält an.', **kw):
+        self.p.findings = [finding(severity='non-blocking', kind=kind, **kw)]
+        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.frags['verdict'] = verdict()
+        self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
 
-    def test_german_problem_without_lead_fails(self):
-        self.p.cards = [card(self.p.findings[0], [comment(de=self.NO_LEAD_DE)])]
-        self.fails('German GitLab text at src/a.ts:11 does not open with a lead')
+    def test_problem_without_core_fails(self):
+        self.p.cards = [card(self.p.findings[0], [comment(en=self.NO_CORE_EN)])]
+        self.fails('English GitLab text at src/a.ts:11 ' + self.CORE_FAILS)
+
+    def test_german_problem_without_core_fails(self):
+        self.p.cards = [card(self.p.findings[0], [comment(de=self.NO_CORE_DE)])]
+        self.fails('German GitLab text at src/a.ts:11 ' + self.CORE_FAILS)
+
+    def test_problem_core_and_suggestion_only_fails(self):
+        self.p.cards = [card(self.p.findings[0], [comment(en='The queue stops.\n\nSuggestion: increment `x`.')])]
+        self.fails(self.CORE_FAILS)
 
     def test_problem_opening_with_a_list_fails(self):
         en = '- Case one goes wrong.\n- Case two goes wrong.\n\n`x` resets.\n\nSuggestion: increment `x`.'
         self.p.cards = [card(self.p.findings[0], [comment(en=en)])]
-        self.fails('does not open with a lead')
+        self.fails(self.CORE_FAILS)
 
-    def test_lead_inside_a_code_block_does_not_count(self):
+    def test_core_inside_a_code_block_does_not_count(self):
         en = '```ts\nx = 0\n\ny = 1\n```\n\nSuggestion: increment `x`.'
         self.p.cards = [card(self.p.findings[0], [comment(en=en)])]
-        self.fails('does not open with a lead')
+        self.fails(self.CORE_FAILS)
 
-    def test_non_problem_needs_no_lead(self):
-        self.p.findings = [finding(kind='question')]
-        self.p.cards = [card(self.p.findings[0], [comment(en='Should `x` count on after a failed send? The `catch` resets it.',
-                                                          de='Soll `x` nach einem gescheiterten Senden weiterzählen? Der `catch` setzt es zurück.')])]
-        self.ok()
+    def test_thread_problem_without_core_fails(self):
+        self.thread_setup(text=[self.NO_CORE_EN, self.NO_CORE_DE])
+        self.fails(self.CORE_FAILS)
 
-    def test_unchecked_problem_needs_no_lead(self):
+    def test_unchecked_problem_with_fact_then_question_passes(self):
         self.p.findings = [finding(check='unchecked')]
-        self.p.cards = [card(self.p.findings[0], [comment(en='`x` resets the counter. Why does it not count on?',
-                                                          de='`x` setzt den Zähler zurück. Warum zählt es nicht weiter?')])]
+        self.p.cards = [card(self.p.findings[0], [comment(en='The queue may stop after a failed send.\n\nWhy does `x` reset?',
+                                                          de='Die Queue hält nach einem Fehler womöglich an.\n\nWarum setzt `x` zurück?')])]
         self.ok()
 
-    def test_thread_problem_needs_no_lead(self):
-        self.thread_setup(text=[self.NO_LEAD_EN, self.NO_LEAD_DE])
+    def test_core_with_abbreviation_and_path_is_one_sentence(self):
+        en = 'The search misses e.g. admins of `a.b.ts` once one logs in.\n\n`x` resets.\n\nSuggestion: increment `x`.'
+        de = 'Die Suche verfehlt z. B. Admins aus `a.b.ts`, sobald einer sich anmeldet.\n\n`x` setzt zurück.\n\nVorschlag: `x` erhöhen.'
+        self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
+        self.ok()
+
+    def test_improvement_with_benefit_today_and_suggestion_passes(self):
+        self.kind_run('improvement', 'One setting would tune every sender.\n\n`x` holds `3`.\n\nSuggestion: read `config.max`.',
+                      'Eine Einstellung würde alle Sender steuern.\n\n`x` enthält `3`.\n\nVorschlag: `config.max` lesen.')
+        self.ok()
+
+    def test_improvement_without_suggestion_fails(self):
+        self.kind_run('improvement', 'One setting would tune every sender.\n\nRead `config.max` in `x`.',
+                      'Eine Einstellung würde alle Sender steuern.\n\n`config.max` in `x` lesen.')
+        self.fails('needs "Suggestion:"')
+
+    def test_improvement_change_first_fails(self):
+        self.kind_run('improvement', 'Read `config.max` in `x`. One setting then tunes every sender.\n\nSuggestion: read it.',
+                      'Eine Einstellung würde alle Sender steuern.\n\n`x` enthält `3`.\n\nVorschlag: `config.max` lesen.')
+        self.fails(self.CORE_FAILS)
+
+    def test_question_core_ends_with_a_question_mark(self):
+        self.kind_run('question', 'The `catch` resets `x`. May the queue drop a message?',
+                      'Darf die Queue eine Nachricht verwerfen?\n\nDer `catch` setzt `x` zurück.')
+        self.fails(self.CORE_FAILS)
+
+    def test_note_of_one_sentence_passes(self):
+        self.kind_run('note', 'This release needs Redis 7.2.', 'Dieses Release braucht Redis 7.2.')
+        self.ok()
+
+    def test_note_with_context_in_one_paragraph_fails(self):
+        self.kind_run('note', 'This release needs Redis 7.2. The description lists it.', 'Dieses Release braucht Redis 7.2.')
+        self.fails(self.CORE_FAILS)
+
+    def test_note_with_context_after_a_blank_line_passes(self):
+        self.kind_run('note', 'This release needs Redis 7.2.\n\nThe description lists it.',
+                      'Dieses Release braucht Redis 7.2.\n\nDie Beschreibung nennt es.')
         self.ok()
 
     def test_empty_german_twin_fails(self):
@@ -1455,8 +1509,8 @@ class AssembleTest(unittest.TestCase):
 
     def test_suggestion_block_code_is_exempt(self):
         code = '\n'.join(['    let x = 1;'] * 30)
-        en = '`x` resets. The loop never ends.\n\n```suggestion\n%s\n```' % code
-        de = '`x` setzt zurück. Die Schleife endet nie.\n\n```suggestion\n%s\n```' % code
+        en = 'The loop never ends.\n\n`x` resets.\n\n```suggestion\n%s\n```' % code
+        de = 'Die Schleife endet nie.\n\n`x` setzt zurück.\n\n```suggestion\n%s\n```' % code
         self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
         self.ok()
 
@@ -1759,12 +1813,12 @@ class AssembleTest(unittest.TestCase):
         self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
         self.fails('order must be blocking before non-blocking, then by kind')
 
-    def test_suggestion_line_only_in_a_problem(self):
-        self.p.findings = [finding(severity='non-blocking', kind='improvement')]
+    def test_suggestion_line_only_in_a_problem_or_an_improvement(self):
+        self.p.findings = [finding(severity='non-blocking', kind='note')]
         self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.fails('F1: English GitLab text at src/a.ts:11 has "Suggestion:", which only a problem has')
+        self.fails('F1: English GitLab text at src/a.ts:11 has "Suggestion:", which only a problem or an improvement has')
 
     def test_comment_text_carries_no_prefix(self):
         for en in ('**Nit:** Rename `x`.', '**issue (blocking):** `x` resets the counter.'):
@@ -3062,7 +3116,7 @@ class DoneMarkTest(unittest.TestCase):
         self.assertTrue(r['copyF1'][0].startswith('The queue stops once a send fails.\n\n`x` resets the counter.'), r['copyF1'][0])
         self.assertTrue(r['copyF1'][1].startswith('Die Queue hält'), r['copyF1'][1])
         self.assertNotIn('Ticket:', r['copyF1'][0])
-        self.assertTrue(r['copyF2'][0].startswith('**Optional:** Name `x`'), r['copyF2'][0])
+        self.assertTrue(r['copyF2'][0].startswith('**Optional:** The counter would read'), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].startswith('**Optional:** '), r['copyF2'][1])
         self.assertTrue(r['copyF2'][0].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][1])

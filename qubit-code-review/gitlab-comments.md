@@ -121,7 +121,7 @@ second only for a second file of the diff that the author has to edit and
 would not reach from the first comment. A finding that lists several small
 places (stale docs, wrong names) is one list entry: one line per place, the
 place in backticks and what is stale in a few words, then the `Suggestion:`.
-The line above the list is the lead ("Three docs still name the removed
+The line above the list is the core ("Three docs still name the removed
 `foo`:").
 
 When posting through the API (Posting, below): a context line needs both `old_line` and
@@ -144,46 +144,48 @@ The comment is generated, not written by the person who posts it, so it
 describes and never speaks for anyone, in either language. Short, precise,
 on point and neutral: the code is the subject of every sentence that
 describes it ("`x` resets …", "The route responds …"; "`x` setzt … zurück",
-"Die Route antwortet …"); the change an `improvement` or a `nit` names,
-and the change after `Suggestion:`, is an infinitive
+"Die Route antwortet …"); the change a `nit` names, and the change after
+`Suggestion:`, is an infinitive
 ("Read the limit from …"; DE "Das Limit aus … lesen"), never an address.
 No word addresses the reader or includes the writer (the forbidden words in
 "Check before publishing"). The renderer adds the prefix (Prefix, above);
 `text` starts directly with the subject.
 
-The parts follow the kind. Each starts with its subject, the point in one
-sentence, then the discussion:
+Every comment, of every kind, opens with its core (DE Kern): one sentence
+that tells a reader who stops there what the comment is about and why it
+matters, the effect before the mechanism and before the change. When
+anything follows the core, a blank line separates it, so the core stands as
+a paragraph of its own; a comment that is only its core is one paragraph.
+The kind decides what the core is and what follows:
 
-| Kind | Subject | Then |
+| Kind | Core (first paragraph) | Then |
 | --- | --- | --- |
-| `problem` | the lead: what breaks, in the terms of the feature or the data a user sees, with its condition | the finding, the effect, then `Suggestion:` or `Question:` (the parts below) |
-| `question` | the question, ending in "?" | its basis: what in the code or the description raises it |
-| `improvement` | the improvement itself ("Read the limit from `config.maxRetries`.") | its benefit, one sentence |
+| `problem` | what breaks, in the terms of the feature or the data a user sees, with its condition | the finding, the effect, then `Suggestion:` or `Question:` (the parts below) |
+| `question` | the question, ending in "?", naming what depends on its answer where a user or stored data is affected ("May the search skip users without `team`?", not "Should `isValidUser` check `team`?") | its basis: what in the code or the description raises it |
+| `improvement` | what gets better, for a user, for the maintenance or for the operation ("One setting would tune the retry limit of every queue sender.") | what the code does today, then `Suggestion:` and the change |
 | `nit` | the change ("`cnt` → `count`.") | nothing, or the rule it follows |
-| `note` | the information ("This release needs Redis 7.2, as the description states.") | nothing |
+| `note` | the information ("This release needs Redis 7.2.") | nothing, or its context ("The description lists it under 'Deploy'.") |
 
-`Suggestion:` (DE `Vorschlag:`) stands only in a `problem`: there it marks
-the way out after the problem, while an `improvement` is the way out itself.
+`Suggestion:` (DE `Vorschlag:`) stands in a `problem` and an `improvement`:
+it marks the way out after the problem or after what the code does today.
 100 words at most in all (code blocks do not count). A `problem` is these
 parts, in this order:
 
-1. **Lead** (DE Kernsatz), a paragraph of its own, one short sentence: what
+1. **Core** (DE Kern), a paragraph of its own, one short sentence: what
    breaks, named by the feature, the page or the data it touches (the
    search, a booking, a stored invoice), and the condition under which it
    breaks ("The search stays incomplete once a user without `team`
    exists."). A reader who stops after it knows why the
-   comment matters; the mechanism follows in the finding. The lead keeps the
+   comment matters; the mechanism follows in the finding. The core keeps the
    finding's condition and reaches no further than the finding (Check
    before publishing). For a non-blocking problem the condition is when it
    starts to hurt: "Once `X` is enabled, …" (DE "Sobald `X` aktiv ist, …").
-   With `triggers`, the lead names what goes wrong in all of them and how
+   With `triggers`, the core names what goes wrong in all of them and how
    many cases there are ("… in two cases."). An Architecture or Design
    finding without a concrete consequence leads with what the change makes
    harder ("Every new write path has to update `openSeats` too.").
-   Not every `problem` has a lead: a `thread` comment starts with the reply
-   it answers, and an `unchecked` one with the observed fact (both below),
-   since the thread already named the point and an unchecked finding has no
-   settled consequence.
+   A `thread` comment's core also names the reply it answers, and an
+   `unchecked` one's core is the observed fact (both below).
 2. **Finding** (DE Befund): what the commented code does and where that
    goes wrong, the identifier in backticks; where the cause lies in another
    file, that one place as `path:line`. When the cause is the shape of a
@@ -206,8 +208,8 @@ parts, in this order:
    bereits mit `LANG=en` auf."), so the author sees that the fix covers those cases too.
 3. **Effect** (DE Folge), one sentence, in the finding's paragraph: the
    concrete case in which it goes wrong and what the code then does (the
-   error, the response, the written data). It does not repeat the lead:
-   the lead says what breaks for the feature, the effect how.
+   error, the response, the written data). It does not repeat the core:
+   the core says what breaks for the feature, the effect how.
    A finding with `triggers` (two or more) has a list here instead: a blank
    line, then one line per trigger, each starting with "- ", the case and
    its wrong result in one or two short sentences, the worst first, three
@@ -292,7 +294,8 @@ fix that case and close the thread. The trigger lines count towards the 100
 words. Further callers, numbers, second effects of one trigger and
 alternatives stay in the report. Every identifier and path in
 backticks. The comment of a finding no investigator could settle
-(`unchecked`) asks instead of stating: the observed fact, then one sentence
+(`unchecked`) asks instead of stating: its core is the observed fact, in the
+terms of the feature where it can be, then after a blank line one sentence
 starting with "Why" or "Should" (DE "Warum" or "Sollte"); its kind and
 severity, and so its prefix, stay as decided.
 
@@ -300,9 +303,11 @@ A finding with `tickets` gets `Ticket: <keys>` as the comment's last line,
 which the renderer appends; the writer never writes it.
 
 A `thread` comment answers a discussion the author already read. It keeps
-the parts of its kind, and its first sentence names the reply it answers in
-a few words, in the author's own terms ("The fix returns 401 now; …", DE
-"Der Fix antwortet jetzt mit 401; …"). Then it says only what the reply
+the parts of its kind, and its core names the reply it answers in a few
+words, in the author's own terms, together with what still breaks or stays
+open ("The 401 fix still leaves a refresh from an old session at 403.", DE
+"Mit dem 401-Fix bleibt ein Refresh aus einer alten Sitzung bei 403."); for a
+`question`, the core is the question, referring to the reply. Then it says only what the reply
 leaves: for LEAVES the case that still goes wrong and its effect, for
 DECISION why the stated reason does not settle the point (the rule it meets,
 the concrete consequence). It never repeats the thread's first note, and
@@ -329,7 +334,7 @@ Die Queue sendet nicht mehr, sobald ein Zielserver dauerhaft nicht erreichbar is
 Vorschlag: `retryCount` im `catch` erhöhen und ab `MAX_RETRIES` abbrechen.
 ```
 
-A blocking Design `problem` with two `triggers` and a `principle`; the lead
+A blocking Design `problem` with two `triggers` and a `principle`; the core
 names what goes wrong in both cases, the principle is the reason inside the
 finding's first sentence:
 
@@ -355,15 +360,37 @@ Die freien Plätze eines Kurses weichen in zwei Fällen von seinen Buchungen ab.
 Vorschlag: `openSeats` entfernen und die Buchungen des Kurses beim Lesen zählen.
 ```
 
-A non-blocking `improvement`, posted as `**Optional:** ` and the text;
-the subject is the improvement, no `Suggestion:`:
+A non-blocking `improvement`, posted as `**Optional:** ` and the text; the
+core is what gets better, then what the code does today, then the change:
 
 ```text
-Read the retry limit from `config.maxRetries` instead of the literal `3` in `sendWithRetry`. The queue's other senders already take it from there, so one setting tunes all of them.
+One setting would tune the retry limit of every queue sender.
+
+`sendWithRetry` uses the literal `3`, while the queue's other senders read `config.maxRetries`.
+
+Suggestion: read the limit in `sendWithRetry` from `config.maxRetries`.
 ```
 
 ```text
-Das Retry-Limit aus `config.maxRetries` lesen statt aus dem Literal `3` in `sendWithRetry`. Die anderen Sender der Queue nehmen es schon von dort, so stellt eine Einstellung alle ein.
+Eine Einstellung würde das Retry-Limit aller Sender der Queue steuern.
+
+`sendWithRetry` nutzt das Literal `3`, die anderen Sender der Queue lesen `config.maxRetries`.
+
+Vorschlag: das Limit in `sendWithRetry` aus `config.maxRetries` lesen.
+```
+
+A non-blocking `note` with context, posted as `**FYI:** ` and the text:
+
+```text
+This release needs Redis 7.2.
+
+The description lists it under "Deploy".
+```
+
+```text
+Dieses Release braucht Redis 7.2.
+
+Die Beschreibung nennt es unter "Deploy".
 ```
 
 A non-blocking `nit` on a comment line, posted as `**Nit:** ` and the text; a
@@ -385,10 +412,13 @@ The comment names the old limit.
 forbidden words, finding ids and tool names. For a finding with `triggers`,
 each language has one "- " line per trigger, three at most, and the trigger
 lines count towards the word limit. No text starts with a prefix
-(`**…:**`). A `problem` comment, except a `thread` or an `unchecked` one,
-opens with its lead: at least two paragraphs before the `Suggestion:` or
-`Question:` paragraph, the first no list, or for a list of places one
-paragraph whose first line is the lead. `Suggestion:` (DE `Vorschlag:`) stands only in a `problem`; a
+(`**…:**`). Every comment opens with its core: the first paragraph (for a
+list of places, its first line) is one sentence, and no list. A `problem`
+or an `improvement` has at least two paragraphs before its `Suggestion:` or
+`Question:` paragraph (the core, then the finding or what the code does
+today), a list of places excepted; a `question` ends its core with "?".
+`Suggestion:` (DE `Vorschlag:`) stands only in a `problem` or an
+`improvement`, and every `improvement` has it; a
 `problem` with `options` or `fixOpen` has `Question:` (DE `Frage:`) in each
 language and no `Suggestion:`. With GitLab comments, `notes.coldRead`
 records the cold read (below), its counts adding up. The forbidden words, as whole
@@ -413,8 +443,8 @@ The writer still checks the facts:
   to their core, with the same facts and no new ones; no condition is
   dropped from a case and none is added, and no word such as "every" or
   "all" and no general term ("the browser language") reaches further than
-  in the finding ("an English browser"); the lead says what breaks, not how,
-  and keeps the finding's condition; a finding with a
+  in the finding ("an English browser"); the core says what breaks, gets
+  better or is asked, not how, and keeps the finding's condition; a finding with a
   `principle` names it inside its finding part as the reason, never in a
   sentence of its own; one without names none.
 - No value from a secret file, no finding id, no reviewer or tool name.
@@ -448,18 +478,18 @@ Cold reader.
   the code shown (the name of a design principle, pattern or ADR is no
   `ref`: a developer looks it up, the code never shows it), or a pronoun or
   demonstrative ("it", "this method") that two things of the comment fit;
-  `lead`, for a comment with a `Suggestion:` or `Question:` paragraph that
-  is no reply in a thread, a first paragraph that does not say on its own
-  what breaks for a feature or the data a user sees, or under which
-  condition (it explains the mechanism instead, or names only an
-  identifier); `calque`, German only, a sentence that reads as translated
+  `core`, a first paragraph that does not tell on its own what the comment
+  is about and why it matters: for a comment with a `Suggestion:` or
+  `Question:` paragraph, what breaks or gets better for a feature, the
+  data a user sees or the maintenance, and under which condition; for a
+  question, what depends on its answer (it explains the mechanism instead,
+  names only an identifier, or the point comes later); `calque`, German only, a sentence that reads as translated
   (an English idiom word for word, a wrong gender, English word order), with
   an idiomatic rewrite. Then, per label, `mismatch`: a difference between the
   English and the German claim. A label without an item is `ok`.
 - **Routing.** The orchestrator maps the labels to findings with the labels
-  file. A `ref` or a `lead` in the English goes to the findings writer; one in the
-  German only and every `calque` go to the translator; a `lead` on an
-  `unchecked` finding is left, since its comment asks instead of stating; a `mismatch` goes to
+  file. A `ref` or a `core` in the English goes to the findings writer; one in the
+  German only and every `calque` go to the translator; a `mismatch` goes to
   the writer when the English is wrong, else to the translator. A changed
   English text then goes to the translator with its German set to `TODO-DE`,
   as for any fix ([tooling.md](tooling.md), Translator). The orchestrator
@@ -470,7 +500,7 @@ Cold reader.
   first round, under their first-round labels. What that round names is
   fixed or left; there is no third round.
 - **Record.** `notes.coldRead` in `findings.json`, both rounds together:
-  `{"comments": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "lead": <n>,
+  `{"comments": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "core": <n>,
   "calque": <n>, "mismatch": <n>}, "fixed": <n>, "left": ["F<n> <type>: <reason>"]}`.
   `comments` is the number of comments in `data.json`, all of them read;
   `fixed` plus the entries of `left` is the sum of `items`. The method
