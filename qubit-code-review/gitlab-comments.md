@@ -478,12 +478,14 @@ Cold reader.
   the code shown (the name of a design principle, pattern or ADR is no
   `ref`: a developer looks it up, the code never shows it), or a pronoun or
   demonstrative ("it", "this method") that two things of the comment fit;
-  `core`, a first paragraph that does not tell on its own what the comment
-  is about and why it matters: for a comment with a `Suggestion:` or
-  `Question:` paragraph, what breaks or gets better for a feature, the
-  data a user sees or the maintenance, and under which condition; for a
-  question, what depends on its answer (it explains the mechanism instead,
-  names only an identifier, or the point comes later); `calque`, German only, a sentence that reads as translated
+  `core`, a first paragraph that is not the comment's point: for a comment
+  with a `Suggestion:` or `Question:` paragraph, it does not say what breaks
+  or gets better for a feature, the data a user sees or the maintenance,
+  and under which condition; for a question, it does not say what depends
+  on its answer; for any other comment (a change or a piece of
+  information, whose reason may follow in the next paragraph), the point
+  comes only later (it explains the mechanism instead, names only an
+  identifier, or the point comes later); `calque`, German only, a sentence that reads as translated
   (an English idiom word for word, a wrong gender, English word order), with
   an idiomatic rewrite. Then, per label, `mismatch`: a difference between the
   English and the German claim. A label without an item is `ok`.

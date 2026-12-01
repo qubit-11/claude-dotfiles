@@ -627,7 +627,7 @@ real tool set.
      (the name of a design principle, pattern or ADR, such as "single source of truth", is no ref: a developer looks it up)
      (a general word such as "the formula", "the page" or "the group" that points at one specific thing counts when that thing is not named there)
      (a pronoun or demonstrative such as "it", "this method" or "that value" counts when two things of the comment fit it);
-     - core: "<the first paragraph as written>": the first paragraph alone does not tell what the comment is about and why it matters: for a comment with a "Suggestion:" or "Question:" paragraph, what breaks or gets better for a feature, the data a user sees or the maintenance, and under which condition; for a question, what depends on its answer (it explains the mechanism instead, names only an identifier, or the point comes later).
+     - core: "<the first paragraph as written>": the first paragraph is not the comment's point: for a comment with a "Suggestion:" or "Question:" paragraph, it does not say what breaks or gets better for a feature, the data a user sees or the maintenance, and under which condition; for a question, it does not say what depends on its answer; for any other comment (a change or a piece of information, whose reason may follow in the next paragraph), the point comes only later (it explains the mechanism instead, names only an identifier, or the point comes later).
      Write these English notes to <SP>/state/<name>-en.md with the Write tool before you go on.
   2. Run: python3 -I <skill dir>/cold_read_input.py --de <SP>/report <worktree> --name <name> <--since>
      It writes <SP>/state/<name>-input-de.md only once your English notes exist. Read that file. For each label write
