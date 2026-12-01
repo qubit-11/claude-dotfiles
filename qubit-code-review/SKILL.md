@@ -86,7 +86,7 @@ Files:
 - [gitlab-comments.md](gitlab-comments.md): the GitLab comments
 - `ground_check.py`: the grounding check (§4)
 - `cold_read_input.py`: the cold reader's input, each GitLab comment beside
-  its code (§6.2)
+  its code and each card's title and field cores (§6.2)
 - from `qubit-explanation-page`: `page_check.py`, the page checks
   `assemble.py` imports, and `render_check.py` (§6.3)
 
@@ -180,7 +180,7 @@ every reviewer, investigator and rater judges by that text.
   false Blocker is read and answered; an open point in the method section
   is not read.
 - The reasons (a) to (d) define a Blocker and pick its investigator question
-  (§4); they are no field. A Blocker's `verify` states the proof its reason
+  (§4); they are no field. A Blocker's `evidence` states the proof its reason
   needs (the trigger, the exploit path, the ADR, the missing test), so the
   reader sees whether it rests on a fact or a judgment.
 - Reason and aspect are independent: the card and the list show the
@@ -198,8 +198,8 @@ every reviewer, investigator and rater judges by that text.
   proposals, without judging the fact. The strongest
   proposal of any source is the finding's `proposed` and picks its check
   (§4, step 5); investigators decide only `blocking` or `non-blocking`.
-- A non-blocking finding's `why` says when it starts to hurt, when such a
-  condition exists. A ticket is no part of the review: tickets are created
+- A non-blocking finding's `trigger` says when it starts to hurt, when such
+  a trigger exists. A ticket is no part of the review: tickets are created
   after it where wanted, and their keys go into the finding's `tickets` (§5).
 
 ## 1. Frame the subject
@@ -672,7 +672,7 @@ The steps, in order:
    and before any investigator starts, fetch every thread (§1, Sources; the
    calls as in [re-review.md](re-review.md), Collect, without its scope
    filter) and match each finding to them by place and by text as
-   re-review.md §3 does, against the finding's `file` and `what` instead of
+   re-review.md §3 does, against the finding's `file` and `cause` instead of
    a comment. Matching compares places and words; it judges no code. Record
    each match in the finding's `threads` as it is made. A matched thread goes
    to the finding's investigator verbatim (first note, every reply with its
@@ -684,10 +684,10 @@ The steps, in order:
      has judged the claim with that statement as part of the description; a
      refuted claim goes to `notes.refuted` with the thread's note id.
    - LEAVES: the reply or its fix does not cover a trigger. The finding
-     stays, and its `what` names the reply and the case it leaves.
+     stays, and its `cause` names the reply and the case it leaves.
    - DECISION: the reply states a decision that itself meets a Blocker
      reason. The finding stays with `Author decides: YES` among its kind
-     facts, and its `what` quotes the reply's reason and says why it does
+     facts, and its `cause` quotes the reply's reason and says why it does
      not settle the Blocker reason.
 
    A thread no finding matched, whose first note is no system note and
@@ -727,7 +727,7 @@ The steps, in order:
    orchestrator's reading; reviewers have tended to rate too low. A claim is
    refuted only when every investigator that checked it refuted it. With two
    investigators (at most two per finding, a batch included):
-   - blocking when one says blocking, and its `verify` names both
+   - blocking when one says blocking, and its `evidence` names both
      verdicts: a false Blocker is read and corrected by hand, a hidden one
      is not;
    - else the severity of the confirming one that checked it alone, of two
@@ -780,9 +780,11 @@ The steps, in order:
     id unused: it moves to `notes.withdrawn` as `"F<n>: reason"`, the report
     names it in the method section, and the other ids stay.
 12. **The record.** The consolidated text in `findings.json` is the record
-    of each finding: `what` traces the path through the code with
-    `file:line` up to the faulty spot, `verify` says what was read or run and
-    how the reader can check it again. From it the findings writer (step 6)
+    of each finding, in the fields its kind requires (report-sections.md,
+    Findings 3.2): `trigger` the situation in which it happens, `impact` whom
+    it hits and how, `cause` the path through the code with `file:line` up to
+    the faulty spot, `fix` the change, `evidence` what was read or run and how
+    the reader can check it again. From it the findings writer (step 6)
     writes each card's fields, the visible `text` and its details (`more`),
     and the verdict text and the GitLab comments; never the orchestrator or
     a reviewer. No writer changes the record, and `data.json` does not carry
@@ -821,11 +823,12 @@ M1  <do> → <expect>
 M2  …
 ── blocking ──
 F1  problem · <file:line> · <aspect>
-    <title: the effect first>
-    What:    <one sentence>
-    Impact:  <one sentence>
-    Fix:     <one sentence>
-    Checked: <one sentence: investigator, or unchecked and why, and the proof that decided it>
+    <title: the effect only>
+    Trigger:  <one sentence>
+    Impact:   <one sentence>
+    Cause:    <one sentence>
+    Fix:      <one sentence>
+    Evidence: <one sentence: investigator, or unchecked and why, and the proof that decided it>
 ── non-blocking ──
 F2  problem · … the same lines (problem, question)
 F3  improvement · <file:line>  <one line> (improvement, nit, note)
@@ -837,9 +840,10 @@ Saved:      <run folder subfolder>
 Full report: being built (step 6)
 ```
 
-- Each field is one sentence on one line, shorter than the report's
-  card's visible text; it summarises the `fields.*.text` the findings writer would
-  write, never replaces it. Empty groups are left out. No German, no GitLab
+- Each field is one sentence on one line, the core the report's card
+  shows (`fields.*.text`), never a replacement for it; a field the kind
+  does not require and that has nothing to say is left out, as on the card.
+  Empty groups are left out. No German, no GitLab
   comments.
 - With `skip-report` the last line reads `Full report: /qubit-code-review
   publish-report` instead.
@@ -849,7 +853,7 @@ Full report: being built (step 6)
   into the finding's `tickets` in `findings.json`; when a report exists, the
   findings writer copies them into `data.json` and the report is assembled
   and republished (step 6).
-- "F2 in detail" prints that finding's `what` and `verify` from
+- "F2 in detail" prints that finding's `cause` and `evidence` from
   `findings.json`.
 - A subject without `manual` (code files) prints no manual tests
   block.
@@ -893,13 +897,14 @@ package, principle, verdict or consolidated text, or reads raw reviewer outputs.
    concept list, `findings.json` for the glossary, and the slot contract.
    Briefs and section contents: [tooling.md](tooling.md), Claude subagents.
    For a branch, MR or PR, the translator is followed by the cold read of
-   the GitLab comments ([gitlab-comments.md](gitlab-comments.md), Cold
-   read): one reader without the report reads each comment beside its code,
-   English first, then German, and names unclear references, a comment
-   whose first paragraph is not its core, translated German and
+   the GitLab comments and the cards ([gitlab-comments.md](gitlab-comments.md), Cold
+   read): one reader without the report reads each comment beside its code
+   and each card's title and field cores, English first, then German, and
+   names unclear references, a comment whose first paragraph or a card field
+   whose core is not its core, translated German and
    differences between the languages. Its items go back to the
    findings writer or the translator, one more cold read covers the changed
-   comments, and `notes.coldRead` records the result before `assemble.py`.
+   comments and cards, and `notes.coldRead` records the result before `assemble.py`.
 3. **Check and publish.**
    - For a branch, MR or PR with a remote, before every publish and
      republish, read the subject's head again (`glab mr view <n> -F json`,
@@ -997,7 +1002,7 @@ then:
 2. Confirmed and new: the next free `F<n>` (after the highest id, withdrawn
    ones included), source `manual:M<n>`, checked as its proposed severity requires
    (§4.5), its side findings followed. Covered by a finding: `manual:M<n>`
-   joins that finding's `sources`, and its `verify` names the observation.
+   joins that finding's `sources`, and its `evidence` names the observation.
    Refuted: the investigator's reason goes to the user, nothing changes.
 3. The verdict follows the findings (§4.7); then the list (§5) and, when a
    report exists, the republish (§7.2).
@@ -1067,7 +1072,7 @@ One line each; the rule stands where the pointer says.
 - Unused code stated as intended, or what it needs only to exist, kept blocking for its existence; a defect inside unused code lowered because the code is unused or stated as intended (Severity).
 - A release precondition counted as declared because tooling, a hook or a config carries it out, with no text naming it (Severity).
 - A defect judged against another situation at the merge base than the one it occurs in; a merge conflict or a check the target switched on made a Blocker of its own (Severity).
-- A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `verify` does not state the proof; a positive verdict with a Blocker open (Severity).
+- A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `evidence` does not state the proof; a positive verdict with a Blocker open (Severity).
 - A severity lowered because the code is behind a flag, not linked or in a draft MR (Severity, live use).
 - A rule or comment finding without the quoted rule; a style rule rated blocking; a code-health (c) Blocker for a problem the change did not introduce or worsen (reviewer-prompt.md, Conventions and Severity).
 
@@ -1079,9 +1084,9 @@ One line each; the rule stands where the pointer says.
 - A run with `skip-report` starting a writer, a translator or a publish (Commands).
 - The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, or a batch without `--mark-published` (§6.3).
 - A writer changing an id, severity, aspect, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
-- A card whose visible text names a `file:line`, repeats its label, or runs as a wall of text; a Blocker card without the evidence path (`file:line`) in `fields.what.more` or without `fields.verify.more` (report-sections.md, Findings 3.2).
+- A card whose title holds more than the effect, or a field whose visible text is more than its core: another field's content, a `file:line`, a list, its label, more than two or three sentences; a card that misses a field its kind requires; a Blocker card without the evidence path (`file:line`) in `fields.cause.more` or without `fields.evidence.more` (report-sections.md, Findings 3.2).
 - An Architecture or Design finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).
-- A principle as a sentence or paragraph of its own in a GitLab comment or a card's `what`, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).
+- A principle as a sentence or paragraph of its own in a GitLab comment or a card's `cause`, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).
 - A principle written out where a common acronym exists ("Don't Repeat Yourself" instead of DRY), or a principle field that explains instead of naming (§4, step 9).
 - A shared fix that removes other findings written as a pointer ("see F3", "see the other comment") instead of the consequence in plain words, or findings merged because one alternative fix removes them all (§4, step 3).
 - Findings without the explanation (sections 1 and 2) first, in a report (report-sections.md, section order).
@@ -1090,7 +1095,7 @@ One line each; the rule stands where the pointer says.
 - The verdict, the header or the stats reading the manual test results; a failed step turned into a finding without an investigator (§8).
 - A manual test id renumbered or reused after publish; manual tests written by the orchestrator instead of copied from the trace (§3, report-sections.md 3.1).
 - A GitLab comment with a forbidden word, several for one cause, an anchor outside the diff (gitlab-comments.md).
-- A first publish without a cold read of the GitLab comments; the cold reader given the report, a finding id or the German before its English notes exist; the orchestrator fixing a comment the cold read flagged instead of sending it to the writer or translator; a third cold read (gitlab-comments.md, Cold read).
+- A first publish without a cold read of the GitLab comments and the cards; the cold reader given the report, a finding id or the German before its English notes exist; the orchestrator fixing a comment the cold read flagged instead of sending it to the writer or translator; a third cold read (gitlab-comments.md, Cold read).
 - `publish-report` dispatching reviewers again, changing a finding, guessing among runs, or creating a second report (§7).
 
 ### Records

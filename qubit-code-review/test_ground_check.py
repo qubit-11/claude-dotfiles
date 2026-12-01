@@ -21,8 +21,8 @@ class GroundCheck(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def finding(self, file, what=''):
-        return {'id': 'D1', 'file': file, 'what': what}
+    def finding(self, file, cause=''):
+        return {'id': 'D1', 'file': file, 'cause': cause}
 
     def test_grounded_finding_passes(self):
         self.assertEqual(ground_check.check(self.finding('src/a.ts:2', '`loadBooking` calls `db.find()`'), self.root), [])
@@ -37,8 +37,8 @@ class GroundCheck(unittest.TestCase):
         self.assertIn('saveBooking', ground_check.check(self.finding('src/a.ts:1', '`saveBooking`'), self.root)[0])
 
     def test_paths_and_phrases_are_no_names(self):
-        what = '`src/a.ts` and `a missing await`'
-        self.assertEqual(ground_check.check(self.finding('src/a.ts:1', what), self.root), [])
+        cause = '`src/a.ts` and `a missing await`'
+        self.assertEqual(ground_check.check(self.finding('src/a.ts:1', cause), self.root), [])
 
     def test_location_without_line_fails(self):
         self.assertIn('no "<path>:<line>"', ground_check.check(self.finding('src/a.ts'), self.root)[0])

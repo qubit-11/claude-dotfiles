@@ -51,8 +51,8 @@ flowchart TD
   C2 -->|"parallel items"| C4["Bulleted list"]
   C2 -->|"rows and columns"| C5["Table"]
   C2 -->|"parts, before and after"| C6["Figure"]
-  C2 -->|"a claim"| C7["Paragraph, at most 80 words"]
+  C2 -->|"a claim"| C7["Paragraph: its core,<br/>one to three sentences"]
   C7 -->|"more to say"| C8["Details on a click<br/>one level, never nested"]
 ```
 
-Figures and tables stay in the visible text, never in the details. Details hold why, order, edge cases and values, with at most three file and line references.
+Figures and tables stay in the visible text, never in the details. Details hold most of the text: why, order, edge cases and values, with at most three file and line references.

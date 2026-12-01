@@ -4,7 +4,7 @@
 Usage: python3 ground_check.py <findings.json> <repository root>
 
 For each finding in findings.json: the path of `file` ("<path>:<line>") exists under the root,
-the line is within the file, and every name in backticks in `what` occurs in that file (a dotted
+the line is within the file, and every name in backticks in `cause` occurs in that file (a dotted
 name by its last part; paths and text with spaces are no names). It prints one line per finding,
 OK or FAIL with the reasons, and exits 1 when any finding fails. It judges no claim: a failure
 flags the finding for its check (SKILL.md §4), never drops it.
@@ -39,7 +39,7 @@ def check(finding, root):
     count = text.count('\n') + (0 if text.endswith('\n') else 1)
     if line < 1 or line > count:
         reasons.append('line %d is outside %s (%d lines)' % (line, m.group(1), count))
-    for n in names(finding.get('what')):
+    for n in names(finding.get('cause')):
         if n not in text:
             reasons.append('name %s not in %s' % (n, m.group(1)))
     return reasons

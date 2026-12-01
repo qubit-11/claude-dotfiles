@@ -48,22 +48,26 @@ executes, line by line, belongs on the page only where the argument hinges on
 it.
 
 **The visible text** is what a reader reads straight through, without opening
-anything. It is exact and readable at once: short paragraphs of two to four
-sentences, one point each; the real names of the components and mechanisms
+anything. It is exact and readable at once: each paragraph is the core of one
+point, usually one sentence, two or three at most; the real names of the components and mechanisms
 the argument needs, an unfamiliar one explained in a clause on first use;
 sentences that state how things relate ("X does Y because Z"); a concrete
-example where a point stays abstract otherwise. It is complete enough to judge
-what is said. It names no `file:line`, lists no changed files or methods
+example where a point stays abstract otherwise. A reader who reads only the
+visible text knows every point the page makes; the details explain those
+points further and never add one. There is no word limit: what keeps a
+paragraph short is what it leaves to its details; nothing counts words or
+sentences, the writer judges the core by its content. It names no `file:line`, lists no changed files or methods
 ("`name` (new): …"), and replaces no real name with a paraphrase or an analogy
 ("the master data" for `instance`).
 
-**The details** of a paragraph hold the depth of that paragraph only: why it is
+**The details** of a paragraph hold most of its text, the depth of that
+paragraph only: why it is
 built this way and what that rules out, what happens in which order, what
 happens on errors and in edge cases, the values that matter (limits, defaults,
 formats), the alternatives not taken, how to check the point yourself. Each
 fact comes with its consequence ("…, so the dialog stays busy"). They name the
 central places only, at most three `file:line` per disclosure, in the
-sentence; code only where a few lines say more than a sentence; short paragraphs (at most about 100 words), a
+sentence; code only where a few lines say more than a sentence; one point per paragraph, a
 bold lead sentence where the details hold several points. They are no file
 index and no walk through the code, and they leave out implementation facts
 no argument hinges on (a context flag, a file-name format string).
@@ -97,7 +101,7 @@ shows its structure before its words:
 | parts and their connections, a before and after | a figure |
 | the one thing to remember in a paragraph | a bold lead or a bold key term, at most one per paragraph |
 | the one point of a subsection the reader must not miss | a callout (`div.callout`) in the visible text, at most one per subsection |
-| a claim in running text | a paragraph of two to four sentences, at most about 80 words |
+| a claim in running text | a paragraph that is the claim's core, one to three sentences, its depth in its details |
 
 Prose is the glue between these, not the container for them. A paragraph that
 lists three cases in one sentence is a bulleted list; three paragraphs that
@@ -210,9 +214,8 @@ or the table of contents.
    - Exactly the three sections in order, the fixed subsections (1.1, 2.1, 2.2, 2.3)
      first. The disclosures one level deep, never nested, each a summary with
      the paragraph in both languages and one `.more-body`; no figure in a
-     summary or the details; no `file:line` and no paragraph over 80 words in
-     the visible text; per
-     disclosure at most three `file:line` and no paragraph over 100 words; a
+     summary or the details; no `file:line` in the visible text; per
+     disclosure at most three `file:line`; a
      citation in every subsection. Twins in both languages, no German twin
      that copies the English text, a table of contents that matches the
      sections and subsections, unique ids, no active content:
@@ -258,7 +261,8 @@ or the table of contents.
   misses it.
 - A comparison, a before and after or a list of parts with their roles written
   as prose: a table reads at a glance what a paragraph makes the reader parse.
-- A wall of text: a visible paragraph over about 80 words, a sequence written
+- A wall of text: a visible paragraph that holds more than its core (over three
+  sentences, or the depth its details should carry), a sequence written
   as a paragraph instead of a numbered list, or several cases in one sentence
   instead of a bulleted list.
 - Sections 1 and 2 that describe only what the code does, step by step, and

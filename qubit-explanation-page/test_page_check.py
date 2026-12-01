@@ -120,7 +120,6 @@ class CheckPageTest(unittest.TestCase):
         refs = ' '.join('<code>src/f%d.ts:1</code>' % i for i in range(4))
         many = disclosure(body_en=refs, body_de=refs)
         bare = disclosure(body_en='<code>src/a.ts:11</code>, :12, :20-24, :30', body_de='<code>src/a.ts:11</code>, :12, :20-24, :30')
-        wall = disclosure(body_en='<code>src/a.ts:11</code> ' + ' '.join(['word'] * 101), body_de='<code>src/a.ts:11</code> Kurz.')
         stray = twin('<div class="more-body"><p>Loose.</p></div>', '<div class="more-body"><p>Lose.</p></div>') + disclosure()
         for body, msg in [(nested, 'a details.pt in #concept-x holds another one'),
                           (fig_inside, 'a figure or table inside a details.pt in #concept-x'),
@@ -131,11 +130,7 @@ class CheckPageTest(unittest.TestCase):
                           (one_lang, 'needs the paragraph as one EN and one DE .ptxt, has en'),
                           (many, 'the en details of a paragraph in #concept-x name 4 source references, at most 3'),
                           (bare, 'the en details of a paragraph in #concept-x name 4 source references, at most 3'),
-                          (wall, 'a en paragraph in the details of #concept-x has 101 words, at most 100'),
                           (stray, 'a .more-body in #concept-x stands outside a details.pt'),
-                          (twin(' '.join(['word'] * 81), ' '.join(['Wort'] * 20), 'p') + disclosure(),
-                           'a en visible paragraph of #concept-x has 81 words, at most 80'),
-                          (disclosure(en=' '.join(['word'] * 81)), 'a en visible paragraph of #concept-x has 81 words, at most 80'),
                           (('<div class="callout">%s</div>' % twin('Key.', 'Kern.', 'p')) * 2 + paras(), '#concept-x has 2 callouts, at most 1'),
                           (disclosure().replace('<div class="more-body">', '<div class="more-body"><div class="callout">%s</div>'
                                                 % twin('Key.', 'Kern.', 'p'), 1), 'a callout inside the details of #concept-x')]:
@@ -144,6 +139,11 @@ class CheckPageTest(unittest.TestCase):
                 self.assertEqual(rc, 1, out)
                 self.assertIn(msg, out)
         rc, out = self.run_check(self.page(subsec('concept-x', body=fig + paras())))
+        self.assertEqual(rc, 0, out)
+        # no word or sentence count: a long core and long details pass
+        long = twin(' '.join(['word'] * 200) + '. ' + ' '.join(['Two.'] * 4), ' '.join(['Wort'] * 200) + ', z. B. das.', 'p')
+        rc, out = self.run_check(self.page(subsec('concept-x', body=long + disclosure(
+            body_en='<code>src/a.ts:11</code> ' + ' '.join(['word'] * 300), body_de='<code>src/a.ts:11</code> Lang.'))))
         self.assertEqual(rc, 0, out)
 
     def test_skeleton_as_shipped_passes(self):

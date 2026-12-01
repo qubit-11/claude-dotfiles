@@ -107,6 +107,20 @@ Severity is decided first; the kind is picked among those the severity allows. T
 | Usability | Tests | Documentation |
 | Style | | |
 
+## Finding card
+
+The title says what happens. Each field opens with its core, one to three sentences; its details hold the rest.
+
+| Field | Core |
+| --- | --- |
+| Trigger / Auslöser | when it happens |
+| Impact / Auswirkung | whom it hits and what it means for them |
+| Cause / Ursache | what causes it |
+| Fix / Lösung | the change |
+| Evidence / Beleg | how the finding is proven |
+
+A `problem` has every field; a `nit` or `note` only what it needs.
+
 ## From finding to GitLab comment
 
 ```mermaid

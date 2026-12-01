@@ -9,8 +9,8 @@ the fixes (§4). Steps 1 to 8 of [SKILL.md](SKILL.md) do not apply, the worktree
 question included; only this file does.
 
 - **The posted comment is the measure.** The author read the comment, never
-  the finding. The finding is the evidence behind it: `what`, `triggers`,
-  `verify`, `fix`, `removes`, `fixLeaves`. Comments and findings are expected
+  the finding. The finding is the evidence behind it: `trigger`, `triggers`,
+  `cause`, `evidence`, `fix`, `removes`, `fixLeaves`. Comments and findings are expected
   to match; a thread whose comment says something other than its finding is
   not judged, and the list asks the user to update the finding first.
 - **The checkers are no reviewers.** Each one gets one thread, its finding
@@ -151,7 +151,7 @@ Your task:
    asks for another change is DIFFERS: then stop after that section.
 2. For every case the comment names, and every trigger of the finding:
    does the code at the head give the right result? Follow the path the
-   finding's `what` traces, at the head. A fix at one place of a path with
+   finding's `cause` traces, at the head. A fix at one place of a path with
    several is checked at each.
 3. A reply that rejects the comment: does its reason hold against the code
    and the finding's evidence? A limitation the MR description now states

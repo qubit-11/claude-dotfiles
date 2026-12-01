@@ -5,8 +5,8 @@ Usage: python3 page_check.py <page.html>
 Checks a whole standalone explanation page: exactly one <main> with exactly the sections background, subject and
 glossary in this order; the fixed subsections #today, #goal, #approach and #flow present and first in their
 sections; every .subsec with an id and an <h3> first; the paragraph disclosures (details.pt: one level, never nested,
-a summary with the paragraph in both languages, one .more-body, no figure or table in either); no file:line and no paragraph over VISIBLE_PARAGRAPH_MAX words in the visible
-text; in the details at most DETAIL_REFS_MAX references per disclosure and DETAIL_PARAGRAPH_MAX words per paragraph; a
+a summary with the paragraph in both languages, one .more-body, no figure or table in either); no file:line in the visible
+text; in the details at most DETAIL_REFS_MAX references per disclosure; a
 citation in every subsection; language twins and untranslated German twins; text outside a language block; the
 hand-written table of contents against the sections and subsections of <main>; duplicate ids; duplicate attributes
 and active content in <main>. Prints only its check result; exit code 1 on a problem, 2 on a wrong call.
@@ -23,10 +23,6 @@ from pathlib import Path
 REQUIRED_IDS = {'background': ['today'], 'subject': ['goal', 'approach', 'flow']}
 # the details of a paragraph name the central places only; more references make them a file index, not an explanation
 DETAIL_REFS_MAX = 3
-# a paragraph in the details explains one point; longer ones read as a wall of text
-DETAIL_PARAGRAPH_MAX = 100
-# a visible paragraph makes one point in two to four sentences; longer ones are a wall of text
-VISIBLE_PARAGRAPH_MAX = 80
 # a bare line reference after a file:line in the same block (":85", ":96-101") counts as one more reference
 BARE_LINE = re.compile(r'(?<![\w.:/-]):\d+(?:-\d+)?\b')
 # the top-level sections of every qubit-explanation-page page, in order
@@ -220,9 +216,9 @@ def without_details(node):
 def check_paragraphs(name, root):
     """The paragraph disclosures: one level, never nested; the summary first, holding the paragraph as an EN and a DE
     .ptxt; exactly one .more-body after it; no figure or table in the summary or the details; a .more-body only inside a
-    disclosure. In every .subsec: no file:line and no paragraph over VISIBLE_PARAGRAPH_MAX words in the visible text,
-    and per disclosure and language at most
-    DETAIL_REFS_MAX distinct references and at most DETAIL_PARAGRAPH_MAX words per paragraph of the details."""
+    disclosure. In every .subsec: no file:line in the visible text, and per disclosure and language at most
+    DETAIL_REFS_MAX distinct references. No word or sentence count: a visible paragraph is the core of its point by
+    content, which the writer and the reader judge."""
     for n in walk(root):
         if has_class(n, 'more-body') and not any(is_disclosure(d) and any(c is n for c in d['children']) for d in walk(root)):
             fail('%s.html: a .more-body in #%s stands outside a details.pt' % (name, subsec_of(root, n)))
@@ -263,14 +259,6 @@ def check_paragraphs(name, root):
             if refs:
                 fail('%s.html: the %s visible text of #%s names %s; file:line belongs in the details'
                      % (name, lang, sid, ', '.join(refs)))
-            # a paragraph is a p, an li, or a .ptxt that holds no p or li of its own
-            paras = [d for d in walk(vis) if d['tag'] in ('p', 'li') or (
-                has_class(d, 'ptxt') and not any(x['tag'] in ('p', 'li') for x in walk(d) if x is not d))]
-            for para in paras:
-                n_words = len(prose_words(prose_of(para)))
-                if n_words > VISIBLE_PARAGRAPH_MAX:
-                    fail('%s.html: a %s visible paragraph of #%s has %d words, at most %d: a wall of text; split it, '
-                         'or make it a list, a table or a figure' % (name, lang, sid, n_words, VISIBLE_PARAGRAPH_MAX))
             for body in (d for d in walk(n) if has_class(d, 'more-body')):
                 v = view(body, lang)
                 t = text_of(v)
@@ -278,11 +266,6 @@ def check_paragraphs(name, root):
                 if len(refs) > DETAIL_REFS_MAX:
                     fail('%s.html: the %s details of a paragraph in #%s name %d source references, at most %d: the '
                          'central places only, no file index' % (name, lang, sid, len(refs), DETAIL_REFS_MAX))
-                for para in (d for d in walk(v) if d['tag'] in ('p', 'li')):
-                    n_words = len(prose_words(prose_of(para)))
-                    if n_words > DETAIL_PARAGRAPH_MAX:
-                        fail('%s.html: a %s paragraph in the details of #%s has %d words, at most %d: one short '
-                             'paragraph per point' % (name, lang, sid, n_words, DETAIL_PARAGRAPH_MAX))
 
 
 def check_subsections(name, root):

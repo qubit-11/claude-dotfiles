@@ -159,19 +159,19 @@ a paragraph of its own; a comment that is only its core is one paragraph.
 
 The core answers what happens (what breaks, gets better or is to be
 decided), to whom where it is not obvious (a feature, a user, stored data),
-and when: its condition, the situation in which it happens ("once a user
-without `team` exists"). The condition is never the cause. Everything else
+and when: its trigger, the situation in which it happens ("once a user
+without `team` exists"). The trigger is never the cause. Everything else
 follows in the next paragraph: why it happens (the cause, the change, the
 mechanism), where (files, lines, functions), options, lists, the reference
 to a thread reply, context clauses ("With X now …", "Since …") and what to
 do. The core has no word limit; what keeps it short is what it leaves out,
-so it never drops its condition to save words.
+so it never drops its trigger to save words.
 
 The kind decides what the core is and what follows:
 
 | Kind | Core (first paragraph) | Then |
 | --- | --- | --- |
-| `problem` | what breaks, in the terms of the feature or the data a user sees, with its condition | the finding, the effect, then `Suggestion:` or `Question:` (the parts below) |
+| `problem` | what breaks, in the terms of the feature or the data a user sees, with its trigger | the finding, the effect, then `Suggestion:` or `Question:` (the parts below) |
 | `question` | the decision as one plain question, ending in "?", asked by its consequence where a user or stored data is affected, without its options ("May the search skip users without `team`?", not "Should `isValidUser` check `team`, or should the reset skip such users?") | its basis: what in the code or the description raises it, then the options |
 | `improvement` | what gets better, for a user, for the maintenance or for the operation ("One setting would tune the retry limit of every queue sender.") | what the code does today, then `Suggestion:` and the change |
 | `nit` | the change, without the list of its places ("`cnt` → `count`.") | nothing, the places, or the rule it follows |
@@ -184,12 +184,12 @@ parts, in this order:
 
 1. **Core** (DE Kern), a paragraph of its own, one short sentence: what
    breaks, named by the feature, the page or the data it touches (the
-   search, a booking, a stored invoice), and the condition under which it
+   search, a booking, a stored invoice), and the trigger under which it
    breaks ("The search stays incomplete once a user without `team`
    exists."). A reader who stops after it knows why the
    comment matters; the mechanism follows in the finding. The core keeps the
-   finding's condition and reaches no further than the finding (Check
-   before publishing). For a non-blocking problem the condition is when it
+   finding's trigger and reaches no further than the finding (Check
+   before publishing). For a non-blocking problem the trigger is when it
    starts to hurt: "Once `X` is enabled, …" (DE "Sobald `X` aktiv ist, …").
    With `triggers`, the core names what goes wrong in all of them and how
    many cases there are ("… in two cases."). An Architecture or Design
@@ -452,13 +452,13 @@ The writer still checks the facts:
   a glossary term or a plain word (What it says).
 - A general word that names one specific thing names it at its first
   mention (What it says).
-- The text reads as the finding's `what`, `why`, `principle` and `fix` cut
-  to their core, with the same facts and no new ones; no condition is
-  dropped from a case and none is added, and no word such as "every" or
+- The text reads as the finding's `trigger`, `impact`, `cause`, `principle`
+  and `fix` cut to their core, with the same facts and no new ones; no part
+  of a trigger is dropped from a case and none is added, and no word such as "every" or
   "all" and no general term ("the browser language") reaches further than
   in the finding ("an English browser"); the core says what happens, to
   whom and when, never why, where, which options or what to do, and keeps
-  the finding's condition; a finding with a
+  the finding's trigger; a finding with a
   `principle` names it inside its finding part as the reason, never in a
   sentence of its own; one without names none.
 - No value from a secret file, no finding id, no reviewer or tool name.
@@ -471,7 +471,9 @@ The writer and the translator know the report, so neither notices a word
 that only the report explains, and a check by its own author never does.
 After the translator and before `assemble.py`, one reader without the report
 reads every comment as the author will: beside the code at its place,
-without the finding. Brief: [tooling.md](tooling.md), Claude subagents,
+without the finding. It also reads every card as a reader of the report sees
+it before opening any details: the title and the core of each field
+([report-sections.md](report-sections.md), Findings 3.2). Brief: [tooling.md](tooling.md), Claude subagents,
 Cold reader.
 
 - **Input.** `python3 <skill dir>/cold_read_input.py "$SP/report" <worktree>`
@@ -480,7 +482,8 @@ Cold reader.
   code around it (12 lines before and after, the commented lines marked; a
   removed line from the old side of the diff; an `mr` comment without a path
   gets the MR title and description from `inputs/sources/mr-description.md`
-  when it exists) and the English text. It also writes
+  when it exists) and the English text; then per card a label (`K1`, `K2`,
+  …) with its title and each field's label and core. It also writes
   `$SP/state/cold-read-labels.json`, which maps each label to its finding;
   the reader never gets it. The German packet, `cold-read-input-de.md`,
   comes from the same script with `--de`, and only once the reader's English
@@ -495,7 +498,7 @@ Cold reader.
   `core`, a first paragraph that is not the comment's point: for a comment
   with a `Suggestion:` or `Question:` paragraph, it does not say what breaks
   or gets better for a feature, the data a user sees or the maintenance,
-  and under which condition; for a question, it does not name the
+  and under which trigger; for a question, it does not name the
   consequence the decision is about (its options belong in the next
   paragraph, so a core without them is no item); for any other comment (a change or a piece of
   information, whose reason may follow in the next paragraph), the point
@@ -503,7 +506,11 @@ Cold reader.
   identifier, or the point comes later); also a first paragraph that
   carries more than what happens, to whom and when: a cause or mechanism,
   a place, options, a list, the reference to a thread reply, a context
-  clause or the fix; `calque`, German only, a sentence that reads as translated
+  clause or the fix; for a card, `core` is a field whose core holds what
+  belongs to another field or its details (the cause in the trigger, a
+  place, a list, options, the fix in the cause), or a title and cores that
+  together do not say what happens, when, to whom and why (a card gets no
+  `ref`: it is read without the code its details cite); `calque`, German only, a sentence that reads as translated
   (an English idiom word for word, a wrong gender, English word order), with
   an idiomatic rewrite. Then, per label, `mismatch`: a difference between the
   English and the German claim. A label without an item is `ok`.
@@ -516,13 +523,14 @@ Cold reader.
   never fixes a comment in place.
 - **Second round, the last.** The comments these fixes changed get one more
   cold read: `cold_read_input.py "$SP/report" <worktree> --name cold-read-2
-  --since cold-read` takes only the comments whose text changed since the
-  first round, under their first-round labels. What that round names is
+  --since cold-read` takes only the comments and cards whose visible text
+  changed since the first round. What that round names is
   fixed or left; there is no third round.
 - **Record.** `notes.coldRead` in `findings.json`, both rounds together:
-  `{"comments": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "core": <n>,
+  `{"comments": <n>, "cards": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "core": <n>,
   "calque": <n>, "mismatch": <n>}, "fixed": <n>, "left": ["F<n> <type>: <reason>"]}`.
-  `comments` is the number of comments in `data.json`, all of them read;
+  `comments` is the number of comments in `data.json`, `cards` the number of
+  cards, all of them read;
   `fixed` plus the entries of `left` is the sum of `items`. The method
   section names it ([report-sections.md](report-sections.md), 4.2).
   `assemble.py` fails a report with GitLab comments without it, unless the

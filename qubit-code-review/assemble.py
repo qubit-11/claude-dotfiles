@@ -28,8 +28,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'qubit-explanation-page'))
 from page_check import (  # noqa: E402
     REQUIRED_IDS,
-    DETAIL_PARAGRAPH_MAX,
-    VISIBLE_PARAGRAPH_MAX,
     FIXED_SECTIONS,
     FILE_EXTS,
     FILE_LINE,
@@ -52,7 +50,6 @@ from page_check import (  # noqa: E402
     walk,
     text_of,
     strip_code,
-    prose_words,
     untranslated,
     prose_of,
     check_twins,
@@ -74,10 +71,14 @@ from page_check import (  # noqa: E402
 
 TEMPLATE = Path(__file__).with_name('review-report-template.html')
 SLOTS = ['verdict', 'summary', 'background', 'subject', 'questions', 'good', 'checks', 'method', 'glossary']
-# a card's fields, in render order, with the labels the renderer shows; no field text starts with its label
-CARD_FIELDS = ['what', 'why', 'fix', 'verify']
-FIELD_LABELS = {'what': ['What', 'Was'], 'why': ['Impact', 'Auswirkung'], 'fix': ['Fix', 'Lösung'],
-                'verify': ['Checked', 'Geprüft']}
+# a card's fields, in render order, with the labels the renderer shows; no field text starts with its label. The
+# consolidated record in findings.json uses the same names, so data.json carries none of them outside `fields`
+CARD_FIELDS = ['trigger', 'impact', 'cause', 'fix', 'evidence']
+FIELD_LABELS = {'trigger': ['Trigger', 'Auslöser'], 'impact': ['Impact', 'Auswirkung'],
+                'cause': ['Cause', 'Ursache'], 'fix': ['Fix', 'Lösung'], 'evidence': ['Evidence', 'Beleg']}
+# the fields a card of each kind must hold; any other field of CARD_FIELDS is left out when it has nothing to say
+REQUIRED_FIELDS = {'problem': ['impact', 'cause', 'fix', 'evidence'], 'question': ['impact', 'cause', 'fix', 'evidence'],
+                   'improvement': ['impact', 'cause', 'fix', 'evidence'], 'nit': [], 'note': []}
 META = ['title', 'key', 'subject', 'subjectLine', 'state', 'author', 'reference', 'depth', 'date',
         'sources', 'lines', 'worktree', 'runDir', 'resume']
 # the severity, the only thing the verdict depends on (SKILL.md, Severity)
@@ -121,10 +122,6 @@ def required_check(proposed, severity, depth):
 
 # a finding in these aspects names the design principle it breaks, or null when its check named none
 PRINCIPLE_ASPECTS = ('architecture', 'design')
-# the verdict text is a quick summary: at most VERDICT_WORDS_MAX words per language, no details
-VERDICT_WORDS_MAX = 70
-# the findings summary that opens 3.2: an overview by severity, read in seconds
-SUMMARY_WORDS_MAX = 120
 # a severity line names a finding only when it singles one out: no id ranges, never more ids than this in one line
 SUMMARY_LINE_IDS_MAX = 3
 
@@ -400,26 +397,18 @@ def review_comment(spec, points):
 
 
 def check_verdict_short(root):
-    """The verdict text is an abstract under the banner: no details to open, at most VERDICT_WORDS_MAX words per
-    language; the findings summary (3.2) carries the findings, what the verdict covers stands in 4.2."""
+    """The verdict text is an abstract under the banner, without details to open; the findings summary (3.2) carries
+    the findings, what the verdict covers stands in 4.2."""
     if any(e['tag'] == 'details' for e in walk(root)):
         fail('verdict.html: the verdict is an abstract without details; the findings carry them')
-    for lang in ['en', 'de']:
-        words = len(' '.join(text_of(e) for e in walk(root) if e['attrs'].get('data-lang') == lang).split())
-        if words > VERDICT_WORDS_MAX:
-            fail('verdict.html: the %s text has %d words, at most %d' % (lang, words, VERDICT_WORDS_MAX))
 
 
 def check_summary(root):
-    """The findings summary is an overview by severity, shorter than reading the cards: no details, at most
-    SUMMARY_WORDS_MAX words per language."""
+    """The findings summary is an overview by severity, shorter than reading the cards, without details."""
     if any(e['tag'] == 'details' for e in walk(root)):
         fail('summary.html: the findings summary has no details; the cards carry them')
     for lang in ['en', 'de']:
         text = ' '.join(text_of(e) for e in walk(root) if e['attrs'].get('data-lang') == lang)
-        words = len(text.split())
-        if words > SUMMARY_WORDS_MAX:
-            fail('summary.html: the %s text has %d words, at most %d' % (lang, words, SUMMARY_WORDS_MAX))
         if re.search(r'\bF\d+\s*[–-]\s*F\d+\b', text):
             fail('summary.html: the %s text has an id range; name a finding only when the line singles it out' % lang)
     for e in walk(root):
@@ -798,8 +787,8 @@ def check_findings(spec, data):
         if not g:
             continue
         if 'fields' not in g:
-            fail('%s: data.json card has no fields: a card holds fields.what, .why, .fix and .verify, each '
-                 '{"text", "more"} (report-sections.md)' % fid)
+            fail('%s: data.json card has no fields: a card holds fields of %s, each {"text", "more"} '
+                 '(report-sections.md)' % (fid, ', '.join(CARD_FIELDS)))
             continue
         if 'sources' in g or 'check' in g:
             fail('%s: data.json carries sources or check; findings name no source' % fid)
@@ -824,28 +813,23 @@ def check_findings(spec, data):
     check_removes(spec, cards)
 
 
-def field_paragraphs(text):
-    """The paragraphs of a field text as the renderer shows them: a blank line starts a paragraph, and each line of a
-    "- " or "1. " list is one item of its own."""
-    out = []
-    for para in re.split(r'\n\s*\n', str(text)):
-        lines = para.split('\n')
-        if all(re.match(r'- |\d+\. ', l) for l in lines):
-            out += lines
-        elif para.strip():
-            out.append(para)
-    return out
-
-
 def check_card_fields(w, g):
-    """A card's fields: what, why, fix and verify, each a visible `text` and its `more` (the details) or null. Returns
-    False when the shape is broken, so the later checks skip the card."""
+    """A card's fields, each a visible `text` (the field's core) and its `more` (the details) or null: the fields its
+    kind requires (REQUIRED_FIELDS) and any other of CARD_FIELDS. The core is one paragraph without a list or a
+    file:line; no word or sentence count, what keeps it short is what it leaves to its details (the cold read
+    judges it). Returns False when the
+    shape is broken, so the later checks skip the card."""
     fid, fields = w['id'], g.get('fields')
-    if not isinstance(fields, dict) or sorted(fields) != sorted(CARD_FIELDS):
-        fail('%s: fields must hold exactly %s' % (fid, ', '.join(CARD_FIELDS)))
+    if not isinstance(fields, dict) or not set(fields) <= set(CARD_FIELDS):
+        fail('%s: fields must hold only %s' % (fid, ', '.join(CARD_FIELDS)))
+        return False
+    missing = [k for k in REQUIRED_FIELDS.get(w.get('kind'), []) if k not in fields]
+    if missing:
+        fail('%s: a %s card needs fields.%s (report-sections.md, Findings 3.2)'
+             % (fid, w.get('kind'), ', fields.'.join(missing)))
         return False
     ok = True
-    for k in CARD_FIELDS:
+    for k in [k for k in CARD_FIELDS if k in fields]:
         v = fields[k]
         if not isinstance(v, dict) or sorted(v) != ['more', 'text']:
             fail('%s: fields.%s must be {"text": [en, de], "more": [en, de] or null}' % (fid, k))
@@ -871,38 +855,35 @@ def check_card_fields(w, g):
                 for label in FIELD_LABELS[k]:
                     if re.match(r'\s*\**\s*%s\s*\**\s*:' % re.escape(label), t, re.I):
                         fail('%s: the %s fields.%s.text starts with its label %r; the card shows the label' % (fid, lang, k, label))
-                for para in field_paragraphs(t):
-                    n = len(prose_words(para))
-                    if n > VISIBLE_PARAGRAPH_MAX:
-                        fail('%s: a paragraph of the %s fields.%s.text has %d words, at most %d: two to four sentences; '
-                             'split it, make it a list, or move the depth into more' % (fid, lang, k, n, VISIBLE_PARAGRAPH_MAX))
-            if is_pair(more):
-                for para in field_paragraphs(more[i]):
-                    n = len(prose_words(para))
-                    if n > DETAIL_PARAGRAPH_MAX:
-                        fail('%s: a paragraph of the %s fields.%s.more has %d words, at most %d: one short paragraph '
-                             'per point' % (fid, lang, k, n, DETAIL_PARAGRAPH_MAX))
+                if re.search(r'\n\s*\n', t.strip()):
+                    fail('%s: the %s fields.%s.text has more than one paragraph; the visible text is the core, the '
+                         'rest goes into its more' % (fid, lang, k))
+                if any(re.match(r'\s*(- |\d+\. )', l) for l in t.split('\n')):
+                    fail('%s: the %s fields.%s.text holds a list; the core names the count, the list goes into its '
+                         'more' % (fid, lang, k))
     if ok and w.get('severity') == 'blocking':
-        what_more, verify_more = fields['what']['more'], fields['verify']['more']
+        cause_more = fields['cause']['more']
+        evidence_more = fields['evidence']['more']
         for i, lang in enumerate(['English', 'German']):
-            if not (is_pair(what_more) and FILE_LINE.search(what_more[i])):
-                fail('%s: a Blocker needs the evidence path in fields.what.more, with at least one file:line (%s)'
+            if not (is_pair(cause_more) and FILE_LINE.search(cause_more[i])):
+                fail('%s: a Blocker needs the evidence path in fields.cause.more, with at least one file:line (%s)'
                      % (fid, lang))
-        if not is_pair(verify_more):
-            fail('%s: a Blocker needs fields.verify.more: what was read or run, and how to check it again' % fid)
+        if not is_pair(evidence_more):
+            fail('%s: a Blocker needs fields.evidence.more: what was read or run, and how to check it again' % fid)
     return ok
 
 
 def check_principle(w, g):
-    """A finding with a principle names it in the English fields.what.text (report-sections.md, Findings 3.2)."""
+    """A finding with a principle names it in the English fields.cause.text (report-sections.md, Findings 3.2)."""
     p = w.get('principle')
     if not (isinstance(p, str) and p.strip()):
         return
-    text = g['fields']['what']['text'][0].lower()
+    cause = g['fields'].get('cause')
+    text = cause['text'][0].lower() if cause else ''
     for name in (x.strip() for x in p.split(',')):
         if name and name.lower() not in text:
-            fail('%s: the English fields.what.text does not name the principle %s; it joins the sentence that gives '
-                 'the reason (report-sections.md, Findings 3.2)' % (w['id'], name))
+            fail('%s: the English fields.cause.text does not name the principle %s; it joins the sentence that gives '
+                 'the cause (report-sections.md, Findings 3.2)' % (w['id'], name))
 
 
 def check_removes(spec, cards):
@@ -923,7 +904,11 @@ def check_removes(spec, cards):
             for a, b, why in ((f['id'], rid, 'which its fix also removes'), (rid, f['id'], 'whose fix also removes it')):
                 if a not in cards:
                     continue
-                for lang, t in zip(['English', 'German'], cards[a]['fix']['text']):
+                fix = cards[a].get('fix')
+                if not fix:
+                    fail('%s: removes links it to %s, so its card needs fields.fix naming %s' % (a, b, b))
+                    continue
+                for lang, t in zip(['English', 'German'], fix['text']):
                     if b not in ['F' + m for m in FINDING_ID.findall(t)]:
                         fail('%s: the %s fields.fix.text does not name %s, %s (report-sections.md, Findings 3.2)'
                              % (a, lang, b, why))
@@ -1007,8 +992,8 @@ def is_count(v):
 
 
 def check_cold_read(spec, data, notes):
-    """The cold read of the GitLab comments (gitlab-comments.md, Cold read): notes.coldRead counts what a reader
-    without the report named, and every item is fixed or left with a reason."""
+    """The cold read of the GitLab comments and the cards' visible text (gitlab-comments.md, Cold read): notes.coldRead
+    counts what a reader without the report named, and every item is fixed or left with a reason."""
     n = sum(len(f.get('gitlab') or []) for f in data)
     if not gitlab_on(spec) or not n:
         return
@@ -1021,16 +1006,19 @@ def check_cold_read(spec, data, notes):
         fail('notes.coldRead missing: the GitLab comments get a cold read before the first publish (gitlab-comments.md, Cold read)')
         return
     items = cr.get('items') if isinstance(cr, dict) else None
-    if not (isinstance(cr, dict) and is_count(cr.get('comments')) and cr.get('rounds') in (1, 2)
+    if not (isinstance(cr, dict) and is_count(cr.get('comments')) and is_count(cr.get('cards')) and cr.get('rounds') in (1, 2)
             and isinstance(items, dict) and sorted(items) == sorted(COLD_READ_TYPES) and all(is_count(v) for v in items.values())
             and is_count(cr.get('fixed')) and isinstance(cr.get('left'), list)):
-        fail('notes.coldRead must be {"comments": n, "rounds": 1 or 2, "items": {"ref": n, "core": n, "calque": n, '
-             '"mismatch": n}, '
+        fail('notes.coldRead must be {"comments": n, "cards": n, "rounds": 1 or 2, "items": {"ref": n, "core": n, '
+             '"calque": n, "mismatch": n}, '
              '"fixed": n, "left": ["F<n> <type>: <reason>"]} (gitlab-comments.md, Cold read)')
         return
     if cr['comments'] != n:
         fail('notes.coldRead.comments is %d, but data.json holds %d GitLab comments: every comment gets a cold read, '
              'a changed or added one in the second round' % (cr['comments'], n))
+    if cr['cards'] != len(data):
+        fail('notes.coldRead.cards is %d, but data.json holds %d cards: every card\'s visible text gets a cold read, '
+             'a changed one in the second round' % (cr['cards'], len(data)))
     known = {f.get('id') for f in spec['findings']}
     for w in cr['left']:
         m = re.fullmatch(r'(F\d+) (%s): \S.*' % '|'.join(COLD_READ_TYPES), str(w), flags=re.S)
@@ -1042,8 +1030,8 @@ def check_cold_read(spec, data, notes):
 
 
 def check_method_cold_read(root, spec):
-    """The method section names the cold read in each language (report-sections.md, 4.2): how many comments were
-    read, how many items were fixed (when any), and every finding with an item left. The numbers and ids are what
+    """The method section names the cold read in each language (report-sections.md, 4.2): how many comments and
+    cards were read, how many items were fixed (when any), and every finding with an item left. The numbers and ids are what
     the record and the text share, so a method section that never mentions the cold read fails."""
     cr = (spec.get('notes') or {}).get('coldRead')
     if not (isinstance(cr, dict) and is_count(cr.get('comments')) and is_count(cr.get('fixed'))
@@ -1056,6 +1044,8 @@ def check_method_cold_read(root, spec):
         missing = []
         if str(cr['comments']) not in numbers:
             missing.append('the %d comments read' % cr['comments'])
+        if is_count(cr.get('cards')) and str(cr['cards']) not in numbers:
+            missing.append('the %d cards read' % cr['cards'])
         if cr['fixed'] and str(cr['fixed']) not in numbers:
             missing.append('the %d items fixed' % cr['fixed'])
         named = set('F' + m for m in FINDING_ID.findall(text))
@@ -1193,15 +1183,21 @@ def core_missing(text, kind, labels, unchecked=False):
 
 
 def check_trigger_lists(w, g):
-    """A finding with several triggers lists each in fields.what.text, so no reader misses one."""
+    """A finding with several triggers lists each in fields.trigger.more, so no reader misses one; the core names
+    how many there are."""
     t = triggers_of(w)
     if not t:
         return
-    for lang, text in zip(['English', 'German'], g['fields']['what']['text']):
+    more = (g['fields'].get('trigger') or {}).get('more')
+    if not is_pair(more):
+        fail('%s: a finding with %d triggers lists them in fields.trigger.more (report-sections.md, Findings 3.2)'
+             % (w['id'], len(t)))
+        return
+    for lang, text in zip(['English', 'German'], more):
         n = list_items(text)
         if n < len(t):
-            fail('%s: fields.what.text (%s) lists %d of %d triggers; each trigger is a "- " line in a paragraph of its '
-                 'own (report-sections.md, Findings 3.2)' % (w['id'], lang, n, len(t)))
+            fail('%s: fields.trigger.more (%s) lists %d of %d triggers; each trigger is a "- " line in a paragraph of '
+                 'its own (report-sections.md, Findings 3.2)' % (w['id'], lang, n, len(t)))
 
 
 def addresses_person(en, de):
