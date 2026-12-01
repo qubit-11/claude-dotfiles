@@ -895,8 +895,9 @@ package, principle, verdict or consolidated text, or reads raw reviewer outputs.
    For a branch, MR or PR, the translator is followed by the cold read of
    the GitLab comments ([gitlab-comments.md](gitlab-comments.md), Cold
    read): one reader without the report reads each comment beside its code,
-   English first, then German, and names unclear references, translated
-   German and differences between the languages. Its items go back to the
+   English first, then German, and names unclear references, a problem
+   comment whose lead does not say what breaks, translated German and
+   differences between the languages. Its items go back to the
    findings writer or the translator, one more cold read covers the changed
    comments, and `notes.coldRead` records the result before `assemble.py`.
 3. **Check and publish.**

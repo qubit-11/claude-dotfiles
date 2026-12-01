@@ -121,6 +121,8 @@ second only for a second file of the diff that the author has to edit and
 would not reach from the first comment. A finding that lists several small
 places (stale docs, wrong names) is one list entry: one line per place, the
 place in backticks and what is stale in a few words, then the `Suggestion:`.
+The line above the list is the lead ("Three docs still name the removed
+`foo`:").
 
 When posting through the API (Posting, below): a context line needs both `old_line` and
 `new_line` in the position; an added line needs only `new_line`.
@@ -154,7 +156,7 @@ sentence, then the discussion:
 
 | Kind | Subject | Then |
 | --- | --- | --- |
-| `problem` | the finding: what goes wrong | the effect, then `Suggestion:` or `Question:` (the parts below) |
+| `problem` | the lead: what breaks, in the terms of the feature or the data a user sees, with its condition | the finding, the effect, then `Suggestion:` or `Question:` (the parts below) |
 | `question` | the question, ending in "?" | its basis: what in the code or the description raises it |
 | `improvement` | the improvement itself ("Read the limit from `config.maxRetries`.") | its benefit, one sentence |
 | `nit` | the change ("`cnt` → `count`.") | nothing, or the rule it follows |
@@ -165,7 +167,24 @@ the way out after the problem, while an `improvement` is the way out itself.
 100 words at most in all (code blocks do not count). A `problem` is these
 parts, in this order:
 
-1. **Finding** (DE Befund): what the commented code does and where that
+1. **Lead** (DE Kernsatz), a paragraph of its own, one short sentence: what
+   breaks, named by the feature, the page or the data it touches (the
+   search, a booking, a stored invoice), and the condition under which it
+   breaks ("The search stays incomplete once a user without `team`
+   exists."). A reader who stops after it knows why the
+   comment matters; the mechanism follows in the finding. The lead keeps the
+   finding's condition and reaches no further than the finding (Check
+   before publishing). For a non-blocking problem the condition is when it
+   starts to hurt: "Once `X` is enabled, …" (DE "Sobald `X` aktiv ist, …").
+   With `triggers`, the lead names what goes wrong in all of them and how
+   many cases there are ("… in two cases."). An Architecture or Design
+   finding without a concrete consequence leads with what the change makes
+   harder ("Every new write path has to update `openSeats` too.").
+   Not every `problem` has a lead: a `thread` comment starts with the reply
+   it answers, and an `unchecked` one with the observed fact (both below),
+   since the thread already named the point and an unchecked finding has no
+   settled consequence.
+2. **Finding** (DE Befund): what the commented code does and where that
    goes wrong, the identifier in backticks; where the cause lies in another
    file, that one place as `path:line`. When the cause is the shape of a
    key, field name or record, that shape in backticks (`<sessionId>:<itemId>`).
@@ -185,14 +204,15 @@ parts, in this order:
    target branch already gave the wrong result ("On the target branch this
    already happened with `LANG=en`."; DE "Auf dem Zielbranch trat das
    bereits mit `LANG=en` auf."), so the author sees that the fix covers those cases too.
-2. **Effect** (DE Folge), one sentence: the concrete case in which it goes
-   wrong and what then happens. For a non-blocking problem, that case is when it starts
-   to hurt: "Once `X` is enabled, …" (DE "Sobald `X` aktiv ist, …").
+3. **Effect** (DE Folge), one sentence, in the finding's paragraph: the
+   concrete case in which it goes wrong and what the code then does (the
+   error, the response, the written data). It does not repeat the lead:
+   the lead says what breaks for the feature, the effect how.
    A finding with `triggers` (two or more) has a list here instead: a blank
    line, then one line per trigger, each starting with "- ", the case and
    its wrong result in one or two short sentences, the worst first, three
    at most. Further triggers stay in the report.
-3. A blank line, then **`Suggestion:`** (DE **`Vorschlag:`**) and the change as a
+4. A blank line, then **`Suggestion:`** (DE **`Vorschlag:`**) and the change as a
    short hint: what to change and where, the code in backticks. A finding
    with `removes` says what its change also removes, in plain words ("this
    also removes both daylight-saving errors of the planned timer"); a
@@ -294,22 +314,29 @@ The examples show the `google` prefix (Prefix, above). A blocking
 `problem`, posted without a prefix, the text alone:
 
 ```text
-`retryCount` is reset to `0` in the `catch` instead of incremented. If the target server stays unreachable, the loop in `sendWithRetry` never ends and blocks the queue.
+The queue stops sending once a target server stays unreachable.
+
+`retryCount` is reset to `0` in the `catch` instead of incremented. For an unreachable server the loop in `sendWithRetry` never ends and holds every later message.
 
 Suggestion: increment `retryCount` in the `catch` and stop at `MAX_RETRIES`.
 ```
 
 ```text
-`retryCount` wird im `catch` auf `0` gesetzt statt erhöht. Ist der Zielserver dauerhaft nicht erreichbar, endet die Schleife in `sendWithRetry` nie und blockiert die Queue.
+Die Queue sendet nicht mehr, sobald ein Zielserver dauerhaft nicht erreichbar ist.
+
+`retryCount` wird im `catch` auf `0` gesetzt statt erhöht. Bei einem nicht erreichbaren Server endet die Schleife in `sendWithRetry` nie und hält jede spätere Nachricht auf.
 
 Vorschlag: `retryCount` im `catch` erhöhen und ab `MAX_RETRIES` abbrechen.
 ```
 
-A blocking Design `problem` with two `triggers` and a `principle`; the principle is the
-reason inside the first sentence:
+A blocking Design `problem` with two `triggers` and a `principle`; the lead
+names what goes wrong in both cases, the principle is the reason inside the
+finding's first sentence:
 
 ```text
-`openSeats` is stored as `capacity - booked`, a derived value kept beside the bookings against the single source of truth, so every write path has to keep it in step. It goes wrong in two cases:
+The free seats shown for a course drift from its bookings in two cases.
+
+`openSeats` is stored as `capacity - booked`, a derived value kept beside the bookings against the single source of truth, so every write path has to keep it in step.
 
 - A booking cancelled by the payment provider is removed without a write to `openSeats`. The course shows one seat too few.
 - Two bookings at the same moment both read the old value. The course is overbooked.
@@ -318,7 +345,9 @@ Suggestion: drop `openSeats` and count the bookings of the course when it is rea
 ```
 
 ```text
-`openSeats` wird als `capacity - booked` gespeichert, ein abgeleiteter Wert neben den Buchungen entgegen der Single Source of Truth, den jeder Schreibpfad nachziehen muss. Das geht in zwei Fällen schief:
+Die freien Plätze eines Kurses weichen in zwei Fällen von seinen Buchungen ab.
+
+`openSeats` wird als `capacity - booked` gespeichert, ein abgeleiteter Wert neben den Buchungen entgegen der Single Source of Truth, den jeder Schreibpfad nachziehen muss.
 
 - Eine vom Zahlungsanbieter stornierte Buchung wird ohne Schreiben in `openSeats` entfernt. Der Kurs zeigt einen Platz zu wenig.
 - Zwei gleichzeitige Buchungen lesen beide den alten Wert. Der Kurs ist überbucht.
@@ -356,7 +385,10 @@ The comment names the old limit.
 forbidden words, finding ids and tool names. For a finding with `triggers`,
 each language has one "- " line per trigger, three at most, and the trigger
 lines count towards the word limit. No text starts with a prefix
-(`**…:**`). `Suggestion:` (DE `Vorschlag:`) stands only in a `problem`; a
+(`**…:**`). A `problem` comment, except a `thread` or an `unchecked` one,
+opens with its lead: at least two paragraphs before the `Suggestion:` or
+`Question:` paragraph, the first no list, or for a list of places one
+paragraph whose first line is the lead. `Suggestion:` (DE `Vorschlag:`) stands only in a `problem`; a
 `problem` with `options` or `fixOpen` has `Question:` (DE `Frage:`) in each
 language and no `Suggestion:`. With GitLab comments, `notes.coldRead`
 records the cold read (below), its counts adding up. The forbidden words, as whole
@@ -381,7 +413,8 @@ The writer still checks the facts:
   to their core, with the same facts and no new ones; no condition is
   dropped from a case and none is added, and no word such as "every" or
   "all" and no general term ("the browser language") reaches further than
-  in the finding ("an English browser"); a finding with a
+  in the finding ("an English browser"); the lead says what breaks, not how,
+  and keeps the finding's condition; a finding with a
   `principle` names it inside its finding part as the reason, never in a
   sentence of its own; one without names none.
 - No value from a secret file, no finding id, no reviewer or tool name.
@@ -414,13 +447,19 @@ Cold reader.
   words; `ref`, a word whose referent it finds neither in the comment nor in
   the code shown (the name of a design principle, pattern or ADR is no
   `ref`: a developer looks it up, the code never shows it), or a pronoun or
-  demonstrative ("it", "this method") that two things of the comment fit; `calque`, German only, a sentence that reads as translated
+  demonstrative ("it", "this method") that two things of the comment fit;
+  `lead`, for a comment with a `Suggestion:` or `Question:` paragraph that
+  is no reply in a thread, a first paragraph that does not say on its own
+  what breaks for a feature or the data a user sees, or under which
+  condition (it explains the mechanism instead, or names only an
+  identifier); `calque`, German only, a sentence that reads as translated
   (an English idiom word for word, a wrong gender, English word order), with
   an idiomatic rewrite. Then, per label, `mismatch`: a difference between the
   English and the German claim. A label without an item is `ok`.
 - **Routing.** The orchestrator maps the labels to findings with the labels
-  file. A `ref` in the English goes to the findings writer; a `ref` in the
-  German only and every `calque` go to the translator; a `mismatch` goes to
+  file. A `ref` or a `lead` in the English goes to the findings writer; one in the
+  German only and every `calque` go to the translator; a `lead` on an
+  `unchecked` finding is left, since its comment asks instead of stating; a `mismatch` goes to
   the writer when the English is wrong, else to the translator. A changed
   English text then goes to the translator with its German set to `TODO-DE`,
   as for any fix ([tooling.md](tooling.md), Translator). The orchestrator
@@ -431,8 +470,8 @@ Cold reader.
   first round, under their first-round labels. What that round names is
   fixed or left; there is no third round.
 - **Record.** `notes.coldRead` in `findings.json`, both rounds together:
-  `{"comments": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "calque": <n>,
-  "mismatch": <n>}, "fixed": <n>, "left": ["F<n> <type>: <reason>"]}`.
+  `{"comments": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "lead": <n>,
+  "calque": <n>, "mismatch": <n>}, "fixed": <n>, "left": ["F<n> <type>: <reason>"]}`.
   `comments` is the number of comments in `data.json`, all of them read;
   `fixed` plus the entries of `left` is the sum of `items`. The method
   section names it ([report-sections.md](report-sections.md), 4.2).

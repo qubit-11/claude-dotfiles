@@ -111,15 +111,17 @@ def comment_for(f):
     return comment(en='Name `x` after what it counts, e.g. `retries`.', de='`x` nach dem benennen, was es zählt, z. B. `retries`.')
 
 
-def comment(path='src/a.ts', startLine=11, anchor='line', en='`x` resets the counter. The loop never ends.\n\nSuggestion: increment `x`.',
-            de='`x` setzt den Zähler zurück. Die Schleife endet nie.\n\nVorschlag: `x` erhöhen.', **kw):
+def comment(path='src/a.ts', startLine=11, anchor='line',
+            en='The queue stops once a send fails.\n\n`x` resets the counter. The loop never ends.\n\nSuggestion: increment `x`.',
+            de='Die Queue hält an, sobald ein Senden scheitert.\n\n`x` setzt den Zähler zurück. Die Schleife endet nie.\n\n'
+               'Vorschlag: `x` erhöhen.', **kw):
     c = {'path': path, 'startLine': startLine, 'anchor': anchor, 'text': [en, de]}
     c.update(kw)
     return {k: v for k, v in c.items() if v is not None}
 
 
-def cold_read(comments, rounds=1, ref=0, calque=0, mismatch=0, fixed=None, left=()):
-    items = {'ref': ref, 'calque': calque, 'mismatch': mismatch}
+def cold_read(comments, rounds=1, ref=0, lead=0, calque=0, mismatch=0, fixed=None, left=()):
+    items = {'ref': ref, 'lead': lead, 'calque': calque, 'mismatch': mismatch}
     return {'comments': comments, 'rounds': rounds, 'items': items,
             'fixed': sum(items.values()) - len(left) if fixed is None else fixed, 'left': list(left)}
 
@@ -1073,7 +1075,7 @@ class AssembleTest(unittest.TestCase):
         self.fails('over the word limit (100 words, a list line 20)')
 
     def test_comment_at_the_word_limit_passes(self):
-        full = ' '.join(['word'] * 97) + '.\n\nSuggestion: fix `x`.'
+        full = 'The queue stops.\n\n' + ' '.join(['word'] * 94) + '.\n\nSuggestion: fix `x`.'
         self.p.cards = [card(self.p.findings[0], [comment(en=full)])]
         self.ok()
 
@@ -1325,10 +1327,10 @@ class AssembleTest(unittest.TestCase):
                 self.fails('addresses a person')
 
     def test_correct_text_is_not_flagged(self):
-        cases = [('The loop over `i` never ends. It blocks.\n\nSuggestion: bound `i`.', '`x` setzt zurück.'),
-                 ('The value, i.e. `retryCount`, resets. It loops.\n\nSuggestion: keep it.', '`x` setzt zurück.'),
-                 ('The I/O call blocks the queue. It stalls.\n\nSuggestion: make it async.', '`x` setzt zurück.'),
-                 ('`f` throws. It returns null.\n\nSuggestion: catch it.', 'Die Funktion `f` wirft. Sie gibt dann `null` zurück.')]
+        cases = [('The loop over `i` never ends.\n\nIt blocks.\n\nSuggestion: bound `i`.', 'Die Queue hält an.\n\n`x` setzt zurück.'),
+                 ('The value, i.e. `retryCount`, resets.\n\nIt loops.\n\nSuggestion: keep it.', 'Die Queue hält an.\n\n`x` setzt zurück.'),
+                 ('The I/O call blocks the queue.\n\nIt stalls.\n\nSuggestion: make it async.', 'Die Queue hält an.\n\n`x` setzt zurück.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDie Funktion `f` wirft. Sie gibt dann `null` zurück.')]
         for en, de in cases:
             with self.subTest(en=en):
                 self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
@@ -1399,13 +1401,51 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
         self.ok()
 
+    # a problem opens with its lead (gitlab-comments.md, What it says)
+    NO_LEAD_EN = '`x` resets the counter. The loop never ends.\n\nSuggestion: increment `x`.'
+    NO_LEAD_DE = '`x` setzt den Zähler zurück. Die Schleife endet nie.\n\nVorschlag: `x` erhöhen.'
+
+    def test_problem_without_lead_fails(self):
+        self.p.cards = [card(self.p.findings[0], [comment(en=self.NO_LEAD_EN)])]
+        self.fails('English GitLab text at src/a.ts:11 does not open with a lead')
+
+    def test_german_problem_without_lead_fails(self):
+        self.p.cards = [card(self.p.findings[0], [comment(de=self.NO_LEAD_DE)])]
+        self.fails('German GitLab text at src/a.ts:11 does not open with a lead')
+
+    def test_problem_opening_with_a_list_fails(self):
+        en = '- Case one goes wrong.\n- Case two goes wrong.\n\n`x` resets.\n\nSuggestion: increment `x`.'
+        self.p.cards = [card(self.p.findings[0], [comment(en=en)])]
+        self.fails('does not open with a lead')
+
+    def test_lead_inside_a_code_block_does_not_count(self):
+        en = '```ts\nx = 0\n\ny = 1\n```\n\nSuggestion: increment `x`.'
+        self.p.cards = [card(self.p.findings[0], [comment(en=en)])]
+        self.fails('does not open with a lead')
+
+    def test_non_problem_needs_no_lead(self):
+        self.p.findings = [finding(kind='question')]
+        self.p.cards = [card(self.p.findings[0], [comment(en='Should `x` count on after a failed send? The `catch` resets it.',
+                                                          de='Soll `x` nach einem gescheiterten Senden weiterzählen? Der `catch` setzt es zurück.')])]
+        self.ok()
+
+    def test_unchecked_problem_needs_no_lead(self):
+        self.p.findings = [finding(check='unchecked')]
+        self.p.cards = [card(self.p.findings[0], [comment(en='`x` resets the counter. Why does it not count on?',
+                                                          de='`x` setzt den Zähler zurück. Warum zählt es nicht weiter?')])]
+        self.ok()
+
+    def test_thread_problem_needs_no_lead(self):
+        self.thread_setup(text=[self.NO_LEAD_EN, self.NO_LEAD_DE])
+        self.ok()
+
     def test_empty_german_twin_fails(self):
         self.p.frags['questions'] = twin('<p>One open question.</p>', '')
         self.fails('empty')
 
     def test_comment_limit_is_the_total_not_per_sentence(self):
         first = ' '.join(['word'] * 40) + '.'
-        self.p.cards = [card(self.p.findings[0], [comment(en=first + ' It loops. It blocks.\n\nSuggestion: fix `x`.')])]
+        self.p.cards = [card(self.p.findings[0], [comment(en='The queue stops.\n\n' + first + ' It loops. It blocks.\n\nSuggestion: fix `x`.')])]
         self.ok()
 
     def test_list_line_over_its_limit_fails(self):
@@ -1978,14 +2018,14 @@ class AssembleTest(unittest.TestCase):
                 self.fails('addresses a person')
 
     def test_ordinary_words_near_forbidden_ones_pass(self):
-        cases = [('The US region times out. The user waits.\n\nSuggestion: retry `x`.', 'Die Funktion `f` liefert ihr Ergebnis zu spät.'),
-                 ('The status stays open. It loops.\n\nSuggestion: close it.', 'Der Euro-Betrag wird gerundet. Die Summe stimmt nicht.'),
-                 ('`f` throws. It returns null.\n\nSuggestion: catch it.', 'Sie gibt `null` zurück. Die Liste bleibt leer.'),
-                 ('Requests to the us-east-1 region time out. They fail.\n\nSuggestion: retry `x`.', 'Die Deinstallation entfernt den Dienst nicht.'),
-                 ('The us2 shard stays stale. It drifts.\n\nSuggestion: resync `x`.', 'Der Dienst wird deinitialisiert. Er bleibt stehen.'),
-                 ('`f` throws. It returns null.\n\nSuggestion: catch it.', 'Das Objekt ist unserialisierbar.'),
-                 ('`f` throws. It returns null.\n\nSuggestion: catch it.', 'Die Funktion endet. Ihr Rückgabewert fehlt.'),
-                 ('`f` throws. It returns null.\n\nSuggestion: catch it.', 'Ihre Länge wird nicht geprüft.')]
+        cases = [('The US region times out.\n\nThe user waits.\n\nSuggestion: retry `x`.', 'Die Queue hält an.\n\nDie Funktion `f` liefert ihr Ergebnis zu spät.'),
+                 ('The status stays open.\n\nIt loops.\n\nSuggestion: close it.', 'Die Queue hält an.\n\nDer Euro-Betrag wird gerundet. Die Summe stimmt nicht.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nSie gibt `null` zurück. Die Liste bleibt leer.'),
+                 ('Requests to the us-east-1 region time out.\n\nThey fail.\n\nSuggestion: retry `x`.', 'Die Queue hält an.\n\nDie Deinstallation entfernt den Dienst nicht.'),
+                 ('The us2 shard stays stale.\n\nIt drifts.\n\nSuggestion: resync `x`.', 'Die Queue hält an.\n\nDer Dienst wird deinitialisiert. Er bleibt stehen.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDas Objekt ist unserialisierbar.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nDie Funktion endet. Ihr Rückgabewert fehlt.'),
+                 ('`f` throws.\n\nIt returns null.\n\nSuggestion: catch it.', 'Die Queue hält an.\n\nIhre Länge wird nicht geprüft.')]
         for en, de in cases:
             with self.subTest(en=en):
                 self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
@@ -2453,8 +2493,8 @@ class TriggersTest(unittest.TestCase):
 
 def options_comment(en_q='Question: should `x` get a new name, which fixes both cases, or is the effect accepted?',
                     de_q='Frage: Soll `x` einen neuen Namen bekommen, was beide Fälle behebt, oder gilt der Effekt als akzeptiert?'):
-    en = '`x` reads every stored value as a pick. A session that spans the deploy shows the old value.\n\n' + en_q
-    de = '`x` liest jeden gespeicherten Wert als Auswahl. Eine Sitzung über das Deployment zeigt den alten Wert.\n\n' + de_q
+    en = 'A session that spans the deploy shows the old value.\n\n`x` reads every stored value as a pick. A session that spans the deploy shows the old value.\n\n' + en_q
+    de = 'Eine Sitzung über das Deployment zeigt den alten Wert.\n\n`x` liest jeden gespeicherten Wert als Auswahl. Eine Sitzung über das Deployment zeigt den alten Wert.\n\n' + de_q
     return comment(en=en, de=de)
 
 
@@ -2504,8 +2544,8 @@ class OptionsTest(unittest.TestCase):
 
     def test_open_fix_asks(self):
         f = finding(fixOpen='Where the language is applied again is open.')
-        en = '`x` keeps the old language on the page.\n\nQuestion: where should `x` apply the language again?'
-        de = '`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` die Sprache erneut anwenden?'
+        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.\n\nQuestion: where should `x` apply the language again?'
+        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` die Sprache erneut anwenden?'
         self.p.findings, self.p.cards = [f], [card(f, [comment(en=en, de=de)])]
         self.run_ok()
 
@@ -2531,8 +2571,8 @@ class OptionsTest(unittest.TestCase):
 
     def test_open_fix_asks(self):
         f = finding(fixOpen='Where the language is applied again is open.')
-        en = '`x` keeps the old language on the page.\n\nQuestion: where should `x` apply the language again?'
-        de = '`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` die Sprache erneut anwenden?'
+        en = 'The page keeps the old language.\n\n`x` keeps the old language on the page.\n\nQuestion: where should `x` apply the language again?'
+        de = 'Die Seite behält die alte Sprache.\n\n`x` behält die alte Sprache auf der Seite.\n\nFrage: Wo soll `x` die Sprache erneut anwenden?'
         self.p.findings, self.p.cards = [f], [card(f, [comment(en=en, de=de)])]
         self.run_ok()
 
@@ -3019,8 +3059,8 @@ class DoneMarkTest(unittest.TestCase):
         p.tmp.cleanup()
         r = self.probe(p.page, self.LABELS)
         self.assertEqual(len(r['copyF1']), 2)
-        self.assertTrue(r['copyF1'][0].startswith('`x` resets the counter.'), r['copyF1'][0])
-        self.assertTrue(r['copyF1'][1].startswith('`x` setzt'), r['copyF1'][1])
+        self.assertTrue(r['copyF1'][0].startswith('The queue stops once a send fails.\n\n`x` resets the counter.'), r['copyF1'][0])
+        self.assertTrue(r['copyF1'][1].startswith('Die Queue hält'), r['copyF1'][1])
         self.assertNotIn('Ticket:', r['copyF1'][0])
         self.assertTrue(r['copyF2'][0].startswith('**Optional:** Name `x`'), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].startswith('**Optional:** '), r['copyF2'][1])
@@ -3054,8 +3094,8 @@ class DoneMarkTest(unittest.TestCase):
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         r = self.probe(p.page, self.LABELS)
-        self.assertTrue(r['copyF1'][0].startswith('**issue (blocking):** `x` resets the counter.'), r['copyF1'][0])
-        self.assertTrue(r['copyF1'][1].startswith('**issue (blocking):** `x` setzt'), r['copyF1'][1])
+        self.assertTrue(r['copyF1'][0].startswith('**issue (blocking):** The queue stops once a send fails.\n\n`x` resets the counter.'), r['copyF1'][0])
+        self.assertTrue(r['copyF1'][1].startswith('**issue (blocking):** Die Queue hält'), r['copyF1'][1])
         self.assertTrue(r['copyF2'][0].startswith('**suggestion (non-blocking):** '), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].startswith('**suggestion (non-blocking):** '), r['copyF2'][1])
 

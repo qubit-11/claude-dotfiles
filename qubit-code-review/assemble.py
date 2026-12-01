@@ -169,7 +169,7 @@ MANUAL_ID = re.compile(r'^M[1-9]\d*$')
 NO_MANUAL_TYPES = {'files'}
 MANUAL_TEXT = ['do', 'expect']
 # what the cold reader names in a GitLab comment (gitlab-comments.md, Cold read)
-COLD_READ_TYPES = ('ref', 'calque', 'mismatch')
+COLD_READ_TYPES = ('ref', 'lead', 'calque', 'mismatch')
 # what a writer puts in the German side of a text it changed after the translator ran (tooling.md, Translator)
 PLACEHOLDER = 'TODO-DE'
 TICKET = re.compile(r'^[A-Z][A-Z0-9]*-\d+$')
@@ -1024,7 +1024,8 @@ def check_cold_read(spec, data, notes):
     if not (isinstance(cr, dict) and is_count(cr.get('comments')) and cr.get('rounds') in (1, 2)
             and isinstance(items, dict) and sorted(items) == sorted(COLD_READ_TYPES) and all(is_count(v) for v in items.values())
             and is_count(cr.get('fixed')) and isinstance(cr.get('left'), list)):
-        fail('notes.coldRead must be {"comments": n, "rounds": 1 or 2, "items": {"ref": n, "calque": n, "mismatch": n}, '
+        fail('notes.coldRead must be {"comments": n, "rounds": 1 or 2, "items": {"ref": n, "lead": n, "calque": n, '
+             '"mismatch": n}, '
              '"fixed": n, "left": ["F<n> <type>: <reason>"]} (gitlab-comments.md, Cold read)')
         return
     if cr['comments'] != n:
@@ -1156,6 +1157,18 @@ def comment_items(text):
     return [l for l in re.sub(r'```.*?```', ' ', text, flags=re.S).splitlines() if l.lstrip().startswith('- ')]
 
 
+def lead_missing(text, labels):
+    """A problem's comment opens with its lead, a paragraph of its own before the finding: at least two paragraphs
+    precede the one that starts with a label (Suggestion:, Question:), and the first is no list. A list of places
+    (gitlab-comments.md, Where it goes) is one paragraph whose first line is the lead."""
+    paras = [p for p in re.split(r'\n\s*\n', re.sub(r'```.*?```', 'code', text, flags=re.S).strip()) if p.strip()]
+    n = next((i for i, p in enumerate(paras) if p.lstrip(' *').startswith(labels)), len(paras))
+    if not n or paras[0].lstrip().startswith('- '):
+        return True
+    lines = paras[0].split('\n')
+    return n < 2 and not (len(lines) > 1 and all(l.lstrip().startswith('- ') for l in lines[1:]))
+
+
 def check_trigger_lists(w, g):
     """A finding with several triggers lists each in fields.what.text, so no reader misses one."""
     t = triggers_of(w)
@@ -1280,6 +1293,11 @@ def check_comments(spec, w, g):
             if PREFIX_START.match(t) or any(re.match(r'\s*%s:' % re.escape(x), t) for x in prefixes):
                 fail('%s: %s GitLab text at %s starts with a prefix; the renderer adds the prefix from kind and severity '
                      '(gitlab-comments.md, Prefix)' % (fid, lang, at))
+            if (w.get('kind') == 'problem' and c.get('anchor') != 'thread' and w.get('check') != 'unchecked'
+                    and lead_missing(t, (suggestion + ':', question))):
+                fail('%s: %s GitLab text at %s does not open with a lead: a problem starts with one sentence on what '
+                     'breaks, a paragraph of its own before the finding (gitlab-comments.md, What it says)'
+                     % (fid, lang, at))
             if w.get('kind') != 'problem':
                 if suggestion + ':' in plain:
                     fail('%s: %s GitLab text at %s has "%s:", which only a problem has; a %s says its point directly '

@@ -103,8 +103,8 @@ files, the system or process they describe.
              "processed": ["<raw output whose findings are recorded>"],
              "ranking": "<foreign scope ranking and the scopes that got runs>",
              "manualPublished": ["<manual test ids on the page at the last publish>"],
-             "coldRead": { "comments": 16, "rounds": 1, "items": { "ref": 2, "calque": 3, "mismatch": 0 }, "fixed": 4,
-                           "left": ["F<n> <ref | calque | mismatch>: <reason>"] } /* with GitLab comments; gitlab-comments.md, Cold read */ },
+             "coldRead": { "comments": 16, "rounds": 1, "items": { "ref": 2, "lead": 0, "calque": 3, "mismatch": 0 }, "fixed": 4,
+                           "left": ["F<n> <ref | lead | calque | mismatch>: <reason>"] } /* with GitLab comments; gitlab-comments.md, Cold read */ },
   "manual": null | { "setup": "<one shared setup: stack, URL, accounts>",
               "steps": [ { "id": "M1", "do": "…", "expect": "…", "flow": "<trace flow it comes from>" } ],
               "withdrawn": ["M<n>: <reason, after publish only>"] },
@@ -676,7 +676,7 @@ checked by its own investigator, or `unchecked` after it failed for good;
 severity from the investigators' final severities, a Blocker standing when two
 disagree across the Blocker line; a claim refuted only when every
 investigator refuted it),
-refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for an MR, the threads: how many the run read (after the reviewers, who did not see them), how many findings they matched and with which result (settles, leaves, decision), how many threads no finding matched and what their batch found (`notes.threads`), or that the fetch failed; for GitLab comments, the cold read (`notes.coldRead`): how many comments a reader without the report read, in how many rounds, how many unclear references, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason. This is the only place a
+refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for an MR, the threads: how many the run read (after the reviewers, who did not see them), how many findings they matched and with which result (settles, leaves, decision), how many threads no finding matched and what their batch found (`notes.threads`), or that the fetch failed; for GitLab comments, the cold read (`notes.coldRead`): how many comments a reader without the report read, in how many rounds, how many unclear references, comments without a lead that says what breaks, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason. This is the only place a
 source is named; the findings below carry no attribution.
 
 The consolidation paragraph also names what no run covered: failed runs,

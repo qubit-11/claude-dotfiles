@@ -626,11 +626,12 @@ real tool set.
      - ref: "<word or phrase as written>": what it names is found neither in the comment nor in the code shown
      (the name of a design principle, pattern or ADR, such as "single source of truth", is no ref: a developer looks it up)
      (a general word such as "the formula", "the page" or "the group" that points at one specific thing counts when that thing is not named there)
-     (a pronoun or demonstrative such as "it", "this method" or "that value" counts when two things of the comment fit it).
+     (a pronoun or demonstrative such as "it", "this method" or "that value" counts when two things of the comment fit it);
+     - lead: "<the first paragraph as written>": only for a comment with a "Suggestion:" or "Question:" paragraph that is no reply in a thread; that paragraph alone does not say what breaks for a feature or the data a user sees, or under which condition (it explains the mechanism instead, or names only an identifier).
      Write these English notes to <SP>/state/<name>-en.md with the Write tool before you go on.
   2. Run: python3 -I <skill dir>/cold_read_input.py --de <SP>/report <worktree> --name <name> <--since>
      It writes <SP>/state/<name>-input-de.md only once your English notes exist. Read that file. For each label write
-     claim and ref as in step 1, then:
+     claim, ref and lead as in step 1, then:
      - calque: "<German sentence as written>" → "<idiomatic German>": an English idiom carried over word for word, a wrong
        gender, English word order, a word no German developer would use there.
   3. Then, per label, compare your English and German claim:
@@ -640,11 +641,11 @@ real tool set.
   ## English
   ### C<n>
   claim: …
-  ok | - ref: …
+  ok | - ref: … | - lead: …
   ## German
   ### C<n>
   claim: …
-  ok | - ref: … | - calque: …
+  ok | - ref: … | - lead: … | - calque: …
   ## Comparison
   ### C<n>
   ok | - mismatch: …
