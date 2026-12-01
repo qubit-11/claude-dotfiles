@@ -23,7 +23,7 @@ flowchart TD
   A12 --> A13["Report removed and kept items"]
 ```
 
-The merge request's state on the host decides, never the folder name or git ancestry. Local branches count only when their remote branch is gone, so long-lived branches never show up. Two cases go to a second table and are removed only when the user names them: a worktree whose branch still exists on the remote, and own commits that no merge request head contains by patch (often a rebase before the merge).
+The merge request's state on the host decides, never the folder name or git ancestry. Local branches count only when their remote branch is gone, so long-lived branches never show up. Two cases go to a second table and are removed only when the user names them: a worktree whose branch still exists on the remote, and, as a warning, own commits that no merge request head contains by patch or by message: work that never reached a merge request, such as a fix committed and not pushed before the merge. A rebase changes a commit's patch but keeps its message, so rebased commits count as contained.
 
 ## Removal order
 

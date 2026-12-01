@@ -77,11 +77,21 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    | no merge request | keep: no merge request |
    | a merge request open | keep: open |
    | changes: `git -C <worktree> status --porcelain` prints anything | keep: changes |
-   | own commits on no remote and in no merge request head: `git log --author=<email> --format=%h <tip> --not <every head sha> --remotes`, of which `git cherry <head sha> <tip>` marks with `+` against every head sha | keep: unpushed commits, without a merge request; ask: "n of m own commits not found in !N", with one |
+   | own commits on no remote and in no merge request head (below) | keep: unpushed commits, without a merge request; ask, with one: a warning that names each such commit by its subject |
    | a stash made on the branch: `git stash list --format=%gs` has a line `WIP on <branch>:` or `On <branch>:` | keep: stash |
    | a merge request targets a production branch, and its head sha is not an ancestor of `<remote>/<main branch>` | keep: not merged back |
    | a worktree's branch is in the remote listing | ask: remote branch still there |
    | none of the above | remove |
+
+   **Own commits missing from the merge requests.** The candidates are
+   `git log --author=<email> --format=%H <tip> --not <every head sha> --remotes`. A
+   rebase before the merge rewrites commits, so a candidate still counts as contained
+   when, for one head sha, its patch is there (`git cherry <head sha> <tip>` does not
+   mark it `+`) or its message is: the same subject and body among
+   `git log --format=%B <merge base of tip and head sha>..<head sha>`. What is left is
+   work that never reached a merge request, usually a fix committed and not pushed before
+   the merge. That should not happen, so it is a warning: its row names each such
+   commit, and the user looks at it before naming the row.
 
    Keep wins over ask, ask over remove. A worktree's verdict covers its branch and its
    run folders: they go or stay together. Commits of others the merge request lacks (a
