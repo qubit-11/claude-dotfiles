@@ -6,6 +6,8 @@
 # All values come from the JSON Claude Code sends on stdin, so every
 # profile (claude1, claude2, ...) shows its own account's limits.
 # Colours: green = fine, yellow = warning, red = act now.
+# Only the 16 basic ANSI colours (\e[3Xm), never 256-colour or RGB codes:
+# the terminal theme then picks a shade that stays readable on light and dark.
 # Claude Code sends ctx and limits only after the session's first response.
 # Until then ctx shows a dimmed "-" and limits their last known value, "~23%".
 
