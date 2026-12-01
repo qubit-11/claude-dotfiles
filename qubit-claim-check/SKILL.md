@@ -57,7 +57,10 @@ give, the run goes into a spike worktree of its own.
 4. **Check each claim** against the strongest source within reach, in this order: a run
    (a test, a reproduction), the code at that version, logs and data, the tracker and
    merged merge requests, official documentation for the version in use, other web
-   sources. Stop for a claim as soon as its verdict stands.
+   sources. Stop for a claim as soon as its verdict stands, and not before: a claim is
+   ❓ only when no source within reach settles it, or when its run waits for the
+   user's OK. A related repository, a public web page and a run in the scratchpad are
+   within reach.
    - **A run** goes to the first place in this table that fits:
 
      | The run needs | It runs in |
@@ -75,6 +78,14 @@ give, the run goes into a spike worktree of its own.
      `<remote>/<ref>` from git; its checkout as it lies is no evidence. When what a
      claim states lies there, the report names that repository with the evidence; work
      on it starts in a session there, never in this repository.
+   - **The related repositories** are listed by
+     `python3 ~/.claude/skills/_profiles/profile.py related`; read the list before the
+     first check. A claim about what another product shows or does (a warning, a
+     dialog, a sync) leads into the repository that shows it: start from the text the
+     user sees there, and follow it to the code that decides.
+   - **A claim that holds in one version and not in another** names the commit that
+     changed it (`git log -S <code>`) and the first release that contains it
+     (`git tag --contains <commit>`, on the branch of step 3).
    - **A web source** is named with its date or the version it describes, else the
      date you read it. Official documentation outranks blogs and forum answers; when
      sources disagree, say so.
@@ -155,6 +166,7 @@ Below the table, each part only when it has content, under a bold lead-in:
 - The verdict line answers the user's question before any explanation.
 - Every ✅, ❌ and ◐ row has evidence read or run in this session; anything less is ❓
   or under **Not verified**.
+- No ❓ row and no **Not verified** item names a check that lies within reach.
 - A probable cause is under **Not verified**, never in the verdict as a fact.
 - `Checked against` names the fetched ref, its sha and where each run happened.
 - Every web source names its date, its version or the date you read it.
