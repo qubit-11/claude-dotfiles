@@ -13,7 +13,7 @@ Full example: `REVIEW-proj-123-login-retry`
 | `<TYPE>` | meaning | lifetime |
 | -------- | ------- | -------- |
 | `DEV` | own code, based on the main branch (feature or fix alike) | keep until merged |
-| `REVIEW` | someone else's code, no own commits | remove after the review |
+| `REVIEW` | code under review, no own commits | keep until its merge request is merged or closed |
 | `SPIKE` | exploration, not merged as is | remove once findings are recorded |
 | `HOTFIX` | own code, based on the release branch | keep until merged and back-merged to the main branch |
 

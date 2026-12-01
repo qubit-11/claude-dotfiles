@@ -132,5 +132,6 @@ the main checkout would test the base there instead of the patch.
   mismatch, stop: never record HEAD as the subject. The sha goes into
   `$SP/inputs/subject.txt` with the branch and the target, later into
   `meta.state`.
-- It stays after the review (the footer names it); removing it is the user's
-  call.
+- It stays after the review (the footer names it), for re-reviews; once the
+  merge request is merged or closed, `qubit-merge-request-cleanup` removes it
+  with its run folders and reports. Before that, removing it is the user's call.

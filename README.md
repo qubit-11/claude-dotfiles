@@ -84,6 +84,7 @@ style, independent of the working environment and the repository.
 | [`qubit-merge-request`](qubit-merge-request/SKILL.md) | writes a layered merge request description: change, design, where to look, how to try it | [docs](docs/skills/qubit-merge-request.md) |
 | [`qubit-code-review`](qubit-code-review/SKILL.md) | reviews code changes with several independent AI reviewers, checks every claim, publishes a bilingual report; re-reviews the posted comments once the author answered | [docs](docs/skills/qubit-code-review.md) |
 | [`qubit-code-review-response`](qubit-code-review-response/SKILL.md) | answers a review of one's own change: checks every reviewer claim, fixes what the user picks, replies in every thread | [docs](docs/skills/qubit-code-review-response.md) |
+| [`qubit-merge-request-cleanup`](qubit-merge-request-cleanup/SKILL.md) | removes what merged or closed merge requests leave behind: worktrees, local branches whose remote branch is gone, review run folders and their published reports; keeps anything unpushed or without a merge request, removes only after one OK | [docs](docs/skills/qubit-merge-request-cleanup.md) |
 | [`qubit-explanation-page`](qubit-explanation-page/SKILL.md) | explains a topic or a change as a page with diagrams and details per paragraph | [docs](docs/skills/qubit-explanation-page.md) |
 
 ### Other files

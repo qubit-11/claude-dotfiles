@@ -116,7 +116,8 @@ skills find them; each skill names the ones it reads:
 | --- | --- |
 | `Worktree` | ticket-start, claim-check, code-review |
 | `Review worktree` | code-review |
-| `Branch name`, `Hotfix`, `Ignored folders` | ticket-start |
+| `Branch name`, `Hotfix` | ticket-start |
+| `Ignored folders` | ticket-start, merge-request-cleanup |
 | `Build and tests` | ticket-start, claim-check |
 | `e2e` | ticket-start, claim-check, code-review, merge-request |
 | `Full stack` | code-review |

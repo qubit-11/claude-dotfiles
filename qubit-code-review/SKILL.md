@@ -818,7 +818,8 @@ Full report: being built (step 6)
 A run, with or without a report and also a `publish-report` run, writes
 nothing about the subject to memory: memory loads before dispatch in every
 worktree of the repo, and the run folder goes with the worktree. The published
-report is the lasting record.
+report is the record until the merge request is merged or closed; then
+`qubit-merge-request-cleanup` removes it with its run folder and worktree.
 
 ## 6. Publish the report (every run without `skip-report`, and `publish-report`)
 
