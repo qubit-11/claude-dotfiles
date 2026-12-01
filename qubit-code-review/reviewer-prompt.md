@@ -70,7 +70,8 @@ the rule and names its file. A rule that protects a boundary, an invariant
 or the structure (model imports through the barrel, dependency placement)
 is judged as reason (a) when it can be triggered, else (c); a style rule
 (semicolons, braces, naming) is non-blocking, a `nit`. A rule in a code comment is judged
-like one in an instruction file. Performance and Usability block only through (a).
+like one in an instruction file. Slowness or a usability flaw is no
+code-health worsening under (c): it blocks only as a defect in live use (a).
 A rule from the UI guidelines counts as a style rule unless the guidelines
 mark it mandatory. The
 accepted ADRs relevant to the changed paths are in
@@ -246,20 +247,22 @@ Severity, by what the finding means for the merge:
   better way, a wording, nothing) is its kind, not its severity.
 
 Kind, by what the finding needs from the author (a proposal; the
-orchestrator decides it after the severity):
+orchestrator decides it from the facts the check delivered), each with the
+severities it allows:
 - a fix: `problem` (something in the change is wrong or missing, a missing
   test included; also a problem that existed before the change, and its
-  text says so);
+  text says so); blocking or non-blocking;
 - an answer: `question` (the review cannot tell whether there is a
   problem, or which, without what only the author knows: a contradiction
   between code, docs, ticket or description; an intent; whether something
-  outside the change that it needs is planned);
+  outside the change that it needs is planned); blocking or non-blocking;
 - a consideration: `improvement` (it works and is complete; another way
-  would be better);
+  would be better); non-blocking only;
 - a wording touch: `nit` (wording only: names by convention, comments, docs
-  wording);
+  wording); non-blocking only;
 - nothing: `note` (information only, such as a declared release
-  precondition or a follow-up out of scope with its ticket).
+  precondition or a follow-up out of scope with its ticket); non-blocking
+  only.
 That a step lies outside the repository (an infrastructure update, a
 migration in production, a release order, a secret, a feature flag after
 the rollout) is its aspect, not its kind. The step is a `problem` when it
@@ -267,7 +270,14 @@ belongs in the change itself; a `question` when no description, doc or
 ticket declares it, blocking when "not planned" would break live use; a
 non-blocking `note` naming it for the release when one declares it. A
 follow-up out of scope is a non-blocking `note` with its ticket.
-An `improvement`, a `nit` and a `note` are never a Blocker.
+
+Aspect, kind and severity each follow from the facts of the finding (the
+code, the trigger, the wrong result, the quoted intent), not from one
+another. Argue a severity only with facts and the severity scale, never
+with the kind or the aspect: a label summarises the facts and drops the
+one that decides. Then check: when the kind list does not allow the kind
+and the severity you derived together, one of the two derivations is
+wrong; check the facts again.
 
 <Whole-review form, for core and lane reviewers and foreign whole-subject runs:>
 Your task: a thorough review. Look for the focus of your depth and of every
@@ -387,7 +397,7 @@ standard adds (what one sees by following one path through the changed code):
   to the next.
 - UI changes against the UI guidelines (frontend subjects only).
 - Docs and comments: updated where behaviour changed; comments explain why,
-  not what (non-blocking, never a Blocker).
+  not what (non-blocking: a comment or a doc is no mechanism, Severity (a)).
 - Convention rules and convention naming, as Style; a style rule is non-blocking,
   a boundary rule is (c) (Conventions, above).
 
@@ -415,22 +425,24 @@ yet, per subject type>)
 
 # Findings
 ## F<n>: <short title>
-- Severity: blocking | possibly-blocking | non-blocking
-- Blocker reason: (a) | (b) | (c) | (d) (blocking and possibly-blocking only; for possibly-blocking also what is open)
-- Kind: problem | question | improvement | nit | note
-- Aspect: Functionality | Architecture | Design | Security | Operations | Performance | Usability | Tests | Documentation | Style
-- Package: <package | module or file group, per subject type>
+(the facts first, the labels after them, the severity last: it is the
+judgment and rests on the lines above it)
 - Location: <repo-relative path>:<line> (one or more)
-- Confidence: High | Medium | Low
+- Package: <package | module or file group, per subject type>
 - Description: what is wrong, with the evidence you saw (no value from a secret file)
 - Failure scenario: concrete input or state, then the wrong result; only
   the conditions the failure needs (a step from a ticket's reproduction
   that the code does not need is left out)
+- Aspect: Functionality | Architecture | Design | Security | Operations | Performance | Usability | Tests | Documentation | Style
+- Kind: problem | question | improvement | nit | note
 - Principle: Architecture and Design only: the recognised design principle,
   pattern or ADR (by its title) that the code breaks, in one sentence; for
   any other aspect leave the line out. A name a developer can look up,
   never one you form
 - Suggested fix: one or two sentences
+- Blocker reason: (a) | (b) | (c) | (d) (blocking and possibly-blocking only; for possibly-blocking also what is open)
+- Severity: blocking | possibly-blocking | non-blocking
+- Confidence: High | Medium | Low
 
 # Open questions for the author
 (bullets)
@@ -581,17 +593,8 @@ named one when it applies, else the one that does; NONE when no design
 choice is behind it. A name a developer can look up, never one you form.
 (The report keeps it only for an Architecture or Design finding.)
 
-# Final severity
-blocking | non-blocking, then one sentence why, against the severity scale
-above; possibly-blocking is no answer here: decide. A Blocker reason that
-does not hold ends in non-blocking. When only the author can say whether
-the behaviour is intended and one plausible answer is a Blocker, it is
-blocking. A claim that rests on a rule whose condition does not hold
-is REFUTED only when what it describes is untrue too; when that still
-stands (a term without a definition, a list written twice), it is
-CONFIRMED with the severity the description earns without the rule.
-
-# Kind facts
+# Facts
+(the facts the severity and the kind both rest on)
 - Missing: YES | NO (something the subject needs is absent: a test, a case, a check)
 - Wording only: YES | NO (names, comments, docs wording; nothing else changes)
 - Outside the change: YES | NO (someone must act elsewhere: infrastructure, a migration in production, a release order)
@@ -606,6 +609,17 @@ DECISION: <the decision the reply states, the Blocker reason it meets, and
 why its reason does not settle that>
 How often a case occurs is no reason either way: a case reachable in live
 use counts, however rare.
+
+# Final severity
+blocking | non-blocking, then one sentence why, against the severity scale
+above, argued only with the facts in the sections above, never with a kind
+or an aspect; possibly-blocking is no answer here: decide. A Blocker reason that
+does not hold ends in non-blocking. When only the author can say whether
+the behaviour is intended and one plausible answer is a Blocker, it is
+blocking. A claim that rests on a rule whose condition does not hold
+is REFUTED only when what it describes is untrue too; when that still
+stands (a term without a definition, a list written twice), it is
+CONFIRMED with the severity the description earns without the rule.
 
 # Side findings
 (what you saw while checking that is wrong but not part of this claim: one
@@ -662,7 +676,7 @@ numbered by id. Each claim carries its
 question (does a Blocker reason hold, and does this change create the
 trigger or make it reachable?), the severities and kinds the sources
 proposed and the principle a source named. The output block, principle,
-final severity and kind facts included, repeats once per claim,
+facts and final severity included, repeats once per claim,
 headed by the id; `# Side findings` comes once, after the last claim.
 
 Severity rater (`deep`, one run per foreign tool, once after consolidation;
@@ -680,9 +694,9 @@ Output format (Markdown, English), exactly, one block per claim:
 
 ## <id>
 - Holds: YES | NO | UNCLEAR
+- Evidence: file:line
 - Blocker reason holds: (a) | (b) | (c) | (d) | NONE, with the evidence
 - Severity: blocking | possibly-blocking | non-blocking
-- Evidence: file:line
 ```
 
 Follow-up (`deep`, SKILL.md §4.6, one confirmed Blocker per agent; replaces

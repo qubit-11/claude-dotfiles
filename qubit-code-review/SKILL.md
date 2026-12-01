@@ -571,9 +571,10 @@ The steps, in order:
    | `deep`: a Blocker investigator refutes a claim proposed `blocking` or decides `non-blocking` | a second investigator, fresh, with the claim and without the first verdict |
    | `deep`: the blind foreign severity rating says `blocking` or `possibly-blocking` and the finding is non-blocking | a second investigator, as in the row above; none when one already ran |
 
-   Every investigator, a batch included, ends with `# Final severity`
-   (`blocking` or `non-blocking`) per claim, and states the facts the kind
-   is chosen from (step 9). A `possibly-blocking` claim decided
+   Every investigator, a batch included, states per claim the facts
+   (`# Facts`) that the severity and the kind (step 9) both rest on, and
+   then, as its judgment, `# Final severity` (`blocking` or
+   `non-blocking`), argued with the facts only. A `possibly-blocking` claim decided
    non-blocking gets no second investigator at `deep`. `proposed` in
    `findings.json` is the strongest proposal of any source; `assemble.py`
    checks the check against the stronger of what `proposed` and the final
@@ -697,8 +698,8 @@ The steps, in order:
    suite on the target branch. A claim only a test raised goes through steps 3 to 7 after
    the tests; its investigator works between two snapshots of its own
    ([tooling.md](tooling.md), Tests and lint).
-9. **Aspect, kind and package.** Only now, with the severity settled,
-   each finding gets exactly one aspect, its main one, one kind and its
+9. **Aspect, kind and package.** Only now, with the facts of every check
+   in, each finding gets exactly one aspect, its main one, one kind and its
    package (the aspect table, the kind table and the package rule in
    [report-sections.md](report-sections.md), Findings 3.2); the orchestrator
    decides all three by the tables, without reading the code; the
@@ -709,10 +710,14 @@ The steps, in order:
    change, a decision only the author can make). A missing
    step goes by the case table under Kinds there: a `problem` when it belongs in the
    change, else a `question` when no description, doc or ticket declares
-   it and a `note` when one does. The severity
-   stands first: the kind is chosen among those its severity allows, so a
-   proposed `improvement` that its check decided blocking becomes a
-   `problem` or a `question`. Then the principle: the
+   it and a `note` when one does. The kind follows from the facts, as the
+   severity does, never from the severity, and neither from the aspect.
+   When the kind table does not allow the kind and the severity together,
+   the severity stands, since an investigator checked it with evidence,
+   and the kind is taken again from the check's facts among those the
+   table allows (a proposed `improvement` decided blocking becomes a
+   `problem`, or a `question` when only the author decides); the finding's
+   `verify` names the contradiction. Then the principle: the
    one its check confirmed or named (`# Principle`), else the one a source
    named when the check failed for good, `null` when the check answered
    NONE. Only an Architecture or Design finding carries the field, always;

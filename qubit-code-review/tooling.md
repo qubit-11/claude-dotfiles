@@ -295,7 +295,7 @@ batch, `investigator-<draft id>` for an own investigator,
 `investigator2-<draft id>` for the second (at `deep`, after a refuted or
 downgraded Blocker claim or a blind rating that says blocking or
 possibly-blocking for a non-blocking finding; at most one per finding).
-Every investigator ends with a final severity and the kind facts per claim.
+Every investigator states the facts and then a final severity per claim.
 A claim a batch decides blocking gets its own investigator afterwards. The
 finding's `proposed` records the strongest proposal of any source, its
 `check` the strongest check that ran: `batch`, `investigator` (its own) or
@@ -651,7 +651,7 @@ real tool set.
   ```
 - Investigator: `general-purpose` with the investigator or batch variant,
   read-only, every depth, as the check table in SKILL.md §4 says. One
-  verdict per claim, each ending in a final severity and the kind facts. It may build fixtures only under
+  verdict per claim, each stating the facts and then a final severity. It may build fixtures only under
   `$SP/investigate/<draft id>/`.
 - Publish worker (SKILL.md §6.3, one per line "batch <n>:" of `assemble.py`):
   `general-purpose` with `model: sonnet`, never `fork`. Reading its batch
