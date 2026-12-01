@@ -495,8 +495,9 @@ Cold reader.
   `core`, a first paragraph that is not the comment's point: for a comment
   with a `Suggestion:` or `Question:` paragraph, it does not say what breaks
   or gets better for a feature, the data a user sees or the maintenance,
-  and under which condition; for a question, it does not say what depends
-  on its answer; for any other comment (a change or a piece of
+  and under which condition; for a question, it does not name the
+  consequence the decision is about (its options belong in the next
+  paragraph, so a core without them is no item); for any other comment (a change or a piece of
   information, whose reason may follow in the next paragraph), the point
   comes only later (it explains the mechanism instead, names only an
   identifier, or the point comes later); also a first paragraph that
