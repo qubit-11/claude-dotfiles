@@ -71,7 +71,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
 /* the subsections of a section fold away; the arrow is added by the script, so the page reads without it */
 .toc > ol > li { position: relative; }
 .toc > ol > li > a { padding-right: 30px; }
-.toc-fold { position: absolute; right: 0; top: 2px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; }
+.toc-fold { position: absolute; right: 0; top: 2px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
 .toc-fold::before { content: '\25B8'; display: inline-block; font-size: .75rem; transition: transform .15s; }
 .toc li:not(.toc-closed) > .toc-fold::before { transform: rotate(90deg); }
 .toc-fold:hover { color: var(--fg); background: var(--surface-2); }
@@ -90,8 +90,8 @@ h4 { margin: 0 0 4px; font-size: 1rem; }
 p, li { max-width: 72ch; }
 p { margin: 0 0 12px; }
 a { color: var(--accent); }
-code { font-family: var(--font-mono); font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-pre { font-family: var(--font-mono); font-size: .82rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; max-width: 100%; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+pre { font-family: var(--font-mono); font-size: .82rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; max-width: 100%; }
 .note { color: var(--muted); font-size: .9rem; }
 .eyebrow { color: var(--muted); font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 4px; }
 .moved { display: block; color: var(--warn); font-weight: 600; }
@@ -100,7 +100,7 @@ pre { font-family: var(--font-mono); font-size: .82rem; background: var(--surfac
 :root:not([data-lang]) [data-lang]:not([data-lang="en"]) { display: none; }
 /* a paragraph with details: the paragraph is the summary, a small arrow at its end; one level, never nested */
 details.pt { margin: 0 0 12px; max-width: 72ch; }
-details.pt > summary { list-style: none; cursor: pointer; border-radius: 6px; margin: 0 -6px; padding: 2px 6px; }
+details.pt > summary { list-style: none; cursor: pointer; border-radius: 8px; margin: 0 -6px; padding: 2px 6px; }
 details.pt > summary::-webkit-details-marker { display: none; }
 details.pt > summary:hover { background: var(--surface-2); }
 details.pt > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -108,7 +108,7 @@ details.pt > summary > .ptxt { max-width: 72ch; }
 details.pt > summary .chev::after { content: '\25B8'; display: inline-block; margin-left: 6px; color: var(--accent); font-size: .8em; transition: transform .15s; }
 details.pt[open] > summary .chev::after { transform: rotate(90deg); }
 /* the one point of a subsection the reader must not miss; at most one per subsection */
-.callout { margin: 14px 0; padding: 10px 14px; max-width: 72ch; border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--accent-soft); }
+.callout { margin: 14px 0; padding: 10px 14px; max-width: 72ch; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--accent-soft); }
 .callout > :last-child { margin-bottom: 0; }
 .more-body { margin: 6px 0 4px; padding: 2px 0 4px 14px; border-left: 2px solid var(--line); font-size: .95rem; }
 .more-body > :last-child { margin-bottom: 0; }
@@ -126,7 +126,7 @@ details.pt[open] > summary .chev::after { transform: rotate(90deg); }
 .legend dt { font-weight: 600; }
 .legend dd { margin: 0; max-width: 72ch; }
 .verdict-label { color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; }
-.verdict-word { display: flex; align-items: center; gap: 10px; max-width: none; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--mid); border-radius: 8px; background: var(--mid-soft); color: var(--fg); font-size: 1.15rem; }
+.verdict-word { display: flex; align-items: center; gap: 10px; max-width: none; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--mid); border-radius: 12px; background: var(--mid-soft); color: var(--fg); font-size: 1.15rem; }
 .verdict-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--mid); color: var(--accent-fg); font-size: .85em; font-weight: 700; }
 .verdict.ok .verdict-word { background: var(--new-soft); border-color: var(--new); }
 .verdict.ok .verdict-icon { background: var(--new); }
@@ -134,17 +134,17 @@ details.pt[open] > summary .chev::after { transform: rotate(90deg); }
 .verdict.fail .verdict-icon { background: var(--warn); }
 /* the stats: tiles as wide as their content, the total alone, its two parts one group with a shared frame, so they read as its split */
 .stats { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 28px; margin: 14px 0 6px; }
-.stat { display: block; min-width: 120px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; color: inherit; text-decoration: none; }
+.stat { display: block; min-width: 120px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; color: inherit; text-decoration: none; }
 .stat-group { display: flex; }
 .stat-group .stat { border-radius: 0; position: relative; }
-.stat-group .stat:first-child { border-radius: 8px 0 0 8px; }
-.stat-group .stat + .stat { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.stat-group .stat:first-child { border-radius: 12px 0 0 12px; }
+.stat-group .stat + .stat { border-radius: 0 12px 12px 0; margin-left: -1px; }
 a.stat[href]:hover { border-color: var(--accent); z-index: 1; }
 a.stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
 .stat b { display: block; font-size: 1.5rem; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: .8rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-.tbl { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin: 12px 0 18px; }
+.tbl { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin: 12px 0 18px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
@@ -156,7 +156,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: now
 .steps li { counter-increment: s; position: relative; padding-left: 36px; margin-bottom: 8px; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
 figure { margin: 22px 0; max-width: 100%; }
-figure .fig-scroll { overflow-x: auto; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+figure .fig-scroll { overflow-x: auto; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 figure svg { display: block; max-width: 100%; height: auto; font-family: var(--font-body); min-width: 480px; }
 figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width: 72ch; }
 .svg-box { fill: var(--surface-2); stroke: currentColor; stroke-width: 1; }
@@ -189,32 +189,35 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .cards { display: grid; gap: 10px; margin: 14px 0; }
 /* the topic groups of 3.2: always shown; an empty one dimmed in place, like a chip with a count of 0 */
 /* a topic heading is the third heading level, numbered 3.2.1 on like its entry in the table of contents, and set
-   apart from the card titles by the display font and its size */
+   apart from the card titles by the display font and its size; a line above it ends the topic before. A line, not
+   a panel: a panel read as a box to click and as a batch worked through on its own */
 #cards { counter-reset: topic; }
 .topic-group { display: grid; gap: 10px; }
-.topic-group + .topic-group { margin-top: 28px; }
-.topic-head { margin: 0; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; }
+.topic-group + .topic-group { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); }
+.topic-head { margin: 0; font-family: var(--font-display); font-size: 1.22rem; font-weight: 600; }
 .topic-head::before { counter-increment: topic; content: counter(sec) "." counter(sub) "." counter(topic) " "; }
 .topic-off, .topic-n { color: var(--muted); font-weight: 400; }
 .topic-n { font-family: var(--font-body); font-size: .85rem; margin-left: 6px; }
 .topic-group.zero .topic-head { opacity: .45; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
-/* the title line reads left to right: id, the classification (kind pill, aspect under it), title, done box.
-   The classification column is as wide as its widest label (--cls-w), so every title starts at one place;
-   a long title wraps in its own column, each line under its first word, on the pill's baseline */
-.card .head { display: flex; gap: 8px 12px; align-items: baseline; margin-bottom: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+/* the title line reads left to right: id, the badge (kind, aspect under it), title, done box. Every badge is as wide
+   as the widest of all (--badge-w), so badges and titles each start at one place; the title, id and done box sit on
+   the badge's middle, so a one-line title leaves no empty second line; a long title wraps in its own column */
+.card .head { display: flex; gap: 8px 12px; align-items: center; margin-bottom: 6px; }
 .card .head > *, .card .head::before { flex: none; }
 .card .head > h4 { flex: 1 1 0; min-width: 0; margin: 0; overflow-wrap: anywhere; }
-/* the aspect sits close under the pill, both centred in the column, so it reads as part of the classification;
-   flush left or indented to the pill's text it looked shifted, as an aspect is mostly longer than the kind */
-.card .cls { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: var(--cls-w, auto); }
-.cls .aspect { font-size: .78rem; line-height: 1.25; color: var(--muted); white-space: nowrap; }
-/* the hidden copy of the labels that sizes the column */
-.cls-probe { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; }
-/* on a phone the classification stays in one line and the title takes its own line, indented as far as the id */
+/* the badge: the pill of the kind grown to two lines, the aspect inside it under the kind, smaller. Inside the
+   coloured shape the aspect is read with the kind; as muted text beside it, it was overlooked. 12px, not round:
+   round squeezes a long aspect into the curved ends of a two-line shape */
+.pill.badge { box-sizing: border-box; width: var(--badge-w, auto); display: inline-flex; flex-direction: column; align-items: center;
+  padding: 3px 8px 4px; border-radius: 12px; line-height: 1.25; }
+.pill.badge .aspect { font-size: .72rem; font-weight: 500; text-transform: none; opacity: .85; }
+/* the hidden copy of the badges that sizes them */
+.badge-probe { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; }
+.badge-probe .pill.badge { width: auto; }
+/* on a phone the title takes its own line, indented as far as the id */
 @media (max-width: 560px) {
   .card .head { flex-wrap: wrap; } .card .head > h4 { order: 1; flex-basis: 100%; padding-left: 1.4em; }
-  .card .cls { flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; }
 }
 /* a card is a details element: every card starts folded, so the title lines form the list; a click opens one.
    A ticked card is marked, open or folded: green left edge and tick, grey title, grey pills; nothing is struck
@@ -235,7 +238,7 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .done-box { margin-left: auto; display: inline-flex; align-items: center; padding: 4px; cursor: pointer; }
 .card .id { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); min-width: calc(var(--id-ch, 3) * 1ch); } /* as wide as the longest id, so every pill starts on one line */
 .card .file { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; margin: 0 0 8px; }
-/* the package opens the location line as plain text: the pill shape stays reserved for kind and severity */
+/* the package opens the location line as plain text: the badge shape stays reserved for kind, severity and aspect */
 .card .file .package { font-family: var(--font-body); font-size: .82rem; font-weight: 500; color: var(--fg); }
 .card dl { margin: 0; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 4px 12px; font-size: .93rem; }
 .card dt { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; padding-top: 3px; align-self: start; }
@@ -263,9 +266,9 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 [data-tip] { position: relative; }
 [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 20;
   background: var(--fg); color: var(--bg); font: 500 .75rem/1.3 var(--font-body); text-transform: none; letter-spacing: 0; white-space: nowrap;
-  padding: 3px 7px; border-radius: 4px; pointer-events: none; opacity: 0; transition: opacity .1s; }
+  padding: 3px 7px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity .1s; }
 [data-tip]:hover::after, [data-tip]:has(:focus-visible)::after,
-summary:focus-visible > .cls > .pill[data-tip]::after { opacity: 1; transition-delay: .1s; }
+summary:focus-visible > .pill[data-tip]::after { opacity: 1; transition-delay: .1s; }
 .done-box[data-tip]::after { left: auto; right: 0; transform: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .pill-blocking { background: var(--warn); color: var(--accent-fg); border-color: var(--warn); }
@@ -286,7 +289,7 @@ summary:focus-visible > .cls > .pill[data-tip]::after { opacity: 1; transition-d
 .glc-at a { font-family: var(--font-mono); }
 .glc-anchor { color: var(--muted); }
 .glc-at a.glc-anchor { font-family: inherit; }
-.glc-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.glc-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 .glc-review { margin-top: 18px; }
 .glc-text { margin: 0; font-family: var(--font-body); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; }
 .glc-copy { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: .78rem; padding: 3px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
@@ -294,7 +297,7 @@ summary:focus-visible > .cls > .pill[data-tip]::after { opacity: 1; transition-d
 .glc-copy:disabled { color: var(--muted); cursor: not-allowed; }
 .glc-copy.done { background: var(--new-soft); color: var(--new); border-color: var(--new); }
 .mts { display: grid; gap: 10px; margin: 14px 0; }
-.mt { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.mt { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .mt-head { display: flex; gap: 10px; align-items: baseline; font-weight: 500; overflow-wrap: anywhere; }
 .mt .id { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); font-weight: 400; }
 .mt-expect { margin: 6px 0 8px; max-width: 70ch; overflow-wrap: anywhere; }
@@ -305,7 +308,7 @@ summary:focus-visible > .cls > .pill[data-tip]::after { opacity: 1; transition-d
 .mt-result input[data-mt-state="fail"] { accent-color: var(--warn); }
 .mt-fail { margin-top: 10px; display: grid; gap: 8px; }
 .mt-fail[hidden], .mt-setup[hidden] { display: none; }
-.mt-fail textarea { font: inherit; font-size: .9rem; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
+.mt-fail textarea { font: inherit; font-size: .9rem; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); }
 .glc-file { font-family: var(--font-mono); font-size: .85rem; font-weight: 500; margin: 22px 0 8px; overflow-wrap: anywhere; }
 .gl dt { font-weight: 600; margin-top: 10px; }
 .gl dd { margin: 2px 0 0; max-width: 72ch; }
@@ -1039,18 +1042,24 @@ html, body { overflow-anchor: none; }
   function langAttr(name, v) {
     return ' ' + name + '="' + esc(v[root.dataset.lang === 'de' ? 1 : 0]) + '" data-tip-attr="' + name + '" data-tip-en="' + esc(v[0]) + '" data-tip-de="' + esc(v[1]) + '"';
   }
+  /* the badge of a card: the kind in both languages, the severity as hidden text for screen readers (the colour
+     shows it), then the aspect; lang (0 or 1) limits it to one language, for the hidden copy that sizes the badges */
+  function badge(f, attrs, lang) {
+    var one = lang === 0 || lang === 1, aspect = ASPECT[f.aspect];
+    return '<span class="pill badge pill-' + f.severity + ' pill-kind-' + f.kind + '"' + (attrs || '') + '>' +
+      ['en', 'de'].map(function (code, i) {
+        if (one && i !== lang) { return ''; }
+        var kind = esc(KIND_LABEL[f.kind][i]) + '<span class="sr-only"> · ' + esc(SEVERITY_LABEL[f.severity][i]) + '</span>';
+        return one ? kind : '<span data-lang="' + code + '">' + kind + '</span>';
+      }).join('') +
+      (aspect ? '<span class="aspect"><span class="sr-only">, </span>' + (one ? esc(aspect[lang]) : pair(aspect)) + '</span>' : '') +
+      '</span>';
+  }
   /* one card of 3.2 */
   function card(f) {
     var expanded = !!toggleAll && toggleAll.getAttribute('aria-pressed') === 'true';
     return '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
-        '<summary class="head"><span class="id">' + f.id + '</span><span class="cls">' +
-        '<span class="pill pill-' + f.severity + ' pill-kind-' + f.kind + '"' +
-        langAttr('data-tip', SEVERITY_LABEL[f.severity]) + '>' +
-        ['en', 'de'].map(function (lang, i) {
-          return '<span data-lang="' + lang + '">' + esc(KIND_LABEL[f.kind][i]) +
-            '<span class="sr-only"> · ' + esc(SEVERITY_LABEL[f.severity][i]) + '</span></span>';
-        }).join('') + '</span>' +
-        (ASPECT[f.aspect] ? '<span class="aspect">' + pair(ASPECT[f.aspect]) + '</span>' : '') + '</span>' +
+        '<summary class="head"><span class="id">' + f.id + '</span>' + badge(f, langAttr('data-tip', SEVERITY_LABEL[f.severity])) +
         '<h4>' + richInline(f.t) + '</h4>' +
         '<label class="done-box"' + langAttr('data-tip', DONE_LABEL) + '><input type="checkbox"' + langAttr('aria-label', DONE_LABEL) + ' data-done="' + f.id + '"' +
         (done[f.id] ? ' checked' : '') + '></label></summary>' +
@@ -1231,29 +1240,24 @@ html, body { overflow-anchor: none; }
     copy.querySelector('.glc-copy').dataset.copy = line;
     saveManual();
   });
-  /* the classification column is as wide as the widest kind or aspect label of all findings in either language,
-     so neither a filter nor the language switch moves the titles; again once the web font has loaded */
-  function sizeClassColumn() {
-    var labels = {};
-    findings.forEach(function (f) {
-      [0, 1].forEach(function (i) {
-        labels['<span class="pill pill-' + f.severity + ' pill-kind-' + f.kind + '">' + esc(KIND_LABEL[f.kind][i]) + '</span>'] = true;
-        if (ASPECT[f.aspect]) { labels['<span class="aspect">' + esc(ASPECT[f.aspect][i]) + '</span>'] = true; }
-      });
-    });
+  /* every badge is as wide as the widest badge of all findings in either language, so neither a filter nor the
+     language switch moves the badges or the titles; again once the web font has loaded */
+  function sizeBadges() {
+    var copies = {};
+    findings.forEach(function (f) { [0, 1].forEach(function (i) { copies[badge(f, '', i)] = true; }); });
     var probe = document.createElement('div');
-    probe.className = 'cls cls-probe';
+    probe.className = 'badge-probe';
     probe.setAttribute('aria-hidden', 'true');
-    probe.innerHTML = Object.keys(labels).join('');
+    probe.innerHTML = Object.keys(copies).join('');
     cards.appendChild(probe);
     var w = Array.prototype.reduce.call(probe.children, function (m, e) { return Math.max(m, e.getBoundingClientRect().width); }, 0);
     cards.removeChild(probe);
-    cards.style.setProperty('--cls-w', Math.ceil(w) + 'px');
+    cards.style.setProperty('--badge-w', Math.ceil(w) + 'px');
   }
   renderManual();
   render();
-  sizeClassColumn();
-  if (document.fonts) { document.fonts.ready.then(sizeClassColumn); }
+  sizeBadges();
+  if (document.fonts) { document.fonts.ready.then(sizeBadges); }
   openTarget();
 })();
 </script>

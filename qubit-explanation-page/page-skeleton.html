@@ -65,7 +65,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
 /* the subsections of a section fold away; the arrow is added by the script, so the page reads without it */
 .toc > ol > li { position: relative; }
 .toc > ol > li > a { padding-right: 30px; }
-.toc-fold { position: absolute; right: 0; top: 2px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; }
+.toc-fold { position: absolute; right: 0; top: 2px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
 .toc-fold::before { content: '\25B8'; display: inline-block; font-size: .75rem; transition: transform .15s; }
 .toc li:not(.toc-closed) > .toc-fold::before { transform: rotate(90deg); }
 .toc-fold:hover { color: var(--fg); background: var(--surface-2); }
@@ -83,15 +83,15 @@ main > section { counter-reset: sub; }
 .subsec > h3::before { counter-increment: sub; content: counter(sec) "." counter(sub) " "; }
 p, li { max-width: 72ch; }
 p { margin: 0 0 12px; }
-code { font-family: var(--font-mono); font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-pre { font-family: var(--font-mono); font-size: .82rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; max-width: 100%; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+pre { font-family: var(--font-mono); font-size: .82rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; max-width: 100%; }
 .note { color: var(--muted); font-size: .9rem; }
 :root[data-lang="de"] [data-lang]:not([data-lang="de"]),
 :root[data-lang="en"] [data-lang]:not([data-lang="en"]),
 :root:not([data-lang]) [data-lang]:not([data-lang="en"]) { display: none; }
 /* a paragraph with details: the paragraph is the summary, a small arrow at its end; one level, never nested */
 details.pt { margin: 0 0 12px; max-width: 72ch; }
-details.pt > summary { list-style: none; cursor: pointer; border-radius: 6px; margin: 0 -6px; padding: 2px 6px; }
+details.pt > summary { list-style: none; cursor: pointer; border-radius: 8px; margin: 0 -6px; padding: 2px 6px; }
 details.pt > summary::-webkit-details-marker { display: none; }
 details.pt > summary:hover { background: var(--surface-2); }
 details.pt > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -99,7 +99,7 @@ details.pt > summary > .ptxt { max-width: 72ch; }
 details.pt > summary .chev::after { content: '\25B8'; display: inline-block; margin-left: 6px; color: var(--accent); font-size: .8em; transition: transform .15s; }
 details.pt[open] > summary .chev::after { transform: rotate(90deg); }
 /* the one point of a subsection the reader must not miss; at most one per subsection */
-.callout { margin: 14px 0; padding: 10px 14px; max-width: 72ch; border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--accent-soft); }
+.callout { margin: 14px 0; padding: 10px 14px; max-width: 72ch; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--accent-soft); }
 .callout > :last-child { margin-bottom: 0; }
 .more-body { margin: 6px 0 4px; padding: 2px 0 4px 14px; border-left: 2px solid var(--line); font-size: .95rem; }
 .more-body > :last-child { margin-bottom: 0; }
@@ -107,11 +107,11 @@ details.pt[open] > summary .chev::after { transform: rotate(90deg); }
 .btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: .85rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cards { display: grid; gap: 10px; margin: 14px 0; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .card h4 { margin: 0 0 4px; }
 .card p { margin: 0; font-size: .93rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-.tbl { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.tbl { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
@@ -122,7 +122,7 @@ tr:last-child td { border-bottom: 0; }
 .steps li { counter-increment: s; position: relative; padding-left: 36px; margin-bottom: 8px; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
 figure { margin: 22px 0; max-width: 100%; }
-figure .fig-scroll { overflow-x: auto; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+figure .fig-scroll { overflow-x: auto; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 figure svg { display: block; max-width: 100%; height: auto; font-family: var(--font-body); min-width: 480px; }
 figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width: 72ch; }
 .svg-box { fill: var(--surface-2); stroke: currentColor; stroke-width: 1; }

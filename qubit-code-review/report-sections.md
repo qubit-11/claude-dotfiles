@@ -389,7 +389,9 @@ Every group always shows: there is nothing to fold or unfold on a group,
 and the topic is no filter row. A group heading is the third heading level:
 numbered 3.2.1 on, in the display font and larger than a card title, and
 listed under 3.2 in the table of contents (`assemble.py` `topic_toc`), so a
-click jumps to a topic. A group opens with its heading (id
+click jumps to a topic. A line above each heading but the first ends the topic
+before: a line, not a panel, which read as a box to click and as a batch worked
+through on its own. A group opens with its heading (id
 `topic-<id>`, the target of the topic's link in 2.3): the topic's name, "not
 part of the approach" / "nicht Teil des Ansatzes" after it when `approach` is
 false, and the count of its cards the filters show, by severity ("2
@@ -425,7 +427,10 @@ and keyboard focus (`:focus-visible`, the pill's with its title line's);
 a mouse click leaves none behind; the browser's `title` tooltip comes late
 and never on focus. A tooltip in the page language switches with the language
 (`data-tip-en` / `data-tip-de`). The
-aspect stands as muted text close under the pill, on every card. The package opens the location line under the title as plain text, before the
+aspect stands inside the pill, under the kind and smaller, on every card: the pill
+is a badge of two lines. As muted text beside the pill the aspect was overlooked;
+inside the coloured shape it is read with the kind. Screen readers hear "kind ·
+severity, aspect". The package opens the location line under the title as plain text, before the
 paths.
 
 Internal page: no WCAG contrast ratios; colours are judged by whether they are distinguishable from each other and from neighbouring elements, whether their strength follows the order they encode, and what they mean.
@@ -615,16 +620,16 @@ ADR or rule it breaks, or that no test exists.
 A card is a foldable `details.card` with the done mark, folded at the start. Its title line
 holds the id (as wide as the longest id of the report, and a done card's
 wider edge takes its width from the padding, so every pill starts on one
-line), the classification, the title `t` and the done box, read left to
-right: what a finding is comes before what it says. The classification is
-a column: the severity pill, and the aspect under it, both centred in the
-column. The column is as wide as the widest kind or aspect label of
-all findings in either language, so every title starts at one place, and
-neither a filter nor the language switch moves it. The title stands on the
-pill's baseline, also when the aspect makes the column taller than a
-one-line title; a title too long for the line wraps in its own column, each
-line under its first word. On a phone the pill and the aspect stand in one
-line beside the id and the title takes its own line under it. The title says the
+line), the badge, the title `t` and the done box, read left to right: what
+a finding is comes before what it says. The badge is the severity pill with
+the aspect inside it, kind and aspect centred, corners of 12px (round would
+squeeze a long aspect into the curved ends of two lines). Every badge is as
+wide as the widest badge of all findings in either language, so badges and
+titles each start at one place, and neither a filter nor the language
+switch moves them. The title, the id and the done box sit on the badge's
+middle, so a one-line title leaves no empty second line; a title too long
+for the line wraps in its own column, each line under its first word. On a
+phone the title takes its own line under the id and the badge. The title says the
 effect only, what happens, without its trigger; at most one technical term,
 no paths, no numbers. Under it stands the location line (package · file),
 then the fields, then the ticket line (only with `tickets`), then the GitLab

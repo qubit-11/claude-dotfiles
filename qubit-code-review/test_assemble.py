@@ -3380,7 +3380,7 @@ class TooltipCssTest(unittest.TestCase):
     def test_tooltips_follow_keyboard_focus_only(self):
         css = (HERE / 'review-report-template.html').read_text()
         self.assertIn('[data-tip]:has(:focus-visible)::after', css)
-        self.assertIn('summary:focus-visible > .cls > .pill[data-tip]::after', css)
+        self.assertIn('summary:focus-visible > .pill[data-tip]::after', css)
         for sticky in ['[data-tip]:focus-within', '[data-tip]:focus::after', '[data-tip]:has(:focus)']:
             self.assertNotIn(sticky, css)
 
