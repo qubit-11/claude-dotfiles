@@ -1550,7 +1550,7 @@ def gitlab_links(spec, data, diff):
 # ---------------------------------------------------------------- report
 
 def topic_toc(groups):
-    """The third level of the table of contents: one link per topic group of 3.2, numbered 3.2.1 on by the CSS counter."""
+    """The third level of the table of contents: one link per topic group of 3.2, unnumbered like its heading."""
     if not groups:
         return ''
     return '\n          <ol class="toc-sub3">\n' + ''.join(

@@ -40,7 +40,7 @@ included), and `assemble.py` fails on any other shape:
 
 Each `.subsec` is `<div id="…" class="subsec">` with an `<h3>` as its first
 element; the table of contents lists every `.subsec`, and under the
-findings their topic groups (3.2.1 on), after one unnumbered
+findings their topic groups (unnumbered), after one unnumbered
 first entry, Overview / Überblick, that jumps to the top of the page (title,
 header rows, verdict, stats); the footer has no entry. There are no reading
 levels: the text is visible paragraphs, and a paragraph may carry its own
@@ -386,9 +386,10 @@ covers (`assemble.py` `ASPECT_TEXT`, from the aspect table below).
 The cards stand in topic groups (Topics, above), one per entry of `topics`
 in its order, then Cross-cutting / Übergreifend when a finding has `cross`.
 Every group always shows: there is nothing to fold or unfold on a group,
-and the topic is no filter row. A group heading is the third heading level:
-numbered 3.2.1 on, in the display font and larger than a card title, and
-listed under 3.2 in the table of contents (`assemble.py` `topic_toc`), so a
+and the topic is no filter row. A group heading heads a group of the list,
+not a chapter: no number (a finding is cited by its id, never by its
+topic), in the display font, smaller than a subsection heading and larger
+than a card title, and listed unnumbered under 3.2 in the table of contents (`assemble.py` `topic_toc`), so a
 click jumps to a topic. A line above each heading but the first ends the topic
 before: a line, not a panel, which read as a box to click and as a batch worked
 through on its own. A group opens with its heading (id

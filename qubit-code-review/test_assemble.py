@@ -2859,9 +2859,9 @@ class SkeletonSyncTest(unittest.TestCase):
         }
         out = {'restore script': scripts[0]}
         style = re.search(r'<style>(.*?)</style>', text, re.S).group(1)
-        # the section and subsection numbering, rule by rule; the order of the rules does not matter. The third level
-        # (the topic groups of 3.2, in the page and the table of contents) is the report's own
-        own = ('.toc-sub3', '#cards', '.topic-head')
+        # the section and subsection numbering, rule by rule; the order of the rules does not matter. The third level of
+        # the table of contents (the topic groups of 3.2, which it keeps out of the count) is the report's own
+        own = ('.toc-sub3',)
         out['counter rules'] = '\n'.join(sorted(r.strip() for r in re.findall(r'[^{}]*\{[^{}]*counter[^{}]*\}', re.sub(r'/\*.*?\*/', '', style, flags=re.S))
                                                 if not any(o in r for o in own)))
         for name, pat in pats.items():
