@@ -1549,9 +1549,19 @@ def gitlab_links(spec, data, diff):
 
 # ---------------------------------------------------------------- report
 
-def build_toc(page):
+def theme_toc(groups):
+    """The third level of the table of contents: one link per theme group of 3.2, numbered 3.2.1 on by the CSS counter."""
+    if not groups:
+        return ''
+    return '\n          <ol class="toc-sub3">\n' + ''.join(
+        '            <li><a href="#theme-%s"><span data-lang="en">%s</span><span data-lang="de">%s</span></a></li>\n'
+        % (html.escape(g['id']), html.escape(g['name'][0]), html.escape(g['name'][1])) for g in groups) + '          </ol>\n        '
+
+
+def build_toc(page, groups=()):
     """The table of contents from the parsed report: every section with an id, and in it every .subsec that
-    check_subsections accepts (an id, an <h3> first), the same ones the CSS counter numbers."""
+    check_subsections accepts (an id, an <h3> first), the same ones the CSS counter numbers; under the findings
+    (3.2) one entry per theme group, in the order of theme_groups, so a click jumps to a theme."""
     def inner(node):
         a, b = node.get('inner', (0, 0))
         return page[a:b].strip()
@@ -1569,7 +1579,8 @@ def build_toc(page):
         li = '    <li><a href="#%s">%s</a>' % (html.escape(sid), inner(h2) if h2 else html.escape(sid))
         if subs:
             li += '\n      <ol class="toc-sub">\n' + ''.join(
-                '        <li><a href="#%s">%s</a></li>\n' % (i, h3) for i, h3 in subs) + '      </ol>\n    '
+                '        <li><a href="#%s">%s</a>%s</li>\n' % (i, h3, theme_toc(groups) if i == 'findings' else '')
+                for i, h3 in subs) + '      </ol>\n    '
         items.append(li + '</li>')
     if 'id="overview"' in page:
         items.insert(0, '    <li class="toc-top"><a href="#overview"><span data-lang="en">Overview</span>'
@@ -2034,7 +2045,7 @@ def main():
     page = page.replace(REVIEW_COMMENT_MARK, review_comment(spec, points))
     tokenized = page
     page = re.sub(r'\x00slot:(\w+)\x00', lambda m: tokens.get(m.group(1), ''), page)
-    toc = '  ' + build_toc(page)
+    toc = '  ' + build_toc(page, theme_groups(spec)['groups'])
     page = page.replace('\x00toc\x00', toc)
     publish = split_page(tokenized, tokens, toc, data, manual)
 

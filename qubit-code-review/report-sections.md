@@ -39,7 +39,8 @@ included), and `assemble.py` fails on any other shape:
 | `glossary.html` | the `dl` pair only | a `<section>`, an `<h2>` |
 
 Each `.subsec` is `<div id="…" class="subsec">` with an `<h3>` as its first
-element; the table of contents lists every `.subsec`, after one unnumbered
+element; the table of contents lists every `.subsec`, and under the
+findings their theme groups (3.2.1 on), after one unnumbered
 first entry, Overview / Überblick, that jumps to the top of the page (title,
 header rows, verdict, stats); the footer has no entry. There are no reading
 levels: the text is visible paragraphs, and a paragraph may carry its own
@@ -385,7 +386,10 @@ covers (`assemble.py` `ASPECT_TEXT`, from the aspect table below).
 The cards stand in theme groups (Themes, above), one per entry of `themes`
 in its order, then Cross-cutting / Übergreifend when a finding has `cross`.
 Every group always shows: there is nothing to fold or unfold on a group,
-and the theme is no filter row. A group opens with its heading (id
+and the theme is no filter row. A group heading is the third heading level:
+numbered 3.2.1 on, in the display font and larger than a card title, and
+listed under 3.2 in the table of contents (`assemble.py` `theme_toc`), so a
+click jumps to a theme. A group opens with its heading (id
 `theme-<id>`, the target of the theme's link in 2.3): the theme's name, "not
 part of the approach" / "nicht Teil des Ansatzes" after it when `approach` is
 false, and the count of its cards the filters show, by severity ("2
@@ -613,8 +617,8 @@ holds the id (as wide as the longest id of the report, and a done card's
 wider edge takes its width from the padding, so every pill starts on one
 line), the classification, the title `t` and the done box, read left to
 right: what a finding is comes before what it says. The classification is
-a column: the severity pill, and the aspect under it, flush with the
-pill's left edge. The column is as wide as the widest kind or aspect label of
+a column: the severity pill, and the aspect under it, both centred in the
+column. The column is as wide as the widest kind or aspect label of
 all findings in either language, so every title starts at one place, and
 neither a filter nor the language switch moves it. The title stands on the
 pill's baseline, also when the aspect makes the column taller than a

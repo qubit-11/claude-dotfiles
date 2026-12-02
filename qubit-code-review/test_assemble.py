@@ -2205,7 +2205,7 @@ class AssembleTest(unittest.TestCase):
         self.ok()
         toc = self.p.page[self.p.page.index('<nav class="toc"'):self.p.page.index('</nav>')]
         self.assertEqual(re.findall(r'href="#([^"]+)"', toc),
-                         ['overview', 'background', 'today', 'basics.y', 'basics-w', 'subject', 'goal', 'approach', 'themes', 'flow', 'assessment', 'manual', 'findings',
+                         ['overview', 'background', 'today', 'basics.y', 'basics-w', 'subject', 'goal', 'approach', 'themes', 'flow', 'assessment', 'manual', 'findings', 'theme-T1',
                           'questions', 'good', 'gitlab', 'evidence', 'checks', 'method', 'glossary'])
         self.assertIn('<a href="#basics.y"><span data-lang="en">Y</span>', toc)
 
@@ -2859,8 +2859,11 @@ class SkeletonSyncTest(unittest.TestCase):
         }
         out = {'restore script': scripts[0]}
         style = re.search(r'<style>(.*?)</style>', text, re.S).group(1)
-        # the section and subsection numbering, rule by rule; the order of the rules does not matter
-        out['counter rules'] = '\n'.join(sorted(r.strip() for r in re.findall(r'[^{}]*\{[^{}]*counter[^{}]*\}', re.sub(r'/\*.*?\*/', '', style, flags=re.S))))
+        # the section and subsection numbering, rule by rule; the order of the rules does not matter. The third level
+        # (the theme groups of 3.2, in the page and the table of contents) is the report's own
+        own = ('.toc-sub3', '#cards', '.theme-head')
+        out['counter rules'] = '\n'.join(sorted(r.strip() for r in re.findall(r'[^{}]*\{[^{}]*counter[^{}]*\}', re.sub(r'/\*.*?\*/', '', style, flags=re.S))
+                                                if not any(o in r for o in own)))
         for name, pat in pats.items():
             m = re.search(pat, text, re.S)
             out[name] = m.group(0) if m else None
@@ -3454,6 +3457,19 @@ class ThemeGroupTest(unittest.TestCase):
              "r.start=groups();r.off=(q('#theme-T2 .theme-off')||{}).textContent||'';r.cross=q('#theme-cross .theme-head').textContent;"
              "q('.chip[data-filter=\"severity\"][data-value=\"blocking\"]').click();r.blocking=groups();"
              "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+
+    def test_toc_lists_the_groups_under_the_findings(self):
+        p = Report()
+        p.spec['themes'] = [theme(), theme('T2', approach=False)]
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', theme='cross')]
+        p.frags['subject'] = subsec('goal') + subsec('approach') + themes_sub(('T1', 'T2')) + subsec('flow')
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        toc = p.page[p.page.index('<nav class="toc"'):p.page.index('</nav>')]
+        sub3 = re.search(r'<a href="#findings">.*?<ol class="toc-sub3">(.*?)</ol>', toc, re.S)
+        self.assertIsNotNone(sub3, toc)
+        self.assertEqual(re.findall(r'href="#([^"]+)"', sub3.group(1)), ['theme-T1', 'theme-T2', 'theme-cross'])
+        self.assertIn('<span data-lang="de">Übergreifend</span>', sub3.group(1))
 
     def test_groups_follow_the_themes_and_the_filters(self):
         p = Report()
