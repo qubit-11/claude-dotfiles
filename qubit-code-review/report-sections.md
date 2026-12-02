@@ -421,7 +421,7 @@ and keyboard focus (`:focus-visible`, the pill's with its title line's);
 a mouse click leaves none behind; the browser's `title` tooltip comes late
 and never on focus. A tooltip in the page language switches with the language
 (`data-tip-en` / `data-tip-de`). The
-aspect follows the pill as muted text, on every card. The package opens the location line under the title as plain text, before the
+aspect stands as muted text close under the pill, on every card. The package opens the location line under the title as plain text, before the
 paths.
 
 Internal page: no WCAG contrast ratios; colours are judged by whether they are distinguishable from each other and from neighbouring elements, whether their strength follows the order they encode, and what they mean.
@@ -611,10 +611,16 @@ ADR or rule it breaks, or that no test exists.
 A card is a foldable `details.card` with the done mark, folded at the start. Its title line
 holds the id (as wide as the longest id of the report, and a done card's
 wider edge takes its width from the padding, so every pill starts on one
-line), the severity pill, the aspect, the title `t` and the done box. A title
-too long for the line wraps in its own column, each line under its first
-word; id, pill, aspect and done box stay on the first line (on a phone the
-title takes its own line under the id). The title says the
+line), the classification, the title `t` and the done box, read left to
+right: what a finding is comes before what it says. The classification is
+a column: the severity pill, and the aspect under it, its text under the
+pill's text. The column is as wide as the widest kind or aspect label of
+all findings in either language, so every title starts at one place, and
+neither a filter nor the language switch moves it. The title stands on the
+pill's baseline, also when the aspect makes the column taller than a
+one-line title; a title too long for the line wraps in its own column, each
+line under its first word. On a phone the pill and the aspect stand in one
+line beside the id and the title takes its own line under it. The title says the
 effect only, what happens, without its trigger; at most one technical term,
 no paths, no numbers. Under it stands the location line (package · file),
 then the fields, then the ticket line (only with `tickets`), then the GitLab
