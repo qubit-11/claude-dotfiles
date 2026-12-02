@@ -102,8 +102,8 @@ DEFAULT_CONVENTION = 'google'
 # a ticket a finding refers to: a Jira key
 TICKET_KEY = re.compile(r'[A-Z][A-Z0-9]+-\d+')
 # the aspect filter: key and [en, de] label, in chip order
-ASPECTS = [('functionality', ['Functionality', 'Funktionalität']),
-           ('architecture', ['Architecture', 'Architektur']), ('design', ['Design', 'Design']),
+ASPECTS = [('architecture', ['Architecture', 'Architektur']), ('design', ['Design', 'Design']),
+           ('functionality', ['Functionality', 'Funktionalität']),
            ('security', ['Security', 'Sicherheit']), ('operations', ['Operations', 'Betrieb']),
            ('performance', ['Performance', 'Performance']), ('usability', ['Usability', 'Usability']),
            ('tests', ['Tests', 'Tests']), ('documentation', ['Documentation', 'Dokumentation']),

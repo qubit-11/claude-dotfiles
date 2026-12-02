@@ -471,14 +471,15 @@ means for the merge (that is the severity). Every finding
 has exactly one; when two fit, the more specific one wins, and Functionality
 only when no other fits. "The ADR accepts it" is a status (a `note`), not an
 aspect. The chips list only aspects that have a finding, in this order:
-intent first, then structure, then the non-functional qualities by how many
-changes they apply to, then the companion artifacts, then Style.
+the change from the coarse to the fine (Architecture, Design,
+Functionality), then the non-functional qualities by how many changes they
+apply to, then the companion artifacts, then Style.
 
 | Aspect | Label | Covers |
 | --- | --- | --- |
-| `functionality` | Functionality / Funktionalität | the change does what it intends, completely and without faults; concurrency, error handling |
 | `architecture` | Architecture / Architektur | fit with the system: boundaries, dependency direction, cross-cutting mechanisms, ADRs, a second mechanism; the fix reaches code the change did not write |
 | `design` | Design / Design | the inside of the change: unneeded complexity, over-engineering, dead code, misleading names, invented names; the fix stays inside the change |
+| `functionality` | Functionality / Funktionalität | the change does what it intends, completely and without faults; concurrency, error handling |
 | `security` | Security / Sicherheit | access control, sessions, secrets, personal data, input validation, the attacker lens |
 | `operations` | Operations / Betrieb | deploy and deploy order, config, env, migrations, rollback, dependencies, old clients after a rollout, logging |
 | `performance` | Performance / Performance | unbounded queries, missing indexes, N+1, whole collections loaded, work repeated per request |
