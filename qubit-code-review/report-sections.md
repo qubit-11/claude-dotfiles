@@ -564,7 +564,10 @@ ADR or rule it breaks, or that no test exists.
 A card is a foldable `details.card` with the done mark, folded at the start. Its title line
 holds the id (as wide as the longest id of the report, and a done card's
 wider edge takes its width from the padding, so every pill starts on one
-line), the severity pill, the aspect and the title `t`: the
+line), the severity pill, the aspect, the title `t` and the done box. A title
+too long for the line wraps in its own column, each line under its first
+word; id, pill, aspect and done box stay on the first line (on a phone the
+title takes its own line under the id). The title says the
 effect only, what happens, without its trigger; at most one technical term,
 no paths, no numbers. Under it stands the location line (package · file),
 then the fields, then the ticket line (only with `tickets`), then the GitLab

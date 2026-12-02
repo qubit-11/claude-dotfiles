@@ -179,7 +179,12 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .chip.zero { opacity: .45; }
 .cards { display: grid; gap: 10px; margin: 14px 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
-.card .head { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 6px; }
+/* a long title wraps in its own column, each line under its first word; id, pills and done box stay on the first line */
+.card .head { display: flex; gap: 8px 10px; align-items: baseline; margin-bottom: 6px; }
+.card .head > *, .card .head::before { flex: none; }
+.card .head > h4 { flex: 1 1 0; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+/* on a phone the title takes its own line, indented as far as the id, so it keeps room for a few words per line */
+@media (max-width: 560px) { .card .head { flex-wrap: wrap; } .card .head > h4 { order: 1; flex-basis: 100%; padding-left: 1.4em; } }
 /* a card is a details element: every card starts folded, so the title lines form the list; a click opens one.
    A ticked card is marked, open or folded: green left edge and tick, grey title, grey pills; nothing is struck
    through, since a strike reads as "withdrawn" or "refuted" in a review. */
