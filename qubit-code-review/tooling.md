@@ -536,7 +536,7 @@ real tool set.
   paragraph, no file list. No word limit: what keeps a paragraph short is
   what it leaves to its details. The template supplies every `<h2>`, section 2's
   heading per subject type included, so no fragment brings one. In the
-  report 2.1 is always Goal / Ziel, 2.2 Approach / Ansatz, 2.3 Themes / Themen, 2.4 Flow / Ablauf. Findings writer: gets `$SP/report/findings.json`,
+  report 2.1 is always Goal / Ziel, 2.2 Approach / Ansatz, 2.3 Themes / Themen, 2.4 Flow / Ablauf (code files: no Themes, 2.3 Flow). Findings writer: gets `$SP/report/findings.json`,
   `report-sections.md`, `gitlab-comments.md`, `$SP/inputs/change.diff` (for
   the anchors) and `$SP/inputs/sources/glossary/`, and returns the findings array (`data.json`, shape in `report-sections.md`) with the
   card fields and the GitLab comments, the verdict text, and sections 3.3, 3.4,

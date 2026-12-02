@@ -4,7 +4,8 @@
 Usage: python3 page_check.py <page.html>
 Checks a whole standalone explanation page: exactly one <main> with exactly the sections background, subject and
 glossary in this order; the fixed subsections #today, #goal, #approach and #flow present and first in their
-sections (with #themes between #approach and #flow on a page about a code change); every .subsec with an id and an <h3> first; the paragraph disclosures (details.pt: one level, never nested,
+sections (with #themes between #approach and #flow on a page about a code change); no table, figure or callout in
+#goal; every .subsec with an id and an <h3> first; the paragraph disclosures (details.pt: one level, never nested,
 a summary with the paragraph in both languages, one .more-body, no figure or table in either); no file:line in the visible
 text; in the details at most DETAIL_REFS_MAX references per disclosure; a
 citation in every subsection; language twins and untranslated German twins; text outside a language block; the
@@ -194,6 +195,19 @@ def check_fixed(name, scope, rids):
     if all(r in subs for r in rids) and subs[:len(rids)] != rids:
         fail('%s: the subsections start %s; the fixed ones (%s) come first, in this order' % (
             name, ', '.join('#' + str(i) for i in subs[:len(rids)]), ', '.join('#' + r for r in rids)))
+
+
+def check_goal(name, scope):
+    """2.1 is the core in one or two sentences: no table, no figure and no callout, anywhere in it."""
+    goal = next((n for n in walk(scope) if n['attrs'].get('id') == 'goal'), None)
+    if goal is None:
+        return
+    for n in walk(goal):
+        what = ('a table' if n['tag'] == 'table' else 'a figure' if n['tag'] in ('figure', 'svg', 'img')
+                else 'a callout' if has_class(n, 'callout') else None)
+        if what:
+            fail('%s: #goal holds %s; 2.1 is the core in one or two sentences, everything else in its details' % (name, what))
+            return
 
 
 def has_class(node, cls):
@@ -444,6 +458,8 @@ def check_page(path):
             if sid == 'subject' and any(n['attrs'].get('id') == 'themes' for n in walk(sec) if is_subsec(n)):
                 rids = CHANGE_SUBJECT_IDS
             check_fixed('%s #%s' % (name, sid), sec, rids)
+            if sid == 'subject':
+                check_goal(name, sec)
     check_subsections(name, mains[0])
     check_paragraphs(name, mains[0])
     check_toc(name, root, mains[0])

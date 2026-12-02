@@ -216,7 +216,7 @@ number means the same thing in every review:
 | --- | --- | --- |
 | – | Header | – |
 | 1 | Background / Hintergrund (from `qubit-explanation-page`): what exists without the MR | 1.1 How it works today (for files: the system or process they describe), then one per general concept a finding depends on |
-| 2 | The MR / Der MR (from `qubit-explanation-page`; heading per `meta.subjectType`: The branch, The MR, The PR, The patch, The code for `files`) | 2.1 Goal (the core in one or two sentences, the rest in its details), 2.2 Approach (the main decision from a bird's-eye view, the systems it involves, never the modules), 2.3 Themes (the parts the change consists of, Themes below, and the building blocks in one frame per theme), 2.4 Flow, then one per concept the subject introduces |
+| 2 | The MR / Der MR (from `qubit-explanation-page`; heading per `meta.subjectType`: The branch, The MR, The PR, The patch, The code for `files`) | 2.1 Goal (the core in one or two sentences, the rest in its details), 2.2 Approach (the main decision from a bird's-eye view, the systems it involves, never the modules), 2.3 Themes (the parts the change consists of, Themes below, and the building blocks in one frame per theme; not for code files), 2.4 Flow (2.3 for code files), then one per concept the subject introduces |
 | 3 | Assessment / Bewertung | 3.1 Manual tests, 3.2 Findings, 3.3 Open questions for the author, 3.4 What works well, 3.5 GitLab comments by file |
 | 4 | Evidence / Nachweis | 4.1 Tests and checks, 4.2 Method and sources |
 | 5 | Glossary / Glossar | – |
@@ -250,6 +250,10 @@ subject's model change reaches belongs to the model change, though its fix may
 lie in the unchanged code. A finding that no part of the diff triggers (the MR
 description, a part of the goal the subject lacks) gets `cross`, Cross-cutting
 / Übergreifend.
+
+Code files have no diff and so no themes: their report has no 2.3, the flow
+is 2.3, and 3.2 is one flat list. A run from before themes is assembled the
+same way, with a printed note; its update gets themes (SKILL.md §3).
 
 The themes stand in the order of their weight for the goal; the ones with
 `approach: false` (a part the goal does not need) come last. 2.3 shows them
@@ -790,7 +794,8 @@ parsed, never executed, and the report carries exactly the checked array.
   `notes.withdrawn` after publish, and a withdrawn id never reused), the order by severity and
   kind, severities, kinds (only the combinations the kind table allows), `proposed`,
   aspects, packages, locations, `tickets` (Jira keys, the same in `data.json`);
-  `themes` (at least one, ids `T<n>` unique, never `cross`, each name a
+  `themes` for a change (none for code files; without the key the note above
+  and the flat list; when given, at least one, ids `T<n>` unique, never `cross`, each name a
   non-empty pair, `approach` a boolean, `files` a non-empty list), every
   finding's `theme` an id of `themes` or `cross`, and `subject.html`'s
   `#themes` linking every theme exactly once, in the order of `themes`, and no
@@ -842,7 +847,8 @@ parsed, never executed, and the report carries exactly the checked array.
   lower case; the same for every pair in
   `data.json`, `text` and `more` included, and every GitLab comment), the
   fixed subsections present and first, in order (`#today` in section 1;
-  `#goal`, `#approach`, `#themes`, `#flow` in section 2), no `data-level` block in a
+  `#goal`, `#approach`, `#themes`, `#flow` in section 2, without themes
+  `#goal`, `#approach`, `#flow`), with themes no table, figure or callout in `#goal`, no `data-level` block in a
   fragment, the paragraph disclosures of every fragment (`check_paragraphs`
   from `page_check.py`: one level, never nested, a summary with an EN and a
   DE `.ptxt` and exactly one `.more-body`, no figure or table in either), in

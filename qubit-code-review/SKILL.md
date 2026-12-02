@@ -483,11 +483,13 @@ in order (a republish keeps every published id; a dropped step goes to
 `manual.withdrawn`); `None.` sets `manual` to `null`, and 3.1 then holds one
 line. Its `# Themes` section goes into `findings.json` `themes` the same way:
 copied, not written, the themes numbered `T1, T2, …` in order, each with its
-name as an `[EN, DE]` pair, `approach` from its `Approach:` line and `files`
+name as an `[EN, DE]` pair (the orchestrator adds the German name, as for a
+package), `approach` from its `Approach:` line and `files`
 from its `Files:` line (a republish keeps every published theme id; an update
 adds a new theme at the end of the themes that follow from the approach). The
 themes are the parts of the subject (report-sections.md, Themes) that 2.3
-shows and 3.2 groups the findings by. The writer never reads a raw output and
+shows and 3.2 groups the findings by. A review of code files has none, since
+it has no diff. The writer never reads a raw output and
 never starts an explorer. A subagent whose run failed (an API error, no
 output, an output without its format) is resumed or dispatched again, never
 silently left out ([tooling.md](tooling.md), Failed subagents).

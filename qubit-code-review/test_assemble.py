@@ -247,6 +247,7 @@ class Report:
         self.cold_read = True  # True: a clean cold read of every comment unless notes set one; False: none
         self.method_cold_read = True  # True: method.html gets a paragraph naming the run's notes.coldRead
         self.method_withdrawn = True  # True: method.html gets a paragraph naming the ids in notes.withdrawn
+        self.files_themes = False  # True: a files subject keeps the default themes, to test that they fail
 
     def run(self):
         if not NODE:
@@ -268,9 +269,17 @@ class Report:
             except (ValueError, TypeError, AttributeError):
                 n, k = 0, 0
             spec = dict(spec, notes=dict(spec['notes'], coldRead=cold_read(n, cards=k)))
+        frags = dict(self.frags)
+        if (spec.get('meta') or {}).get('subjectType') == 'files' and not self.files_themes:
+            # code files have no diff and so no themes: the fixture drops its default ones
+            spec = dict((k, v) for k, v in spec.items() if k != 'themes')
+            spec['findings'] = [dict((k, v) for k, v in f.items() if k != 'theme') for f in spec.get('findings', [])]
+            if frags.get('subject') and 'id="themes"' in frags['subject']:
+                frags['subject'] = re.sub(r'<div id="themes" class="subsec">.*?</div>\n(?=<div id="flow")', '',
+                                          frags['subject'], count=1, flags=re.S)
         (self.dir / 'findings.json').write_text(json.dumps(spec, ensure_ascii=False))
         cr = spec['notes'].get('coldRead') if isinstance(spec.get('notes'), dict) else None
-        for k, v in self.frags.items():
+        for k, v in frags.items():
             if v is None and k == 'verdict':
                 v = verdict()
             if v is None and k == 'summary':
@@ -1245,7 +1254,7 @@ class AssembleTest(unittest.TestCase):
 
     # themes: the parts of the subject (report-sections.md, Themes); 2.3 lists them, 3.2 groups the cards by them
     def test_themes_are_required_and_well_formed(self):
-        del self.p.spec['themes']
+        self.p.spec['themes'] = []
         self.fails('findings.json needs themes')
         for bad, msg in [({'id': 'X1'}, "id 'X1' is not T<n>"), ({'id': 'cross'}, "id 'cross' is not T<n>"),
                          ({'name': ['Part', '']}, 'theme T1: name is not a complete [en, de] pair'),
@@ -1271,6 +1280,32 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['subject'] = subsec('goal') + subsec('approach') + themes_sub(('T1', 'T2')) + subsec('flow')
         self.ok()
 
+    def test_a_run_without_themes_keeps_the_flat_list(self):
+        # a run from before themes still assembles: no 2.3, one flat list, and a note says so
+        del self.p.spec['themes']
+        for f in self.p.findings:
+            del f['theme']
+        self.p.frags['subject'] = subsec('goal') + subsec('approach') + subsec('flow')
+        self.ok()
+        self.assertIn('findings.json has no themes', self.p.out)
+        self.assertIn('"groups": []', self.p.page)
+
+    def test_files_have_no_themes(self):
+        self.p.spec['meta']['subjectType'] = 'files'
+        self.p.files_themes = True
+        self.fails('a review of code files has no themes')
+
+    def test_goal_is_one_or_two_sentences(self):
+        fig = '<figure><svg viewBox="0 0 10 10"><rect x="0" y="0" width="5" height="5"/></svg>%s</figure>' % (
+            twin('Figure.', 'Abbildung.', 'figcaption'))
+        table = '<div class="tbl"><table><tr data-lang="en"><td>A</td></tr><tr data-lang="de"><td>B</td></tr></table></div>'
+        callout = '<div class="callout">%s</div>' % para('Remember.', 'Merken.').strip()
+        for extra, what in [(fig, 'a figure'), (table, 'a table'), (callout, 'a callout')]:
+            with self.subTest(what=what):
+                self.p.frags['subject'] = (subsec('goal', body=para() + extra + disclosure()) + subsec('approach') +
+                                           themes_sub() + subsec('flow'))
+                self.fails('subject.html: #goal holds %s' % what)
+
     def test_themes_subsection_links_every_theme_in_order(self):
         self.p.spec['themes'] = [theme(), theme('T2')]
         base = subsec('goal') + subsec('approach') + '%s' + subsec('flow')
@@ -1286,15 +1321,14 @@ class AssembleTest(unittest.TestCase):
         # figures and tables stand in the visible text: a reader who never opens anything still sees them
         fig = '<figure><svg viewBox="0 0 10 10"><rect x="0" y="0" width="5" height="5"/></svg>%s</figure>' % (
             twin('Figure.', 'Abbildung.', 'figcaption'))
-        self.p.frags['subject'] = subsec('goal', body=para() + fig + disclosure()) + subsec('approach') + themes_sub() + subsec('flow')
+        self.p.frags['subject'] = subsec('goal') + subsec('approach', body=para() + fig + disclosure()) + themes_sub() + subsec('flow')
         self.ok()
         inside = disclosure().replace('</div></details>', fig + '</div></details>', 1)
-        self.p.frags['subject'] = subsec('goal', body=para() + inside) + subsec('approach') + themes_sub() + subsec('flow')
-        self.fails('subject.html: a figure or table inside a details.pt in #goal')
+        self.p.frags['subject'] = subsec('goal') + subsec('approach', body=para() + inside) + themes_sub() + subsec('flow')
+        self.fails('subject.html: a figure or table inside a details.pt in #approach')
         table = '<div class="tbl"><table><tr data-lang="en"><td>A</td></tr><tr data-lang="de"><td>B</td></tr></table></div>'
-        self.p.frags['subject'] = subsec('goal', body=para() + disclosure().replace('</div></details>', table + '</div></details>', 1)) + \
-            subsec('approach') + themes_sub() + subsec('flow')
-        self.fails('subject.html: a figure or table inside a details.pt in #goal')
+        self.p.frags['subject'] = subsec('goal') + subsec('approach', body=para() + disclosure().replace('</div></details>', table + '</div></details>', 1)) + themes_sub() + subsec('flow')
+        self.fails('subject.html: a figure or table inside a details.pt in #approach')
 
     def test_level_block_fails(self):
         # the report has no reading levels; a fragment of the old shape names the new one
