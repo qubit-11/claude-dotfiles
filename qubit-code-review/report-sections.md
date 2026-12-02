@@ -252,8 +252,7 @@ description, a part of the goal the subject lacks) gets `cross`, Cross-cutting
 / Übergreifend.
 
 Code files have no diff and so no themes: their report has no 2.3, the flow
-is 2.3, and 3.2 is one flat list. A run from before themes is assembled the
-same way, with a printed note; its update gets themes (SKILL.md §3).
+is 2.3, and 3.2 is one flat list.
 
 The themes stand in the order of their weight for the goal; the ones with
 `approach: false` (a part the goal does not need) come last. 2.3 shows them
@@ -794,8 +793,7 @@ parsed, never executed, and the report carries exactly the checked array.
   `notes.withdrawn` after publish, and a withdrawn id never reused), the order by severity and
   kind, severities, kinds (only the combinations the kind table allows), `proposed`,
   aspects, packages, locations, `tickets` (Jira keys, the same in `data.json`);
-  `themes` for a change (none for code files; without the key the note above
-  and the flat list; when given, at least one, ids `T<n>` unique, never `cross`, each name a
+  `themes` for a change, none for code files (at least one, ids `T<n>` unique, never `cross`, each name a
   non-empty pair, `approach` a boolean, `files` a non-empty list), every
   finding's `theme` an id of `themes` or `cross`, and `subject.html`'s
   `#themes` linking every theme exactly once, in the order of `themes`, and no
@@ -847,8 +845,8 @@ parsed, never executed, and the report carries exactly the checked array.
   lower case; the same for every pair in
   `data.json`, `text` and `more` included, and every GitLab comment), the
   fixed subsections present and first, in order (`#today` in section 1;
-  `#goal`, `#approach`, `#themes`, `#flow` in section 2, without themes
-  `#goal`, `#approach`, `#flow`), with themes no table, figure or callout in `#goal`, no `data-level` block in a
+  `#goal`, `#approach`, `#themes`, `#flow` in section 2,
+  `#goal`, `#approach`, `#flow` for code files), no table, figure or callout in `#goal`, no `data-level` block in a
   fragment, the paragraph disclosures of every fragment (`check_paragraphs`
   from `page_check.py`: one level, never nested, a summary with an EN and a
   DE `.ptxt` and exactly one `.more-body`, no figure or table in either), in

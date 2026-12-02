@@ -531,9 +531,7 @@ The steps, in order:
    copy `copy-run.sh` made of it) into `$SP/report/`, never its `state/` or
    `inputs/` (they belong to the new run). An earlier report whose findings
    carry the old severities (Blocker, Optional, Nit, FYI) cannot be updated:
-   the run reviews from scratch. An earlier report without `themes` is updated:
-   this run's explorer gives the themes, and step 9 gives every carried
-   finding its theme. Its ids, `meta.published`,
+   the run reviews from scratch. Its ids, `meta.published`,
    `meta.artifactUrl`, `meta.run` and `meta.runName` stay; `meta.state`
    becomes the new sha; `meta.runs` gets `{"run": <this run id>, "sha":
    <new sha>, "date": <today>}` appended (a run without `meta.runs` first

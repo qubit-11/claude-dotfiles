@@ -144,7 +144,7 @@ CROSS_LABEL = ['Cross-cutting', 'Übergreifend']
 NOT_APPROACH_LABEL = ['not part of the approach', 'nicht Teil des Ansatzes']
 NONE_LABEL = ['none', 'keine']
 THEME_ID = re.compile(r'T[1-9][0-9]*')
-# the fixed subsections of section 2 for this run, set by check_themes: with themes 2.1 to 2.4, else 2.1 to 2.3
+# the fixed subsections of section 2 for this run, set by check_themes: a change 2.1 to 2.4, code files 2.1 to 2.3
 SUBJECT_IDS = [REQUIRED_IDS['subject']]
 FINDING_ID = re.compile(r'\bF(\d+)\b')
 RESERVED_ID = re.compile(r'^(glc-)?F\d+$')
@@ -300,10 +300,9 @@ def load_data_json(path):
 
 def check_structure(name, root):
     if name in REQUIRED_IDS:
-        # a change with themes has them as 2.3; files, and a run from before themes, keep 2.1 to 2.3
+        # a change has the themes as 2.3; code files have no diff and keep 2.1 to 2.3
         check_fixed(name + '.html', root, SUBJECT_IDS[0] if name == 'subject' else REQUIRED_IDS[name])
-    # a run from before themes kept the longer goal of its time, so only a run with themes is held to the short one
-    if name == 'subject' and SUBJECT_IDS[0] == CHANGE_SUBJECT_IDS:
+    if name == 'subject':
         check_goal(name + '.html', root)
     # the template owns every <section> and every <h2>, the subject's heading per subject type included, so the CSS
     # counter numbers five sections and the heading always fits meta.subjectType
@@ -650,17 +649,13 @@ def gitlab_mismatch(spec):
         and bool(spec['gitlab']) != gitlab_on(spec)
 
 
-def check_themes(spec, notes):
+def check_themes(spec):
     """`themes` and every finding's `theme` (report-sections.md, Themes); returns the valid theme ids in order, or
-    None for a review without themes: code files, which have no diff, and a run from before themes."""
+    None for a review of code files, which has no diff and so no themes."""
     SUBJECT_IDS[0] = REQUIRED_IDS['subject']
     if (spec.get('meta') or {}).get('subjectType') == 'files':
         if 'themes' in spec:
             fail('findings.json: a review of code files has no themes; they are the parts of a diff')
-        return None
-    if 'themes' not in spec:
-        notes.append('findings.json has no themes (a run from before them): 2.3 Themes is left out and 3.2 shows one '
-                     'flat list; a new run copies the explorer\'s # Themes (SKILL.md §3)')
         return None
     SUBJECT_IDS[0] = CHANGE_SUBJECT_IDS
     themes = spec.get('themes')
@@ -1679,7 +1674,7 @@ def theme_groups(spec):
     groups = [{'id': th['id'], 'name': th['name'], 'approach': th['approach']}
               for th in spec.get('themes') or [] if isinstance(th, dict) and is_pair(th.get('name'))]
     of = dict((f['id'], f.get('theme')) for f in spec['findings'])
-    # without themes (code files, a run from before them) no group exists and the page lists the cards flat
+    # code files have no themes: no group exists and the page lists the cards flat
     if groups and CROSS_THEME in of.values():
         groups.append({'id': CROSS_THEME, 'name': CROSS_LABEL, 'approach': True})
     return {'groups': groups, 'of': of, 'notApproach': NOT_APPROACH_LABEL, 'none': NONE_LABEL}
@@ -1966,8 +1961,7 @@ def main():
     if not complete_findings(spec):
         return result('assemble.py stopped: every finding needs an id, a severity, a kind, an aspect and a package')
     blockers = check_spec(spec)
-    theme_notes = []
-    theme_ids = check_themes(spec, theme_notes)
+    theme_ids = check_themes(spec)
     if gitlab_on(spec) and convention_errors(convention_name(spec)):
         return result('assemble.py stopped: the comment convention is needed to build the page')
 
@@ -1987,7 +1981,7 @@ def main():
     diff = parse_diff(diff_file.read_text()) if diff_file.exists() else {}
     notes = check_anchors(spec, data, diff, diff_file)
     page, n_links, fill_notes = fill_template(spec, data, diff, blockers)
-    notes += fill_notes + manual_notes + theme_notes
+    notes += fill_notes + manual_notes
 
     # every slot becomes a token first, so writer text that quotes a slot marker can never match one
     tokens = {}

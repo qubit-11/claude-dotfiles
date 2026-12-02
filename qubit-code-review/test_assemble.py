@@ -1254,6 +1254,8 @@ class AssembleTest(unittest.TestCase):
 
     # themes: the parts of the subject (report-sections.md, Themes); 2.3 lists them, 3.2 groups the cards by them
     def test_themes_are_required_and_well_formed(self):
+        del self.p.spec['themes']
+        self.fails('findings.json needs themes')
         self.p.spec['themes'] = []
         self.fails('findings.json needs themes')
         for bad, msg in [({'id': 'X1'}, "id 'X1' is not T<n>"), ({'id': 'cross'}, "id 'cross' is not T<n>"),
@@ -1280,14 +1282,13 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['subject'] = subsec('goal') + subsec('approach') + themes_sub(('T1', 'T2')) + subsec('flow')
         self.ok()
 
-    def test_a_run_without_themes_keeps_the_flat_list(self):
-        # a run from before themes still assembles: no 2.3, one flat list, and a note says so
-        del self.p.spec['themes']
-        for f in self.p.findings:
-            del f['theme']
-        self.p.frags['subject'] = subsec('goal') + subsec('approach') + subsec('flow')
+    def test_files_keep_the_flat_list(self):
+        # code files have no diff: no themes, no 2.3, one flat list
+        self.p.spec['meta']['subjectType'] = 'files'
+        del self.p.spec['gitlab']
+        self.p.spec['verdict']['word'] = 'not yet'
+        self.p.cards = [card(self.p.findings[0])]
         self.ok()
-        self.assertIn('findings.json has no themes', self.p.out)
         self.assertIn('"groups": []', self.p.page)
 
     def test_files_have_no_themes(self):
