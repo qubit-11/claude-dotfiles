@@ -163,7 +163,7 @@ code, or in a direct caller or reader of existing code the change changes
 routes a new case through it. A flaw the target gives in the same way at
 the merge base, in code the change neither touches nor reaches (a legal link
 or a menu in a change about bookings), does not belong to the change: no
-reviewer lists it, an investigator that answers `Belongs to: TARGET`
+reviewer lists it, an investigator that answers `Belongs to the change: NO`
 drops it (§4, step 10), and neither the list nor the report names it. The
 shared prompt carries the same rule, so every reviewer and investigator
 judges by one text.
@@ -653,7 +653,7 @@ The steps, in order:
    | every source proposes `non-blocking` | `standard`: a batch investigator, same question (grouping: [tooling.md](tooling.md), Promotion checks). `deep`: an own investigator per claim |
    | a check decides `blocking` for a finding no investigator checked alone (a batch raised it) | its own investigator with the Blocker question for its reason |
    | sources contradict each other on a fact | investigator |
-   | `deep`: a Blocker investigator refutes a claim proposed `blocking`, decides `non-blocking` or answers `Belongs to: TARGET` | a second investigator, fresh, with the claim and without the first verdict |
+   | `deep`: a Blocker investigator refutes a claim proposed `blocking`, decides `non-blocking` or answers `Belongs to the change: NO` | a second investigator, fresh, with the claim and without the first verdict |
    | `deep`: the blind foreign severity rating says `blocking` or `possibly-blocking` and the finding is non-blocking | a second investigator, as in the row above; none when one already ran |
 
    Every investigator, a batch included, states per claim the facts
@@ -772,7 +772,7 @@ The steps, in order:
    runs: §4.1, Two runs joined), never the
    orchestrator's reading; reviewers have tended to rate too low. A claim is
    refuted only when every investigator that checked it refuted it, and
-   belongs to the target only when every one answered `Belongs to: TARGET`
+   does not belong to the change only when every one answered `Belongs to the change: NO`
    (a finding listed wrongly is read and dropped by hand, a dropped one is
    not seen). With two
    investigators (at most two per finding, a batch included):
@@ -827,7 +827,7 @@ The steps, in order:
    Design finding's `# Principle` exists.
 10. **Refuted claims** are dropped from the list and named, each with who
     raised it and what refuted it, in the chat list and the method section.
-    A claim that every check answers with `Belongs to: TARGET` (step 7) is dropped
+    A claim that every check answers with `Belongs to the change: NO` (step 7) is dropped
     too, and named nowhere: not in the chat list, the method section or
     any other part of the report (Severity, Belongs to the change); so is a
     side finding that does not belong to the change.
@@ -1127,7 +1127,7 @@ One line each; the rule stands where the pointer says.
 - A finding no grounding check ran on; a finding refuted or dropped by a failed grounding check without an investigator (§4.4).
 - Dropping or investigating a finding because one source saw it (§4.5).
 - A finding checked more weakly than the check table requires for its depth, or not at all, unless its investigator failed for good and the method section (report-sections.md, 4.2) names it; a `check` that names a weaker check than the one that ran (§4.5).
-- At `deep`, a refuted or downgraded Blocker claim, a Blocker claim answered `Belongs to: TARGET`, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
+- At `deep`, a refuted or downgraded Blocker claim, a Blocker claim answered `Belongs to the change: NO`, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
 - A finding a batch raised to blocking without its own investigator; a check picked by aspect or kind instead of the proposed severity (§4.5).
 - A kind or an aspect asked of a reviewer or shown to an investigator; a severity changed, or a check started, because of a kind (§4, step 9).
 - A topic for an area the diff does not touch, or a finding filed under the topic where its symptom shows instead of the part of the subject that triggers it (§4, step 9).
