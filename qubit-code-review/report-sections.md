@@ -392,7 +392,8 @@ topic), in the body font like the list it heads (the display font marks the
 chapters of the page), bold, smaller than a subsection heading and larger
 than a card title, and listed unnumbered under 3.2 in the table of contents (`assemble.py` `topic_toc`), so a
 click jumps to a topic. A line above each heading but the first ends the topic
-before: a line, not a panel, which read as a box to click and as a batch worked
+before, and the gaps step by one card gap per level (card to card 10px, line
+to heading 20px, last card to line 30px, as seen): a line, not a panel, which read as a box to click and as a batch worked
 through on its own. A group opens with its heading (id
 `topic-<id>`, the target of the topic's link in 2.3): the topic's name, "not
 part of the approach" / "nicht Teil des Ansatzes" after it when `approach` is
