@@ -94,24 +94,20 @@ come from screenshots the user took while working (step 5); until then the cells
 
 ## How to set up and validate
 
-For the reviewer who wants to try the change: a recipe, then what was checked. Numbered
-steps, from the setup (instance, flag, URL) to what the reviewer should see, at most
-six. After the steps, one line says which steps were checked by hand and where; a check
-by hand in a real environment is visible nowhere else. When a behaviour or a suite the
-change reaches was checked by nobody, a second line names it. Suites that CI runs are
-not listed.
+For the reviewer who wants to try the change: a recipe. Numbered steps, from the setup
+(instance, flag, URL) to what the reviewer should see, at most six. When a behaviour or
+a suite the change reaches was checked by nobody, a line after the steps names it.
+Suites that CI runs are not listed.
 
 ```md
 1. <setup step>
 2. <action> → <what you should see>
 
-Tested by hand: steps <n–m> in <environment>.
 Not tested: <behaviour or suite that nobody checked>.
 ```
 
-While it is not known what was checked, the first line reads `Tested by hand: <ask>`,
-and step 5 asks the user. A guessed or outdated test line is never published: when the
-author reports a check later, the line is updated.
+The description never says which steps the author checked by hand: only the author
+knows what they tested, and the reviewer runs the recipe anyway.
 
 Leave the section out when the change has no behaviour to try (documentation, build
 configuration, a refactor that changes no behaviour).
@@ -143,8 +139,8 @@ other teams' workflows. Leave the section out when there is none.
 - Screenshots is in the draft exactly when the diff changes what a user sees, and in the
   MR only with an After image in every row.
 - How to set up and validate has steps a reviewer can follow, each action with what they
-  should see; its `Tested by hand` line says what the author confirmed, never a guess;
-  no line reports a suite that ran green.
+  should see; no line says what the author checked by hand, and no line reports a suite
+  that ran green.
 - Notes for the reviewer is present only with a concrete question; every bullet names a
   place and the feedback wanted.
 - No section or sentence tells how the change was reviewed or worked on; only the state.
