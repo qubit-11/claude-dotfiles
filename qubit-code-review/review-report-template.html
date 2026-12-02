@@ -190,11 +190,12 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .cards { display: grid; gap: 10px; margin: 14px 0; }
 /* the topic groups of 3.2: always shown; an empty one dimmed in place, like a chip with a count of 0 */
 /* a topic heading heads a group of the findings list, not a chapter: no number (a finding is cited by its id, never
-   by its topic), smaller than a subsection heading and larger than a card title, in the display font; a line above
+   by its topic), smaller than a subsection heading and larger than a card title, in the body font like the list it
+   heads (the display font marks the chapters of the page); a line above
    it ends the topic before. A line, not a panel: a panel read as a box to click and as a batch worked through alone */
 .topic-group { display: grid; gap: 10px; }
 .topic-group + .topic-group { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); }
-.topic-head { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
+.topic-head { margin: 0; font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
 .topic-off, .topic-n { color: var(--muted); font-weight: 400; }
 .topic-n { font-family: var(--font-body); font-size: .85rem; margin-left: 6px; }
 .topic-group.zero .topic-head { opacity: .45; }

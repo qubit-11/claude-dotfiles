@@ -388,7 +388,8 @@ in its order, then Cross-cutting / Übergreifend when a finding has `cross`.
 Every group always shows: there is nothing to fold or unfold on a group,
 and the topic is no filter row. A group heading heads a group of the list,
 not a chapter: no number (a finding is cited by its id, never by its
-topic), in the display font, smaller than a subsection heading and larger
+topic), in the body font like the list it heads (the display font marks the
+chapters of the page), bold, smaller than a subsection heading and larger
 than a card title, and listed unnumbered under 3.2 in the table of contents (`assemble.py` `topic_toc`), so a
 click jumps to a topic. A line above each heading but the first ends the topic
 before: a line, not a panel, which read as a box to click and as a batch worked
