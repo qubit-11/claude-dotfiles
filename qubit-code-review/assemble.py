@@ -542,10 +542,10 @@ KIND_TEXT = {
                     'es funktioniert und ist vollständig; ein anderer Weg wäre besser. Nie ein Blocker'],
     'nit': ['wording only: names by convention, the wording of comments and docs. Never a Blocker',
             'nur Wortlaut: Namen nach Konvention, Formulierung von Kommentaren und Doku. Nie ein Blocker'],
-    'note': ['information only, nothing to do in the change: a declared release precondition, a follow-up out of '
-             'scope. Never a Blocker',
+    'note': ['information only, nothing to do in the change: a declared release precondition, a follow-up the '
+             'change leaves for later. Never a Blocker',
              'nur Information, an der Änderung ist nichts zu tun: eine deklarierte Release-Vorbedingung, ein '
-             'Folgeticket außerhalb des Umfangs. Nie ein Blocker'],
+             'Folgeticket für später. Nie ein Blocker'],
 }
 
 

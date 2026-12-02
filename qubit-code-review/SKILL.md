@@ -156,6 +156,18 @@ never one situation before against another after. A wrong result the
 description, the ticket, a code comment or the author's reply in an MR
 thread accepts is a declared limitation, not a defect.
 
+**Belongs to the change.** A finding belongs to the change when its cause
+lies in lines the change adds or changes, on a path through the changed
+code, or in a direct caller or reader of existing code the change changes
+(Regions); or when the change copies an existing flaw to a new place or
+routes a new case through it. A flaw the target gives in the same way at
+the merge base, in code the change neither touches nor reaches (a legal link
+or a menu in a change about bookings), does not belong to the change: no
+reviewer lists it, an investigator that answers `Belongs to the change: NO`
+drops it (§4, step 10), and neither the list nor the report names it. The
+shared prompt carries the same rule, so every reviewer and investigator
+judges by one text.
+
 What fails only because the target branch moved since the merge base (a
 merge conflict, a lint rule or a check the target switched on that the merge
 gate runs) is no Blocker of its own: a non-blocking `problem` whose text
@@ -366,8 +378,8 @@ The list (§5), the verdict box and the method section (§6) state "covers" and
 
 The floor and the focus lists per depth are in
 [reviewer-prompt.md](reviewer-prompt.md). Focus is not a filter: every
-reviewer lists every finding it comes across, at its real severity, at any
-depth.
+reviewer lists every finding it comes across that belongs to the change
+(Severity, Belongs to the change), at its real severity, at any depth.
 
 ### Roster
 
@@ -812,6 +824,10 @@ The steps, in order:
    Design finding's `# Principle` exists.
 10. **Refuted claims** are dropped from the list and named, each with who
     raised it and what refuted it, in the chat list and the method section.
+    A claim whose check answers `Belongs to the change: NO` is dropped
+    too, and named nowhere: not in the chat list, the method section or
+    any other part of the report (Severity, Belongs to the change); so is a
+    side finding that does not belong to the change.
 11. **Ids.** Ids stay drafts (`D<n>`) until every check has returned, the
     rating's investigators included. Then one step orders the list as the
     page shows it (by topic in the order of `topics`, cross last; within a
@@ -1048,7 +1064,8 @@ then:
    ones included), source `manual:M<n>`, checked as its proposed severity requires
    (§4.5), its side findings followed. Covered by a finding: `manual:M<n>`
    joins that finding's `sources`, and its `evidence` names the observation.
-   Refuted: the investigator's reason goes to the user, nothing changes.
+   Refuted, or not belonging to the change (Severity, Belongs to the
+   change): the investigator's reason goes to the user, nothing changes.
 3. The verdict follows the findings (§4.7); then the list (§5) and, when a
    report exists, the republish (§7.2).
 
@@ -1122,6 +1139,7 @@ One line each; the rule stands where the pointer says.
 - A defect judged against another situation at the merge base than the one it occurs in; a merge conflict or a check the target switched on made a Blocker of its own (Severity).
 - A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `evidence` does not state the proof; a positive verdict with a Blocker open (Severity).
 - A severity lowered because the code is behind a flag, not linked or in a draft MR (Severity, live use).
+- A finding that does not belong to the change listed, of any kind, or named in the chat list or the report; an old flaw the change touches or reaches dropped as not belonging (Severity, Belongs to the change; §4, step 10).
 - A rule or comment finding without the quoted rule; a style rule rated blocking; a code-health (c) Blocker for a problem the change did not introduce or worsen (reviewer-prompt.md, Conventions and Severity).
 
 ### List and report

@@ -226,8 +226,8 @@ Severity, by what the finding means for the merge:
   its limit); "an attacker could do that anyway" counts only at the same
   cost and the same effect. Fix effort never sets the severity.
   For (c): one broken boundary or inverted dependency is enough; only what
-  the change introduces or makes worse (an old problem it touches is a
-  non-blocking `problem` whose text says it existed before);
+  the change introduces or makes worse (an old problem that belongs to the
+  change is a non-blocking `problem` whose text says it existed before);
   an enforced invariant counts like a rule in a comment, whether or not a
   live path triggers it today, but only if all data and values met it
   before the change; an owned invariant is what the module exists
@@ -288,15 +288,25 @@ The severity follows from the facts of the finding only (the code, the
 trigger, the wrong result, the quoted intent). Do not sort a finding into a
 kind or an aspect: both are assigned after the checks, from their facts.
 
+A finding belongs to the change when its cause lies in lines the change
+adds or changes, on a path through the changed code, or in a direct caller
+or reader of existing code the change changes; or when the change copies an
+existing flaw to a new place or routes a new case through it. An old flaw
+that belongs to the change this way is a non-blocking `problem` whose text
+says it existed before (unless the change makes it worse). A flaw the target
+gives in the same way at the merge base, in code the change neither touches
+nor reaches (a legal link or a menu in a change about bookings), does not
+belong to the change: it is no finding, at any depth and of any kind.
+
 <Whole-review form, for core and lane reviewers and foreign whole-subject runs:>
 Your task: a thorough review. Look for the focus of your depth and of every
-depth below it. Focus is not a filter: list every finding you come across,
-at its real severity, whatever your depth.
+depth below it. Focus is not a filter: list every finding you come across
+that belongs to the change, at its real severity, whatever your depth.
 <Scoped form, for the architecture, requirements and lens reviewers and foreign
 extra runs:>
 Your task: search from your scope (the Scope line above). List every other
-finding you come across, at its real severity, but spend your search on
-your scope. The focus lists below say what each depth looks for.
+finding you come across that belongs to the change, at its real severity,
+but spend your search on your scope. The focus lists below say what each depth looks for.
 
 Floor (every depth; what is wrong in any context and visible when reading
 the change carefully):
@@ -622,6 +632,9 @@ choice is behind it. A name a developer can look up, never one you form.
 - Outside the change: YES | NO (someone must act elsewhere: infrastructure, a migration in production, a release order)
 - Declared: YES | NO (for a step outside the change: quote the description, doc or ticket that declares it)
 - Author decides: YES | NO (only the author can say whether it is intended)
+- Belongs to the change: YES | NO (as defined above the task; for NO: the
+  merge-base file:line that already gives the same wrong result, and why
+  the change neither touches nor reaches it)
 
 # Thread
 (only when a thread was given; else leave the section out)
@@ -650,8 +663,8 @@ stands (a term without a definition, a list written twice), it is
 CONFIRMED with the severity the description earns without the rule.
 
 # Side findings
-(what you saw while checking that is wrong but not part of this claim: one
-bullet each, `- <what is wrong>, <file:line>, <the trigger and the wrong
+(what you saw while checking that is wrong, belongs to the change and is
+not part of this claim: one bullet each, `- <what is wrong>, <file:line>, <the trigger and the wrong
 result>, <proposed: blocking | possibly-blocking | non-blocking>, <reason>`,
 proposed with its reason as the severity scale says; the same cause on
 another path counts. Do not check them. None: the single line `None.`)
@@ -694,7 +707,7 @@ Then once, after the last thread:
 
 # Side findings
 (defects in the answering changes, question 2, and anything else wrong you
-saw: one bullet each, `- <what is wrong>, <file:line>, <the trigger and the
+saw that belongs to the change: one bullet each, `- <what is wrong>, <file:line>, <the trigger and the
 wrong result>, <proposed: blocking | possibly-blocking | non-blocking>,
 <reason>`, proposed with its reason as the severity scale says. Do not
 check them. None: the single line `None.`)
