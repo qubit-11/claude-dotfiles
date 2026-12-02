@@ -19,7 +19,7 @@ before opening a file.
    `python3 ~/.claude/skills/_profiles/profile.py doc merge-request`
    ([_profiles/README.md](../_profiles/README.md)). Read every path it prints, in order;
    a later section replaces an earlier one of the same name. From `repo.md`, use the
-   sections `Commits`, `Merge requests` and `e2e`. Follow them on top of the format. When
+   sections `Commits` and `Merge requests`. Follow them on top of the format. When
    it prints `none`, use the format alone, with the repository's own conventions and its
    CLI (`glab` for GitLab, `gh` for GitHub).
 2. **Rebase onto the target branch.** The target is the existing MR's target branch;

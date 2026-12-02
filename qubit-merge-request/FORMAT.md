@@ -11,8 +11,7 @@ copy its acceptance criteria or its background.
 
 The description is the state handed over, never the way there: no self-review section,
 no review rounds, no work in progress, no author's notes. A review result that describes
-the state goes where that state belongs: a decision into Decisions, an untested part into
-the `Not tested` line.
+the state goes where that state belongs: a decision into Decisions.
 
 The description is written in English. The title follows the repository's commit style.
 A profile may add sections, constrain the title or change the form of a slot. The sections
@@ -95,19 +94,16 @@ come from screenshots the user took while working (step 5); until then the cells
 ## How to set up and validate
 
 For the reviewer who wants to try the change: a recipe. Numbered steps, from the setup
-(instance, flag, URL) to what the reviewer should see, at most six. When a behaviour or
-a suite the change reaches was checked by nobody, a line after the steps names it.
-Suites that CI runs are not listed.
+(instance, flag, URL) to what the reviewer should see, at most six.
 
 ```md
 1. <setup step>
 2. <action> → <what you should see>
-
-Not tested: <behaviour or suite that nobody checked>.
 ```
 
-The description never says which steps the author checked by hand: only the author
-knows what they tested, and the reviewer runs the recipe anyway.
+No line after the steps reports tests: neither what the author checked by hand (only
+the author knows) nor what nobody checked (the reviewer cannot act on it before the
+merge).
 
 Leave the section out when the change has no behaviour to try (documentation, build
 configuration, a refactor that changes no behaviour).
@@ -139,8 +135,7 @@ other teams' workflows. Leave the section out when there is none.
 - Screenshots is in the draft exactly when the diff changes what a user sees, and in the
   MR only with an After image in every row.
 - How to set up and validate has steps a reviewer can follow, each action with what they
-  should see; no line says what the author checked by hand, and no line reports a suite
-  that ran green.
+  should see; no line reports what was or was not tested, by hand or by a suite.
 - Notes for the reviewer is present only with a concrete question; every bullet names a
   place and the feedback wanted.
 - No section or sentence tells how the change was reviewed or worked on; only the state.

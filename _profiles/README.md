@@ -119,7 +119,7 @@ skills find them; each skill names the ones it reads:
 | `Branch name`, `Hotfix` | ticket-start |
 | `Ignored folders` | ticket-start, merge-request-cleanup |
 | `Build and tests` | ticket-start, claim-check |
-| `e2e` | ticket-start, claim-check, code-review, merge-request |
+| `e2e` | ticket-start, claim-check, code-review |
 | `Full stack` | code-review |
 | `Commits` | merge-request, code-review-response |
 | `Merge requests` | merge-request |
