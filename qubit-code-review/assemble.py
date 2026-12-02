@@ -138,13 +138,13 @@ VERDICTS_DE = {'mergeable': 'mergebar', 'not mergeable': 'nicht mergebar', 'appl
                'not applicable': 'nicht anwendbar', 'fit for use': 'einsatzbereit', 'not yet': 'noch nicht'}
 # the explanation fragments: every subsection cites its source (a file:line in its details, a link or a <cite>)
 CITED = {'background', 'subject'}
-# a finding no part of the diff triggers (report-sections.md, Themes); its group comes after the themes
-CROSS_THEME = 'cross'
+# a finding no part of the diff triggers (report-sections.md, Topics); its group comes after the topics
+CROSS_TOPIC = 'cross'
 CROSS_LABEL = ['Cross-cutting', 'Übergreifend']
 NOT_APPROACH_LABEL = ['not part of the approach', 'nicht Teil des Ansatzes']
 NONE_LABEL = ['none', 'keine']
-THEME_ID = re.compile(r'T[1-9][0-9]*')
-# the fixed subsections of section 2 for this run, set by check_themes: a change 2.1 to 2.4, code files 2.1 to 2.3
+TOPIC_ID = re.compile(r'T[1-9][0-9]*')
+# the fixed subsections of section 2 for this run, set by check_topics: a change 2.1 to 2.4, code files 2.1 to 2.3
 SUBJECT_IDS = [REQUIRED_IDS['subject']]
 FINDING_ID = re.compile(r'\bF(\d+)\b')
 RESERVED_ID = re.compile(r'^(glc-)?F\d+$')
@@ -300,7 +300,7 @@ def load_data_json(path):
 
 def check_structure(name, root):
     if name in REQUIRED_IDS:
-        # a change has the themes as 2.3; code files have no diff and keep 2.1 to 2.3
+        # a change has the topics as 2.3; code files have no diff and keep 2.1 to 2.3
         check_fixed(name + '.html', root, SUBJECT_IDS[0] if name == 'subject' else REQUIRED_IDS[name])
     if name == 'subject':
         check_goal(name + '.html', root)
@@ -649,43 +649,43 @@ def gitlab_mismatch(spec):
         and bool(spec['gitlab']) != gitlab_on(spec)
 
 
-def check_themes(spec):
-    """`themes` and every finding's `theme` (report-sections.md, Themes); returns the valid theme ids in order, or
-    None for a review of code files, which has no diff and so no themes."""
+def check_topics(spec):
+    """`topics` and every finding's `topic` (report-sections.md, Topics); returns the valid topic ids in order, or
+    None for a review of code files, which has no diff and so no topics."""
     SUBJECT_IDS[0] = REQUIRED_IDS['subject']
     if (spec.get('meta') or {}).get('subjectType') == 'files':
-        if 'themes' in spec:
-            fail('findings.json: a review of code files has no themes; they are the parts of a diff')
+        if 'topics' in spec:
+            fail('findings.json: a review of code files has no topics; they are the parts of a diff')
         return None
     SUBJECT_IDS[0] = CHANGE_SUBJECT_IDS
-    themes = spec.get('themes')
-    if not isinstance(themes, list) or not themes:
-        fail('findings.json needs themes: the parts of the subject, from the explorer\'s # Themes '
-             '(report-sections.md, Themes)')
-        themes = []
+    topics = spec.get('topics')
+    if not isinstance(topics, list) or not topics:
+        fail('findings.json needs topics: the parts of the subject, from the explorer\'s # Topics '
+             '(report-sections.md, Topics)')
+        topics = []
     ids = []
-    for i, th in enumerate(themes, 1):
+    for i, th in enumerate(topics, 1):
         if not isinstance(th, dict):
-            fail('theme %d in findings.json is not an object' % i)
+            fail('topic %d in findings.json is not an object' % i)
             continue
         tid = th.get('id')
-        if not isinstance(tid, str) or not THEME_ID.fullmatch(tid):
-            fail('theme %d: id %r is not T<n> (cross is no entry of themes)' % (i, tid))
+        if not isinstance(tid, str) or not TOPIC_ID.fullmatch(tid):
+            fail('topic %d: id %r is not T<n> (cross is no entry of topics)' % (i, tid))
         elif tid in ids:
-            fail('theme id %s occurs more than once' % tid)
+            fail('topic id %s occurs more than once' % tid)
         else:
             ids.append(tid)
         if not is_pair(th.get('name')):
-            fail('theme %s: name is not a complete [en, de] pair' % (tid or i))
+            fail('topic %s: name is not a complete [en, de] pair' % (tid or i))
         if not isinstance(th.get('approach'), bool):
-            fail('theme %s: approach is not true or false' % (tid or i))
+            fail('topic %s: approach is not true or false' % (tid or i))
         files = th.get('files')
         if not isinstance(files, list) or not files or not all(isinstance(x, str) and x.strip() for x in files):
-            fail('theme %s: files is not a non-empty list of paths' % (tid or i))
+            fail('topic %s: files is not a non-empty list of paths' % (tid or i))
     for f in spec.get('findings', []):
-        th = f.get('theme')
-        if th != CROSS_THEME and th not in ids:
-            fail('%s: theme %r is not an id of themes or %s (SKILL.md §4, step 9)' % (f.get('id'), th, CROSS_THEME))
+        th = f.get('topic')
+        if th != CROSS_TOPIC and th not in ids:
+            fail('%s: topic %r is not an id of topics or %s (SKILL.md §4, step 9)' % (f.get('id'), th, CROSS_TOPIC))
     return ids
 
 
@@ -701,20 +701,20 @@ def lang_links(node, prefix, lang=None, out=None):
     return out
 
 
-def check_theme_links(root, ids, cross_used=False):
-    """2.3 links every theme once per language, in the order of themes, and no other theme target."""
-    sub = next((n for n in walk(root) if n['attrs'].get('id') == 'themes'), None)
+def check_topic_links(root, ids, cross_used=False):
+    """2.3 links every topic once per language, in the order of topics, and no other topic target."""
+    sub = next((n for n in walk(root) if n['attrs'].get('id') == 'topics'), None)
     if sub is None:
         return  # the missing subsection is check_fixed's failure
-    for lang, got in lang_links(sub, '#theme-').items():
+    for lang, got in lang_links(sub, '#topic-').items():
         if got != ids:
-            fail('subject.html #themes: the %s links to the theme groups are %s; they need %s, each once, in the '
-                 'order of findings.json themes' % (lang.upper(), ', '.join(got) or 'none', ', '.join(ids)))
-    used = set(ids) | ({CROSS_THEME} if cross_used else set())
-    for lang, got in lang_links(root, '#theme-').items():
+            fail('subject.html #topics: the %s links to the topic groups are %s; they need %s, each once, in the '
+                 'order of findings.json topics' % (lang.upper(), ', '.join(got) or 'none', ', '.join(ids)))
+    used = set(ids) | ({CROSS_TOPIC} if cross_used else set())
+    for lang, got in lang_links(root, '#topic-').items():
         for x in got:
             if x not in used:
-                fail('subject.html: a %s link to #theme-%s, which is no theme group' % (lang.upper(), x))
+                fail('subject.html: a %s link to #topic-%s, which is no topic group' % (lang.upper(), x))
 
 
 def complete_findings(spec):
@@ -1549,19 +1549,19 @@ def gitlab_links(spec, data, diff):
 
 # ---------------------------------------------------------------- report
 
-def theme_toc(groups):
-    """The third level of the table of contents: one link per theme group of 3.2, numbered 3.2.1 on by the CSS counter."""
+def topic_toc(groups):
+    """The third level of the table of contents: one link per topic group of 3.2, numbered 3.2.1 on by the CSS counter."""
     if not groups:
         return ''
     return '\n          <ol class="toc-sub3">\n' + ''.join(
-        '            <li><a href="#theme-%s"><span data-lang="en">%s</span><span data-lang="de">%s</span></a></li>\n'
+        '            <li><a href="#topic-%s"><span data-lang="en">%s</span><span data-lang="de">%s</span></a></li>\n'
         % (html.escape(g['id']), html.escape(g['name'][0]), html.escape(g['name'][1])) for g in groups) + '          </ol>\n        '
 
 
 def build_toc(page, groups=()):
     """The table of contents from the parsed report: every section with an id, and in it every .subsec that
     check_subsections accepts (an id, an <h3> first), the same ones the CSS counter numbers; under the findings
-    (3.2) one entry per theme group, in the order of theme_groups, so a click jumps to a theme."""
+    (3.2) one entry per topic group, in the order of topic_groups, so a click jumps to a topic."""
     def inner(node):
         a, b = node.get('inner', (0, 0))
         return page[a:b].strip()
@@ -1579,7 +1579,7 @@ def build_toc(page, groups=()):
         li = '    <li><a href="#%s">%s</a>' % (html.escape(sid), inner(h2) if h2 else html.escape(sid))
         if subs:
             li += '\n      <ol class="toc-sub">\n' + ''.join(
-                '        <li><a href="#%s">%s</a>%s</li>\n' % (i, h3, theme_toc(groups) if i == 'findings' else '')
+                '        <li><a href="#%s">%s</a>%s</li>\n' % (i, h3, topic_toc(groups) if i == 'findings' else '')
                 for i, h3 in subs) + '      </ol>\n    '
         items.append(li + '</li>')
     if 'id="overview"' in page:
@@ -1679,15 +1679,15 @@ def run_copy_name(meta):
     return '-'.join(p for p in parts if p)
 
 
-def theme_groups(spec):
-    """The theme groups of 3.2 for the page script: the groups in order (cross last, only when a finding has it),
+def topic_groups(spec):
+    """The topic groups of 3.2 for the page script: the groups in order (cross last, only when a finding has it),
     each finding's group, and the labels of the group heading."""
     groups = [{'id': th['id'], 'name': th['name'], 'approach': th['approach']}
-              for th in spec.get('themes') or [] if isinstance(th, dict) and is_pair(th.get('name'))]
-    of = dict((f['id'], f.get('theme')) for f in spec['findings'])
-    # code files have no themes: no group exists and the page lists the cards flat
-    if groups and CROSS_THEME in of.values():
-        groups.append({'id': CROSS_THEME, 'name': CROSS_LABEL, 'approach': True})
+              for th in spec.get('topics') or [] if isinstance(th, dict) and is_pair(th.get('name'))]
+    of = dict((f['id'], f.get('topic')) for f in spec['findings'])
+    # code files have no topics: no group exists and the page lists the cards flat
+    if groups and CROSS_TOPIC in of.values():
+        groups.append({'id': CROSS_TOPIC, 'name': CROSS_LABEL, 'approach': True})
     return {'groups': groups, 'of': of, 'notApproach': NOT_APPROACH_LABEL, 'none': NONE_LABEL}
 
 
@@ -1724,7 +1724,7 @@ def fill_template(spec, data, diff, blockers):
                     % (k, lang_pair(label)) for k, label in used)
     page = page.replace('        <!-- aspectchips: generated by assemble.py from the findings\' aspects -->\n', chips)
     page = page.replace('{{aspects}}', script_json(dict(used)))
-    page = page.replace('{{themes}}', script_json(theme_groups(spec)))
+    page = page.replace('{{topics}}', script_json(topic_groups(spec)))
     page = page.replace('{{kindLabels}}', script_json(KIND_LABELS)).replace('{{severityLabels}}', script_json(SEVERITY_LABELS))
     links = gitlab_links(spec, data, diff)
     page = page.replace('{{gitlabLinks}}', script_json(links))
@@ -1972,7 +1972,7 @@ def main():
     if not complete_findings(spec):
         return result('assemble.py stopped: every finding needs an id, a severity, a kind, an aspect and a package')
     blockers = check_spec(spec)
-    theme_ids = check_themes(spec)
+    topic_ids = check_topics(spec)
     if gitlab_on(spec) and convention_errors(convention_name(spec)):
         return result('assemble.py stopped: the comment convention is needed to build the page')
 
@@ -2027,8 +2027,8 @@ def main():
             check_verdict_short(root)
             check_verdict_abstract(root)
             check_verdict_no_restate(root)
-        if name == 'subject' and root and theme_ids is not None:
-            check_theme_links(root, theme_ids, any(f.get('theme') == CROSS_THEME for f in spec['findings']))
+        if name == 'subject' and root and topic_ids is not None:
+            check_topic_links(root, topic_ids, any(f.get('topic') == CROSS_TOPIC for f in spec['findings']))
         if name == 'summary' and root:
             check_summary_ids(root, known)
             check_summary(root)
@@ -2045,7 +2045,7 @@ def main():
     page = page.replace(REVIEW_COMMENT_MARK, review_comment(spec, points))
     tokenized = page
     page = re.sub(r'\x00slot:(\w+)\x00', lambda m: tokens.get(m.group(1), ''), page)
-    toc = '  ' + build_toc(page, theme_groups(spec)['groups'])
+    toc = '  ' + build_toc(page, topic_groups(spec)['groups'])
     page = page.replace('\x00toc\x00', toc)
     publish = split_page(tokenized, tokens, toc, data, manual)
 

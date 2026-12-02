@@ -374,7 +374,7 @@ depth.
 | Depth | Adds | Trace for the report |
 | --- | --- | --- |
 | standard | 1 core reviewer (a fresh Claude subagent on the whole subject, never the orchestrator, which has read the description and the ticket and would judge its own findings); + 1 architecture reviewer, always, on the whole subject, reading beyond the diff (imports and importers of the changed files, existing mechanisms that do the same job, the relevant ADRs in `inputs/sources/`); + 1 lane reviewer per area, each with the `standard` focus (an area is a package when the subject spans 2 or more packages, else a top-level directory; at most 4; with one area no lane runs, since the core reviewer already reads the whole subject; split in [tooling.md](tooling.md)); + 1 requirements reviewer on the whole subject (the MR description first, the ticket only where it says nothing; not the ADRs, which the architecture reviewer covers; scope line in [reviewer-prompt.md](reviewer-prompt.md)) | 1 explorer subagent |
-| deep | + 3 lens reviewers, all three every time, never picked by topic, each on the whole subject and each run twice (two independent runs on the same prompt, outputs `lens-<x>` and `lens-<x>-2`): attacker, consumers, production (Lenses, below). The foreign tools rate every finding's severity blind (§4); every finding gets its own investigator, and a second one after a refuted or downgraded Blocker claim or a blind rating that says Blocker (§4); + 1 follow-up agent per Blocker that holds (§4.6, Follow-up) | 1 explorer subagent |
+| deep | + 3 lens reviewers, all three every time, never picked by subject matter, each on the whole subject and each run twice (two independent runs on the same prompt, outputs `lens-<x>` and `lens-<x>-2`): attacker, consumers, production (Lenses, below). The foreign tools rate every finding's severity blind (§4); every finding gets its own investigator, and a second one after a refuted or downgraded Blocker claim or a blind rating that says Blocker (§4); + 1 follow-up agent per Blocker that holds (§4.6, Follow-up) | 1 explorer subagent |
 
 Every Blocker is checked alone at every depth. `deep` runs every check of
 `standard` or a stronger one (the check table, §4), never a weaker one.
@@ -438,7 +438,7 @@ The architecture scope is the first extra at both depths: of all the Claude
 reviewers, the architecture reviewer's verdict rests most on judgment, so another
 model family adds the most there. A focus in the request
 (`/qubit-code-review deep focus: auth`) adds one foreign run per tool on
-that topic, after the depth's extras; it changes neither the Claude roster
+that focus, after the depth's extras; it changes neither the Claude roster
 nor the depth's extras.
 
 Order of the extra runs (fixed by the tables, never by reading code),
@@ -481,13 +481,13 @@ saved ([tooling.md](tooling.md)), and its `# Manual tests` section into
 the restore): copied, not written, the steps numbered `M1, M2, …`
 in order (a republish keeps every published id; a dropped step goes to
 `manual.withdrawn`); `None.` sets `manual` to `null`, and 3.1 then holds one
-line. Its `# Themes` section goes into `findings.json` `themes` the same way:
-copied, not written, the themes numbered `T1, T2, …` in order, each with its
+line. Its `# Topics` section goes into `findings.json` `topics` the same way:
+copied, not written, the topics numbered `T1, T2, …` in order, each with its
 name as an `[EN, DE]` pair (the orchestrator adds the German name, as for a
 package), `approach` from its `Approach:` line and `files`
-from its `Files:` line (a republish keeps every published theme id; an update
-adds a new theme at the end of the themes that follow from the approach). The
-themes are the parts of the subject (report-sections.md, Themes) that 2.3
+from its `Files:` line (a republish keeps every published topic id; an update
+adds a new topic at the end of the topics that follow from the approach). The
+topics are the parts of the subject (report-sections.md, Topics) that 2.3
 shows and 3.2 groups the findings by. A review of code files has none, since
 it has no diff. The writer never reads a raw output and
 never starts an explorer. A subagent whose run failed (an API error, no
@@ -754,19 +754,19 @@ The steps, in order:
    suite on the target branch. A claim only a test raised goes through steps 3 to 7 after
    the tests; its investigator works between two snapshots of its own
    ([tooling.md](tooling.md), Tests and lint).
-9. **Aspect, kind, package and theme.** Only now, with the facts of every check
+9. **Aspect, kind, package and topic.** Only now, with the facts of every check
    in, each finding gets exactly one aspect, its main one, one kind, its
-   package and its theme (the aspect table, the kind table, the package rule
-   and the theme rule in [report-sections.md](report-sections.md), Findings
+   package and its topic (the aspect table, the kind table, the package rule
+   and the topic rule in [report-sections.md](report-sections.md), Findings
    3.2); the orchestrator decides all four by the tables and the rule, without reading the code, from the
    facts the checks delivered; no reviewer or investigator proposes a kind
-   or an aspect, so no label reaches a severity before it is final. The theme
+   or an aspect, so no label reaches a severity before it is final. The topic
    is the part of the subject that triggers the finding, read from the
-   finding's `cause` and the themes' `files`, never the place where its
+   finding's `cause` and the topics' `files`, never the place where its
    symptom shows: a crash in unchanged code that the subject's model change
    reaches belongs to the model change; a finding no part of the diff
    triggers (the MR description, a part of the goal the subject lacks) gets
-   `cross`. Like the aspect, the theme never decides a severity or a kind. A missing
+   `cross`. Like the aspect, the topic never decides a severity or a kind. A missing
    step goes by the case table under Kinds there: a `problem` when it belongs in the
    change, else a `question` when no description, doc or ticket declares
    it and a `note` when one does. The kind is assigned once the severity
@@ -842,7 +842,7 @@ Sources: <roster, foreign runs> · <n> investigators · <n> claims refuted
 M1  <do> → <expect>
 M2  …
 ── blocking ──
-F1  problem · <theme> · <file:line> · <aspect>
+F1  problem · <topic> · <file:line> · <aspect>
     <title: the effect only>
     Trigger:  <one sentence>
     Impact:   <one sentence>
@@ -888,7 +888,7 @@ report is the record until the merge request is merged or closed; then
 
 The orchestrator decides; report writer subagents write. The orchestrator
 never writes report text itself; no writer changes an id, severity, kind, aspect,
-theme, package, principle, verdict or consolidated text, or reads raw reviewer outputs.
+topic, package, principle, verdict or consolidated text, or reads raw reviewer outputs.
 
 1. **Complete the decision.** The orchestrator sets
    `meta.effort.report.started`, then completes
@@ -995,7 +995,7 @@ while the MR's head is still the reviewed sha
 `/qubit-code-review publish-report`, or in the session of the run a request
 for the report or an explanation of the review ("make the report", "explain
 it as a page"). Reviewers, explorer, investigators, foreign runs and tests
-stay done; no id, severity, aspect, theme, package, principle, verdict or
+stay done; no id, severity, aspect, topic, package, principle, verdict or
 consolidated text changes.
 
 1. **Find the run:** this session's `findings.json`; otherwise the run
@@ -1063,7 +1063,7 @@ One line each; the rule stands where the pointer says.
 - A depth chosen by size; a roster other than the depth table's (§2).
 - Cores splitting the subject; extra cores instead of a lens (§2, Roster).
 - A run without the architecture reviewer or the requirements reviewer; a lane over the whole subject when there is one area (§2, Roster).
-- A lens chosen by topic, skipped or run only once at `deep` (§2, Roster); a lens that starts from the diff instead of its actor (§2, Lenses).
+- A lens chosen by subject matter, skipped or run only once at `deep` (§2, Roster); a lens that starts from the diff instead of its actor (§2, Lenses).
 - A finding left out because it is outside the depth's focus; a run that does not follow changed existing code to its direct callers and readers (§2, Regions).
 - A check of `standard` skipped or weakened at `deep` (§2, Roster).
 - A run without codex, or another foreign roster than the depth's runs plus a requested focus; a Claude stand-in for a failed foreign run; a Claude-side check or depth that leans on a foreign tool (§2, Foreign tools).
@@ -1086,7 +1086,7 @@ One line each; the rule stands where the pointer says.
 - At `deep`, a refuted or downgraded Blocker claim, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
 - A finding a batch raised to blocking without its own investigator; a check picked by aspect or kind instead of the proposed severity (§4.5).
 - A kind or an aspect asked of a reviewer or shown to an investigator; a severity changed, or a check started, because of a kind (§4, step 9).
-- A theme for an area the diff does not touch, or a finding filed under the theme where its symptom shows instead of the part of the subject that triggers it (§4, step 9).
+- A topic for an area the diff does not touch, or a finding filed under the topic where its symptom shows instead of the part of the subject that triggers it (§4, step 9).
 - A `non-blocking` proposal without the closest Blocker reason and a fact that rules it out, taken as `non-blocking` instead of `possibly-blocking` (Severity, Proposals).
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).
 - MR threads fetched before the last reviewer returned, saved under `inputs/`, or named in a reviewer prompt; a finding whose thread its investigator did not get; a thread no finding matched left unchecked; an author's reply taken as a fact about the code, or a reviewer's note in a thread taken as evidence (§1, Sources; §4.5, Threads).
@@ -1106,7 +1106,7 @@ One line each; the rule stands where the pointer says.
 - A list or verdict box without the depth's "covers" and "not searched" (§2, Regions); a report claiming no Blocker is left (§6.1).
 - A run with `skip-report` starting a writer, a translator or a publish (Commands).
 - The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, or a batch without `--mark-published` (§6.3).
-- A writer changing an id, severity, aspect, theme, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
+- A writer changing an id, severity, aspect, topic, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
 - A card whose title holds more than the effect, or a field whose visible text is more than its core: another field's content, a `file:line`, a list, its label, more than two or three sentences; a card that misses a field its kind requires; a Blocker card without the evidence path (`file:line`) in `fields.cause.more` or without `fields.evidence.more` (report-sections.md, Findings 3.2).
 - An Architecture or Design finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).
 - A principle as a sentence or paragraph of its own in a GitLab comment or a card's `cause`, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).

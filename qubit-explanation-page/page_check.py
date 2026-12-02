@@ -4,7 +4,7 @@
 Usage: python3 page_check.py <page.html>
 Checks a whole standalone explanation page: exactly one <main> with exactly the sections background, subject and
 glossary in this order; the fixed subsections #today, #goal, #approach and #flow present and first in their
-sections (with #themes between #approach and #flow on a page about a code change); no table, figure or callout in
+sections (with #topics between #approach and #flow on a page about a code change); no table, figure or callout in
 #goal; every .subsec with an id and an <h3> first; the paragraph disclosures (details.pt: one level, never nested,
 a summary with the paragraph in both languages, one .more-body, no figure or table in either); no file:line in the visible
 text; in the details at most DETAIL_REFS_MAX references per disclosure; a
@@ -22,8 +22,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 REQUIRED_IDS = {'background': ['today'], 'subject': ['goal', 'approach', 'flow']}
-# a page about a code change has the themes (2.3) between the approach and the flow, so the flow is 2.4 there
-CHANGE_SUBJECT_IDS = ['goal', 'approach', 'themes', 'flow']
+# a page about a code change has the topics (2.3) between the approach and the flow, so the flow is 2.4 there
+CHANGE_SUBJECT_IDS = ['goal', 'approach', 'topics', 'flow']
 # the details of a paragraph name the central places only; more references make them a file index, not an explanation
 DETAIL_REFS_MAX = 3
 # a bare line reference after a file:line in the same block (":85", ":96-101") counts as one more reference
@@ -454,8 +454,8 @@ def check_page(path):
         sid = sec['attrs'].get('id')
         if sid in REQUIRED_IDS:
             rids = REQUIRED_IDS[sid]
-            # only a page about a code change has the themes; with them the subject's fixed order is the longer one
-            if sid == 'subject' and any(n['attrs'].get('id') == 'themes' for n in walk(sec) if is_subsec(n)):
+            # only a page about a code change has the topics; with them the subject's fixed order is the longer one
+            if sid == 'subject' and any(n['attrs'].get('id') == 'topics' for n in walk(sec) if is_subsec(n)):
                 rids = CHANGE_SUBJECT_IDS
             check_fixed('%s #%s' % (name, sid), sec, rids)
             if sid == 'subject':

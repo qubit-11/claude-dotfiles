@@ -49,7 +49,7 @@ class CheckPageTest(unittest.TestCase):
            '    <li><a href="#background">%s</a><ol class="toc-sub"><li><a href="#today">%s</a></li></ol></li>\n'
            '    <li><a href="#subject">%s</a><ol class="toc-sub"><li><a href="#goal">%s</a></li><li><a href="#approach">%s</a></li><li><a href="#flow">%s</a></li></ol></li>\n'
            '    <li><a href="#glossary">%s</a></li>\n  </ol>\n</nav>') % (
-        twin('Background', 'Hintergrund', 'span'), twin('Title', 'Titel', 'span'), twin('The topic', 'Das Thema', 'span'),
+        twin('Background', 'Hintergrund', 'span'), twin('Title', 'Titel', 'span'), twin('The subject', 'Der Gegenstand', 'span'),
         twin('Title', 'Titel', 'span'), twin('Title', 'Titel', 'span'), twin('Title', 'Titel', 'span'),
         twin('Glossary', 'Glossar', 'span'))
 
@@ -57,7 +57,7 @@ class CheckPageTest(unittest.TestCase):
         main = ('<main>\n<h1>%s</h1>\n<section id="background"><h2>%s</h2>\n%s</section>\n'
                 '<section id="subject"><h2>%s</h2>\n%s%s%s</section>\n<section id="glossary"><h2>%s</h2>\n%s</section>\n%s</main>') % (
             twin('Title', 'Titel', 'span'), twin('Background', 'Hintergrund', 'span'), subsec('today'),
-            twin('The topic', 'Das Thema', 'span'), subsec('goal'), subsec('approach'), subsec('flow'),
+            twin('The subject', 'Der Gegenstand', 'span'), subsec('goal'), subsec('approach'), subsec('flow'),
             twin('Glossary', 'Glossar', 'span'),
             twin('<dl class="gl"><dt>A</dt><dd>B</dd></dl>', '<dl class="gl"><dt>A</dt><dd>B</dd></dl>'), extra)
         text = self.SKELETON.read_text()
@@ -85,19 +85,19 @@ class CheckPageTest(unittest.TestCase):
                 self.assertEqual(rc, 1, out)
                 self.assertIn(msg, out)
 
-    def test_themes_of_a_code_change_sit_between_approach_and_flow(self):
-        theme_toc = '<li><a href="#themes">%s</a></li>' % twin('Title', 'Titel', 'span')
+    def test_topics_of_a_code_change_sit_between_approach_and_flow(self):
+        topic_toc = '<li><a href="#topics">%s</a></li>' % twin('Title', 'Titel', 'span')
         flow_toc = '<li><a href="#flow">'
-        toc = self.TOC.replace(flow_toc, theme_toc + flow_toc, 1)
-        good = self.page(toc=toc).replace(subsec('flow'), subsec('themes') + subsec('flow'), 1)
+        toc = self.TOC.replace(flow_toc, topic_toc + flow_toc, 1)
+        good = self.page(toc=toc).replace(subsec('flow'), subsec('topics') + subsec('flow'), 1)
         rc, out = self.run_check(good)
         self.assertEqual(rc, 0, out)
         late = self.page(toc=self.TOC.replace('</ol></li>\n    <li><a href="#glossary">',
-                                              theme_toc + '</ol></li>\n    <li><a href="#glossary">', 1))
-        late = late.replace(subsec('flow'), subsec('flow') + subsec('themes'), 1)
+                                              topic_toc + '</ol></li>\n    <li><a href="#glossary">', 1))
+        late = late.replace(subsec('flow'), subsec('flow') + subsec('topics'), 1)
         rc, out = self.run_check(late)
         self.assertEqual(rc, 1, out)
-        self.assertIn('the fixed ones (#goal, #approach, #themes, #flow) come first', out)
+        self.assertIn('the fixed ones (#goal, #approach, #topics, #flow) come first', out)
 
     def run_check(self, html):
         with tempfile.TemporaryDirectory() as tmp:
@@ -180,9 +180,9 @@ class CheckPageTest(unittest.TestCase):
                 self.assertIn(msg, out)
 
     def test_untagged_brand_fails(self):
-        html = self.page().replace('<div class="brand"><span data-lang="en">Topic Name</span><span data-lang="de">Thema</span></div>',
-                                   '<div class="brand">Topic Name</div>')
-        self.assertIn('<div class="brand">Topic Name</div>', html)
+        html = self.page().replace('<div class="brand"><span data-lang="en">Subject Name</span><span data-lang="de">Gegenstand</span></div>',
+                                   '<div class="brand">Subject Name</div>')
+        self.assertIn('<div class="brand">Subject Name</div>', html)
         rc, out = self.run_check(html)
         self.assertEqual(rc, 1, out)
         self.assertIn('text outside a language block', out)

@@ -60,7 +60,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
 .toc > ol > li + li { margin-top: 6px; }
 .toc a:hover { color: var(--fg); border-left-color: var(--line); }
 .toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
-/* the third level, the theme groups under the findings (3.2.1 on); after the second level's rules, which it overrides */
+/* the third level, the topic groups under the findings (3.2.1 on); after the second level's rules, which it overrides */
 .toc .toc-sub3 { margin-top: 4px; counter-reset: tocsub3; }
 .toc .toc-sub3 li { counter-increment: tocsub3; }
 .toc .toc-sub3 a { padding-left: 36px; font-size: .8rem; }
@@ -149,9 +149,9 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--lin
 th { font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.themes { padding-left: 1.4em; }
-.themes li { margin-bottom: 4px; }
-.themes li > p { margin-bottom: 0; }
+.topics { padding-left: 1.4em; }
+.topics li { margin-bottom: 4px; }
+.topics li > p { margin-bottom: 0; }
 .steps { counter-reset: s; list-style: none; padding: 0; }
 .steps li { counter-increment: s; position: relative; padding-left: 36px; margin-bottom: 8px; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
@@ -187,17 +187,17 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 /* a chip that would show no card stays in place, dimmed, so the rows never jump while filtering */
 .chip.zero { opacity: .45; }
 .cards { display: grid; gap: 10px; margin: 14px 0; }
-/* the theme groups of 3.2: always shown; an empty one dimmed in place, like a chip with a count of 0 */
-/* a theme heading is the third heading level, numbered 3.2.1 on like its entry in the table of contents, and set
+/* the topic groups of 3.2: always shown; an empty one dimmed in place, like a chip with a count of 0 */
+/* a topic heading is the third heading level, numbered 3.2.1 on like its entry in the table of contents, and set
    apart from the card titles by the display font and its size */
-#cards { counter-reset: theme; }
-.theme-group { display: grid; gap: 10px; }
-.theme-group + .theme-group { margin-top: 28px; }
-.theme-head { margin: 0; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; }
-.theme-head::before { counter-increment: theme; content: counter(sec) "." counter(sub) "." counter(theme) " "; }
-.theme-off, .theme-n { color: var(--muted); font-weight: 400; }
-.theme-n { font-family: var(--font-body); font-size: .85rem; margin-left: 6px; }
-.theme-group.zero .theme-head { opacity: .45; }
+#cards { counter-reset: topic; }
+.topic-group { display: grid; gap: 10px; }
+.topic-group + .topic-group { margin-top: 28px; }
+.topic-head { margin: 0; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; }
+.topic-head::before { counter-increment: topic; content: counter(sec) "." counter(sub) "." counter(topic) " "; }
+.topic-off, .topic-n { color: var(--muted); font-weight: 400; }
+.topic-n { font-family: var(--font-body); font-size: .85rem; margin-left: 6px; }
+.topic-group.zero .topic-head { opacity: .45; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 /* the title line reads left to right: id, the classification (kind pill, aspect under it), title, done box.
    The classification column is as wide as its widest label (--cls-w), so every title starts at one place;
@@ -413,7 +413,7 @@ html, body { overflow-anchor: none; }
   <section id="subject">
     <!-- heading per subject type, filled by assemble.py from meta.subjectType: branch or MR "The MR" / "Der MR"; PR "The PR" / "Der PR"; patch or files "The change" / "Die Änderung" -->
     <h2><span data-lang="en">{{subjectHeadingEn}}</span><span data-lang="de">{{subjectHeadingDe}}</span></h2>
-    <!-- slot:subject: subject.html, from the explanation writer: #goal, #approach, #themes, #flow, then one .subsec per concept; no h2 -->
+    <!-- slot:subject: subject.html, from the explanation writer: #goal, #approach, #topics, #flow, then one .subsec per concept; no h2 -->
     <!-- 2.1: the core in one or two visible sentences; no table, no figure, no callout; everything else in its details -->
     <div id="goal" class="subsec">
       <h3><span data-lang="en">Goal</span><span data-lang="de">Ziel</span></h3>
@@ -428,14 +428,14 @@ html, body { overflow-anchor: none; }
       <details class="pt"><summary><span data-lang="en" class="ptxt">…</span><span data-lang="de" class="ptxt">…</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="more-body"><p data-lang="en">… <code>path/file.ts:12</code></p><p data-lang="de">… <code>path/file.ts:12</code></p></div></details>
     </div>
-    <!-- 2.3: the themes of findings.json, in its order, each name a link to its group in 3.2; the building blocks in one frame per theme -->
-    <div id="themes" class="subsec">
-      <h3><span data-lang="en">Themes</span><span data-lang="de">Themen</span></h3>
-      <ol class="themes">
-        <li><p data-lang="en"><a href="#theme-T1"><strong>&lt;theme&gt;</strong></a>: what this part of the change does.</p><p data-lang="de"><a href="#theme-T1"><strong>&lt;Thema&gt;</strong></a>: was dieser Teil der Änderung tut.</p></li>
+    <!-- 2.3: the topics of findings.json, in its order, each name a link to its group in 3.2; the building blocks in one frame per topic -->
+    <div id="topics" class="subsec">
+      <h3><span data-lang="en">Topics</span><span data-lang="de">Themen</span></h3>
+      <ol class="topics">
+        <li><p data-lang="en"><a href="#topic-T1"><strong>&lt;topic&gt;</strong></a>: what this part of the change does.</p><p data-lang="de"><a href="#topic-T1"><strong>&lt;Thema&gt;</strong></a>: was dieser Teil der Änderung tut.</p></li>
       </ol>
-      <figure><div class="fig-scroll"><svg viewBox="0 0 520 90" role="img" aria-label="…"><defs><marker id="ar-themes" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg></div>
-        <figcaption><span data-lang="en">Figure 3. The building blocks of the change, each in the frame of its theme.</span><span data-lang="de">Abbildung 3. Die Bausteine der Änderung, jeder im Rahmen seines Themas.</span></figcaption></figure>
+      <figure><div class="fig-scroll"><svg viewBox="0 0 520 90" role="img" aria-label="…"><defs><marker id="ar-topics" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg></div>
+        <figcaption><span data-lang="en">Figure 3. The building blocks of the change, each in the frame of its topic.</span><span data-lang="de">Abbildung 3. Die Bausteine der Änderung, jeder im Rahmen seines Themas.</span></figcaption></figure>
       <details class="pt"><summary><span data-lang="en" class="ptxt">What each building block is responsible for.</span><span data-lang="de" class="ptxt">Wofür jeder Baustein zuständig ist.</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="more-body"><p data-lang="en">… <code>path/file.ts:12</code></p><p data-lang="de">… <code>path/file.ts:12</code></p></div></details>
     </div>
@@ -800,8 +800,8 @@ html, body { overflow-anchor: none; }
   var ASPECT = {{aspects}};
   /* labels of the kinds and severities (assemble.py KIND_LABELS, SEVERITY_LABELS), [en, de] pairs */
   var KIND_LABEL = {{kindLabels}}; var SEVERITY_LABEL = {{severityLabels}};
-  /* the theme groups of 3.2 (assemble.py theme_groups): groups in order, each finding's group, the heading labels */
-  var THEMES = {{themes}};
+  /* the topic groups of 3.2 (assemble.py topic_groups): groups in order, each finding's group, the heading labels */
+  var TOPICS = {{topics}};
   /* slot:data: assemble.py writes the checked array from data.json here (the writers' JSON, never executed) */
   var findings = [
     { id: 'F1', severity: 'non-blocking', kind: 'improvement', aspect: 'design', package: '<package>', file: '<path>:<line>',
@@ -1057,33 +1057,33 @@ html, body { overflow-anchor: none; }
         '<p class="file"><span class="package">' + pair(f.package) + '</span> · ' + esc(f.file) + '</p>' +
         fields(f) + gitlabBlock(f) + '</details>';
   }
-  /* a group heading: the theme, its mark when the goal does not need it, and the count of the cards the filters show */
-  function themeHead(g, own) {
+  /* a group heading: the topic, its mark when the goal does not need it, and the count of the cards the filters show */
+  function topicHead(g, own) {
     var counts = ['blocking', 'non-blocking'].map(function (s) {
       return [s, own.filter(function (f) { return f.severity === s; }).length];
     }).filter(function (c) { return c[1] > 0; });
     var n = ['en', 'de'].map(function (lang, i) {
       var text = counts.length ? counts.map(function (c) { return c[1] + ' ' + SEVERITY_LABEL[c[0]][i].toLowerCase(); }).join(' · ')
-        : THEMES.none[i];
+        : TOPICS.none[i];
       return '<span data-lang="' + lang + '">' + esc(text) + '</span>';
     }).join('');
-    return '<h4 class="theme-head">' + pair(g.name) +
-      (g.approach ? '' : ' <span class="theme-off">(' + pair(THEMES.notApproach) + ')</span>') +
-      ' <span class="theme-n">' + n + '</span></h4>';
+    return '<h4 class="topic-head">' + pair(g.name) +
+      (g.approach ? '' : ' <span class="topic-off">(' + pair(TOPICS.notApproach) + ')</span>') +
+      ' <span class="topic-n">' + n + '</span></h4>';
   }
   function render() {
     var html = '';
     var n = 0;
     /* with every disclosure open, the cards a filter brings back open theirs too */
     var expanded = !!toggleAll && toggleAll.getAttribute('aria-pressed') === 'true';
-    /* every theme group always shows, in order: the filters decide its cards, never whether it stands there */
+    /* every topic group always shows, in order: the filters decide its cards, never whether it stands there */
     var list = byDisplayOrder(findings).filter(shown);
     n = list.length;
     var placed = {};
-    THEMES.groups.forEach(function (g) {
-      var own = list.filter(function (f) { return THEMES.of[f.id] === g.id; });
+    TOPICS.groups.forEach(function (g) {
+      var own = list.filter(function (f) { return TOPICS.of[f.id] === g.id; });
       own.forEach(function (f) { placed[f.id] = true; });
-      html += '<div class="theme-group' + (own.length ? '' : ' zero') + '" id="theme-' + esc(g.id) + '">' + themeHead(g, own) +
+      html += '<div class="topic-group' + (own.length ? '' : ' zero') + '" id="topic-' + esc(g.id) + '">' + topicHead(g, own) +
         own.map(card).join('') + '</div>';
     });
     /* assemble.py fails a finding without a group; this only keeps such a card visible */

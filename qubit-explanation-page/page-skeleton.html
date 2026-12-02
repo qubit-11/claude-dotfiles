@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Topic Name</title>
+<title>Subject Name</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -115,9 +115,9 @@ table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
-.themes { padding-left: 1.4em; }
-.themes li { margin-bottom: 4px; }
-.themes li > p { margin-bottom: 0; }
+.topics { padding-left: 1.4em; }
+.topics li { margin-bottom: 4px; }
+.topics li > p { margin-bottom: 0; }
 .steps { counter-reset: s; list-style: none; padding: 0; }
 .steps li { counter-increment: s; position: relative; padding-left: 36px; margin-bottom: 8px; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
@@ -150,7 +150,7 @@ html, body { overflow-anchor: none; }
 (function () {
   /* Runs before the content so the stored choice applies on first paint. KEY must match the one in the main script. */
   var root = document.documentElement;
-  var KEY = 'topic-name';
+  var KEY = 'subject-name';
   try {
     var g = localStorage.getItem(KEY + '-lang'); root.dataset.lang = (g === 'de') ? 'de' : 'en';
   } catch (e) { root.dataset.lang = 'en'; }
@@ -160,7 +160,7 @@ html, body { overflow-anchor: none; }
 
 <div class="topbar">
   <div class="topbar-inner">
-    <div class="brand"><span data-lang="en">Topic Name</span><span data-lang="de">Thema</span></div>
+    <div class="brand"><span data-lang="en">Subject Name</span><span data-lang="de">Gegenstand</span></div>
     <div class="switches">
       <button type="button" class="btn" id="toggle-all" aria-pressed="false"><span data-lang="en">Expand all details</span><span data-lang="de">Alle Details aufklappen</span></button>
       <div class="seg" role="group" aria-label="Language / Sprache" id="lang-group">
@@ -181,12 +181,12 @@ html, body { overflow-anchor: none; }
         <li><a href="#basics-x"><span data-lang="en">&lt;prerequisite&gt;</span><span data-lang="de">&lt;Grundlage&gt;</span></a></li>
       </ol>
     </li>
-    <li><a href="#subject"><span data-lang="en">The topic</span><span data-lang="de">Das Thema</span></a>
+    <li><a href="#subject"><span data-lang="en">The subject</span><span data-lang="de">Der Gegenstand</span></a>
       <ol class="toc-sub">
         <li><a href="#goal"><span data-lang="en">Why it exists</span><span data-lang="de">Wozu es da ist</span></a></li>
         <li><a href="#approach"><span data-lang="en">Approach</span><span data-lang="de">Ansatz</span></a></li>
         <!-- for a code change only -->
-        <li><a href="#themes"><span data-lang="en">Themes</span><span data-lang="de">Themen</span></a></li>
+        <li><a href="#topics"><span data-lang="en">Topics</span><span data-lang="de">Themen</span></a></li>
         <li><a href="#flow"><span data-lang="en">Flow</span><span data-lang="de">Ablauf</span></a></li>
         <li><a href="#concept-x"><span data-lang="en">&lt;concept&gt;</span><span data-lang="de">&lt;Konzept&gt;</span></a></li>
       </ol>
@@ -205,7 +205,7 @@ html, body { overflow-anchor: none; }
        Section 1 holds what exists without the subject, section 2 what the subject is or brings. -->
   <section id="background">
     <h2><span data-lang="en">Background</span><span data-lang="de">Hintergrund</span></h2>
-    <!-- 1.1, on every page: how it works before the subject (a change: the parts of the area before it; a document or files: the system they describe; a general topic: how the problem it solves is handled without it) -->
+    <!-- 1.1, on every page: how it works before the subject (a change: the parts of the area before it; a document or files: the system they describe; a general subject: how the problem it solves is handled without it) -->
     <div id="today" class="subsec">
       <h3><span data-lang="en">How it works today</span><span data-lang="de">Wie es heute funktioniert</span></h3>
       <!-- Figures stand in the visible text, never inside a summary or the details. Marker ids are unique per figure (ar-<figure>, -de on a German copy). -->
@@ -246,9 +246,9 @@ html, body { overflow-anchor: none; }
     </div>
   </section>
 
-  <!-- heading: a general topic "The topic" / "Das Thema"; a GitLab MR or branch "The MR" / "Der MR"; a GitHub PR "The PR" / "Der PR"; a patch or files "The change" / "Die Änderung"; a document "The document" / "Das Dokument" -->
+  <!-- heading: a general subject "The subject" / "Der Gegenstand"; a GitLab MR or branch "The MR" / "Der MR"; a GitHub PR "The PR" / "Der PR"; a patch or files "The change" / "Die Änderung"; a document "The document" / "Das Dokument" -->
   <section id="subject">
-    <h2><span data-lang="en">The topic</span><span data-lang="de">Das Thema</span></h2>
+    <h2><span data-lang="en">The subject</span><span data-lang="de">Der Gegenstand</span></h2>
     <!-- for a code change, and on a caller's page always: "Goal" / "Ziel". The core in one or two visible sentences;
          no table, no figure, no callout; everything else in the details -->
     <div id="goal" class="subsec">
@@ -256,7 +256,7 @@ html, body { overflow-anchor: none; }
       <details class="pt"><summary><span data-lang="en" class="ptxt">Which problem it solves and what changes for people, in one or two sentences.</span><span data-lang="de" class="ptxt">Welches Problem es löst und was sich für Menschen ändert, in ein oder zwei Sätzen.</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="more-body"><p data-lang="en">The reasons, the ticket and its acceptance criteria, and where the goal comes from when the description says little: <cite>PROJ-1234</cite>.</p><p data-lang="de">Die Gründe, das Ticket und seine Akzeptanzkriterien, und woher das Ziel stammt, wenn die Beschreibung wenig sagt: <cite>PROJ-1234</cite>.</p></div></details>
     </div>
-    <!-- 2.2: how the subject is built. A general topic: its building blocks (arc42 building block view), what each one is
+    <!-- 2.2: how the subject is built. A general subject: its building blocks (arc42 building block view), what each one is
          responsible for, how they depend on each other and on existing parts, the main decision. A code change: the
          solution strategy from a bird's-eye view (arc42 solution strategy): the main decision in three to five sentences
          and what it rules out, a figure of the systems or the few large parts, never the modules (they go to 2.3);
@@ -281,31 +281,31 @@ html, body { overflow-anchor: none; }
       <details class="pt"><summary><span data-lang="en" class="ptxt">…</span><span data-lang="de" class="ptxt">…</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="more-body"><p data-lang="en">… <code>path/file.ts:12</code></p><p data-lang="de">… <code>path/file.ts:12</code></p></div></details>
     </div>
-    <!-- 2.3, for a code change only (a general topic leaves it out): the handful of parts the change consists of, each a
-         part the diff holds, in the order of their weight for the goal; a theme that does not follow from the approach
-         comes last, marked. One line per theme: its name and what it does, not how. A caller that groups its own content
-         by theme owns the list and its ids (a review links each name to its findings group). Then the building-block
-         figure with one frame per theme. -->
-    <div id="themes" class="subsec">
-      <h3><span data-lang="en">Themes</span><span data-lang="de">Themen</span></h3>
-      <ol class="themes">
-        <li><p data-lang="en"><strong>&lt;theme&gt;</strong>: what this part of the change does.</p><p data-lang="de"><strong>&lt;Thema&gt;</strong>: was dieser Teil der Änderung tut.</p></li>
-        <li><p data-lang="en"><strong>&lt;theme&gt;</strong> (not part of the approach): what it does.</p><p data-lang="de"><strong>&lt;Thema&gt;</strong> (nicht Teil des Ansatzes): was es tut.</p></li>
+    <!-- 2.3, for a code change only (a general subject leaves it out): the handful of parts the change consists of, each a
+         part the diff holds, in the order of their weight for the goal; a topic that does not follow from the approach
+         comes last, marked. One line per topic: its name and what it does, not how. A caller that groups its own content
+         by topic owns the list and its ids (a review links each name to its findings group). Then the building-block
+         figure with one frame per topic. -->
+    <div id="topics" class="subsec">
+      <h3><span data-lang="en">Topics</span><span data-lang="de">Themen</span></h3>
+      <ol class="topics">
+        <li><p data-lang="en"><strong>&lt;topic&gt;</strong>: what this part of the change does.</p><p data-lang="de"><strong>&lt;Thema&gt;</strong>: was dieser Teil der Änderung tut.</p></li>
+        <li><p data-lang="en"><strong>&lt;topic&gt;</strong> (not part of the approach): what it does.</p><p data-lang="de"><strong>&lt;Thema&gt;</strong> (nicht Teil des Ansatzes): was es tut.</p></li>
       </ol>
       <p data-lang="en">Left out: what the change deliberately does not do.</p><p data-lang="de">Nicht enthalten: was die Änderung bewusst nicht tut.</p>
       <figure>
         <div class="fig-scroll">
-        <svg viewBox="0 0 520 120" role="img" aria-label="Building blocks in two theme frames: an existing part and the new module in one, an external part outside.">
-          <defs><marker id="ar-themes" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-          <rect x="4" y="6" width="340" height="104" rx="8" class="svg-frame"/><text x="14" y="22" class="svg-t">theme 1</text>
+        <svg viewBox="0 0 520 120" role="img" aria-label="Building blocks in two topic frames: an existing part and the new module in one, an external part outside.">
+          <defs><marker id="ar-topics" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect x="4" y="6" width="340" height="104" rx="8" class="svg-frame"/><text x="14" y="22" class="svg-t">topic 1</text>
           <rect x="14" y="40" width="140" height="48" rx="6" class="svg-box"/><text x="84" y="68" text-anchor="middle" class="svg-t">existing</text>
           <rect x="194" y="40" width="140" height="48" rx="6" class="svg-box-new"/><text x="264" y="68" text-anchor="middle" class="svg-t">new module</text>
           <rect x="370" y="40" width="140" height="48" rx="6" class="svg-box-ext"/><text x="440" y="68" text-anchor="middle" class="svg-t">external</text>
-          <line x1="154" y1="64" x2="192" y2="64" class="svg-line" marker-end="url(#ar-themes)"/>
-          <line x1="334" y1="64" x2="368" y2="64" class="svg-line" marker-end="url(#ar-themes)"/>
+          <line x1="154" y1="64" x2="192" y2="64" class="svg-line" marker-end="url(#ar-topics)"/>
+          <line x1="334" y1="64" x2="368" y2="64" class="svg-line" marker-end="url(#ar-topics)"/>
         </svg>
         </div>
-        <figcaption><span data-lang="en">Figure 3. The building blocks of the change, each in the frame of its theme, and the direction of their dependencies.</span><span data-lang="de">Abbildung 3. Die Bausteine der Änderung, jeder im Rahmen seines Themas, und die Richtung ihrer Abhängigkeiten.</span></figcaption>
+        <figcaption><span data-lang="en">Figure 3. The building blocks of the change, each in the frame of its topic, and the direction of their dependencies.</span><span data-lang="de">Abbildung 3. Die Bausteine der Änderung, jeder im Rahmen seines Themas, und die Richtung ihrer Abhängigkeiten.</span></figcaption>
       </figure>
       <details class="pt"><summary><span data-lang="en" class="ptxt">What each building block is responsible for.</span><span data-lang="de" class="ptxt">Wofür jeder Baustein zuständig ist.</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="more-body"><p data-lang="en">… <code>path/file.ts:12</code></p><p data-lang="de">… <code>path/file.ts:12</code></p></div></details>
@@ -356,7 +356,7 @@ html, body { overflow-anchor: none; }
 
 <script>
 (function () {
-  var KEY = 'topic-name';
+  var KEY = 'subject-name';
   var root = document.documentElement;
   /* in-page jumps land below the sticky bar, which wraps to more rows on a narrow screen */
   function padForBar() { var bar = document.querySelector('.topbar'); if (bar) { root.style.scrollPaddingTop = (bar.offsetHeight + 12) + 'px'; } }

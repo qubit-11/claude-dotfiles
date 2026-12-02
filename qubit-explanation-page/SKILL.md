@@ -1,11 +1,11 @@
 ---
 name: qubit-explanation-page
-description: "Writes and publishes a bilingual explanation page (English and German) with diagrams: short paragraphs readable at a glance, each with details to open on a click. Use when the user wants a topic, concept, technology, system or code change explained, taught, documented, visualized or handed over as a page, for onboarding, studying, a review write-up or a decision. Not for a quick answer in chat, documentation that belongs in the repository (README, Architecture Decision Record (ADR), JSDoc), or a plain summary."
+description: "Writes and publishes a bilingual explanation page (English and German) with diagrams: short paragraphs readable at a glance, each with details to open on a click. Use when the user wants a subject, concept, technology, system or code change explained, taught, documented, visualized or handed over as a page, for onboarding, studying, a review write-up or a decision. Not for a quick answer in chat, documentation that belongs in the repository (README, Architecture Decision Record (ADR), JSDoc), or a plain summary."
 ---
 
 # Explanation page
 
-One topic, one page. Every paragraph is the explanation, exact and readable;
+One subject, one page. Every paragraph is the explanation, exact and readable;
 a paragraph with more to say opens its details on a click, one level deep. The
 page carries German and English; a switch toggles them and English is shown
 first: the reader reads in English and switches to German where a point does
@@ -118,7 +118,7 @@ never opens anything still sees every one. A short paragraph says what the
 figure or table shows and what follows from it; it does not repeat the cells.
 Labels and cells use the names of the building blocks; neither carries a
 `file:line`. A subsection gets a figure when it has more than two parts or a
-sequence of steps: 1.1, the approach, the themes and the flow always, 2.1 never; when in doubt, one figure or
+sequence of steps: 1.1, the approach, the topics and the flow always, 2.1 never; when in doubt, one figure or
 table more and one paragraph less.
 
 Every subsection cites a source: a `file:line` in its details, a link or a
@@ -134,8 +134,8 @@ Konzepte."). What varies from page to page is a subsection.
 | # | Section, EN / DE heading | Subsections, in this order |
 | --- | --- | --- |
 | – | Header slot: title and the intro note; a caller that owns the page adds its own header parts | – |
-| 1 | **Background** / Hintergrund: what exists without the subject | 1.1 **How it works today** / Wie es heute funktioniert, on every page: for a code change the area, who uses it, its parts and their responsibilities before the change; for a document or files the system or process they describe; for a general topic how the problem it solves is handled without it. Then one per general concept the page relies on (Redis, replication, OAuth) |
-| 2 | **The topic** / Das Thema; for a code change **The MR** / Der MR (a GitHub PR: **The PR** / Der PR; a branch without an MR: **The branch** / Der Branch; a patch: **The patch** / Der Patch; files: **The code** / Der Code; a document: **The document** / Das Dokument) | 2.1 **Why it exists** / Wozu es da ist; for a code change **Goal** / Ziel: the core in one or two visible sentences: the problem and what changes for people. Everything else stands in the details of that paragraph: the reasons, the ticket and its acceptance criteria, and where the goal comes from when the description says little. No table, no figure and no callout in 2.1. 2.2 **Approach** / Ansatz: how the subject is built. For a general topic, its building blocks (arc42 building block view): what each one is responsible for, how they depend on each other and on the existing parts, and in which direction; the main decision and what it rules out; a building-block figure. For a code change, the solution strategy from a bird's-eye view (arc42 solution strategy): the main decision in three to five sentences and what it rules out, with a figure of the systems or the few large parts it involves, never the modules; the alternatives the author weighed stand in the details. A small change says in three to five sentences where it sits, why there, the one decision it makes and what that rules out. For a code change, the author's intent from the MR description, the ticket or the commits; where none of them states it, the text says it is inferred from the change ("inferred from the change" / "aus der Änderung erschlossen"). 2.3, only for a change with a diff (a branch, MR, PR or patch; not code files), **Themes** / Themen: what the change consists of, the handful of parts it falls into (one for a small change, rarely more than seven), each a part the diff itself holds, never an area the change only reaches (a module the diff does not touch is no theme). The themes follow from the approach: another approach would give other themes. They stand in the order of their weight for the goal; a theme that does not follow from the approach (work the goal does not need, such as an unrelated fix carried along) comes last and is marked "not part of the approach" / "nicht Teil des Ansatzes". Each theme is one line: its name and what this part of the change does, not how. One closing line names what the change leaves out. Then the building-block figure: the modules, services and components the author adds or changes, by their role, with the direction of their dependencies, each inside the frame of its theme; what each one is responsible for stands in the details. Never a list of the changed files, methods or helpers: a method or file is named only where it is a building block itself. A caller that groups its own content by theme (a review's findings) owns the theme list and its ids; the section then shows that list. Then **Flow** / Ablauf (2.4 with themes, 2.3 otherwise): one request, login or job through the building blocks (arc42 runtime view), 5 to 7 numbered steps with a figure of the parts and steps. Then one per concept the subject introduces |
+| 1 | **Background** / Hintergrund: what exists without the subject | 1.1 **How it works today** / Wie es heute funktioniert, on every page: for a code change the area, who uses it, its parts and their responsibilities before the change; for a document or files the system or process they describe; for a general subject how the problem it solves is handled without it. Then one per general concept the page relies on (Redis, replication, OAuth) |
+| 2 | **The subject** / Der Gegenstand; for a code change **The MR** / Der MR (a GitHub PR: **The PR** / Der PR; a branch without an MR: **The branch** / Der Branch; a patch: **The patch** / Der Patch; files: **The code** / Der Code; a document: **The document** / Das Dokument) | 2.1 **Why it exists** / Wozu es da ist; for a code change **Goal** / Ziel: the core in one or two visible sentences: the problem and what changes for people. Everything else stands in the details of that paragraph: the reasons, the ticket and its acceptance criteria, and where the goal comes from when the description says little. No table, no figure and no callout in 2.1. 2.2 **Approach** / Ansatz: how the subject is built. For a general subject, its building blocks (arc42 building block view): what each one is responsible for, how they depend on each other and on the existing parts, and in which direction; the main decision and what it rules out; a building-block figure. For a code change, the solution strategy from a bird's-eye view (arc42 solution strategy): the main decision in three to five sentences and what it rules out, with a figure of the systems or the few large parts it involves, never the modules; the alternatives the author weighed stand in the details. A small change says in three to five sentences where it sits, why there, the one decision it makes and what that rules out. For a code change, the author's intent from the MR description, the ticket or the commits; where none of them states it, the text says it is inferred from the change ("inferred from the change" / "aus der Änderung erschlossen"). 2.3, only for a change with a diff (a branch, MR, PR or patch; not code files), **Topics** / Themen: what the change consists of, the handful of parts it falls into (one for a small change, rarely more than seven), each a part the diff itself holds, never an area the change only reaches (a module the diff does not touch is no topic). The topics follow from the approach: another approach would give other topics. They stand in the order of their weight for the goal; a topic that does not follow from the approach (work the goal does not need, such as an unrelated fix carried along) comes last and is marked "not part of the approach" / "nicht Teil des Ansatzes". Each topic is one line: its name and what this part of the change does, not how. One closing line names what the change leaves out. Then the building-block figure: the modules, services and components the author adds or changes, by their role, with the direction of their dependencies, each inside the frame of its topic; what each one is responsible for stands in the details. Never a list of the changed files, methods or helpers: a method or file is named only where it is a building block itself. A caller that groups its own content by topic (a review's findings) owns the topic list and its ids; the section then shows that list. Then **Flow** / Ablauf (2.4 with topics, 2.3 otherwise): one request, login or job through the building blocks (arc42 runtime view), 5 to 7 numbered steps with a figure of the parts and steps. Then one per concept the subject introduces |
 | – | Caller slot: sections a calling skill adds; language-switched | the caller's |
 | last | **Glossary** / Glossar: every term the page uses that a clause in the visible text cannot explain, one or two sentences each | – |
 | – | Footer: sources and date | – |
@@ -161,7 +161,7 @@ or the table of contents.
 
 ## Process
 
-1. **Pin topic and sources.** A code change: when the caller already has a
+1. **Pin subject and sources.** A code change: when the caller already has a
    mechanism trace with `file:line`, write from it. Otherwise, standalone only, dispatch one
    explorer subagent (`feature-dev:code-explorer`, read-only, no shell: give it
    the paths or a pre-computed diff in the scratchpad; without the feature-dev
@@ -171,7 +171,7 @@ or the table of contents.
    and their direction, and the author's stated intent, quoted, or "not
    stated". Never write from memory. The trace keeps a `file:line` for every
    statement, so every claim is checked; the page shows only the central ones. A general
-   topic: write from knowledge, then verify the specifics that matter (defaults,
+   subject: write from knowledge, then verify the specifics that matter (defaults,
    versions, endpoint paths) with a web search before they go into the page.
 2. **Write the content in English, then have it translated.** Write every block
    in English only. Then one translator subagent (`general-purpose`,
@@ -212,7 +212,7 @@ or the table of contents.
    in both scripts to the page title's slug. Internal page: no WCAG contrast ratios; colours are judged by whether they are distinguishable from each other and from neighbouring elements, whether their strength follows the order they encode, and what they mean.
 4. **Check before publishing.**
    - Exactly the three sections in order, the fixed subsections first (1.1; 2.1 to 2.3, for a code
-     change 2.1 to 2.4 with the themes as 2.3). The disclosures one level deep, never nested, each a summary with
+     change 2.1 to 2.4 with the topics as 2.3). The disclosures one level deep, never nested, each a summary with
      the paragraph in both languages and one `.more-body`; no figure in a
      summary or the details; no `file:line` in the visible text; per
      disclosure at most three `file:line`; a
