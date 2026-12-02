@@ -554,6 +554,27 @@ The steps, in order:
    take the ids after the highest one, withdrawn ones included; manual test
    ids stay, new steps take the next `M<n>`. The report is republished to
    `meta.artifactUrl` (§7.2), and 4.2 names both runs.
+
+   **Two runs joined.** When the new run is a complete independent review
+   of the same sha with investigators of its own, its findings carry final
+   severities, and step 7's rule (blocking when one says blocking) does not
+   join them: every Blocker of the joined report rests on at least two
+   independent blocking verdicts. A finding both runs hold blocking, or
+   both hold non-blocking, keeps that severity; a finding one run raised
+   alone keeps a non-blocking one. A Blocker one run raised alone gets a
+   fresh investigator under the current rules, given the first
+   investigator's write-up as its claim and no verdict, and the fresh
+   verdict decides. A finding the runs judge on both sides of the Blocker
+   line (one blocking, the other non-blocking or refuted) gets a tie-break
+   investigator given both statements as the contradiction (the check
+   table), and the majority of the three verdicts decides; a tie-break that
+   meets a further check with the opposite verdict on the same defect (a
+   side finding's) gets one more, with all statements, and the majority of
+   all verdicts decides. This majority is the one vote count the skill
+   allows: each verdict comes from a full check of its own. A finding the
+   majority refutes is dropped as step 10 says. These re-checks name side
+   findings like any check (§4.5), and `evidence` names every verdict. 4.2
+   names the rule, how many findings it re-checked and what changed.
 2. **Read the outputs.** Each raw output from `# Summary` on (`sed -n
    '/^# Summary/,$p'`; a truncated output without one from its first `## F`
    on; the explorer's from `# Mechanism trace` on), never a tool's log or
@@ -735,7 +756,8 @@ The steps, in order:
    any claim. Follow-up agents start in one turn, once the last Blocker
    check has returned; their claims are not followed up again.
 7. **Severity** comes from the investigators: the final severity of the
-   investigator that checked the finding, never a vote count, never the
+   investigator that checked the finding, never a vote count (two joined
+   runs: §4.1, Two runs joined), never the
    orchestrator's reading; reviewers have tended to rate too low. A claim is
    refuted only when every investigator that checked it refuted it. With two
    investigators (at most two per finding, a batch included):
@@ -1091,7 +1113,8 @@ One line each; the rule stands where the pointer says.
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).
 - MR threads fetched before the last reviewer returned, saved under `inputs/`, or named in a reviewer prompt; a finding whose thread its investigator did not get; a thread no finding matched left unchecked; an author's reply taken as a fact about the code, or a reviewer's note in a thread taken as evidence (§1, Sources; §4.5, Threads).
 - The orchestrator setting a severity, at any level, or keeping a finding out of a batch by its own reading of the code (§4).
-- Severity by vote count; a disagreement across the Blocker line settled against the Blocker; a claim dropped although one investigator confirmed it (§4.7).
+- Outside the tie-break of two joined runs (§4.1): severity by vote count, a disagreement across the Blocker line settled against the Blocker, or a claim dropped although one investigator confirmed it (§4.7).
+- In two joined runs, a Blocker resting on one blocking verdict, or a split across the Blocker line settled by step 7's rule instead of a tie-break (§4.1, Two runs joined).
 - Unused code stated as intended, or what it needs only to exist, kept blocking for its existence; a defect inside unused code lowered because the code is unused or stated as intended (Severity).
 - A release precondition counted as declared because tooling, a hook or a config carries it out, with no text naming it (Severity).
 - A defect judged against another situation at the merge base than the one it occurs in; a merge conflict or a check the target switched on made a Blocker of its own (Severity).
