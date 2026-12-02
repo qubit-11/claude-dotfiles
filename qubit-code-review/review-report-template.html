@@ -194,10 +194,10 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
    heads (the display font marks the chapters of the page); a line above
    it ends the topic before. A line, not a panel: a panel read as a box to click and as a batch worked through alone */
 .topic-group { display: grid; gap: 10px; }
-/* as seen: the last card 24px from the line (14 + the 10px gap of the list), the line 18px from the heading's
-   letters (the list's 10px gap + the border and the heading's leading), the heading 17px from its first card:
-   each gap smaller than the one before, so the line opens the next topic and the heading holds to its cards */
-.topic-group + .topic-group { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+/* the line sits exactly between two topics, twice the card gap (10px) from each, as seen: the last card 20px from
+   the line (10 + the 10px gap of the list), the line 20px from the heading's letters (12 + the border and the
+   heading's leading, tuned to its font size); the heading stays nearer its first card (17px) */
+.topic-group + .topic-group { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .topic-head { margin: 0; font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
 .topic-off, .topic-n { color: var(--muted); font-weight: 400; }
 .topic-n { font-family: var(--font-body); font-size: .85rem; margin-left: 6px; }
