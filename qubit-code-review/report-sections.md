@@ -119,7 +119,7 @@ files, the system or process they describe.
                   "aspect": "<aspect key>", "topic": "<topic id> | cross",
                   "package": "<package>" | ["<EN>", "<DE>"], "file": "<path>:<line>",
                   "trigger": "…", "impact": "…", "cause": "…", "fix": "…", "evidence": "…" /* the record, the fields its kind requires (Findings 3.2); the card fields of the same names come from it */,
-                  "principle": "<names, comma-separated: DRY, KISS>" | null /* architecture and design only: required there, null when the check named none; never on another aspect; acronym where one exists */,
+                  "principle": "<names, comma-separated: DRY, KISS>" | null /* architecture and complexity only: required there, null when the check named none; never on another aspect; acronym where one exists */,
                   "triggers": [ { "trigger": "<case>", "wrong": "<wrong result>" } ] /* two or more, worst first; else left out */,
                   "removes": ["F<n>"] /* other findings this finding's fix also removes (SKILL.md §4, step 3, Shared fix); else left out */,
                   "before": "<the cases in which the target already gave the wrong result>" /* from the checks' # Before the change; else left out */,
@@ -358,7 +358,7 @@ about …, wording nits"), or "none". Every line is an overview, the
 blocking line included: the folded cards below, in their topic groups,
 are the complete list. An
 id stands in a line only when the line singles out one finding the reader
-should not miss, above all an `architecture` or `design` one ("the bar's
+should not miss, above all an `architecture` or `complexity` one ("the bar's
 logic spread over three places (F9)"); no id lists, no ranges. "Related"
 and "Hint" name their findings by id, since the reference is their point.
 Then, only when there is one, a line "Related:" /
@@ -471,15 +471,15 @@ means for the merge (that is the severity). Every finding
 has exactly one; when two fit, the more specific one wins, and Functionality
 only when no other fits. "The ADR accepts it" is a status (a `note`), not an
 aspect. The chips list only aspects that have a finding, in this order:
-the change from the coarse to the fine (Architecture, Design,
-Functionality), then the non-functional qualities by how many changes they
-apply to, then the companion artifacts, then Style.
+Architecture, Functionality, Complexity, the order of Google's review guide
+(whose Design is Architecture here), then the non-functional qualities by
+how many changes they apply to, then the companion artifacts, then Style.
 
 | Aspect | Label | Covers |
 | --- | --- | --- |
-| `architecture` | Architecture / Architektur | fit with the system: boundaries, dependency direction, cross-cutting mechanisms, ADRs, a second mechanism; the fix reaches code the change did not write |
-| `design` | Design / Design | the inside of the change: unneeded complexity, over-engineering, dead code, misleading names, invented names; the fix stays inside the change |
+| `architecture` | Architecture / Architektur | how the parts are cut and depend on each other, at every level from server to class: modularity, responsibilities (SRP, separation of concerns), cohesion and coupling, information hiding, dependency direction, boundaries, cross-cutting mechanisms, a second mechanism, ADRs |
 | `functionality` | Functionality / Funktionalität | the change does what it intends, completely and without faults; concurrency, error handling |
+| `complexity` | Complexity / Komplexität | more code, or harder code, than the job needs: duplication, two sources of one truth, unneeded generality and over-engineering, dead code, convoluted logic, misleading or invented names |
 | `security` | Security / Sicherheit | access control, sessions, secrets, personal data, input validation, the attacker lens |
 | `operations` | Operations / Betrieb | deploy and deploy order, config, env, migrations, rollback, dependencies, old clients after a rollout, logging |
 | `performance` | Performance / Performance | unbounded queries, missing indexes, N+1, whole collections loaded, work repeated per request |
@@ -488,14 +488,15 @@ apply to, then the companion artifacts, then Style.
 | `documentation` | Documentation / Dokumentation | comments, JSDoc, README, ADR text |
 | `style` | Style / Stil | the written style rules of the instruction files, and naming by convention |
 
-The table decides; the fix-reach test (does the fix stay inside the change or
-reach code it did not write) only decides what the table does not name. A second
+The table decides; where it does not, one question does: is it about how
+the parts are cut and depend on each other (Architecture), or about more,
+doubled or harder code than the job needs (Complexity)? A second
 mechanism stays Architecture. Orphans: a permanent break of an interface or
 wire format across a deploy boundary (the system's other servers included) is
 Architecture, a break only during rollout is Operations; dependency placement (peer or dependency) is Architecture, version or
 presence of a dependency is Operations; a build failure is Functionality, a lint
 failure takes the aspect of the broken rule. A misleading or invented name is
-Design, a name that only breaks a convention is Style.
+Complexity, a name that only breaks a convention is Style.
 
 ### Kinds
 
@@ -601,7 +602,7 @@ limitation is accepted (an option states it in the description), the
 finding is a `question` (Kinds). A check's PARTIAL becomes `fixLeaves`,
 its OPEN `fixOpen`; `fix` and `fields.fix.text` say what is left or open.
 
-A finding with a `principle` (only Architecture and Design carry one) gives
+A finding with a `principle` (only Architecture and Complexity carry one) gives
 it inside its `cause`, in the consolidated text and in `fields.cause.text`: the
 sentence that names the cause also says why the code should be
 different. The reason is the concrete consequence (what goes wrong, gets

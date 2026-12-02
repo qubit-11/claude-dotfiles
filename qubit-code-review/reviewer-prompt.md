@@ -374,8 +374,9 @@ standard adds (what one sees by following one path through the changed code):
   may set it as a default; a stated rule may reset it once, written to
   storage at the event that ends what the value depends on, e.g. when a
   module is switched off).
-- Design: unneeded complexity and over-engineering, dead code,
-  misleading or invented names (aspect Design).
+- Complexity: duplication, two sources of one truth, unneeded generality
+  and over-engineering, dead code, misleading or invented names (aspect
+  Complexity).
 - Performance: an unbounded query, a filter without an index, N+1 calls,
   a whole collection loaded, work repeated per request that could run once.
 - Input validation quality: does the schema require a string where one is
@@ -623,7 +624,7 @@ The recognised design principle, pattern or ADR (by its title) that the code
 breaks, in one sentence, when a design choice made the failure possible: the
 named one when it applies, else the one that does; NONE when no design
 choice is behind it. A name a developer can look up, never one you form.
-(The report keeps it only for an Architecture or Design finding.)
+(The report keeps it only for an Architecture or Complexity finding.)
 
 # Facts
 (the facts the severity and the kind both rest on)

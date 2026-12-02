@@ -817,7 +817,7 @@ html, body { overflow-anchor: none; }
   var TOPICS = {{topics}};
   /* slot:data: assemble.py writes the checked array from data.json here (the writers' JSON, never executed) */
   var findings = [
-    { id: 'F1', severity: 'non-blocking', kind: 'improvement', aspect: 'design', package: '<package>', file: '<path>:<line>',
+    { id: 'F1', severity: 'non-blocking', kind: 'improvement', aspect: 'complexity', package: '<package>', file: '<path>:<line>',
       t: ['<title: the effect only, without its trigger>', '<Titel: nur die Wirkung, ohne Auslöser>'],
       /* each field: text, its core (one paragraph, one to three sentences, no list, no file:line, never starting with its
          label), and more, its details (everything else the field says: the mechanism, the example, file:line, the list)

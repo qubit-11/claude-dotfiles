@@ -840,7 +840,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_principle_stands_in_the_cause_text(self):
         self.p.spec['meta']['date'] = '2026-11-05'
-        self.p.findings = [finding(aspect='design', principle='DRY, KISS')]
+        self.p.findings = [finding(aspect='complexity', principle='DRY, KISS')]
         self.p.cards = [card(self.p.findings[0], [comment()])]
         self.ok()
         self.p.cards[0]['fields']['cause']['text'] = ['The mapping is written twice (DRY).', 'Die Zuordnung steht doppelt (DRY).']
@@ -994,7 +994,7 @@ class AssembleTest(unittest.TestCase):
         self.ok()
         self.assertIn('<details class="legend"><summary><span data-lang="en">What severities, kinds and aspects mean</span>', self.p.page)
         self.assertIn('<dt><span data-lang="en">Architecture</span><span data-lang="de">Architektur</span></dt><dd><span data-lang="en">'
-                      'fit with the rest of the system', self.p.page)
+                      'how the parts are cut and depend on each other', self.p.page)
         self.assertNotIn('One consolidated list', self.p.page)
 
     def test_fragments_link_ids_and_jira_keys_outside_code(self):
@@ -1138,7 +1138,7 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment(en=full)])]
         self.ok()
 
-    # an Architecture or Design finding names the principle it breaks (SKILL.md §4, step 9)
+    # an Architecture or Complexity finding names the principle it breaks (SKILL.md §4, step 9)
     def principle_run(self, aspect='architecture', **kw):
         self.p.findings = [finding(aspect=aspect, **kw)]
 
@@ -1147,8 +1147,8 @@ class AssembleTest(unittest.TestCase):
         self.fails('F1: aspect architecture needs principle')
 
     def test_design_finding_without_principle_fails(self):
-        self.principle_run(aspect='design')
-        self.fails('F1: aspect design needs principle')
+        self.principle_run(aspect='complexity')
+        self.fails('F1: aspect complexity needs principle')
 
     def test_architecture_finding_with_principle_passes(self):
         self.principle_run(principle='A stored derived value breaks the single source of truth.')
@@ -1169,7 +1169,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_other_aspect_with_principle_fails(self):
         self.principle_run(aspect='tests', principle='Test via public APIs.')
-        self.fails('F1: only Architecture and Design findings carry a principle')
+        self.fails('F1: only Architecture and Complexity findings carry a principle')
 
     def test_other_aspect_with_null_principle_passes(self):
         self.principle_run(aspect='tests', principle=None)
@@ -3215,7 +3215,7 @@ class DoneMarkTest(unittest.TestCase):
         p = Report()
         p.findings = [finding('F1')] + [
             finding('F%d' % (i + 2), 'non-blocking', kind='improvement', aspect=a,
-                    **({'principle': None} if a in ('architecture', 'design') else {}))
+                    **({'principle': None} if a in ('architecture', 'complexity') else {}))
             for i, (a, _) in enumerate(assemble.ASPECTS[1:])]
         p.spec['verdict']['openBlockers'] = ['F1']
         self.assertEqual(p.run(), 0, p.out)

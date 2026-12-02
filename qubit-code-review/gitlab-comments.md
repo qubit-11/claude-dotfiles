@@ -215,7 +215,7 @@ A `problem` is these parts, in this order:
    before publishing). For a non-blocking problem the trigger is when it
    starts to hurt: "Once `X` is enabled, …" (DE "Sobald `X` aktiv ist, …").
    With `triggers`, the core names what goes wrong in all of them and how
-   many cases there are ("… in two cases."). An Architecture or Design
+   many cases there are ("… in two cases."). An Architecture or Complexity
    finding without a concrete consequence leads with what the change makes
    harder ("Every new write path has to update `openSeats` too.").
    A `thread` comment's core is what still breaks, and the reply it
@@ -225,7 +225,7 @@ A `problem` is these parts, in this order:
    goes wrong, the identifier in backticks; where the cause lies in another
    file, that one place as `path:line`. When the cause is the shape of a
    key, field name or record, that shape in backticks (`<sessionId>:<itemId>`).
-   An Architecture or Design finding (one with a `principle`) also says here
+   An Architecture or Complexity finding (one with a `principle`) also says here
    why the code should be different. The reason is the concrete
    consequence: what goes wrong, gets harder or has to be kept in step
    ("…, so a changed `timezone` moves the openings but not the
@@ -293,7 +293,7 @@ of these:
   01.01.2027"); a value the code holds stands without it;
 - a key combination names every platform the code binds ("Ctrl+Z / Cmd+Z",
   DE "Strg+Z / Cmd+Z"), or the action itself ("undoes once");
-- in the finding part of an Architecture or Design comment, the names in the
+- in the finding part of an Architecture or Complexity comment, the names in the
   finding's `principle`, by acronym where one exists (DRY, KISS, YAGNI),
   else as a developer looks it up (single source of truth, dependency
   inversion, an ADR by its title); a German comment keeps the name German
@@ -364,7 +364,7 @@ Die Queue sendet nicht mehr, sobald ein Zielserver dauerhaft nicht erreichbar is
 Vorschlag: `retryCount` im `catch` erhöhen und ab `MAX_RETRIES` abbrechen.
 ```
 
-A blocking Design `problem` with two `triggers` and a `principle`; the core
+A blocking Complexity `problem` with two `triggers` and a `principle`; the core
 names what goes wrong in both cases, the principle is the reason inside the
 finding's first sentence:
 

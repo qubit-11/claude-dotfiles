@@ -816,7 +816,7 @@ The steps, in order:
    finding back to a check or changes its severity. Then the principle: the
    one its check confirmed or named (`# Principle`), else the one a source
    named when the check failed for good, `null` when the check answered
-   NONE. Only an Architecture or Design finding carries the field, always;
+   NONE. Only an Architecture or Complexity finding carries the field, always;
    a principle the check of another aspect named stays in that check's
    output and never reaches the finding. The field only names the
    principles, comma-separated, each by its common acronym where one exists
@@ -824,7 +824,7 @@ The steps, in order:
    source of truth, an ADR by its title); when two checks name different
    ones, it names all of them. The orchestrator copies the names, never
    forms one. Every finding went through a check, so an Architecture or
-   Design finding's `# Principle` exists.
+   Complexity finding's `# Principle` exists.
 10. **Refuted claims** are dropped from the list and named, each with who
     raised it and what refuted it, in the chat list and the method section.
     A claim that every check answers with `Belongs to the change: NO` (step 7) is dropped
@@ -1154,7 +1154,7 @@ One line each; the rule stands where the pointer says.
 - The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, or a batch without `--mark-published` (§6.3).
 - A writer changing an id, severity, aspect, topic, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
 - A card whose title holds more than the effect, or a field whose visible text is more than its core: another field's content, a `file:line`, a list, its label, a third sentence or a second that adds a point; a card that misses a field its kind requires; a Blocker card without the evidence path (`file:line`) in `fields.cause.more` or without `fields.evidence.more` (report-sections.md, Findings 3.2).
-- An Architecture or Design finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).
+- An Architecture or Complexity finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).
 - A principle as a sentence or paragraph of its own in a GitLab comment or a card's `cause`, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).
 - A principle written out where a common acronym exists ("Don't Repeat Yourself" instead of DRY), or a principle field that explains instead of naming (§4, step 9).
 - A shared fix that removes other findings written as a pointer ("see F3", "see the other comment") instead of the consequence in plain words, or findings merged because one alternative fix removes them all (§4, step 3).

@@ -102,8 +102,8 @@ DEFAULT_CONVENTION = 'google'
 # a ticket a finding refers to: a Jira key
 TICKET_KEY = re.compile(r'[A-Z][A-Z0-9]+-\d+')
 # the aspect filter: key and [en, de] label, in chip order
-ASPECTS = [('architecture', ['Architecture', 'Architektur']), ('design', ['Design', 'Design']),
-           ('functionality', ['Functionality', 'Funktionalität']),
+ASPECTS = [('architecture', ['Architecture', 'Architektur']), ('functionality', ['Functionality', 'Funktionalität']),
+           ('complexity', ['Complexity', 'Komplexität']),
            ('security', ['Security', 'Sicherheit']), ('operations', ['Operations', 'Betrieb']),
            ('performance', ['Performance', 'Performance']), ('usability', ['Usability', 'Usability']),
            ('tests', ['Tests', 'Tests']), ('documentation', ['Documentation', 'Dokumentation']),
@@ -122,8 +122,8 @@ def required_check(proposed, severity, depth):
     return 'batch'
 
 
-# a finding in these aspects names the design principle it breaks, or null when its check named none
-PRINCIPLE_ASPECTS = ('architecture', 'design')
+# a finding in these aspects names the principle it breaks, or null when its check named none
+PRINCIPLE_ASPECTS = ('architecture', 'complexity')
 # a severity line names a finding only when it singles one out: no id ranges, never more ids than this in one line
 SUMMARY_LINE_IDS_MAX = 3
 
@@ -510,10 +510,14 @@ def lines_changed(n):
 ASPECT_TEXT = {
     'functionality': ['the change does what it intends, completely and without faults',
                       'die Änderung tut, was sie soll, vollständig und fehlerfrei'],
-    'architecture': ['fit with the rest of the system: boundaries, dependency direction, ADRs, a second mechanism',
-                     'Einpassung ins übrige System: Grenzen, Abhängigkeitsrichtung, ADRs, ein zweiter Mechanismus'],
-    'design': ['inside the change: unneeded complexity, dead code, misleading names',
-               'innerhalb der Änderung: unnötige Komplexität, toter Code, irreführende Namen'],
+    'architecture': ['how the parts are cut and depend on each other, from server to class: modules, responsibilities, '
+                     'dependency direction, boundaries, ADRs, a second mechanism',
+                     'wie die Teile geschnitten sind und voneinander abhängen, vom Server bis zur Klasse: Module, '
+                     'Verantwortlichkeiten, Abhängigkeitsrichtung, Grenzen, ADRs, ein zweiter Mechanismus'],
+    'complexity': ['more or harder code than the job needs: duplication, two sources of one truth, unneeded generality, '
+                   'dead code, misleading names',
+                   'mehr oder schwerer lesbarer Code als nötig: Duplikate, zwei Quellen für eine Wahrheit, unnötige '
+                   'Allgemeinheit, toter Code, irreführende Namen'],
     'security': ['access control, sessions, secrets, personal data, input validation',
                  'Zugriffsschutz, Sessions, Secrets, personenbezogene Daten, Eingabeprüfung'],
     'operations': ['deploy, config, migrations, rollback, dependencies, logging',
@@ -823,7 +827,7 @@ def check_spec(spec):
             fail('%s: aspect %s needs principle, the one its check named, or null when it named none '
                  '(SKILL.md §4, step 9)' % (f.get('id'), f.get('aspect')))
         if f.get('aspect') not in PRINCIPLE_ASPECTS and p is not None:
-            fail('%s: only Architecture and Design findings carry a principle, not aspect %s '
+            fail('%s: only Architecture and Complexity findings carry a principle, not aspect %s '
                  '(SKILL.md §4, step 9)' % (f.get('id'), f.get('aspect')))
         if 'triggers' in f and triggers_of(f) is None:
             fail('%s: triggers in findings.json must list at least two {"trigger", "wrong"} objects with text in both; '
