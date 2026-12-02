@@ -4,7 +4,7 @@
 Usage: python3 page_check.py <page.html>
 Checks a whole standalone explanation page: exactly one <main> with exactly the sections background, subject and
 glossary in this order; the fixed subsections #today, #goal, #approach and #flow present and first in their
-sections; every .subsec with an id and an <h3> first; the paragraph disclosures (details.pt: one level, never nested,
+sections (with #themes between #approach and #flow on a page about a code change); every .subsec with an id and an <h3> first; the paragraph disclosures (details.pt: one level, never nested,
 a summary with the paragraph in both languages, one .more-body, no figure or table in either); no file:line in the visible
 text; in the details at most DETAIL_REFS_MAX references per disclosure; a
 citation in every subsection; language twins and untranslated German twins; text outside a language block; the
@@ -21,6 +21,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 REQUIRED_IDS = {'background': ['today'], 'subject': ['goal', 'approach', 'flow']}
+# a page about a code change has the themes (2.3) between the approach and the flow, so the flow is 2.4 there
+CHANGE_SUBJECT_IDS = ['goal', 'approach', 'themes', 'flow']
 # the details of a paragraph name the central places only; more references make them a file index, not an explanation
 DETAIL_REFS_MAX = 3
 # a bare line reference after a file:line in the same block (":85", ":96-101") counts as one more reference
@@ -183,7 +185,8 @@ def check_twins(name, root):
 
 
 def check_fixed(name, scope, rids):
-    """The fixed subsections (1.1; 2.1 to 2.3) exist and come first, in this order, so their numbers never shift."""
+    """The fixed subsections (1.1; 2.1 to 2.3, for a code change 2.1 to 2.4) exist and come first, in this order, so
+    their numbers never shift."""
     subs = [n['attrs'].get('id') for n in walk(scope) if 'subsec' in n['attrs'].get('class', '').split()]
     for rid in rids:
         if rid not in subs:
@@ -436,7 +439,11 @@ def check_page(path):
     for sec in sections:
         sid = sec['attrs'].get('id')
         if sid in REQUIRED_IDS:
-            check_fixed('%s #%s' % (name, sid), sec, REQUIRED_IDS[sid])
+            rids = REQUIRED_IDS[sid]
+            # only a page about a code change has the themes; with them the subject's fixed order is the longer one
+            if sid == 'subject' and any(n['attrs'].get('id') == 'themes' for n in walk(sec) if is_subsec(n)):
+                rids = CHANGE_SUBJECT_IDS
+            check_fixed('%s #%s' % (name, sid), sec, rids)
     check_subsections(name, mains[0])
     check_paragraphs(name, mains[0])
     check_toc(name, root, mains[0])

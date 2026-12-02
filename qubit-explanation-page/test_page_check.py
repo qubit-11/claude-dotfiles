@@ -85,6 +85,20 @@ class CheckPageTest(unittest.TestCase):
                 self.assertEqual(rc, 1, out)
                 self.assertIn(msg, out)
 
+    def test_themes_of_a_code_change_sit_between_approach_and_flow(self):
+        theme_toc = '<li><a href="#themes">%s</a></li>' % twin('Title', 'Titel', 'span')
+        flow_toc = '<li><a href="#flow">'
+        toc = self.TOC.replace(flow_toc, theme_toc + flow_toc, 1)
+        good = self.page(toc=toc).replace(subsec('flow'), subsec('themes') + subsec('flow'), 1)
+        rc, out = self.run_check(good)
+        self.assertEqual(rc, 0, out)
+        late = self.page(toc=self.TOC.replace('</ol></li>\n    <li><a href="#glossary">',
+                                              theme_toc + '</ol></li>\n    <li><a href="#glossary">', 1))
+        late = late.replace(subsec('flow'), subsec('flow') + subsec('themes'), 1)
+        rc, out = self.run_check(late)
+        self.assertEqual(rc, 1, out)
+        self.assertIn('the fixed ones (#goal, #approach, #themes, #flow) come first', out)
+
     def run_check(self, html):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp, 'page.html')

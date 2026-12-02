@@ -144,6 +144,9 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--lin
 th { font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.themes { padding-left: 1.4em; }
+.themes li { margin-bottom: 4px; }
+.themes li > p { margin-bottom: 0; }
 .steps { counter-reset: s; list-style: none; padding: 0; }
 .steps li { counter-increment: s; position: relative; padding-left: 36px; margin-bottom: 8px; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
@@ -154,6 +157,7 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .svg-box { fill: var(--surface-2); stroke: currentColor; stroke-width: 1; }
 .svg-box-new { fill: var(--new-soft); stroke: var(--new); stroke-width: 1.2; }
 .svg-box-ext { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.svg-frame { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
 .svg-box-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.2; }
 .svg-t { font-size: 12px; fill: currentColor; }
 .svg-tb { font-size: 12px; fill: currentColor; font-weight: 600; }
@@ -178,6 +182,13 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 /* a chip that would show no card stays in place, dimmed, so the rows never jump while filtering */
 .chip.zero { opacity: .45; }
 .cards { display: grid; gap: 10px; margin: 14px 0; }
+/* the theme groups of 3.2: always shown; an empty one dimmed in place, like a chip with a count of 0 */
+.theme-group { display: grid; gap: 10px; }
+.theme-group + .theme-group { margin-top: 12px; }
+.theme-head { margin: 0; font-size: 1rem; }
+.theme-off, .theme-n { color: var(--muted); font-weight: 400; }
+.theme-n { font-size: .85rem; margin-left: 6px; }
+.theme-group.zero .theme-head { opacity: .45; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 /* a long title wraps in its own column, each line under its first word; id, pills and done box stay on the first line */
 .card .head { display: flex; gap: 8px 10px; align-items: baseline; margin-bottom: 6px; }
@@ -339,7 +350,7 @@ html, body { overflow-anchor: none; }
     <p data-lang="en">What the subject is for, in words a user understands. The gist of why it is or is not fit: it works as intended, it does not do what it promises, it breaks something, or it violates the architecture.</p><p data-lang="de">Wofür der Gegenstand da ist, in Worten, die ein User versteht. Der Kern, warum er taugt oder nicht: er funktioniert wie gedacht, er hält nicht, was er verspricht, er macht etwas kaputt oder verletzt die Architektur.</p>
     <!-- /slot:verdict -->
   </div>
-  <!-- each tile jumps: the total to 3.2, a part to the first card of its severity (the cards are sorted by it) -->
+  <!-- each tile jumps: the total to 3.2, a part to the first card of its severity in page order -->
   <div class="stats">
     <a class="stat" href="#findings" data-jump="all"><b>{{nFindings}}</b><span>Findings</span></a>
     <div class="stat-group">
@@ -383,25 +394,36 @@ html, body { overflow-anchor: none; }
   <section id="subject">
     <!-- heading per subject type, filled by assemble.py from meta.subjectType: branch or MR "The MR" / "Der MR"; PR "The PR" / "Der PR"; patch or files "The change" / "Die Änderung" -->
     <h2><span data-lang="en">{{subjectHeadingEn}}</span><span data-lang="de">{{subjectHeadingDe}}</span></h2>
-    <!-- slot:subject: subject.html, from the explanation writer: #goal, #approach, #flow, then one .subsec per concept; no h2 -->
+    <!-- slot:subject: subject.html, from the explanation writer: #goal, #approach, #themes, #flow, then one .subsec per concept; no h2 -->
+    <!-- 2.1: the core in one or two visible sentences; no table, no figure, no callout; everything else in its details -->
     <div id="goal" class="subsec">
       <h3><span data-lang="en">Goal</span><span data-lang="de">Ziel</span></h3>
-      <p data-lang="en">Which problem the change solves and what changes for people.</p><p data-lang="de">Welches Problem die Änderung löst und was sich für Menschen ändert.</p>
-      <details class="pt"><summary><span data-lang="en" class="ptxt">What is deliberately left out.</span><span data-lang="de" class="ptxt">Was bewusst nicht dazugehört.</span><span class="chev" aria-hidden="true"></span></summary>
-        <div class="more-body"><p data-lang="en">The ticket and its acceptance criteria: <cite>PROJ-1234</cite>.</p><p data-lang="de">Das Ticket und seine Akzeptanzkriterien: <cite>PROJ-1234</cite>.</p></div></details>
+      <details class="pt"><summary><span data-lang="en" class="ptxt">Which problem the change solves and what changes for people.</span><span data-lang="de" class="ptxt">Welches Problem die Änderung löst und was sich für Menschen ändert.</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="more-body"><p data-lang="en">The reasons, the ticket and its acceptance criteria: <cite>PROJ-1234</cite>.</p><p data-lang="de">Die Gründe, das Ticket und seine Akzeptanzkriterien: <cite>PROJ-1234</cite>.</p></div></details>
     </div>
-    <!-- 2.2: how the author built the change: the modules and their responsibilities, their dependencies, the main decision; a small change says where it sits and why there -->
+    <!-- 2.2: the main decision from a bird's-eye view, what it rules out, a figure of the systems or the few large parts (never the modules); a small change says where it sits and why there -->
     <div id="approach" class="subsec">
       <h3><span data-lang="en">Approach</span><span data-lang="de">Ansatz</span></h3>
       <figure><div class="fig-scroll"><svg viewBox="0 0 520 90" role="img" aria-label="…"><defs><marker id="ar-approach" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg></div>
-        <figcaption><span data-lang="en">Figure 2. The building blocks of the change and the direction of their dependencies.</span><span data-lang="de">Abbildung 2. Die Bausteine der Änderung und die Richtung ihrer Abhängigkeiten.</span></figcaption></figure>
+        <figcaption><span data-lang="en">Figure 2. The large parts the decision involves.</span><span data-lang="de">Abbildung 2. Die großen Teile, die die Entscheidung betrifft.</span></figcaption></figure>
       <details class="pt"><summary><span data-lang="en" class="ptxt">…</span><span data-lang="de" class="ptxt">…</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="more-body"><p data-lang="en">… <code>path/file.ts:12</code></p><p data-lang="de">… <code>path/file.ts:12</code></p></div></details>
+    </div>
+    <!-- 2.3: the themes of findings.json, in its order, each name a link to its group in 3.2; the building blocks in one frame per theme -->
+    <div id="themes" class="subsec">
+      <h3><span data-lang="en">Themes</span><span data-lang="de">Themen</span></h3>
+      <ol class="themes">
+        <li><p data-lang="en"><a href="#theme-T1"><strong>&lt;theme&gt;</strong></a>: what this part of the change does.</p><p data-lang="de"><a href="#theme-T1"><strong>&lt;Thema&gt;</strong></a>: was dieser Teil der Änderung tut.</p></li>
+      </ol>
+      <figure><div class="fig-scroll"><svg viewBox="0 0 520 90" role="img" aria-label="…"><defs><marker id="ar-themes" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg></div>
+        <figcaption><span data-lang="en">Figure 3. The building blocks of the change, each in the frame of its theme.</span><span data-lang="de">Abbildung 3. Die Bausteine der Änderung, jeder im Rahmen seines Themas.</span></figcaption></figure>
+      <details class="pt"><summary><span data-lang="en" class="ptxt">What each building block is responsible for.</span><span data-lang="de" class="ptxt">Wofür jeder Baustein zuständig ist.</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="more-body"><p data-lang="en">… <code>path/file.ts:12</code></p><p data-lang="de">… <code>path/file.ts:12</code></p></div></details>
     </div>
     <div id="flow" class="subsec">
       <h3><span data-lang="en">Flow</span><span data-lang="de">Ablauf</span></h3>
       <figure><div class="fig-scroll"><svg viewBox="0 0 520 90" role="img" aria-label="…"><defs><marker id="ar-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg></div>
-        <figcaption><span data-lang="en">Figure 3. One request through the building blocks.</span><span data-lang="de">Abbildung 3. Eine Anfrage durch die Bausteine.</span></figcaption></figure>
+        <figcaption><span data-lang="en">Figure 4. One request through the building blocks.</span><span data-lang="de">Abbildung 4. Eine Anfrage durch die Bausteine.</span></figcaption></figure>
       <ol class="steps">
         <li><p data-lang="en">…</p><p data-lang="de">…</p></li>
         <li>
@@ -759,6 +781,8 @@ html, body { overflow-anchor: none; }
   var ASPECT = {{aspects}};
   /* labels of the kinds and severities (assemble.py KIND_LABELS, SEVERITY_LABELS), [en, de] pairs */
   var KIND_LABEL = {{kindLabels}}; var SEVERITY_LABEL = {{severityLabels}};
+  /* the theme groups of 3.2 (assemble.py theme_groups): groups in order, each finding's group, the heading labels */
+  var THEMES = {{themes}};
   /* slot:data: assemble.py writes the checked array from data.json here (the writers' JSON, never executed) */
   var findings = [
     { id: 'F1', severity: 'non-blocking', kind: 'improvement', aspect: 'design', package: '<package>', file: '<path>:<line>',
@@ -996,15 +1020,10 @@ html, body { overflow-anchor: none; }
   function langAttr(name, v) {
     return ' ' + name + '="' + esc(v[root.dataset.lang === 'de' ? 1 : 0]) + '" data-tip-attr="' + name + '" data-tip-en="' + esc(v[0]) + '" data-tip-de="' + esc(v[1]) + '"';
   }
-  function render() {
-    var html = '';
-    var n = 0;
-    /* with every disclosure open, the cards a filter brings back open theirs too */
+  /* one card of 3.2 */
+  function card(f) {
     var expanded = !!toggleAll && toggleAll.getAttribute('aria-pressed') === 'true';
-    byDisplayOrder(findings).forEach(function (f) {
-      if (!shown(f)) { return; }
-      n += 1;
-      html += '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
+    return '<details class="card' + (done[f.id] ? ' done' : '') + '" id="' + f.id + '"' + (isOpen(f) || expanded ? ' open' : '') + '>' +
         '<summary class="head"><span class="id">' + f.id + '</span>' +
         '<span class="pill pill-' + f.severity + ' pill-kind-' + f.kind + '"' +
         langAttr('data-tip', SEVERITY_LABEL[f.severity]) + '>' +
@@ -1018,7 +1037,38 @@ html, body { overflow-anchor: none; }
         (done[f.id] ? ' checked' : '') + '></label></summary>' +
         '<p class="file"><span class="package">' + pair(f.package) + '</span> · ' + esc(f.file) + '</p>' +
         fields(f) + gitlabBlock(f) + '</details>';
+  }
+  /* a group heading: the theme, its mark when the goal does not need it, and the count of the cards the filters show */
+  function themeHead(g, own) {
+    var counts = ['blocking', 'non-blocking'].map(function (s) {
+      return [s, own.filter(function (f) { return f.severity === s; }).length];
+    }).filter(function (c) { return c[1] > 0; });
+    var n = ['en', 'de'].map(function (lang, i) {
+      var text = counts.length ? counts.map(function (c) { return c[1] + ' ' + SEVERITY_LABEL[c[0]][i].toLowerCase(); }).join(' · ')
+        : THEMES.none[i];
+      return '<span data-lang="' + lang + '">' + esc(text) + '</span>';
+    }).join('');
+    return '<h4 class="theme-head">' + pair(g.name) +
+      (g.approach ? '' : ' <span class="theme-off">(' + pair(THEMES.notApproach) + ')</span>') +
+      ' <span class="theme-n">' + n + '</span></h4>';
+  }
+  function render() {
+    var html = '';
+    var n = 0;
+    /* with every disclosure open, the cards a filter brings back open theirs too */
+    var expanded = !!toggleAll && toggleAll.getAttribute('aria-pressed') === 'true';
+    /* every theme group always shows, in order: the filters decide its cards, never whether it stands there */
+    var list = byDisplayOrder(findings).filter(shown);
+    n = list.length;
+    var placed = {};
+    THEMES.groups.forEach(function (g) {
+      var own = list.filter(function (f) { return THEMES.of[f.id] === g.id; });
+      own.forEach(function (f) { placed[f.id] = true; });
+      html += '<div class="theme-group' + (own.length ? '' : ' zero') + '" id="theme-' + esc(g.id) + '">' + themeHead(g, own) +
+        own.map(card).join('') + '</div>';
     });
+    /* assemble.py fails a finding without a group; this only keeps such a card visible */
+    html += list.filter(function (f) { return !placed[f.id]; }).map(card).join('');
     cards.innerHTML = html;
     cards.style.setProperty('--id-ch', String(findings.reduce(function (m, f) { return Math.max(m, f.id.length); }, 0)));
     if (expanded) { Array.prototype.forEach.call(cards.querySelectorAll('details.pt'), function (x) { x.open = true; }); }

@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'qubit-explanation-page'))
 from page_check import (  # noqa: E402
     REQUIRED_IDS,
+    CHANGE_SUBJECT_IDS,
     FIXED_SECTIONS,
     FILE_EXTS,
     FILE_LINE,
@@ -136,6 +137,12 @@ VERDICTS_DE = {'mergeable': 'mergebar', 'not mergeable': 'nicht mergebar', 'appl
                'not applicable': 'nicht anwendbar', 'fit for use': 'einsatzbereit', 'not yet': 'noch nicht'}
 # the explanation fragments: every subsection cites its source (a file:line in its details, a link or a <cite>)
 CITED = {'background', 'subject'}
+# a finding no part of the diff triggers (report-sections.md, Themes); its group comes after the themes
+CROSS_THEME = 'cross'
+CROSS_LABEL = ['Cross-cutting', 'Übergreifend']
+NOT_APPROACH_LABEL = ['not part of the approach', 'nicht Teil des Ansatzes']
+NONE_LABEL = ['none', 'keine']
+THEME_ID = re.compile(r'T[1-9][0-9]*')
 FINDING_ID = re.compile(r'\bF(\d+)\b')
 RESERVED_ID = re.compile(r'^(glc-)?F\d+$')
 # per subject type: the positive verdict word, the section 2 heading, what a Blocker holds, where a change goes; [en, de]
@@ -290,7 +297,8 @@ def load_data_json(path):
 
 def check_structure(name, root):
     if name in REQUIRED_IDS:
-        check_fixed(name + '.html', root, REQUIRED_IDS[name])
+        # a review's subject is always a change, so section 2 always has the themes as 2.3
+        check_fixed(name + '.html', root, CHANGE_SUBJECT_IDS if name == 'subject' else REQUIRED_IDS[name])
     # the template owns every <section> and every <h2>, the subject's heading per subject type included, so the CSS
     # counter numbers five sections and the heading always fits meta.subjectType
     tags = [n['tag'] for n in walk(root)]
@@ -634,6 +642,67 @@ def gitlab_mismatch(spec):
     """True when findings.json gives a gitlab value the subject type contradicts; check_spec flags it once."""
     return 'gitlab' in spec and (spec.get('meta') or {}).get('subjectType', 'branch') in SUBJECT_TYPES \
         and bool(spec['gitlab']) != gitlab_on(spec)
+
+
+def check_themes(spec):
+    """`themes` and every finding's `theme` (report-sections.md, Themes); returns the valid theme ids in order."""
+    themes = spec.get('themes')
+    if not isinstance(themes, list) or not themes:
+        fail('findings.json needs themes: the parts of the subject, from the explorer\'s # Themes '
+             '(report-sections.md, Themes)')
+        themes = []
+    ids = []
+    for i, th in enumerate(themes, 1):
+        if not isinstance(th, dict):
+            fail('theme %d in findings.json is not an object' % i)
+            continue
+        tid = th.get('id')
+        if not isinstance(tid, str) or not THEME_ID.fullmatch(tid):
+            fail('theme %d: id %r is not T<n> (cross is no entry of themes)' % (i, tid))
+        elif tid in ids:
+            fail('theme id %s occurs more than once' % tid)
+        else:
+            ids.append(tid)
+        if not is_pair(th.get('name')):
+            fail('theme %s: name is not a complete [en, de] pair' % (tid or i))
+        if not isinstance(th.get('approach'), bool):
+            fail('theme %s: approach is not true or false' % (tid or i))
+        files = th.get('files')
+        if not isinstance(files, list) or not files or not all(isinstance(x, str) and x.strip() for x in files):
+            fail('theme %s: files is not a non-empty list of paths' % (tid or i))
+    for f in spec.get('findings', []):
+        th = f.get('theme')
+        if th != CROSS_THEME and th not in ids:
+            fail('%s: theme %r is not an id of themes or %s (SKILL.md §4, step 9)' % (f.get('id'), th, CROSS_THEME))
+    return ids
+
+
+def lang_links(node, prefix, lang=None, out=None):
+    """The targets of the links whose href starts with prefix, per language block they stand in."""
+    out = {'en': [], 'de': []} if out is None else out
+    lang = node['attrs'].get('data-lang', lang)
+    href = node['attrs'].get('href', '')
+    if node['tag'] == 'a' and href.startswith(prefix) and lang in out:
+        out[lang].append(href[len(prefix):])
+    for c in node['children']:
+        lang_links(c, prefix, lang, out)
+    return out
+
+
+def check_theme_links(root, ids, cross_used=False):
+    """2.3 links every theme once per language, in the order of themes, and no other theme target."""
+    sub = next((n for n in walk(root) if n['attrs'].get('id') == 'themes'), None)
+    if sub is None:
+        return  # the missing subsection is check_fixed's failure
+    for lang, got in lang_links(sub, '#theme-').items():
+        if got != ids:
+            fail('subject.html #themes: the %s links to the theme groups are %s; they need %s, each once, in the '
+                 'order of findings.json themes' % (lang.upper(), ', '.join(got) or 'none', ', '.join(ids)))
+    used = set(ids) | ({CROSS_THEME} if cross_used else set())
+    for lang, got in lang_links(root, '#theme-').items():
+        for x in got:
+            if x not in used:
+                fail('subject.html: a %s link to #theme-%s, which is no theme group' % (lang.upper(), x))
 
 
 def complete_findings(spec):
@@ -1587,6 +1656,17 @@ def run_copy_name(meta):
     return '-'.join(p for p in parts if p)
 
 
+def theme_groups(spec):
+    """The theme groups of 3.2 for the page script: the groups in order (cross last, only when a finding has it),
+    each finding's group, and the labels of the group heading."""
+    groups = [{'id': th['id'], 'name': th['name'], 'approach': th['approach']}
+              for th in spec.get('themes') or [] if isinstance(th, dict) and is_pair(th.get('name'))]
+    of = dict((f['id'], f.get('theme')) for f in spec['findings'])
+    if CROSS_THEME in of.values():
+        groups.append({'id': CROSS_THEME, 'name': CROSS_LABEL, 'approach': True})
+    return {'groups': groups, 'of': of, 'notApproach': NOT_APPROACH_LABEL, 'none': NONE_LABEL}
+
+
 def fill_template(spec, data, diff, blockers):
     """The template with every {{placeholder}} filled, before any writer content goes in."""
     page = TEMPLATE.read_text()
@@ -1620,6 +1700,7 @@ def fill_template(spec, data, diff, blockers):
                     % (k, lang_pair(label)) for k, label in used)
     page = page.replace('        <!-- aspectchips: generated by assemble.py from the findings\' aspects -->\n', chips)
     page = page.replace('{{aspects}}', script_json(dict(used)))
+    page = page.replace('{{themes}}', script_json(theme_groups(spec)))
     page = page.replace('{{kindLabels}}', script_json(KIND_LABELS)).replace('{{severityLabels}}', script_json(SEVERITY_LABELS))
     links = gitlab_links(spec, data, diff)
     page = page.replace('{{gitlabLinks}}', script_json(links))
@@ -1867,6 +1948,7 @@ def main():
     if not complete_findings(spec):
         return result('assemble.py stopped: every finding needs an id, a severity, a kind, an aspect and a package')
     blockers = check_spec(spec)
+    theme_ids = check_themes(spec)
     if gitlab_on(spec) and convention_errors(convention_name(spec)):
         return result('assemble.py stopped: the comment convention is needed to build the page')
 
@@ -1921,6 +2003,8 @@ def main():
             check_verdict_short(root)
             check_verdict_abstract(root)
             check_verdict_no_restate(root)
+        if name == 'subject' and root:
+            check_theme_links(root, theme_ids, any(f.get('theme') == CROSS_THEME for f in spec['findings']))
         if name == 'summary' and root:
             check_summary_ids(root, known)
             check_summary(root)

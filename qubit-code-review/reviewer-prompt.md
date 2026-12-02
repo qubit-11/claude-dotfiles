@@ -501,6 +501,21 @@ in which direction, and the existing parts it plugs into; the author's
 stated intent and design decisions from the MR description, the ticket or
 the commits, quoted with their source, or "Not stated."; facts only.)
 
+# Themes
+(what the subject consists of: the handful of parts the diff falls into, one
+for a small change, rarely more than seven, as a reader would name them from a
+bird's-eye view (a feature part, a data-model change, a test harness, the
+dependencies, an unrelated fix carried along). A theme is a part of the diff
+itself, never an area the subject only reaches. One subsection per theme, in
+the order of its weight for the goal, the parts the goal does not need last:
+`## <name, 2 to 6 words>`, then `What:` one sentence on what this part does
+(not how), `Blocks:` the building blocks above that belong to it, `Files:` the
+changed paths or path patterns that belong to it (every changed file belongs
+to exactly one theme), and `Approach:` `yes` when the stated goal or the
+author's design needs this part, else `no`, with the reason in a clause (not
+named in the MR description, the ticket or the commits, and needed by no other
+theme). Facts only.)
+
 # Docs vs code discrepancies
 (every place where documentation and code, or two files of the subject,
 describe the same thing differently; both references, both wordings quoted)

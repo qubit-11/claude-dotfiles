@@ -35,7 +35,7 @@ included), and `assemble.py` fails on any other shape:
 | Fragment | Holds | Never |
 | --- | --- | --- |
 | `background.html` | `.subsec` blocks only: `#today` (1.1) first, then one per general concept | a `<section>`, an `<h2>` |
-| `subject.html` | `#goal`, `#approach`, `#flow`, then one `.subsec` per concept the subject introduces | a `<section>`, an `<h2>` |
+| `subject.html` | `#goal`, `#approach`, `#themes`, `#flow`, then one `.subsec` per concept the subject introduces; `#themes` links each theme of `findings.json` `themes` once, in its order (`href="#theme-<id>"`) | a `<section>`, an `<h2>` |
 | `glossary.html` | the `dl` pair only | a `<section>`, an `<h2>` |
 
 Each `.subsec` is `<div id="…" class="subsec">` with an `<h3>` as its first
@@ -108,12 +108,14 @@ files, the system or process they describe.
              "manualPublished": ["<manual test ids on the page at the last publish>"],
              "coldRead": { "comments": 16, "cards": 9, "rounds": 1, "items": { "ref": 2, "core": 0, "excess": 1, "calque": 3, "mismatch": 0 }, "fixed": 4,
                            "left": ["F<n> <ref | core | excess | calque | mismatch>: <reason>"] } /* with GitLab comments; gitlab-comments.md, Cold read */ },
+  "themes": [ { "id": "T1", "name": ["<EN>", "<DE>"], "approach": true | false /* false: a part the goal does not need */,
+                "files": ["<changed path or path pattern>"] } ] /* the explorer's # Themes, copied (SKILL.md §3); never `cross` */,
   "manual": null | { "setup": "<one shared setup: stack, URL, accounts>",
               "steps": [ { "id": "M1", "do": "…", "expect": "…", "flow": "<trace flow it comes from>" } ],
               "withdrawn": ["M<n>: <reason, after publish only>"] },
   "findings": [ { "id": "F1", "severity": "blocking | non-blocking", "kind": "problem | question | improvement | nit | note",
                   "proposed": "blocking | possibly-blocking | non-blocking" /* the strongest proposal of any source; picks the check */,
-                  "aspect": "<aspect key>",
+                  "aspect": "<aspect key>", "theme": "<theme id> | cross",
                   "package": "<package>" | ["<EN>", "<DE>"], "file": "<path>:<line>",
                   "trigger": "…", "impact": "…", "cause": "…", "fix": "…", "evidence": "…" /* the record, the fields its kind requires (Findings 3.2); the card fields of the same names come from it */,
                   "principle": "<names, comma-separated: DRY, KISS>" | null /* architecture and design only: required there, null when the check named none; never on another aspect; acronym where one exists */,
@@ -189,7 +191,11 @@ artifact URL goes into `meta.artifactUrl`, so a republish after a compaction
 or a resume reaches the same report.
 
 `aspect` is one key of the aspect table under Findings (3.2); `package`
-is the text that opens the card's location line.
+is the text that opens the card's location line. `theme` is the id of one
+entry of `themes`, or `cross` (Themes, below); `themes` holds at least one
+theme, its ids unique and of the form `T<n>`, every name a non-empty pair,
+`approach` a boolean and `files` a non-empty list. A theme without a finding
+stays in the list: 2.3 still shows it.
 `meta.subjectType` is the subject type, `branch` when missing. `assemble.py`
 fills from it the report's fixed wording that differs per type: section 2's
 default heading, the severity legend's "changes in this MR" and "holds the
@@ -210,7 +216,7 @@ number means the same thing in every review:
 | --- | --- | --- |
 | – | Header | – |
 | 1 | Background / Hintergrund (from `qubit-explanation-page`): what exists without the MR | 1.1 How it works today (for files: the system or process they describe), then one per general concept a finding depends on |
-| 2 | The MR / Der MR (from `qubit-explanation-page`; heading per `meta.subjectType`: The branch, The MR, The PR, The patch, The code for `files`) | 2.1 Goal, 2.2 Approach (how the author built the change: modules, their responsibilities and dependencies, the main decision), 2.3 Flow, then one per concept the subject introduces |
+| 2 | The MR / Der MR (from `qubit-explanation-page`; heading per `meta.subjectType`: The branch, The MR, The PR, The patch, The code for `files`) | 2.1 Goal (the core in one or two sentences, the rest in its details), 2.2 Approach (the main decision from a bird's-eye view, the systems it involves, never the modules), 2.3 Themes (the parts the change consists of, Themes below, and the building blocks in one frame per theme), 2.4 Flow, then one per concept the subject introduces |
 | 3 | Assessment / Bewertung | 3.1 Manual tests, 3.2 Findings, 3.3 Open questions for the author, 3.4 What works well, 3.5 GitLab comments by file |
 | 4 | Evidence / Nachweis | 4.1 Tests and checks, 4.2 Method and sources |
 | 5 | Glossary / Glossar | – |
@@ -223,6 +229,32 @@ fields show their text, and a field's details open on a click. A card's
 GitLab comments and the GitLab comments subsection (3.5) are always visible:
 the comments are what gets posted, not an explanation. The card holds its own
 comments; 3.5 lists all of them by file, for posting in file order.
+
+## Themes
+
+A theme is one of the handful of parts the subject consists of, as a reader
+names them from a bird's-eye view: a feature part, a data-model change, a test
+harness, the dependencies, an unrelated fix carried along. Themes answer
+another question than the aspect: the aspect is the quality a finding falls
+under and is the same list in every review; the themes are what this subject
+is made of and are new in every review. The themes follow from the approach
+(2.2): another approach would give other themes. A theme is a part of the diff
+itself, never an area the subject only reaches: a module the diff does not
+touch is no theme. Every changed file belongs to exactly one theme.
+
+The explorer names the themes (reviewer-prompt.md, Explorer: `# Themes`), the
+orchestrator copies them into `findings.json` `themes` and gives every finding
+its theme in step 9 (SKILL.md §4): the part of the subject that triggers it,
+never the place where its symptom shows. A crash in unchanged code that the
+subject's model change reaches belongs to the model change, though its fix may
+lie in the unchanged code. A finding that no part of the diff triggers (the MR
+description, a part of the goal the subject lacks) gets `cross`, Cross-cutting
+/ Übergreifend.
+
+The themes stand in the order of their weight for the goal; the ones with
+`approach: false` (a part the goal does not need) come last. 2.3 shows them
+with the building blocks (Explanation fragments); 3.2 groups the cards by
+them (Findings 3.2).
 
 ## Header
 
@@ -247,7 +279,8 @@ stands in 4.2, not at the top. The tiles are as wide as their content: the
 total alone, its two parts one group with a shared frame, so they read as
 its split (three equal tiles across the width read as three separate
 figures). Each tile is a link: the total scrolls to 3.2, a part to the
-first card of its severity that shows (the cards are sorted by severity);
+first card of its severity that shows, in page order (the theme groups keep each
+severity's cards in list order);
 when the filters hide every such card, they go back to All first; a tile
 that counts 0 links nowhere. A tile sets no filter. The subject type comes from `meta.subjectType` (`branch`,
 `mr` for a GitLab MR, `pr` for a GitHub PR, `patch`, `files`;
@@ -316,8 +349,8 @@ cards. A list by severity, always both in this order: Blocking,
 Non-blocking (DE Blockierend, Nicht blockierend); each line says in a few words what those findings are
 about in this review, naming their kinds where that helps ("two problems
 about …, wording nits"), or "none". Every line is an overview, the
-blocking line included: the folded cards below are the complete list,
-Blockers first. An
+blocking line included: the folded cards below, in their theme groups,
+are the complete list. An
 id stands in a line only when the line singles out one finding the reader
 should not miss, above all an `architecture` or `design` one ("the bar's
 logic spread over three places (F9)"); no id lists, no ranges. "Related"
@@ -346,7 +379,18 @@ short (SKILL.md severity table), each kind with what it means (`assemble.py`
 `KIND_TEXT`, from the kind table below), and each aspect with what it
 covers (`assemble.py` `ASPECT_TEXT`, from the aspect table below).
 
-The cards form one list. Four filter rows of plain chips: Severity, Kind,
+The cards stand in theme groups (Themes, above), one per entry of `themes`
+in its order, then Cross-cutting / Übergreifend when a finding has `cross`.
+Every group always shows: there is nothing to fold or unfold on a group,
+and the theme is no filter row. A group opens with its heading (id
+`theme-<id>`, the target of the theme's link in 2.3): the theme's name, "not
+part of the approach" / "nicht Teil des Ansatzes" after it when `approach` is
+false, and the count of its cards the filters show, by severity ("2
+blocking · 5 non-blocking"; DE "2 blockierend · 5 nicht blockierend"). A
+group none of whose cards the filters show stays in place, dimmed, with
+"none" / "keine" as its count, so the groups never jump while filtering and
+an empty group says that this part has no such finding. Within a group the
+cards keep the list order. Four filter rows of plain chips: Severity, Kind,
 Aspect, Status. Each row works the same way: pick one value, `All` / `Alle`
 first. The rows share a label column and an `All` column; a row too long for
 one line wraps under its first value chip, not under `All`, so the values of
@@ -746,6 +790,11 @@ parsed, never executed, and the report carries exactly the checked array.
   `notes.withdrawn` after publish, and a withdrawn id never reused), the order by severity and
   kind, severities, kinds (only the combinations the kind table allows), `proposed`,
   aspects, packages, locations, `tickets` (Jira keys, the same in `data.json`);
+  `themes` (at least one, ids `T<n>` unique, never `cross`, each name a
+  non-empty pair, `approach` a boolean, `files` a non-empty list), every
+  finding's `theme` an id of `themes` or `cross`, and `subject.html`'s
+  `#themes` linking every theme exactly once, in the order of `themes`, and no
+  other `#theme-` target;
   no finding with a `reason` field (a Blocker's `evidence` states
   the proof);
 - the card shape: `t` and `fields` with only `trigger`, `impact`,
@@ -793,7 +842,7 @@ parsed, never executed, and the report carries exactly the checked array.
   lower case; the same for every pair in
   `data.json`, `text` and `more` included, and every GitLab comment), the
   fixed subsections present and first, in order (`#today` in section 1;
-  `#goal`, `#approach`, `#flow` in section 2), no `data-level` block in a
+  `#goal`, `#approach`, `#themes`, `#flow` in section 2), no `data-level` block in a
   fragment, the paragraph disclosures of every fragment (`check_paragraphs`
   from `page_check.py`: one level, never nested, a summary with an EN and a
   DE `.ptxt` and exactly one `.more-body`, no figure or table in either), in

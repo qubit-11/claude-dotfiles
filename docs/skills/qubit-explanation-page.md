@@ -32,15 +32,16 @@ flowchart TD
   B3 --> B4["One per general concept"]
   B4 --> B5["2 The topic, or The MR"]
   B5 --> B6["2.1 Why it exists, or Goal"]
-  B6 --> B7["2.2 Approach: building blocks"]
-  B7 --> B8["2.3 Flow: 5 to 7 steps"]
+  B6 --> B7["2.2 Approach: building blocks;<br/>for a change the main decision"]
+  B7 --> B7b["2.3 Themes, for a change only:<br/>its parts, building blocks per theme"]
+  B7b --> B8["Flow: 5 to 7 steps"]
   B8 --> B9["One per concept<br/>the subject brings"]
   B9 --> B10["Caller slot"]
   B10 --> B11["Glossary"]
   B11 --> B12["Footer: sources and date"]
 ```
 
-No section is skipped or added; an empty one holds a single line. 1.1, 2.2 and 2.3 always get a figure.
+No section is skipped or added; an empty one holds a single line. 1.1, the approach, the themes and the flow always get a figure; 2.1 (one or two sentences) never does.
 
 ## Visible text and details
 

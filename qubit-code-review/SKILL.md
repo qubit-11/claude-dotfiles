@@ -481,7 +481,13 @@ saved ([tooling.md](tooling.md)), and its `# Manual tests` section into
 the restore): copied, not written, the steps numbered `M1, M2, …`
 in order (a republish keeps every published id; a dropped step goes to
 `manual.withdrawn`); `None.` sets `manual` to `null`, and 3.1 then holds one
-line. The writer never reads a raw output and
+line. Its `# Themes` section goes into `findings.json` `themes` the same way:
+copied, not written, the themes numbered `T1, T2, …` in order, each with its
+name as an `[EN, DE]` pair, `approach` from its `Approach:` line and `files`
+from its `Files:` line (a republish keeps every published theme id; an update
+adds a new theme at the end of the themes that follow from the approach). The
+themes are the parts of the subject (report-sections.md, Themes) that 2.3
+shows and 3.2 groups the findings by. The writer never reads a raw output and
 never starts an explorer. A subagent whose run failed (an API error, no
 output, an output without its format) is resumed or dispatched again, never
 silently left out ([tooling.md](tooling.md), Failed subagents).
@@ -523,7 +529,9 @@ The steps, in order:
    copy `copy-run.sh` made of it) into `$SP/report/`, never its `state/` or
    `inputs/` (they belong to the new run). An earlier report whose findings
    carry the old severities (Blocker, Optional, Nit, FYI) cannot be updated:
-   the run reviews from scratch. Its ids, `meta.published`,
+   the run reviews from scratch. An earlier report without `themes` is updated:
+   this run's explorer gives the themes, and step 9 gives every carried
+   finding its theme. Its ids, `meta.published`,
    `meta.artifactUrl`, `meta.run` and `meta.runName` stay; `meta.state`
    becomes the new sha; `meta.runs` gets `{"run": <this run id>, "sha":
    <new sha>, "date": <today>}` appended (a run without `meta.runs` first
@@ -746,13 +754,19 @@ The steps, in order:
    suite on the target branch. A claim only a test raised goes through steps 3 to 7 after
    the tests; its investigator works between two snapshots of its own
    ([tooling.md](tooling.md), Tests and lint).
-9. **Aspect, kind and package.** Only now, with the facts of every check
-   in, each finding gets exactly one aspect, its main one, one kind and its
-   package (the aspect table, the kind table and the package rule in
-   [report-sections.md](report-sections.md), Findings 3.2); the orchestrator
-   decides all three by the tables, without reading the code, from the
+9. **Aspect, kind, package and theme.** Only now, with the facts of every check
+   in, each finding gets exactly one aspect, its main one, one kind, its
+   package and its theme (the aspect table, the kind table, the package rule
+   and the theme rule in [report-sections.md](report-sections.md), Findings
+   3.2); the orchestrator decides all four by the tables and the rule, without reading the code, from the
    facts the checks delivered; no reviewer or investigator proposes a kind
-   or an aspect, so no label reaches a severity before it is final. A missing
+   or an aspect, so no label reaches a severity before it is final. The theme
+   is the part of the subject that triggers the finding, read from the
+   finding's `cause` and the themes' `files`, never the place where its
+   symptom shows: a crash in unchanged code that the subject's model change
+   reaches belongs to the model change; a finding no part of the diff
+   triggers (the MR description, a part of the goal the subject lacks) gets
+   `cross`. Like the aspect, the theme never decides a severity or a kind. A missing
    step goes by the case table under Kinds there: a `problem` when it belongs in the
    change, else a `question` when no description, doc or ticket declares
    it and a `note` when one does. The kind is assigned once the severity
@@ -828,7 +842,7 @@ Sources: <roster, foreign runs> · <n> investigators · <n> claims refuted
 M1  <do> → <expect>
 M2  …
 ── blocking ──
-F1  problem · <file:line> · <aspect>
+F1  problem · <theme> · <file:line> · <aspect>
     <title: the effect only>
     Trigger:  <one sentence>
     Impact:   <one sentence>
@@ -874,7 +888,7 @@ report is the record until the merge request is merged or closed; then
 
 The orchestrator decides; report writer subagents write. The orchestrator
 never writes report text itself; no writer changes an id, severity, kind, aspect,
-package, principle, verdict or consolidated text, or reads raw reviewer outputs.
+theme, package, principle, verdict or consolidated text, or reads raw reviewer outputs.
 
 1. **Complete the decision.** The orchestrator sets
    `meta.effort.report.started`, then completes
@@ -981,7 +995,7 @@ while the MR's head is still the reviewed sha
 `/qubit-code-review publish-report`, or in the session of the run a request
 for the report or an explanation of the review ("make the report", "explain
 it as a page"). Reviewers, explorer, investigators, foreign runs and tests
-stay done; no id, severity, aspect, package, principle, verdict or
+stay done; no id, severity, aspect, theme, package, principle, verdict or
 consolidated text changes.
 
 1. **Find the run:** this session's `findings.json`; otherwise the run
@@ -1072,6 +1086,7 @@ One line each; the rule stands where the pointer says.
 - At `deep`, a refuted or downgraded Blocker claim, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
 - A finding a batch raised to blocking without its own investigator; a check picked by aspect or kind instead of the proposed severity (§4.5).
 - A kind or an aspect asked of a reviewer or shown to an investigator; a severity changed, or a check started, because of a kind (§4, step 9).
+- A theme for an area the diff does not touch, or a finding filed under the theme where its symptom shows instead of the part of the subject that triggers it (§4, step 9).
 - A `non-blocking` proposal without the closest Blocker reason and a fact that rules it out, taken as `non-blocking` instead of `possibly-blocking` (Severity, Proposals).
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).
 - MR threads fetched before the last reviewer returned, saved under `inputs/`, or named in a reviewer prompt; a finding whose thread its investigator did not get; a thread no finding matched left unchecked; an author's reply taken as a fact about the code, or a reviewer's note in a thread taken as evidence (§1, Sources; §4.5, Threads).
@@ -1091,7 +1106,7 @@ One line each; the rule stands where the pointer says.
 - A list or verdict box without the depth's "covers" and "not searched" (§2, Regions); a report claiming no Blocker is left (§6.1).
 - A run with `skip-report` starting a writer, a translator or a publish (Commands).
 - The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, or a batch without `--mark-published` (§6.3).
-- A writer changing an id, severity, aspect, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
+- A writer changing an id, severity, aspect, theme, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
 - A card whose title holds more than the effect, or a field whose visible text is more than its core: another field's content, a `file:line`, a list, its label, more than two or three sentences; a card that misses a field its kind requires; a Blocker card without the evidence path (`file:line`) in `fields.cause.more` or without `fields.evidence.more` (report-sections.md, Findings 3.2).
 - An Architecture or Design finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).
 - A principle as a sentence or paragraph of its own in a GitLab comment or a card's `cause`, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).

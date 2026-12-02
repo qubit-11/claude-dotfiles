@@ -60,6 +60,18 @@ def subsec(sid, en='Title', de='Titel', body=None):
     return '<div id="%s" class="subsec">\n<h3>%s</h3>\n%s</div>\n' % (sid, twin(en, de, 'span'), body or text_body())
 
 
+def themes_sub(ids=('T1',)):
+    """2.3: one line per theme, its name a link to its findings group, in both languages, and a citation."""
+    lines = ''.join('<li>%s</li>' % para('<a href="#theme-%s"><strong>Part %s</strong></a>: what it does.' % (i, i),
+                                         '<a href="#theme-%s"><strong>Teil %s</strong></a>: was er tut.' % (i, i)).strip()
+                    for i in ids)
+    return subsec('themes', body='<ol class="themes">%s</ol>\n' % lines + disclosure())
+
+
+def theme(tid='T1', approach=True):
+    return {'id': tid, 'name': ['Part %s' % tid, 'Teil %s' % tid], 'approach': approach, 'files': ['src/a.ts']}
+
+
 def verdict():
     return para('The MR lets customers book again. The booking is lost on iOS.',
                 'Der MR lässt Kunden erneut buchen. Die Buchung geht auf iOS verloren.')
@@ -78,7 +90,7 @@ def summary(ids=('F1',)):
 
 
 def finding(fid='F1', severity='blocking', kind='problem', **kw):
-    f = {'id': fid, 'severity': severity, 'kind': kind, 'proposed': severity, 'aspect': 'functionality', 'package': 'server',
+    f = {'id': fid, 'severity': severity, 'kind': kind, 'proposed': severity, 'aspect': 'functionality', 'theme': 'T1', 'package': 'server',
          'file': 'src/a.ts:11', 'trigger': 'When it happens.', 'impact': 'Whom it hits.', 'cause': 'What causes it.',
          'fix': 'The fix.', 'evidence': 'Checked.', 'sources': ['core'], 'check': 'investigator'}
     if kind == 'nit':
@@ -217,14 +229,14 @@ class Report:
                      'sources': 3, 'lines': 10, 'worktree': '/w', 'runDir': '/w/review-runs/', 'resume': 'claude --resume x',
                      'ticketBrowseUrl': 'https://example.atlassian.net/browse/', 'effort': effort()},
             'gitlab': True, 'verdict': {'word': 'not mergeable', 'openBlockers': ['F1']},
-            'concepts': [], 'notes': {},
+            'concepts': [], 'notes': {}, 'themes': [theme()],
             'manual': {'setup': 'Start the stack.', 'steps': [manual_step('M1')]}}
         self.manual = None  # manual.json; None builds it from spec['manual'], False leaves the file out
         self.frags = {
             'verdict': None,  # built in run() from the open Blockers
             'summary': None,  # built in run() from the open Blockers
             'background': subsec('today'),
-            'subject': subsec('goal') + subsec('approach') + subsec('flow'),
+            'subject': subsec('goal') + subsec('approach') + themes_sub() + subsec('flow'),
             'questions': twin('<p>No open questions.</p>', '<p>Keine offenen Fragen.</p>'),
             'good': twin('<ul><li>Good.</li></ul>', '<ul><li>Gut.</li></ul>'),
             'checks': twin('<p>Checks.</p>', '<p>Prüfungen.</p>'),
@@ -1219,46 +1231,85 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['background'] = subsec('basics-x') + subsec('today')
         self.fails('the fixed ones (#today) come first')
         self.p.frags['background'] = subsec('today')
-        self.p.frags['subject'] = subsec('flow') + subsec('goal') + subsec('approach')
-        self.fails('the fixed ones (#goal, #approach, #flow) come first')
+        self.p.frags['subject'] = subsec('flow') + subsec('goal') + subsec('approach') + themes_sub()
+        self.fails('the fixed ones (#goal, #approach, #themes, #flow) come first')
 
     def test_approach_is_required(self):
         # 2.2 Approach is a fixed subsection of every report
-        self.p.frags['subject'] = subsec('goal') + subsec('flow')
+        self.p.frags['subject'] = subsec('goal') + themes_sub() + subsec('flow')
         self.fails('subsection #approach missing')
-        self.p.frags['subject'] = subsec('goal') + subsec('flow') + subsec('approach')
-        self.fails('the fixed ones (#goal, #approach, #flow) come first')
-        self.p.frags['subject'] = subsec('goal') + subsec('approach') + subsec('flow')
+        self.p.frags['subject'] = subsec('goal') + subsec('flow') + subsec('approach') + themes_sub()
+        self.fails('the fixed ones (#goal, #approach, #themes, #flow) come first')
+        self.p.frags['subject'] = subsec('goal') + subsec('approach') + themes_sub() + subsec('flow')
         self.ok()
+
+    # themes: the parts of the subject (report-sections.md, Themes); 2.3 lists them, 3.2 groups the cards by them
+    def test_themes_are_required_and_well_formed(self):
+        del self.p.spec['themes']
+        self.fails('findings.json needs themes')
+        for bad, msg in [({'id': 'X1'}, "id 'X1' is not T<n>"), ({'id': 'cross'}, "id 'cross' is not T<n>"),
+                         ({'name': ['Part', '']}, 'theme T1: name is not a complete [en, de] pair'),
+                         ({'approach': 'yes'}, 'theme T1: approach is not true or false'),
+                         ({'files': []}, 'theme T1: files is not a non-empty list of paths')]:
+            with self.subTest(msg=msg):
+                th = theme()
+                th.update(bad)
+                self.p.spec['themes'] = [th]
+                self.fails(msg)
+        self.p.spec['themes'] = [theme(), theme()]
+        self.fails('theme id T1 occurs more than once')
+
+    def test_every_finding_has_a_theme_of_the_list_or_cross(self):
+        self.p.findings[0]['theme'] = 'T9'
+        self.fails("F1: theme 'T9' is not an id of themes or cross")
+        self.p.findings[0]['theme'] = 'cross'
+        self.ok()
+        self.assertIn('"id": "cross"', self.p.page)
+
+    def test_a_theme_without_findings_stays_listed(self):
+        self.p.spec['themes'] = [theme(), theme('T2', approach=False)]
+        self.p.frags['subject'] = subsec('goal') + subsec('approach') + themes_sub(('T1', 'T2')) + subsec('flow')
+        self.ok()
+
+    def test_themes_subsection_links_every_theme_in_order(self):
+        self.p.spec['themes'] = [theme(), theme('T2')]
+        base = subsec('goal') + subsec('approach') + '%s' + subsec('flow')
+        self.p.frags['subject'] = base % themes_sub(('T1',))
+        self.fails('the EN links to the theme groups are T1; they need T1, T2')
+        self.p.frags['subject'] = base % themes_sub(('T2', 'T1'))
+        self.fails('the EN links to the theme groups are T2, T1; they need T1, T2')
+        self.p.frags['subject'] = base % themes_sub(('T1', 'T2')) + subsec('concept-x', body=para(
+            'See <a href="#theme-T7">it</a>.', 'Siehe <a href="#theme-T7">es</a>.') + disclosure())
+        self.fails('subject.html: a EN link to #theme-T7, which is no theme group')
 
     def test_figure_or_table_inside_details_fails(self):
         # figures and tables stand in the visible text: a reader who never opens anything still sees them
         fig = '<figure><svg viewBox="0 0 10 10"><rect x="0" y="0" width="5" height="5"/></svg>%s</figure>' % (
             twin('Figure.', 'Abbildung.', 'figcaption'))
-        self.p.frags['subject'] = subsec('goal', body=para() + fig + disclosure()) + subsec('approach') + subsec('flow')
+        self.p.frags['subject'] = subsec('goal', body=para() + fig + disclosure()) + subsec('approach') + themes_sub() + subsec('flow')
         self.ok()
         inside = disclosure().replace('</div></details>', fig + '</div></details>', 1)
-        self.p.frags['subject'] = subsec('goal', body=para() + inside) + subsec('approach') + subsec('flow')
+        self.p.frags['subject'] = subsec('goal', body=para() + inside) + subsec('approach') + themes_sub() + subsec('flow')
         self.fails('subject.html: a figure or table inside a details.pt in #goal')
         table = '<div class="tbl"><table><tr data-lang="en"><td>A</td></tr><tr data-lang="de"><td>B</td></tr></table></div>'
         self.p.frags['subject'] = subsec('goal', body=para() + disclosure().replace('</div></details>', table + '</div></details>', 1)) + \
-            subsec('approach') + subsec('flow')
+            subsec('approach') + themes_sub() + subsec('flow')
         self.fails('subject.html: a figure or table inside a details.pt in #goal')
 
     def test_level_block_fails(self):
         # the report has no reading levels; a fragment of the old shape names the new one
         body = ''.join('<div data-level="%s">%s</div>\n' % (lv, twin('<p>x <code>src/a.ts:1</code></p>', '<p>x <code>src/a.ts:1</code></p>'))
                        for lv in ['plain', 'mechanics', 'detail'])
-        self.p.frags['subject'] = subsec('goal', body=body) + subsec('approach') + subsec('flow')
+        self.p.frags['subject'] = subsec('goal', body=body) + subsec('approach') + themes_sub() + subsec('flow')
         self.fails('subject.html: a data-level block; the report has no reading levels')
 
     def test_disclosure_shape_is_checked(self):
         # the summary holds the paragraph in both languages; details open one level, never nested
         self.p.frags['subject'] = subsec('goal', body=disclosure().replace('<span data-lang="de" class="ptxt">…</span>', '', 1)) + \
-            subsec('approach') + subsec('flow')
+            subsec('approach') + themes_sub() + subsec('flow')
         self.fails('subject.html: a details.pt summary in #goal needs the paragraph as one EN and one DE .ptxt, has en')
         nested = disclosure().replace('</div></details>', disclosure() + '</div></details>', 1)
-        self.p.frags['subject'] = subsec('goal', body=nested) + subsec('approach') + subsec('flow')
+        self.p.frags['subject'] = subsec('goal', body=nested) + subsec('approach') + themes_sub() + subsec('flow')
         self.fails('subject.html: a details.pt in #goal holds another one')
 
     def test_file_line_in_visible_fragment_text_fails(self):
@@ -1726,7 +1777,7 @@ class AssembleTest(unittest.TestCase):
             self.assertNotIn(old, self.p.page)
 
     def test_h2_in_subject_fails(self):
-        self.p.frags['subject'] = '<h2>%s</h2>\n%s%s%s' % (twin('The MR', 'Der MR', 'span'), subsec('goal'), subsec('approach'), subsec('flow'))
+        self.p.frags['subject'] = '<h2>%s</h2>\n%s%s%s%s' % (twin('The MR', 'Der MR', 'span'), subsec('goal'), subsec('approach'), themes_sub(), subsec('flow'))
         self.fails('subject.html: 1 <h2>, needs 0')
 
     def test_subject_heading_follows_the_subject_type(self):
@@ -2119,7 +2170,7 @@ class AssembleTest(unittest.TestCase):
         self.ok()
         toc = self.p.page[self.p.page.index('<nav class="toc"'):self.p.page.index('</nav>')]
         self.assertEqual(re.findall(r'href="#([^"]+)"', toc),
-                         ['overview', 'background', 'today', 'basics.y', 'basics-w', 'subject', 'goal', 'approach', 'flow', 'assessment', 'manual', 'findings',
+                         ['overview', 'background', 'today', 'basics.y', 'basics-w', 'subject', 'goal', 'approach', 'themes', 'flow', 'assessment', 'manual', 'findings',
                           'questions', 'good', 'gitlab', 'evidence', 'checks', 'method', 'glossary'])
         self.assertIn('<a href="#basics.y"><span data-lang="en">Y</span>', toc)
 
@@ -3354,6 +3405,37 @@ class CardRenderTest(unittest.TestCase):
         self.assertEqual(r['afterFilter'], [True, 'true'], 'a filter closed the disclosures "Expand all details" opened')
         self.assertEqual(r['byHand'][0], 'false')
         self.assertIn('Expand all details', r['byHand'][1])
+
+
+@unittest.skipUnless(render_check.chrome(), 'Chrome not installed')
+class ThemeGroupTest(unittest.TestCase):
+    """3.2 groups the cards by theme: every group always shows, in the order of themes, cross last; the filters decide
+    the cards and the heading counts; a group without a shown card stays in place, dimmed, with "none"."""
+
+    PROBE = ("<script>(function(){var q=function(s){return document.querySelector(s)},r={};"
+             "var groups=function(){return Array.prototype.map.call(document.querySelectorAll('#cards > .theme-group'),"
+             "function(g){return [g.id,g.classList.contains('zero'),g.querySelector('.theme-n [data-lang=\"en\"]').textContent,"
+             "Array.prototype.map.call(g.querySelectorAll('details.card'),function(c){return c.id}).join(',')]})};"
+             "r.start=groups();r.off=(q('#theme-T2 .theme-off')||{}).textContent||'';r.cross=q('#theme-cross .theme-head').textContent;"
+             "q('.chip[data-filter=\"severity\"][data-value=\"blocking\"]').click();r.blocking=groups();"
+             "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+
+    def test_groups_follow_the_themes_and_the_filters(self):
+        p = Report()
+        p.spec['themes'] = [theme(), theme('T2', approach=False)]
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', theme='T2'),
+                      finding('F3', 'non-blocking', kind='improvement', theme='cross')]
+        p.frags['subject'] = subsec('goal') + subsec('approach') + themes_sub(('T1', 'T2')) + subsec('flow')
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        i = at_end(p.page)
+        r = DoneMarkTest.run_page(self, p.page[:i] + self.PROBE + p.page[i:])
+        self.assertEqual(r['start'], [['theme-T1', False, '1 blocking', 'F1'], ['theme-T2', False, '1 non-blocking', 'F2'],
+                                      ['theme-cross', False, '1 non-blocking', 'F3']])
+        self.assertIn('not part of the approach', r['off'])
+        self.assertIn('Cross-cutting', r['cross'])
+        self.assertEqual(r['blocking'], [['theme-T1', False, '1 blocking', 'F1'], ['theme-T2', True, 'none', ''],
+                                         ['theme-cross', True, 'none', '']])
 
 
 @unittest.skipUnless(render_check.chrome(), 'Chrome not installed')

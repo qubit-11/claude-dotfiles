@@ -494,14 +494,23 @@ real tool set.
   1 and 2 plus the glossary entries as HTML fragments. Section 1, Background:
   1.1 how the area works before the subject (for a change the code before
   it, for files the system or process they describe), then
-  each general concept a finding depends on. Section 2, the subject: the
-  goal from ticket and description; the approach, how the author built the
-  change (the modules and components it adds or changes, what each one is
-  responsible for, how they depend on each other and on the existing parts,
-  the main decision; the author's intent from the MR description, the ticket
-  or the commits, else marked as inferred from the change), from the trace's
-  `# Building blocks` and `$SP/inputs/change.diff`, which it also gets; the main flow through those building
-  blocks; then one subsection per concept the subject introduces. Both
+  each general concept a finding depends on. Section 2, the subject, from
+  the trace's `# Building blocks` and `# Themes` and `$SP/inputs/change.diff`,
+  which it also gets: the goal from ticket and description, its core in one
+  or two visible sentences and everything else in that paragraph's details;
+  the approach from a bird's-eye view, the main decision in three to five
+  sentences and what it rules out, with a figure of the systems or the few
+  large parts, never the modules (the author's intent from the MR
+  description, the ticket or the commits, else marked as inferred from the
+  change); the themes, exactly the list in `findings.json` `themes` in its
+  order, each name a link to its findings group (`href="#theme-<id>"`), one
+  line on what the part does, the ones with `approach: false` marked "not
+  part of the approach", one closing line on what the change leaves out, and
+  the building-block figure with one frame per theme (the modules and
+  components the change adds or changes, what each one is responsible for,
+  how they depend on each other and on the existing parts); the main flow
+  through those building blocks; then one subsection per concept the
+  subject introduces. Both
   sections explain architecture and design first and how the code executes
   only where an argument hinges on it. There are no reading levels: the text
   is visible paragraphs, and the writer gives a paragraph its own details
@@ -527,7 +536,7 @@ real tool set.
   paragraph, no file list. No word limit: what keeps a paragraph short is
   what it leaves to its details. The template supplies every `<h2>`, section 2's
   heading per subject type included, so no fragment brings one. In the
-  report 2.1 is always Goal / Ziel, 2.2 Approach / Ansatz, 2.3 Flow / Ablauf. Findings writer: gets `$SP/report/findings.json`,
+  report 2.1 is always Goal / Ziel, 2.2 Approach / Ansatz, 2.3 Themes / Themen, 2.4 Flow / Ablauf. Findings writer: gets `$SP/report/findings.json`,
   `report-sections.md`, `gitlab-comments.md`, `$SP/inputs/change.diff` (for
   the anchors) and `$SP/inputs/sources/glossary/`, and returns the findings array (`data.json`, shape in `report-sections.md`) with the
   card fields and the GitLab comments, the verdict text, and sections 3.3, 3.4,
