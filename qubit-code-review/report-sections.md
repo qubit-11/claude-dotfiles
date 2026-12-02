@@ -637,7 +637,10 @@ phone the title takes its own line under the id and the badge. The title says th
 effect only, what happens, without its trigger; at most one technical term,
 no paths, no numbers. Under it stands the location line (package · file),
 then the fields, then the ticket line (only with `tickets`), then the GitLab
-comments. All of it is visible without a switch.
+comments. All of it is visible without a switch. The location line takes the
+card's full width and as few lines as it can: it breaks before the path when
+the path fits a line of its own, else the path starts beside the package and
+breaks after a slash, never at a hyphen.
 
 The card reads like a GitLab comment written out: the title says what
 happens, and each field opens with its core, so a reader who reads only the

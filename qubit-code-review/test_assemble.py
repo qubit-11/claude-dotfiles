@@ -3446,6 +3446,52 @@ class CardRenderTest(unittest.TestCase):
 
 
 @unittest.skipUnless(render_check.chrome(), 'Chrome not installed')
+class LocationLineTest(unittest.TestCase):
+    """The location line takes the card's width and as few lines as it can: one when it fits, the path on a line of
+    its own when only the path fits one, else the path starts beside the package and breaks after a slash. A hyphen is
+    no break: at 400px both longer paths have one that fits the first line."""
+
+    PATHS = {'F1': 'src/a.ts:11',
+             'F2': 'src/lib/booking-session/appointment/reserve.ts:9',
+             'F3': 'src/lib/services/booking-session/a-slot-picker-component/x.ts:42'}
+    PROBE = ("<script>(function(){var r={};"
+             "Array.prototype.forEach.call(document.querySelectorAll('#cards details.card'),function(c){c.open=true});"
+             "setTimeout(function(){['F1','F2','F3'].forEach(function(id){"
+             "var p=document.querySelector('#'+id+' > p.file'),pkg=p.querySelector('.package'),path=p.querySelector('.path');"
+             "var tops=new Set();Array.prototype.forEach.call(path.getClientRects(),function(b){tops.add(Math.round(b.top))});"
+             "var beside=path.getClientRects()[0].top<pkg.getBoundingClientRect().bottom;"
+             "var w=document.createTreeWalker(path,NodeFilter.SHOW_TEXT),n,prev='',first=null,after='';"
+             "while(!after&&(n=w.nextNode())){for(var i=0;i<n.length;i++){var g=document.createRange();g.setStart(n,i);"
+             "g.setEnd(n,i+1);var t=g.getBoundingClientRect().top;if(first===null){first=t}else if(t>first+2){after=prev;break}"
+             "prev=n.data[i]}}"
+             "r[id]={lines:tops.size+(beside?0:1),beside:beside,breakAfter:after,text:p.innerText}});"
+             "document.documentElement.setAttribute('data-probe',JSON.stringify(r))},100)})()</script>")
+
+    def layout(self, width):
+        p = Report()
+        p.findings = [finding('F1', package='otk-booking-dev', file=self.PATHS['F1']),
+                      finding('F2', 'non-blocking', kind='improvement', package='otk-booking-dev', file=self.PATHS['F2']),
+                      finding('F3', 'non-blocking', kind='improvement', package='otk-booking-dev', file=self.PATHS['F3'])]
+        p.spec['verdict']['openBlockers'] = ['F1']
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        i = at_end(p.page)
+        return DoneMarkTest.run_page(self, p.page[:i] + self.PROBE + p.page[i:], width=width)
+
+    def test_a_line_that_fits_stays_one_line(self):
+        r = self.layout(1280)
+        for fid, path in self.PATHS.items():
+            self.assertEqual(r[fid]['lines'], 1, (fid, r[fid]))
+            self.assertIn(path, r[fid]['text'])
+
+    def test_a_narrow_card_breaks_before_the_path_or_after_a_slash(self):
+        r = self.layout(400)
+        self.assertEqual((r['F1']['lines'], r['F1']['beside']), (1, True), r['F1'])
+        self.assertEqual((r['F2']['lines'], r['F2']['beside'], r['F2']['breakAfter']), (2, False, ''), r['F2'])
+        self.assertEqual((r['F3']['lines'], r['F3']['beside'], r['F3']['breakAfter']), (2, True, '/'), r['F3'])
+
+
+@unittest.skipUnless(render_check.chrome(), 'Chrome not installed')
 class TopicGroupTest(unittest.TestCase):
     """3.2 groups the cards by topic: every group always shows, in the order of topics, cross last; the filters decide
     the cards and the heading counts; a group without a shown card stays in place, dimmed, with "none"."""

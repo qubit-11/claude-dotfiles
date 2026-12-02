@@ -240,7 +240,14 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
 .done-box input { accent-color: var(--new); width: 18px; height: 18px; margin: 0; cursor: pointer; }
 .done-box { margin-left: auto; display: inline-flex; align-items: center; padding: 4px; cursor: pointer; }
 .card .id { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); min-width: calc(var(--id-ch, 3) * 1ch); } /* as wide as the longest id, so every pill starts on one line */
-.card .file { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; margin: 0 0 8px; }
+/* the location line takes the card's width, not the 70ch of the card text, and as few lines as it can: it breaks
+   before the path when the path fits a line of its own; a longer path (.split, set by fitPaths) starts beside the
+   package and breaks after a slash. The path and each of its folders are a box, so a hyphen is no break; a box wider
+   than the whole line still wraps */
+.card .file { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; margin: 0 0 8px; max-width: none; }
+.card .file .path, .card .file .path-part { display: inline-block; max-width: 100%; }
+.card .file.split .path { display: inline; }
+.card .file.measure .path, .card .file.measure .path-part { white-space: nowrap; max-width: none; }
 /* the package opens the location line as plain text: the badge shape stays reserved for kind, severity and aspect */
 .card .file .package { font-family: var(--font-body); font-size: .82rem; font-weight: 500; color: var(--fg); }
 .card dl { margin: 0; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 4px 12px; font-size: .93rem; }
@@ -1066,7 +1073,10 @@ html, body { overflow-anchor: none; }
         '<h4>' + richInline(f.t) + '</h4>' +
         '<label class="done-box"' + langAttr('data-tip', DONE_LABEL) + '><input type="checkbox"' + langAttr('aria-label', DONE_LABEL) + ' data-done="' + f.id + '"' +
         (done[f.id] ? ' checked' : '') + '></label></summary>' +
-        '<p class="file"><span class="package">' + pair(f.package) + '</span> · ' + esc(f.file) + '</p>' +
+        '<p class="file"><span class="package">' + pair(f.package) + '</span> · <span class="path">' +
+        esc(f.file).split('/').map(function (s, i, all) {
+          return '<span class="path-part">' + s + (i < all.length - 1 ? '/' : '') + '</span>';
+        }).join('') + '</span></p>' +
         fields(f) + gitlabBlock(f) + '</details>';
   }
   /* a group heading: the topic, its mark when the goal does not need it, and the count of the cards the filters show */
@@ -1107,6 +1117,7 @@ html, body { overflow-anchor: none; }
     empty.hidden = n > 0;
     renderGitlab();
     renderCounts();
+    fitPaths();
   }
   var filterChips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
   function renderCounts() {
@@ -1142,7 +1153,20 @@ html, body { overflow-anchor: none; }
     if (e.target.classList && e.target.classList.contains('card')) { opened[e.target.id] = e.target.open; }
     /* the cards render after the expand-all button binds its disclosures: a card's own keeps the button's label right */
     if (e.target.classList && (e.target.classList.contains('pt') || e.target.classList.contains('card'))) { syncToggle(); }
+    /* a folded card has no layout: its location line is fitted when it opens */
+    if (e.target.classList && e.target.classList.contains('card') && e.target.open) { fitPath(e.target.querySelector(':scope > .file')); }
   }, true);
+  /* a path wider than the whole line splits at its slashes, so the location takes two lines, not three */
+  function fitPath(p) {
+    if (!p) { return; }
+    /* the line's width first: an unbroken path widens the card, which sizes to its content */
+    var line = p.getBoundingClientRect().width;
+    p.classList.add('measure');
+    p.classList.toggle('split', p.querySelector('.path').getBoundingClientRect().width > line);
+    p.classList.remove('measure');
+  }
+  function fitPaths() { Array.prototype.forEach.call(cards.querySelectorAll('.card[open] > .file'), fitPath); }
+  window.addEventListener('resize', fitPaths, { passive: true });
   function openTarget() {
     if (!/^#F\d+$/.test(location.hash)) { return; }
     var t = document.getElementById(location.hash.slice(1));
@@ -1260,7 +1284,7 @@ html, body { overflow-anchor: none; }
   renderManual();
   render();
   sizeBadges();
-  if (document.fonts) { document.fonts.ready.then(sizeBadges); }
+  if (document.fonts) { document.fonts.ready.then(function () { sizeBadges(); fitPaths(); }); }
   openTarget();
 })();
 </script>
