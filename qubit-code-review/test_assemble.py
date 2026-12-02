@@ -1296,7 +1296,7 @@ class AssembleTest(unittest.TestCase):
         self.p.files_topics = True
         self.fails('a review of code files has no topics')
 
-    def test_goal_is_one_or_two_sentences(self):
+    def test_goal_holds_no_table_figure_or_callout(self):
         fig = '<figure><svg viewBox="0 0 10 10"><rect x="0" y="0" width="5" height="5"/></svg>%s</figure>' % (
             twin('Figure.', 'Abbildung.', 'figcaption'))
         table = '<div class="tbl"><table><tr data-lang="en"><td>A</td></tr><tr data-lang="de"><td>B</td></tr></table></div>'

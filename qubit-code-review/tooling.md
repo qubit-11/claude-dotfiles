@@ -497,7 +497,7 @@ real tool set.
   each general concept a finding depends on. Section 2, the subject, from
   the trace's `# Building blocks` and `# Topics` and `$SP/inputs/change.diff`,
   which it also gets: the goal from ticket and description, its core in one
-  or two visible sentences and everything else in that paragraph's details;
+  visible paragraph and everything else in that paragraph's details;
   the approach from a bird's-eye view, the main decision in three to five
   sentences and what it rules out, with a figure of the systems or the few
   large parts, never the modules (the author's intent from the MR
@@ -517,8 +517,8 @@ real tool set.
   (`details.pt`, one level, never nested, the paragraph itself the summary)
   where the reader would want to check its claim (`qubit-explanation-page`,
   "Paragraphs and details"). The visible text is exact and readable at once:
-  each paragraph is the core of one point, usually one sentence, at most
-  three, with the real names of the components, an unfamiliar one explained
+  each paragraph is the core of one point in one sentence, a second only
+  to split that point readably, never a third, with the real names of the components, an unfamiliar one explained
   in a clause, in sentences that state how things relate, no `file:line` and
   no inventory of changed files or methods. No wall of text: a sequence is a
   numbered list (`ol.steps`), parallel items (cases, conditions, effects) a
@@ -554,7 +554,8 @@ real tool set.
   same names in `findings.json`, the record it never changes and never
   copies into `data.json`. The title says only what happens; the card reads
   like a GitLab comment written out. `text` is the field's core: one
-  paragraph, usually one sentence, at most three, only what its field says
+  paragraph, one sentence, a second only to split the core readably, never a
+  third, only what its field says
   (the trigger never in the cause), with the real names, no `file:line`, no
   list, never opening with its label. `more` is the body of the field and
   holds most of the text: it explains the core further, each fact with its
@@ -644,7 +645,7 @@ real tool set.
      - excess: "<the words as written>": a word, clause or sentence the comment loses nothing without: a filler word, a restatement of the core or of another part, a hedge, background that changes nothing for the author, or a part that carries more than its role (a second cause, weighed options, an evidence path).
      For each card label (K1, K2, …) write:
      claim: what the card says happens, when, to whom and why, in one or two sentences of your own;
-     - core: "<field>: <its text as written>": the field holds what belongs to another field or to details (the cause in the trigger, a place, a list, options, the fix in the cause); or "title": the title and the cores together do not say what happens, when, to whom and why.
+     - core: "<field>: <its text as written>": the field holds what belongs to another field or to details (the cause in the trigger, a place, a list, options, the fix in the cause), a third sentence, or a second that adds a point instead of splitting the core; or "title": the title and the cores together do not say what happens, when, to whom and why.
      A card gets no ref: it is read without the code its details cite.
      Write these English notes to <SP>/state/<name>-en.md with the Write tool before you go on.
   2. Run: python3 -I <skill dir>/cold_read_input.py --de <SP>/report <worktree> --name <name> <--since>

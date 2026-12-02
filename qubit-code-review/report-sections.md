@@ -53,8 +53,8 @@ summary, with no label; a `.ptxt` may be a `div` when the paragraph holds a
 list. The writer decides which paragraph gets details. A `data-level` block
 fails. Every text sits in a `data-lang` block (diagrams and code are
 language-neutral). The visible text is exact and readable and names no
-`file:line`; each visible paragraph is the core of its point, usually one
-sentence, two or three at most, and its
+`file:line`; each visible paragraph is the core of its point in one
+sentence; a second sentence only when that point does not fit readably into one, splitting it and adding nothing new; never a third, which a reader skips or which is a second point; its
 details explain that core further, never a point of their own. No word
 limit: what keeps a paragraph short is what it leaves to its details. A
 sequence is a numbered list,
@@ -217,7 +217,7 @@ number means the same thing in every review:
 | --- | --- | --- |
 | – | Header | – |
 | 1 | Background / Hintergrund (from `qubit-explanation-page`): what exists without the MR | 1.1 How it works today (for files: the system or process they describe), then one per general concept a finding depends on |
-| 2 | The MR / Der MR (from `qubit-explanation-page`; heading per `meta.subjectType`: The branch, The MR, The PR, The patch, The code for `files`) | 2.1 Goal (the core in one or two sentences, the rest in its details), 2.2 Approach (the main decision from a bird's-eye view, the systems it involves, never the modules), 2.3 Topics (the parts the change consists of, Topics below, and the building blocks in one frame per topic; not for code files), 2.4 Flow (2.3 for code files), then one per concept the subject introduces |
+| 2 | The MR / Der MR (from `qubit-explanation-page`; heading per `meta.subjectType`: The branch, The MR, The PR, The patch, The code for `files`) | 2.1 Goal (the core in one paragraph under the sentence rule above, the rest in its details), 2.2 Approach (the main decision from a bird's-eye view, the systems it involves, never the modules), 2.3 Topics (the parts the change consists of, Topics below, and the building blocks in one frame per topic; not for code files), 2.4 Flow (2.3 for code files), then one per concept the subject introduces |
 | 3 | Assessment / Bewertung | 3.1 Manual tests, 3.2 Findings, 3.3 Open questions for the author, 3.4 What works well, 3.5 GitLab comments by file |
 | 4 | Evidence / Nachweis | 4.1 Tests and checks, 4.2 Method and sources |
 | 5 | Glossary / Glossar | – |
@@ -672,7 +672,7 @@ Each field is `{"text": [en, de], "more": [en, de] | null}`:
 
 | Part | Shown | Written as |
 | --- | --- | --- |
-| `text` | always, as the field | the core of the field: one paragraph, usually one sentence, two or three at most, exact and readable, with the real names of the components; only what its field says (the trigger never in the cause, the cause never in the trigger); no `file:line`, no list, no alternatives, no context clause ("With X now …"); never starts with its label ("Fix: …"). A reference to a rule or a document says what it says ("rule 2 lets only the main server migrate a replica"), never just its number. No word or sentence count: what keeps it short is what it leaves to its details, and the cold read judges it |
+| `text` | always, as the field | the core of the field: one paragraph under the sentence rule of the visible text (one sentence, a second only to split the core readably, never a third), exact and readable, with the real names of the components; only what its field says (the trigger never in the cause, the cause never in the trigger); no `file:line`, no list, no alternatives, no context clause ("With X now …"); never starts with its label ("Fix: …"). A reference to a rule or a document says what it says ("rule 2 lets only the main server migrate a replica"), never just its number. No word limit, and no check counts sentences: what keeps it short is what it leaves to its details, and the cold read judges it |
 | `more` | on a click on the field (a paragraph disclosure, `details.pt`), or `null` | the body of the field, which explains its core further: each fact with its consequence ("…, so the dialog stays busy"); `file:line` allowed, as many as the evidence path needs; one point per paragraph, a bold lead where it holds several points; a list stands here, never in the core |
 
 A field whose core says everything has `more: null`. A Blocker always has

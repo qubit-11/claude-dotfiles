@@ -198,7 +198,7 @@ def check_fixed(name, scope, rids):
 
 
 def check_goal(name, scope):
-    """2.1 is the core in one or two sentences: no table, no figure and no callout, anywhere in it."""
+    """2.1 is the core in one paragraph: no table, no figure and no callout, anywhere in it."""
     goal = next((n for n in walk(scope) if n['attrs'].get('id') == 'goal'), None)
     if goal is None:
         return
@@ -206,7 +206,7 @@ def check_goal(name, scope):
         what = ('a table' if n['tag'] == 'table' else 'a figure' if n['tag'] in ('figure', 'svg', 'img')
                 else 'a callout' if has_class(n, 'callout') else None)
         if what:
-            fail('%s: #goal holds %s; 2.1 is the core in one or two sentences, everything else in its details' % (name, what))
+            fail('%s: #goal holds %s; 2.1 is the core in one paragraph, everything else in its details' % (name, what))
             return
 
 

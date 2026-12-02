@@ -41,7 +41,7 @@ flowchart TD
   B11 --> B12["Footer: sources and date"]
 ```
 
-No section is skipped or added; an empty one holds a single line. 1.1, the approach, the topics and the flow always get a figure; 2.1 (one or two sentences) never does.
+No section is skipped or added; an empty one holds a single line. 1.1, the approach, the topics and the flow always get a figure; 2.1 (one paragraph) never does.
 
 ## Visible text and details
 
