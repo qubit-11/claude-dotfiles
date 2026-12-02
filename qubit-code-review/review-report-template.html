@@ -194,9 +194,10 @@ figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; max-width:
    heads (the display font marks the chapters of the page); a line above
    it ends the topic before. A line, not a panel: a panel read as a box to click and as a batch worked through alone */
 .topic-group { display: grid; gap: 10px; }
-/* the gaps step by one card gap (10px) per level, as seen: card to card 10, the line to the heading's letters 20
-   (12 + the border and the heading's leading), the last card to the line 30 (20 + the 10px gap of the list) */
-.topic-group + .topic-group { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); }
+/* as seen: the heading's letters are as far from the line as from its first card (17px: 9 + the border and the
+   heading's leading), never nearer the line; the last card is further from the line (24px: 14 + the 10px gap of
+   the list), so the line opens the next topic and the list stays compact */
+.topic-group + .topic-group { margin-top: 14px; padding-top: 9px; border-top: 1px solid var(--line); }
 .topic-head { margin: 0; font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
 .topic-off, .topic-n { color: var(--muted); font-weight: 400; }
 .topic-n { font-family: var(--font-body); font-size: .85rem; margin-left: 6px; }
