@@ -1156,7 +1156,7 @@ html, body { overflow-anchor: none; }
     /* a folded card has no layout: its location line is fitted when it opens */
     if (e.target.classList && e.target.classList.contains('card') && e.target.open) { fitPath(e.target.querySelector(':scope > .file')); }
   }, true);
-  /* a path wider than the whole line splits at its slashes, so the location takes two lines, not three */
+  /* a path wider than the whole line starts beside the package and splits at its slashes: no line holds the package alone */
   function fitPath(p) {
     if (!p) { return; }
     /* the line's width first: an unbroken path widens the card, which sizes to its content */
