@@ -66,8 +66,7 @@ arguments come in any order.
   re-review.md gives.
 - A question about one finding ("explain F2", "F2 in detail") is answered in
   chat.
-- The user's answer to a `question` finding of a published run ("F3: the
-  flag is always on in production") follows §9.
+- Questions the user settles first: §9.
 - The list prints before the report starts, so the user can read it at once.
 
 **REQUIRED SUB-SKILL for the report:** `qubit-explanation-page`, at every depth. The
@@ -901,6 +900,7 @@ F3  improvement · <file:line>  <one line> (improvement, nit, note)
 Tests/lint: <summary line per suite; failures by name>
 Refuted:    <claim> (raised by <source>; refuted by <what>), one per line
 Saved:      <run folder subfolder>
+Settle first: <the ids of the blocking questions, for the user (§9)>, or none
 
 Full report: being built (step 6)
 ```
@@ -1076,33 +1076,15 @@ then:
 
 The tick on the card itself never reaches `findings.json` or the verdict.
 
-## 9. A question the user answers
+## 9. Questions the user settles first
 
-The report stands first: the user reads it, a question at the top of each
-topic, and settles in chat what they can answer before the review goes to
-GitLab, where only questions for the author remain. The user answers one or
-more `question` findings by id. Find the run as in 7.1, then, per answer:
-
-1. The finding, its record and the user's answer go to one investigator
-   (the investigator variant), at `deep` and for a Blocker as the check
-   table requires (§4.5). The answer is context, not evidence: the
-   investigator checks every fact it names in the code; a fact the
-   repository cannot show (a production setting, an agreement in the team)
-   counts as the user's statement, and the finding's `evidence` names it so.
-   An intent the user states is not the author's: a question that only the
-   author's intent settles stays a question.
-2. By the result:
-   - Settled: the finding moves to `notes.withdrawn` as
-     `"F<n>: answered in review: <the answer in a few words>"`; its id stays
-     unused.
-   - A defect after all: the finding becomes a `problem`, with the severity
-     its investigator decides; it keeps its id and its place in
-     `findings.json`.
-   - Still open: the finding stays a `question`; its `evidence` names the
-     answer and what is still open.
-   Its side findings are followed (§4.5).
-3. The verdict follows the findings (§4.7); then the list (§5) and the
-   republish (§7.2).
+A blocking `question` goes to the user first, not to the author: usually
+the review lacked something the user may know. The list (§5) ends with the
+blocking questions by id, so the user settles them before anything goes to
+GitLab; a non-blocking question can be settled the same way, but no answer
+turns it into a Blocker, so the list does not name it. The user decides
+what becomes of each question, and the run carries that out and
+republishes (§7.2).
 
 ## Red flags
 
@@ -1173,7 +1155,6 @@ One line each; the rule stands where the pointer says.
 - A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `evidence` does not state the proof; a positive verdict with a Blocker open (Severity).
 - A severity lowered because the code is behind a flag, not linked or in a draft MR (Severity, live use).
 - A finding that does not belong to the change listed, of any kind, or named in the chat list or the report; an old flaw the change touches or reaches dropped as not belonging (Severity, Belongs to the change; §4, step 10).
-- A user's answer to a question taken as a fact without an investigator, an intent the user states taken as the author's, or a settled question kept instead of withdrawn (§9).
 - A rule or comment finding without the quoted rule; a style rule rated blocking; a code-health (c) Blocker for a problem the change did not introduce or worsen (reviewer-prompt.md, Conventions and Severity).
 
 ### List and report
