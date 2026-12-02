@@ -629,10 +629,10 @@ choice is behind it. A name a developer can look up, never one you form.
 (the facts the severity and the kind both rest on)
 - Missing: YES | NO (something the subject needs is absent: a test, a case, a check)
 - Wording only: YES | NO (names, comments, docs wording; nothing else changes)
-- Outside the change: YES | NO (someone must act elsewhere: infrastructure, a migration in production, a release order)
-- Declared: YES | NO (for a step outside the change: quote the description, doc or ticket that declares it)
+- Step elsewhere: NONE | DECLARED | UNDECLARED (a step someone must take outside the change: infrastructure, a migration in production, a release order; DECLARED: quote the description, doc or ticket that declares it)
 - Author decides: YES | NO (only the author can say whether it is intended)
-- Belongs to the change: YES | NO (as defined above the task; for NO: the
+- Belongs to: CHANGE | TARGET (CHANGE: it belongs to the change, as
+  defined above the task; TARGET: a flaw of the target alone, with the
   merge-base file:line that already gives the same wrong result, and why
   the change neither touches nor reaches it)
 
