@@ -16,16 +16,12 @@ flowchart TD
   A5 --> A6
   A6 --> A7["Check each claim<br/>strongest source first"]
   A7 --> A8["Note findings beyond the claims"]
-  A8 --> A9["Report: verdict, claim table"]
+  A8 --> A9["Report: claim table,<br/>then claim and check"]
   A9 --> A10["Remove spike worktree<br/>if it holds no own files"]
-  A10 --> A11{"Ask: next step"}
-  A11 -->|"context only"| A12["Back to the work at hand"]
-  A11 -->|"a ticket"| A13["Hand over: qubit-ticket"]
-  A11 -->|"start the work"| A14["Hand over: qubit-ticket-start<br/>when a ticket exists"]
-  A11 -->|"a reply"| A15["Draft the reply in chat<br/>post only after OK"]
+  A10 --> A11["Stop: the user says what follows"]
 ```
 
-The skill takes no next step itself. A spike worktree that kept files is offered too: remove, keep or hand its change over.
+The skill takes no next step and asks none. A spike worktree that kept files is named in the report.
 
 ## Where a run goes
 
@@ -57,4 +53,4 @@ flowchart TD
   C4 --> C7["Partly: which part holds"]
 ```
 
-Evidence is only what was read or run in this session. A probable cause goes under Not verified, never into the verdict.
+Evidence is only what was read or run in this session. A probable cause goes under Not verified, and into the check only as probable.

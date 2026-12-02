@@ -1,6 +1,6 @@
 ---
 name: qubit-claim-check
-description: "Checks whether what someone says is true: splits a report, a statement or a hypothesis into claims, checks each against the code, a run, logs, the tracker or the web with evidence, gives a verdict per claim, and offers what follows (context only, a ticket, a drafted reply). Leaves the user's checkout as it was; a run that needs another version or a changed file goes into a detached spike worktree. Use when the user passes on a Slack message or thread, a bug report, a colleague's or a document's statement, or their own hypothesis, and asks whether it holds or whether it needs a ticket; also during an implementation or a spike, to check an assumption before building on it. Not for open questions about how something works (answer them, or `qubit-explanation-page`), finding the root cause of a problem (the diagnosis of `qubit-ticket-start`), starting work on a ticket (`qubit-ticket-start`), or writing one (`qubit-ticket`)."
+description: "Checks whether what someone says is true: splits a report, a statement or a hypothesis into claims, checks each against the code, a run, logs, the tracker or the web with evidence, gives a verdict per claim, and ends with the core claim and its check in one sentence each. Leaves the user's checkout as it was; a run that needs another version or a changed file goes into a detached spike worktree. Use when the user passes on a Slack message or thread, a bug report, a colleague's or a document's statement, or their own hypothesis, and asks whether it holds or whether it needs a ticket; also during an implementation or a spike, to check an assumption before building on it. Not for open questions about how something works (answer them, or `qubit-explanation-page`), finding the root cause of a problem (the diagnosis of `qubit-ticket-start`), starting work on a ticket (`qubit-ticket-start`), or writing one (`qubit-ticket`)."
 ---
 
 # Claim check
@@ -11,16 +11,17 @@ Someone says something: a colleague in Slack, a customer's bug report, a page of
 documentation, or the user's own hunch in the middle of an implementation. Before anyone
 builds on it, writes a ticket for it or answers it, it is checked. This skill splits the
 statement into claims, checks each one against the strongest source within reach, and
-gives a verdict per claim with evidence. What follows is the user's decision.
+gives a verdict per claim with evidence. What follows is the user's decision, and the
+skill does not ask about it.
 
 It checks what is said, not why something happens. A cause is checked when the source
 states one, like any other claim; a claim proven false needs no cause found in its
 place. Searching for the root cause is the diagnosis of `qubit-ticket-start`, from a
 ticket.
 
-The reader wants the verdict, not the investigation. So the answer starts with what holds
-and what does not, the evidence follows, and whatever turned up beyond the claims gets
-its own short section.
+The reader wants the verdict, not the investigation. The claim table holds the details
+for whoever wants them; the answer ends with two sentences: the claim, what the source
+says the problem is, and the check, whether it holds.
 
 The check never touches the user's work: the checkout the session is in keeps its
 branch, its changes and its files. When a claim needs a run that this checkout cannot
@@ -95,17 +96,10 @@ give, the run goes into a spike worktree of its own.
    name (often: the claim is false, but something else is wrong), record it with its
    evidence and stop there; it is a finding, not a second investigation.
 6. **Report** by the format below and run its checklist.
-7. **Clean up, then offer the next steps, and take none.** A spike worktree in which you
-   wrote or changed no file is removed with `git worktree remove <path>`, never with
-   `--force`; git refuses when something is left, and then it stays. A spike worktree
-   with your files stays. Then one AskUserQuestion when more than one step fits:
-   - context only: back to the work at hand;
-   - a ticket: `qubit-ticket`, with this report as its facts;
-   - a reply to the source (the Slack thread, the ticket): drafted in the chat, posted
-     only after the user's explicit OK;
-   - start the work: `qubit-ticket-start`, when a ticket exists;
-   - for a spike worktree that stayed: remove it, keep it, or hand its change (a
-     reproducing test) to `qubit-ticket` or `qubit-ticket-start`.
+7. **Clean up, and stop.** A spike worktree in which you wrote or changed no file is
+   removed with `git worktree remove <path>`, never with `--force`; git refuses when
+   something is left, and then it stays. A spike worktree with your files stays. No
+   question about next steps: the user says what follows.
 
 ## Spike worktree
 
@@ -134,16 +128,7 @@ git worktree add --detach <folder>/SPIKE-<ticket or noticket>-<name> <remote>/<r
 
 ## Format
 
-In the language of the conversation. The head is a fenced `text` block:
-
-```text
-Claim check · <the source in a few words: Slack thread of a colleague, own hypothesis, documentation>
-
-Verdict:          <one or two sentences: what holds, what does not, and what is true instead>
-Checked against:  <remote>/<ref> @ <short sha> in <the session's checkout | SPIKE-… | the scratchpad> | <pages with their dates>
-```
-
-Then one row per claim, in the order of step 2:
+In the language of the conversation. First one row per claim, in the order of step 2:
 
 ```md
 | # | Claim | Verdict | Evidence |
@@ -159,20 +144,30 @@ Below the table, each part only when it has content, under a bold lead-in:
 1. **Beyond the claims.** At most three bullets, each with its evidence.
 2. **Not verified.** Every statement in this answer that you did not check yourself
    (another machine, another version, a probable cause), each as such.
-3. **Next steps.** The options of step 7, with the path of a spike worktree that stayed.
+3. **Spike worktree kept.** Its path, when one stayed.
+
+The answer ends with two lines:
+
+```md
+**Claim:** <one sentence: the core of what the source says, the problem in its words>
+**Check:** <✅ holds | ❌ does not hold | ◐ partly>: <one sentence: what is true>
+```
 
 ### Checklist
 
-- The verdict line answers the user's question before any explanation.
+- The last two lines are the claim and the check, one sentence each; nothing follows.
+- The claim states the source's problem, not the investigation; the check answers
+  whether it holds before any reason.
 - Every ✅, ❌ and ◐ row has evidence read or run in this session; anything less is ❓
   or under **Not verified**.
 - No ❓ row and no **Not verified** item names a check that lies within reach.
-- A probable cause is under **Not verified**, never in the verdict as a fact.
-- `Checked against` names the fetched ref, its sha and where each run happened.
+- A probable cause is under **Not verified**, and in the check only as probable.
+- Evidence from another version than the main branch names its ref.
 - Every web source names its date, its version or the date you read it.
 - The session's checkout has the branch, `git status` and stash list it had before.
-- A spike worktree without your files is removed; one with your files is named in
-  **Next steps**.
+- A spike worktree without your files is removed; one with your files is named under
+  **Spike worktree kept**.
+- No question about next steps.
 - Nothing else changed: no ticket, message, comment or shared system.
 
 ## Never
@@ -180,5 +175,5 @@ Below the table, each part only when it has content, under a bold lead-in:
 - Switch, stash, reset or edit the session's checkout, or create a branch.
 - Remove a worktree with `--force`.
 - Run an e2e suite, a server or anything that writes to a database without the user's OK.
-- Change a ticket or post a message. A change comes after the user picked a next step,
-  under that step's skill.
+- Change a ticket or post a message. A change comes after the user asks for it, under
+  the skill for that step.

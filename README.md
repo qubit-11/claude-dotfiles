@@ -78,7 +78,7 @@ style, independent of the working environment and the repository.
 
 | Skill | What it does | Docs |
 | --- | --- | --- |
-| [`qubit-claim-check`](qubit-claim-check/SKILL.md) | checks whether a report, a statement or a hypothesis holds: one verdict per claim with evidence from the code, a run or the web; leaves your checkout as it was, runs another version in a detached spike worktree, and offers what follows (context, a ticket, a drafted reply) | [docs](docs/skills/qubit-claim-check.md) |
+| [`qubit-claim-check`](qubit-claim-check/SKILL.md) | checks whether a report, a statement or a hypothesis holds: one verdict per claim with evidence from the code, a run or the web; leaves your checkout as it was, runs another version in a detached spike worktree, and ends with the core claim and its check in one sentence each | [docs](docs/skills/qubit-claim-check.md) |
 | [`qubit-ticket`](qubit-ticket/SKILL.md) | cuts a request into vertical, ready tickets and writes each: what is wrong and what must be true afterwards, never the implementation; creates them in Jira or another tracker | [docs](docs/skills/qubit-ticket.md) |
 | [`qubit-ticket-start`](qubit-ticket-start/SKILL.md) | starts work on a ticket: sets up the worktree, checks every claim against the code, reports the root cause or the gap with evidence, then hands over to a plan | [docs](docs/skills/qubit-ticket-start.md) |
 | [`qubit-merge-request`](qubit-merge-request/SKILL.md) | writes a layered merge request description: change, design, where to look, how to try it | [docs](docs/skills/qubit-merge-request.md) |
