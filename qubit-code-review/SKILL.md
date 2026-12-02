@@ -66,6 +66,8 @@ arguments come in any order.
   re-review.md gives.
 - A question about one finding ("explain F2", "F2 in detail") is answered in
   chat.
+- The user's answer to a `question` finding of a published run ("F3: the
+  flag is always on in production") follows §9.
 - The list prints before the report starts, so the user can read it at once.
 
 **REQUIRED SUB-SKILL for the report:** `qubit-explanation-page`, at every depth. The
@@ -834,7 +836,7 @@ The steps, in order:
 11. **Ids.** Ids stay drafts (`D<n>`) until every check has returned, the
     rating's investigators included. Then one step orders the list as the
     page shows it (by topic in the order of `topics`, cross last; within a
-    topic blocking first, then by kind: problem, question, improvement, nit,
+    topic blocking first, then by kind: question, problem, improvement, nit,
     note), numbers them `F<n>` in list order, so the ids run from the top of
     the page to the bottom, and rewrites every draft id in `verdict` and `notes`. Ids are
     severity-free and never change on a republish. A finding withdrawn after
@@ -885,7 +887,7 @@ Sources: <roster, foreign runs> · <n> investigators · <n> claims refuted
 M1  <do> → <expect>
 M2  …
 ── blocking ──
-F1  problem · <topic> · <file:line> · <aspect>
+F1  question · <topic> · <file:line> · <aspect>
     <title: the effect only>
     Trigger:  <one sentence>
     Impact:   <one sentence>
@@ -893,7 +895,7 @@ F1  problem · <topic> · <file:line> · <aspect>
     Fix:      <one sentence>
     Evidence: <one sentence: investigator, or unchecked and why, and the proof that decided it>
 ── non-blocking ──
-F2  problem · … the same lines (problem, question)
+F2  question · … the same lines (question, problem)
 F3  improvement · <file:line>  <one line> (improvement, nit, note)
 
 Tests/lint: <summary line per suite; failures by name>
@@ -1074,6 +1076,34 @@ then:
 
 The tick on the card itself never reaches `findings.json` or the verdict.
 
+## 9. A question the user answers
+
+The report stands first: the user reads it, a question at the top of each
+topic, and settles in chat what they can answer before the review goes to
+GitLab, where only questions for the author remain. The user answers one or
+more `question` findings by id. Find the run as in 7.1, then, per answer:
+
+1. The finding, its record and the user's answer go to one investigator
+   (the investigator variant), at `deep` and for a Blocker as the check
+   table requires (§4.5). The answer is context, not evidence: the
+   investigator checks every fact it names in the code; a fact the
+   repository cannot show (a production setting, an agreement in the team)
+   counts as the user's statement, and the finding's `evidence` names it so.
+   An intent the user states is not the author's: a question that only the
+   author's intent settles stays a question.
+2. By the result:
+   - Settled: the finding moves to `notes.withdrawn` as
+     `"F<n>: answered in review: <the answer in a few words>"`; its id stays
+     unused.
+   - A defect after all: the finding becomes a `problem`, with the severity
+     its investigator decides; it keeps its id and its place in
+     `findings.json`.
+   - Still open: the finding stays a `question`; its `evidence` names the
+     answer and what is still open.
+   Its side findings are followed (§4.5).
+3. The verdict follows the findings (§4.7); then the list (§5) and the
+   republish (§7.2).
+
 ## Red flags
 
 One line each; the rule stands where the pointer says.
@@ -1143,6 +1173,7 @@ One line each; the rule stands where the pointer says.
 - A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `evidence` does not state the proof; a positive verdict with a Blocker open (Severity).
 - A severity lowered because the code is behind a flag, not linked or in a draft MR (Severity, live use).
 - A finding that does not belong to the change listed, of any kind, or named in the chat list or the report; an old flaw the change touches or reaches dropped as not belonging (Severity, Belongs to the change; §4, step 10).
+- A user's answer to a question taken as a fact without an investigator, an intent the user states taken as the author's, or a settled question kept instead of withdrawn (§9).
 - A rule or comment finding without the quoted rule; a style rule rated blocking; a code-health (c) Blocker for a problem the change did not introduce or worsen (reviewer-prompt.md, Conventions and Severity).
 
 ### List and report

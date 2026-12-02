@@ -858,7 +858,7 @@ html, body { overflow-anchor: none; }
   var empty = document.getElementById('cards-empty');
   /* report order: severity, then kind (assemble.py SEVERITIES, KINDS) */
   var SEVERITY_RANK = { 'blocking': 0, 'non-blocking': 1 };
-  var KIND_RANK = { problem: 0, question: 1, improvement: 2, nit: 3, note: 4 };
+  var KIND_RANK = { question: 0, problem: 1, improvement: 2, nit: 3, note: 4 };
   /* cards by severity, then kind, within a group in list order: a finding re-graded after publish keeps its id but moves to its group */
   function byDisplayOrder(list) {
     return list

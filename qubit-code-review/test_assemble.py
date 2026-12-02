@@ -1926,7 +1926,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_kind_must_be_known(self):
         self.p.findings = [finding(kind='issue')]
-        self.fails("F1: kind 'issue' is not one of problem, question, improvement, nit, note")
+        self.fails("F1: kind 'issue' is not one of question, problem, improvement, nit, note")
 
     def test_unknown_severity_fails(self):
         for bad in ('critical', 'Blocking'):
@@ -1962,9 +1962,15 @@ class AssembleTest(unittest.TestCase):
         self.fails('within a group blocking before non-blocking, then by kind')
         self.tearDown()
         self.setUp()
-        self.p.findings = [finding('F1', kind='question'), finding('F2', kind='problem')]
+        self.p.findings = [finding('F1', kind='problem'), finding('F2', kind='question')]
         self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
         self.fails('order must follow the page')
+        self.tearDown()
+        self.setUp()
+        # a question comes before a problem of the same severity
+        self.p.findings = [finding('F1', kind='question'), finding('F2', kind='problem')]
+        self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
+        self.ok()
 
     def test_ids_run_down_the_page_topic_by_topic(self):
         self.p.spec['topics'] = [topic(), topic('T2')]

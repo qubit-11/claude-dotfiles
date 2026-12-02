@@ -509,8 +509,8 @@ kind allows; it never changes the severity.
 
 | Kind | Means | Severity |
 | --- | --- | --- |
-| `problem` | something in the change is wrong or missing (a missing test included; also a problem that existed before the change in code that belongs to it, SKILL.md, Severity, Belongs to the change, and its text says so) | either |
 | `question` | the review cannot tell whether there is a problem, or which, without what only the author knows: a contradiction between code, docs, ticket or description; an intent; whether something outside the change that it needs (an update, another ticket, a release step) is planned. The answer settles it or turns it into a problem. A finding whose fix options include accepting the behaviour (a limitation stated in the description) is a `question`: an accepted limitation is no defect, so only the answer says whether there is a problem. Blocking when one plausible answer is a Blocker (SKILL.md, Severity, open question), else non-blocking | either |
+| `problem` | something in the change is wrong or missing (a missing test included; also a problem that existed before the change in code that belongs to it, SKILL.md, Severity, Belongs to the change, and its text says so) | either |
 | `improvement` | it works and is complete; another way would be better | non-blocking |
 | `nit` | wording only: names by convention, comments, docs wording | non-blocking |
 | `note` | nothing to change in the change; information, such as a declared release precondition or a follow-up the change leaves for later (with its ticket) | non-blocking |
@@ -719,7 +719,9 @@ combination names every platform the code binds ("Ctrl+Z / Cmd+Z").
 Order: the order of the page, so a reader finds `F<n>` by scrolling: by
 topic in the order of `topics`, `cross` last (one group for code files);
 within a topic blocking, then non-blocking; within a severity by kind
-(problem, question, improvement, nit, note); within a kind by weight. Ids
+(question, problem, improvement, nit, note: a question first, since its
+answer can still settle a finding or turn it into a problem, SKILL.md §9);
+within a kind by weight. Ids
 are `F<n>` in that order, free of severity and kind, and never change on a republish. After the
 first publish the orchestrator sets `meta.published: true`; a finding
 re-graded after that keeps its id and its place in `findings.json`, and

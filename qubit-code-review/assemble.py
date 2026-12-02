@@ -89,11 +89,12 @@ SEVERITIES = ['blocking', 'non-blocking']
 PROPOSALS = ['blocking', 'possibly-blocking', 'non-blocking']
 # the kind of a finding, in report order (report-sections.md, Kinds); the GitLab prefix is the one the comment
 # convention gives it (gitlab-comments.md, Prefix)
-KINDS = ['problem', 'question', 'improvement', 'nit', 'note']
+# a question first: its answer can still change the report around it
+KINDS = ['question', 'problem', 'improvement', 'nit', 'note']
 # the kinds a blocking finding may not have
 NON_BLOCKING_KINDS = ('improvement', 'nit', 'note')
 # what the page calls a kind and a severity: [en, de], in the order of KINDS and SEVERITIES
-KIND_LABELS = {'problem': ['Problem', 'Problem'], 'question': ['Question', 'Frage'],
+KIND_LABELS = {'question': ['Question', 'Frage'], 'problem': ['Problem', 'Problem'],
                'improvement': ['Improvement', 'Verbesserung'], 'nit': ['Nit', 'Nit'], 'note': ['Note', 'Hinweis']}
 SEVERITY_LABELS = {'blocking': ['Blocking', 'Blockierend'], 'non-blocking': ['Non-blocking', 'Nicht blockierend']}
 # the comment convention presets: the prefix of each (severity, kind) pair; meta.commentConvention names one
@@ -533,15 +534,15 @@ ASPECT_TEXT = {
 
 # what each kind means, short, from the kind table in report-sections.md (Kinds); [en, de]
 KIND_TEXT = {
-    'problem': ['something in the change is wrong or missing, a missing test included, or a problem that existed '
-                'before the change. Can be a Blocker',
-                'etwas in der Änderung ist falsch oder fehlt, auch ein Test, oder ein Problem, das schon vor der '
-                'Änderung bestand. Kann ein Blocker sein'],
     'question': ['only the author can say whether there is a problem: a contradiction, an intent, whether a needed '
                  'step outside the change is planned. A Blocker when a plausible answer would make it one',
                  'nur der Autor kann sagen, ob ein Problem vorliegt: ein Widerspruch, eine Absicht, ob ein nötiger '
                  'Schritt außerhalb der Änderung geplant ist. Ein Blocker, wenn eine plausible Antwort es dazu machen '
                  'würde'],
+    'problem': ['something in the change is wrong or missing, a missing test included, or a problem that existed '
+                'before the change. Can be a Blocker',
+                'etwas in der Änderung ist falsch oder fehlt, auch ein Test, oder ein Problem, das schon vor der '
+                'Änderung bestand. Kann ein Blocker sein'],
     'improvement': ['it works and is complete; another way would be better. Never a Blocker',
                     'es funktioniert und ist vollständig; ein anderer Weg wäre besser. Nie ein Blocker'],
     'nit': ['wording only: names by convention, the wording of comments and docs. Never a Blocker',
