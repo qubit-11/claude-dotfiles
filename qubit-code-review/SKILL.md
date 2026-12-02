@@ -813,9 +813,11 @@ The steps, in order:
 10. **Refuted claims** are dropped from the list and named, each with who
     raised it and what refuted it, in the chat list and the method section.
 11. **Ids.** Ids stay drafts (`D<n>`) until every check has returned, the
-    rating's investigators included. Then one step orders the list (blocking
-    first, then by kind: problem, question, improvement, nit, note),
-    numbers them `F<n>` in list order and rewrites every draft id in `verdict` and `notes`. Ids are
+    rating's investigators included. Then one step orders the list as the
+    page shows it (by topic in the order of `topics`, cross last; within a
+    topic blocking first, then by kind: problem, question, improvement, nit,
+    note), numbers them `F<n>` in list order, so the ids run from the top of
+    the page to the bottom, and rewrites every draft id in `verdict` and `notes`. Ids are
     severity-free and never change on a republish. A finding withdrawn after
     the first publish (refuted later, answered by the author, or merged into
     another, step 3) leaves its

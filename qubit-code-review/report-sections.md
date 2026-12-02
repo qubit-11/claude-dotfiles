@@ -530,8 +530,8 @@ outside the change or a follow-up goes, by what the comment needs:
 Declaring a step in the description does not settle the dependency itself;
 the comment can only ask about it or name it.
 
-The order of this table is the order of the list within a severity:
-blocking first, then by kind, then by weight. The keys live in
+The order of this table is the order of the list within a topic and a
+severity: blocking first, then by kind, then by weight (Order, below). The keys live in
 `assemble.py` (`KINDS`); the prefix a GitLab comment shows for each pair of
 severity and kind is the comment convention's
 ([gitlab-comments.md](gitlab-comments.md), Prefix).
@@ -714,8 +714,10 @@ marked as an example ("e.g. 01.01.2027", DE "z. B. 01.01.2027"); a value from a
 reproduction is named as that ("the reproduction's date 2026-01-01"). A key
 combination names every platform the code binds ("Ctrl+Z / Cmd+Z").
 
-Order: blocking, then non-blocking; within a severity by kind (problem,
-question, improvement, nit, note); within a kind by weight. Ids
+Order: the order of the page, so a reader finds `F<n>` by scrolling: by
+topic in the order of `topics`, `cross` last (one group for code files);
+within a topic blocking, then non-blocking; within a severity by kind
+(problem, question, improvement, nit, note); within a kind by weight. Ids
 are `F<n>` in that order, free of severity and kind, and never change on a republish. After the
 first publish the orchestrator sets `meta.published: true`; a finding
 re-graded after that keeps its id and its place in `findings.json`, and

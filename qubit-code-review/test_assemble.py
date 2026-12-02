@@ -1959,12 +1959,26 @@ class AssembleTest(unittest.TestCase):
     def test_order_is_severity_then_kind(self):
         self.p.findings = [finding('F1'), finding('F2', severity='non-blocking', kind='note'),
                            finding('F3', severity='non-blocking', kind='problem')]
-        self.fails('order must be blocking before non-blocking, then by kind')
+        self.fails('within a group blocking before non-blocking, then by kind')
         self.tearDown()
         self.setUp()
         self.p.findings = [finding('F1', kind='question'), finding('F2', kind='problem')]
         self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
-        self.fails('order must be blocking before non-blocking, then by kind')
+        self.fails('order must follow the page')
+
+    def test_ids_run_down_the_page_topic_by_topic(self):
+        self.p.spec['topics'] = [topic(), topic('T2')]
+        self.p.frags['subject'] = subsec('goal') + subsec('approach') + topics_sub(('T1', 'T2')) + subsec('flow')
+        self.p.findings = [finding('F1', topic='T2'), finding('F2', topic='T1')]
+        self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
+        self.fails('topic groups in the order of topics, cross last')
+        self.p.findings = [finding('F1', topic='cross'), finding('F2', topic='T2')]
+        self.fails('topic groups in the order of topics, cross last')
+        # a non-blocking finding of T1 comes before a Blocker of T2 and one of cross
+        self.p.findings = [finding('F1', severity='non-blocking', kind='nit'), finding('F2', topic='T2'),
+                           finding('F3', topic='cross')]
+        self.p.spec['verdict']['openBlockers'] = ['F2', 'F3']
+        self.ok()
 
     def test_suggestion_line_only_in_a_problem_or_an_improvement(self):
         self.p.findings = [finding(severity='non-blocking', kind='note')]

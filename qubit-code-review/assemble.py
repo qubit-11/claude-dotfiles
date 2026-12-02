@@ -776,10 +776,14 @@ def check_spec(spec):
         for i in ids:
             if i in withdrawn:
                 fail('%s is withdrawn and cannot be reused' % i)
-    ranks = [(SEVERITIES.index(f['severity']), KINDS.index(f['kind'])) for f in fs
+    # the page order: topic groups in the order of topics, cross last; within a group severity, then kind
+    group = dict((th.get('id'), i) for i, th in enumerate(spec.get('topics') or []) if isinstance(th, dict))
+    group[CROSS_TOPIC] = len(group)
+    ranks = [(group.get(f.get('topic'), 0), SEVERITIES.index(f['severity']), KINDS.index(f['kind'])) for f in fs
              if f.get('severity') in SEVERITIES and f.get('kind') in KINDS]
     if ranks != sorted(ranks) and not meta.get('published'):  # once published, a re-graded finding keeps id and place
-        fail('order must be blocking before non-blocking, then by kind (%s)' % ', '.join(KINDS))
+        fail('order must follow the page: topic groups in the order of topics, cross last; within a group blocking '
+             'before non-blocking, then by kind (%s)' % ', '.join(KINDS))
     for f in fs:
         if f.get('severity') not in SEVERITIES:
             fail('%s: severity %r is not one of %s' % (f.get('id'), f.get('severity'), ', '.join(SEVERITIES)))
