@@ -613,8 +613,8 @@ holds the id (as wide as the longest id of the report, and a done card's
 wider edge takes its width from the padding, so every pill starts on one
 line), the classification, the title `t` and the done box, read left to
 right: what a finding is comes before what it says. The classification is
-a column: the severity pill, and the aspect under it, its text under the
-pill's text. The column is as wide as the widest kind or aspect label of
+a column: the severity pill, and the aspect under it, flush with the
+pill's left edge. The column is as wide as the widest kind or aspect label of
 all findings in either language, so every title starts at one place, and
 neither a filter nor the language switch moves it. The title stands on the
 pill's baseline, also when the aspect makes the column taller than a
