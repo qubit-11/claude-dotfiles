@@ -282,11 +282,13 @@ blocking, non-blocking; the number of review runs (`meta.sources`)
 stands in 4.2, not at the top. The tiles are as wide as their content: the
 total alone, its two parts one group with a shared frame, so they read as
 its split (three equal tiles across the width read as three separate
-figures). Each tile is a link: the total scrolls to 3.2, a part to the
-first card of its severity that shows, in page order (the topic groups keep each
-severity's cards in list order);
-when the filters hide every such card, they go back to All first; a tile
-that counts 0 links nowhere. A tile sets no filter. The subject type comes from `meta.subjectType` (`branch`,
+figures). Each tile is a link that shows the findings it counts: a part
+sets the Severity row to its severity, the total sets it to All, every other
+row goes to All, so the cards shown are as many as the tile counts; then the
+page scrolls to the filter chips, so the filter just set stays in view above
+the first card (the cards are grouped by topic, so the first card of a
+severity can sit anywhere in the list). A tile that counts 0 links nowhere.
+The subject type comes from `meta.subjectType` (`branch`,
 `mr` for a GitLab MR, `pr` for a GitHub PR, `patch`, `files`;
 `branch` when missing) and sets the
 verdict words and the type's wording in the report.

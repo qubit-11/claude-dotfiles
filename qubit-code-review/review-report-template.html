@@ -382,12 +382,12 @@ html, body { overflow-anchor: none; }
     <p data-lang="en">What the subject is for, in words a user understands. The gist of why it is or is not fit: it works as intended, it does not do what it promises, it breaks something, or it violates the architecture.</p><p data-lang="de">Wofür der Gegenstand da ist, in Worten, die ein User versteht. Der Kern, warum er taugt oder nicht: er funktioniert wie gedacht, er hält nicht, was er verspricht, er macht etwas kaputt oder verletzt die Architektur.</p>
     <!-- /slot:verdict -->
   </div>
-  <!-- each tile jumps: the total to 3.2, a part to the first card of its severity in page order -->
+  <!-- each tile sets the severity filter (the total: All), the other rows to All, and scrolls to the filter chips -->
   <div class="stats">
-    <a class="stat" href="#findings" data-jump="all"><b>{{nFindings}}</b><span>Findings</span></a>
+    <a class="stat" href="#filters" data-jump="all"><b>{{nFindings}}</b><span>Findings</span></a>
     <div class="stat-group">
-      <a class="stat" href="#findings" data-jump="blocking"><b>{{nBlocking}}</b><span><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span></span></a>
-      <a class="stat" href="#findings" data-jump="non-blocking"><b>{{nNonBlocking}}</b><span><span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></span></a>
+      <a class="stat" href="#filters" data-jump="blocking"><b>{{nBlocking}}</b><span><span data-lang="en">Blocking</span><span data-lang="de">Blockierend</span></span></a>
+      <a class="stat" href="#filters" data-jump="non-blocking"><b>{{nNonBlocking}}</b><span><span data-lang="en">Non-blocking</span><span data-lang="de">Nicht blockierend</span></span></a>
     </div>
   </div>
 
@@ -499,7 +499,7 @@ html, body { overflow-anchor: none; }
         <dl>{{aspectLegend}}</dl>
         <p class="note"><span data-lang="en">Cards are ordered by severity, then by kind, then by weight.</span><span data-lang="de">Karten sind nach Schweregrad, dann nach Art, dann nach Gewicht geordnet.</span></p>
       </details>
-      <div class="filters">
+      <div class="filters" id="filters">
       <div class="chips" id="chips-severity"><span class="lbl"><span data-lang="en">Severity</span><span data-lang="de">Schweregrad</span></span>
         <button type="button" class="chip" data-filter="severity" data-value="all" aria-pressed="true"><span data-lang="en">All</span><span data-lang="de">Alle</span></button>
         <div class="chip-set">
@@ -1173,24 +1173,17 @@ html, body { overflow-anchor: none; }
     if (t) { t.open = true; t.scrollIntoView(); }
   }
   window.addEventListener('hashchange', openTarget);
-  /* a stat tile scrolls to 3.2 or to the first card of its severity that shows; when the filters hide every such card,
-     they go back to All first; a tile counting 0 links nowhere */
+  /* a stat tile shows the findings it counts: its severity (the total: All), the other rows All, scrolled to the chips
+     so the filter it set stays in view; a tile counting 0 links nowhere */
   Array.prototype.forEach.call(document.querySelectorAll('.stat[data-jump]'), function (t) {
     if (t.querySelector('b').textContent.trim() === '0') { t.removeAttribute('href'); t.setAttribute('aria-disabled', 'true'); return; }
     t.addEventListener('click', function (e) {
       e.preventDefault();
-      var sev = t.dataset.jump, target = document.getElementById('findings');
-      if (sev !== 'all') {
-        var first = cards.querySelector('.card .pill-' + sev);
-        if (!first) {
-          ROWS.forEach(function (k) { state[k] = 'all'; });
-          try { localStorage.setItem(STATUS_KEY, 'all'); } catch (err) { /* storage unavailable */ }
-          render();
-          first = cards.querySelector('.card .pill-' + sev);
-        }
-        if (first) { target = first.closest('.card'); }
-      }
-      target.scrollIntoView({ block: 'start' });
+      ROWS.forEach(function (k) { state[k] = 'all'; });
+      state.severity = t.dataset.jump;
+      try { localStorage.setItem(STATUS_KEY, 'all'); } catch (err) { /* storage unavailable */ }
+      render();
+      document.getElementById('filters').scrollIntoView({ block: 'start' });
     });
   });
   filterChips.forEach(function (c) {

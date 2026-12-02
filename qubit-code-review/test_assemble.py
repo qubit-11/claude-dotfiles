@@ -3221,17 +3221,25 @@ class DoneMarkTest(unittest.TestCase):
                 self.assertGreater(row['first'], row['allRight'], (width, r))
                 self.assertEqual(row['wrapped'], [row['first']] * (row['lines'] - 1), (width, r))
 
-    def test_stat_tiles_jump_to_findings(self):
-        # the total jumps to 3.2, a part to the first card of its severity; a filter that hides it goes back to All
+    def test_stat_tiles_filter_and_scroll_to_chips(self):
+        # a tile sets Severity to its value (the total: All), every other row to All, and scrolls to the chips
         r = self.probe(self.build(), "<script>(function(){" + self.HELP +
                        "var to=[];Element.prototype.scrollIntoView=function(){to.push(this.id)};"
                        "var tile=function(v){return q('.stat[data-jump='+v+']')};"
-                       "tile('all').click();tile('blocking').click();tile('non-blocking').click();"
-                       "q('.chip[data-filter=severity][data-value=blocking]').click();tile('non-blocking').click();"
-                       "r.to=to;r.sev=q('.chip[data-filter=severity][aria-pressed=true]').dataset.value;"
-                       "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
-        self.assertEqual(r['to'], ['findings', 'F1', 'F2', 'F2'])
-        self.assertEqual(r['sev'], 'all')
+                       "var rows=function(){return ['severity','kind','aspect','status'].map(function(k){"
+                       "return q('.chip[data-filter='+k+'][aria-pressed=true]').dataset.value})};"
+                       "var ids=function(){return [].map.call(document.querySelectorAll('#cards .card'),"
+                       "function(c){return c.id})};"
+                       "q('.chip[data-filter=status][data-value=done]').click();"
+                       "tile('blocking').click();r.b=[rows(),ids(),localStorage.getItem('review-mr-1-status')];"
+                       "tile('non-blocking').click();r.n=[rows(),ids()];"
+                       "tile('all').click();r.a=[rows(),ids()];"
+                       "r.to=to;document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+        self.assertEqual(r['b'][0], ['blocking', 'all', 'all', 'all'])
+        self.assertEqual(r['b'][1], ['F1'])
+        self.assertEqual(r['n'], [['non-blocking', 'all', 'all', 'all'], ['F2']])
+        self.assertEqual(r['a'], [['all', 'all', 'all', 'all'], ['F1', 'F2']])
+        self.assertEqual(r['to'], ['filters'] * 3)
 
     def test_stat_tile_counting_zero_links_nowhere(self):
         p = Report()
