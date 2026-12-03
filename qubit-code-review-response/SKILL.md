@@ -114,11 +114,19 @@ round, or the same round after a context compaction, picks up from it.
      never overrules an agent's finding: when it disagrees with one, the item is open
      and the block says so. A third way is a candidate like the others: it is written
      out as its own option and gets its own fix-check agent before the report.
-   - **Clear** means: the claim is true, the fix check (for a simple thread, the
-     direct check) found nothing, and there is one candidate (the design agent's and
-     the reviewer's are the same diff, or the reviewer gave none). Anything else (a
-     claim that holds in part, a check that could not be finished, two candidates, a
-     fix with findings, an agent that disagrees with the direct reading) is **open**.
+   - **Clear** means the skill can decide the item: the checks settled the claim
+     (true, in part or not), and the ranks pick a winner that settles the comment and
+     whose findings, if any, have a plain fix or cost only the code itself (an extra
+     query, a longer spec, a matter of taste). Two candidates, a claim that holds only
+     in part, or a winner other than the reviewer's suggestion do not make an item open.
+   - **Open** means only the user can decide it, or the checks could not: a question;
+     a step outside the repository; a check that could not be finished; an agent that
+     disagrees with the direct reading, or a finding the skill disagrees with; no
+     candidate settles the comment; or the choice between the candidates, or between a
+     fix and keeping the code, changes something beyond the code: behaviour that users,
+     stored data or other teams see, the scope or schedule of the change, or an
+     architecture direction. The user reads only the open items as decisions; every
+     other item costs reading time and buries the real ones.
    - Kind per thread, from the check, in the kinds `qubit-code-review` uses: a
      **problem** (something in the change is wrong or missing: wrong behaviour, a
      failing test or build, a missing test or case), a **question** (the reviewer
@@ -141,8 +149,11 @@ round, or the same round after a context compaction, picks up from it.
    its thread. In a later round, the report says which round it is. The groups, in
    this order:
    - **Clear** (step 3's definition): three lines per item, no sources and no
-     description of the checks; the user asks for them when needed. A fourth line,
-     `Also:`, only when a finding outside the comment's scope turned up.
+     description of the checks; the user asks for them when needed. Optional lines:
+     `Instead of:` when the fix is not the reviewer's suggestion (the suggestion and
+     the rank that decided, in a few words; also when the claim holds only in part,
+     which part does not), and `Also:` when a finding outside the comment's scope
+     turned up.
 
      ```
      1. Test name promises more than it checks
@@ -272,6 +283,7 @@ context compaction, read it before anything else.
 | Fixing every comment straight away | report, stop, fix what the user decided |
 | Pushing or posting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
 | Taking the go on a fix as the go to push and answer | the go on the list of step 6 is the only one |
+| Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; open is only what the user must decide (step 3) |
 | A third way only named in the recommendation | write it out as its own option, checked like the others |
 | Replying to a note to pass on a fact | name the fact in the report; the user decides |
 | Taking the reviewer's label as the kind, or answering a `question` or a step outside the repository without the user | the check sets the kind; questions and steps outside the repository are open |
