@@ -57,6 +57,8 @@ from page_check import (  # noqa: E402
     check_fixed,
     check_goal,
     check_paragraphs,
+    sentence_count,
+    PARAGRAPH_SENTENCES_MAX,
     check_subsections,
     check_citations,
     cites,
@@ -906,8 +908,8 @@ def check_findings(spec, data):
 def check_card_fields(w, g):
     """A card's fields, each a visible `text` (the field's core) and its `more` (the details) or null: the fields its
     kind requires (REQUIRED_FIELDS) and any other of CARD_FIELDS. The core is one paragraph without a list or a
-    file:line; no word or sentence count, what keeps it short is what it leaves to its details (the cold read
-    judges it). Returns False when the
+    file:line, at most PARAGRAPH_SENTENCES_MAX sentences; no word count, what keeps it short is what it leaves to its
+    details (the cold read judges it). Returns False when the
     shape is broken, so the later checks skip the card."""
     fid, fields = w['id'], g.get('fields')
     if not isinstance(fields, dict) or not set(fields) <= set(CARD_FIELDS):
@@ -948,6 +950,10 @@ def check_card_fields(w, g):
                 if re.search(r'\n\s*\n', t.strip()):
                     fail('%s: the %s fields.%s.text has more than one paragraph; the visible text is the core, the '
                          'rest goes into its more' % (fid, lang, k))
+                n = sentence_count(t)
+                if n > PARAGRAPH_SENTENCES_MAX:
+                    fail('%s: the %s fields.%s.text has %d sentences, at most %d: move the rest into its more, never '
+                         'merge sentences' % (fid, lang, k, n, PARAGRAPH_SENTENCES_MAX))
                 if any(re.match(r'\s*(- |\d+\. )', l) for l in t.split('\n')):
                     fail('%s: the %s fields.%s.text holds a list; the core names the count, the list goes into its '
                          'more' % (fid, lang, k))
@@ -1235,20 +1241,6 @@ def list_items(text):
 def comment_items(text):
     """The "- " lines of a GitLab comment, code blocks left out."""
     return [l for l in re.sub(r'```.*?```', ' ', text, flags=re.S).splitlines() if l.lstrip().startswith('- ')]
-
-
-# abbreviations whose full stop ends no sentence (gitlab-comments.md, What it says: the core is one sentence)
-ABBREVIATION = re.compile(r'(?<!\w)(?:e\.\s?g|i\.\s?e|etc|vs|approx|z\.\s?B|d\.\s?h|u\.\s?a|bzw|ca|Nr|usw|vgl|ggf|inkl|evtl|'
-                          r'bspw|s\.\s?o|s\.\s?u)\.', re.I)
-
-
-def sentence_count(text):
-    """Sentence ends in a text: a full stop, ? or ! before a space or the end, outside code spans, quotes and
-    abbreviations."""
-    t = re.sub(r'`[^`]*`', 'x', text)
-    t = re.sub(r'"[^"\n]*"|“[^”\n]*”|„[^“”\n]*[“”]', 'q', t)
-    t = ABBREVIATION.sub('x', t)
-    return len(re.findall(r'[.!?](?=\s|$)', t.strip()))
 
 
 def core_missing(text, kind, labels, unchecked=False):

@@ -791,11 +791,18 @@ class AssembleTest(unittest.TestCase):
         self.p.cards[0]['fields']['fix']['more'] = [' '.join(['word'] * 300) + '.', ' '.join(['Wort'] * 300) + '.']
         self.ok()
 
-    def test_card_core_has_no_sentence_count(self):
-        # the cold read judges the core by its content; nothing counts its sentences
+    def test_card_core_has_at_most_two_sentences(self):
+        # the count caps the core; whether a second sentence adds a point, the cold read judges
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact']['text'] = [' '.join(['One.'] * 5), ' '.join(['Eins.'] * 5)]
+        self.p.cards[0]['fields']['impact']['text'] = ['One, e.g. `a. b.` here. Two.', 'Eins, z. B. hier. Zwei.']
         self.ok()
+        self.p.cards[0]['fields']['impact']['text'] = ['One. Two. Three.', 'Eins. Zwei.']
+        self.fails('F1: the English fields.impact.text has 3 sentences, at most 2')
+
+    def test_visible_paragraph_has_at_most_two_sentences(self):
+        self.p.frags['subject'] = (subsec('goal', body=para('One. Two. Three.', 'Eins. Zwei. Drei.') + disclosure()) +
+                                   subsec('approach') + topics_sub() + subsec('flow'))
+        self.fails('subject.html: a visible paragraph in #goal has 3 sentences, at most 2')
 
     def test_card_core_is_one_paragraph_without_a_list(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]

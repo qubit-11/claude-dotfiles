@@ -26,6 +26,11 @@ REQUIRED_IDS = {'background': ['today'], 'subject': ['goal', 'approach', 'flow']
 CHANGE_SUBJECT_IDS = ['goal', 'approach', 'topics', 'flow']
 # the details of a paragraph name the central places only; more references make them a file index, not an explanation
 DETAIL_REFS_MAX = 3
+# a visible paragraph states one point in one sentence; a second only splits that point readably, never a third
+PARAGRAPH_SENTENCES_MAX = 2
+# abbreviations whose full stop ends no sentence
+ABBREVIATION = re.compile(r'(?<!\w)(?:e\.\s?g|i\.\s?e|etc|vs|approx|z\.\s?B|d\.\s?h|u\.\s?a|bzw|ca|Nr|usw|vgl|ggf|inkl|evtl|'
+                          r'bspw|s\.\s?o|s\.\s?u|Dr|Abs)\.', re.I)
 # a bare line reference after a file:line in the same block (":85", ":96-101") counts as one more reference
 BARE_LINE = re.compile(r'(?<![\w.:/-]):\d+(?:-\d+)?\b')
 # the top-level sections of every qubit-explanation-page page, in order
@@ -159,6 +164,32 @@ def untranslated(en, de):
     return ' '.join(en.split()) == ' '.join(de.split()) and len(words) >= 3 and any(w[0].islower() for w in words)
 
 
+def sentence_count(text):
+    """Sentence ends in a text: a full stop, ? or ! before a space or the end, outside code spans, quotes and
+    abbreviations."""
+    t = re.sub(r'`[^`]*`', 'x', text)
+    t = re.sub(r'"[^"\n]*"|“[^”\n]*”|„[^“”\n]*[“”]', 'q', t)
+    t = ABBREVIATION.sub('x', t)
+    return len(re.findall(r'[.!?](?=\s|$)', t.strip()))
+
+
+def lead_of(node):
+    """The prose of a paragraph without its lists and language-neutral parts: the text its sentence count reads."""
+    return ''.join(x if isinstance(x, str) else '' if x['tag'] in NEUTRAL_TAGS | {'ul', 'ol'} else lead_of(x)
+                   for x in node.get('seq', []))
+
+
+def visible_paragraphs(node):
+    """The paragraphs of a visible text: each <p> and each .ptxt, outside lists, figures and tables."""
+    if node['tag'] in ('li', 'ul', 'ol', 'figure', 'table', 'svg', 'pre'):
+        return
+    if node['tag'] == 'p' or has_class(node, 'ptxt'):
+        yield node
+        return
+    for c in node['children']:
+        yield from visible_paragraphs(c)
+
+
 def prose_of(node):
     """The text of a node without its language-neutral parts (diagrams, code)."""
     return ''.join(x if isinstance(x, str) else '' if x['tag'] in NEUTRAL_TAGS else prose_of(x) for x in node.get('seq', []))
@@ -234,8 +265,9 @@ def check_paragraphs(name, root):
     """The paragraph disclosures: one level, never nested; the summary first, holding the paragraph as an EN and a DE
     .ptxt; exactly one .more-body after it; no figure or table in the summary or the details; a .more-body only inside a
     disclosure. In every .subsec: no file:line in the visible text, and per disclosure and language at most
-    DETAIL_REFS_MAX distinct references. No word or sentence count: a visible paragraph is the core of its point by
-    content, which the writer and the reader judge."""
+    DETAIL_REFS_MAX distinct references, and each visible paragraph at most PARAGRAPH_SENTENCES_MAX sentences. No word
+    count: a visible paragraph is the core of its point by content, which the writer and the reader judge, a second
+    sentence that adds a point included."""
     for n in walk(root):
         if has_class(n, 'more-body') and not any(is_disclosure(d) and any(c is n for c in d['children']) for d in walk(root)):
             fail('%s.html: a .more-body in #%s stands outside a details.pt' % (name, subsec_of(root, n)))
@@ -264,6 +296,12 @@ def check_paragraphs(name, root):
             continue
         sid = n['attrs'].get('id', '?')
         visible = without_details(n)
+        for p in visible_paragraphs(visible):
+            text = ' '.join(lead_of(p).split())
+            if sentence_count(text) > PARAGRAPH_SENTENCES_MAX:
+                fail('%s.html: a visible paragraph in #%s has %d sentences, at most %d ("%s"): move the rest into its '
+                     'details or a paragraph of its own, never merge sentences'
+                     % (name, sid, sentence_count(text), PARAGRAPH_SENTENCES_MAX, text[:60]))
         callouts = [d for d in walk(n) if has_class(d, 'callout')]
         if len(callouts) > 1:
             fail('%s.html: #%s has %d callouts, at most 1: a highlight works only when it is the one point'

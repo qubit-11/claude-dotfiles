@@ -499,7 +499,7 @@ real tool set.
   which it also gets: the goal from ticket and description, its core in one
   visible paragraph and everything else in that paragraph's details;
   the approach from a bird's-eye view, the main decision in three to five
-  sentences and what it rules out, with a figure of the systems or the few
+  sentences, as paragraphs of at most two sentences, and what it rules out, with a figure of the systems or the few
   large parts, never the modules (the author's intent from the MR
   description, the ticket or the commits, else marked as inferred from the
   change); the topics, exactly the list in `findings.json` `topics` in its

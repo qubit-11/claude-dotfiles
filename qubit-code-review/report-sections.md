@@ -676,7 +676,7 @@ Each field is `{"text": [en, de], "more": [en, de] | null}`:
 
 | Part | Shown | Written as |
 | --- | --- | --- |
-| `text` | always, as the field | the core of the field: one paragraph under the sentence rule of the visible text (one sentence, a second only to split the core readably, never a third), exact and readable, with the real names of the components; only what its field says (the trigger never in the cause, the cause never in the trigger); no `file:line`, no list, no alternatives, no context clause ("With X now …"); never starts with its label ("Fix: …"). A reference to a rule or a document says what it says ("rule 2 lets only the main server migrate a replica"), never just its number. No word limit, and no check counts sentences: what keeps it short is what it leaves to its details, and the cold read judges it |
+| `text` | always, as the field | the core of the field: one paragraph under the sentence rule of the visible text (one sentence, a second only to split the core readably, never a third), exact and readable, with the real names of the components; only what its field says (the trigger never in the cause, the cause never in the trigger); no `file:line`, no list, no alternatives, no context clause ("With X now …"); never starts with its label ("Fix: …"). A reference to a rule or a document says what it says ("rule 2 lets only the main server migrate a replica"), never just its number. No word limit, and `assemble.py` fails a third sentence: what keeps it short is what it leaves to its details, and the cold read judges it |
 | `more` | on a click on the field (a paragraph disclosure, `details.pt`), or `null` | the body of the field, which explains its core further: each fact with its consequence ("…, so the dialog stays busy"); `file:line` allowed, as many as the evidence path needs; one point per paragraph, a bold lead where it holds several points; a list stands here, never in the core |
 
 A field whose core says everything has `more: null`. A Blocker always has
@@ -838,7 +838,7 @@ parsed, never executed, and the report carries exactly the checked array.
 - the card text: no `file:line` in a `text`; no `text` that starts with its
   label (Trigger, Impact, Cause, Fix, Evidence; Auslöser, Auswirkung,
   Ursache, Lösung, Beleg); each `text` one paragraph without a list (no
-  word or sentence count: the cold read judges the core); a
+  word count, at most two sentences: the cold read judges the core); a
   Blocker with a `file:line` in `fields.cause.more` in each language and a
   `fields.evidence.more`; a `principle` named in the English
   `fields.cause.text`; a finding with `removes` names each removed id in its
@@ -880,7 +880,7 @@ parsed, never executed, and the report carries exactly the checked array.
   fragment, the paragraph disclosures of every fragment (`check_paragraphs`
   from `page_check.py`: one level, never nested, a summary with an EN and a
   DE `.ptxt` and exactly one `.more-body`, no figure or table in either), in
-  every subsection no `file:line` in the visible text and per disclosure at most three `file:line`, a `file:line` (a path with a file extension or a known
+  every subsection no `file:line` in the visible text, no visible paragraph of more than two sentences, and per disclosure at most three `file:line`, a `file:line` (a path with a file extension or a known
   extensionless name such as `Dockerfile`; a host:port is none), link or
   `<cite>` in every subsection of sections 1 and 2 in each language view; a
   twin of void elements (`<img>`) needs no text;

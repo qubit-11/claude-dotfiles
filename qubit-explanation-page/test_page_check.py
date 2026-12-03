@@ -154,10 +154,28 @@ class CheckPageTest(unittest.TestCase):
                 self.assertIn(msg, out)
         rc, out = self.run_check(self.page(subsec('concept-x', body=fig + paras())))
         self.assertEqual(rc, 0, out)
-        # no word or sentence count: a long core and long details pass
-        long = twin(' '.join(['word'] * 200) + '. ' + ' '.join(['Two.'] * 4), ' '.join(['Wort'] * 200) + ', z. B. das.', 'p')
+        # no word count: a long core of two sentences and long details pass
+        long = twin(' '.join(['word'] * 200) + '. Two.', ' '.join(['Wort'] * 200) + ', z. B. das.', 'p')
         rc, out = self.run_check(self.page(subsec('concept-x', body=long + disclosure(
             body_en='<code>src/a.ts:11</code> ' + ' '.join(['word'] * 300), body_de='<code>src/a.ts:11</code> Lang.'))))
+        self.assertEqual(rc, 0, out)
+
+    def test_visible_paragraph_has_at_most_two_sentences(self):
+        three_p = twin('One. Two. Three.', 'Eins. Zwei. Drei.', 'p') + disclosure()
+        three_summary = disclosure(en='One. Two. Three.', de='Eins. Zwei. Drei.')
+        for body in (three_p, three_summary):
+            with self.subTest(body=body[:40]):
+                rc, out = self.run_check(self.page(subsec('concept-x', body=body)))
+                self.assertEqual(rc, 1, out)
+                self.assertIn('a visible paragraph in #concept-x has 3 sentences, at most 2', out)
+        # the details, a list's items, code and abbreviations add no sentence to the paragraph
+        listed = ('<div data-lang="en" class="ptxt">Two cases.<ul><li>One.</li><li>Two.</li></ul></div>'
+                  '<div data-lang="de" class="ptxt">Zwei Fälle.<ul><li>Eins.</li><li>Zwei.</li></ul></div>')
+        body = (twin('It calls <code>a. b. c.</code>, e.g. here. Then stops.', 'Es ruft z. B. <code>a. b.</code> auf. Dann Ende.', 'p')
+                + disclosure(body_en='<code>src/a.ts:11</code> One. Two. Three. Four.', body_de='<code>src/a.ts:11</code> Eins.')
+                + '<details class="pt"><summary>%s<span class="chev" aria-hidden="true"></span></summary>'
+                  '<div class="more-body">%s</div></details>' % (listed, twin('<p>Why.</p>', '<p>Warum.</p>', 'div')))
+        rc, out = self.run_check(self.page(subsec('concept-x', body=body)))
         self.assertEqual(rc, 0, out)
 
     def test_skeleton_as_shipped_passes(self):
