@@ -1351,9 +1351,9 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['background'] = subsec('today', body=para() + disclosure(more_en='See %s.' % refs, more_de='Siehe %s.' % refs))
         self.fails('background.html: the en details of a paragraph in #today name 4 source references, at most 3')
 
-    def test_visible_paragraph_has_no_count(self):
-        # no word or sentence count: the writer judges the core by its content
-        self.p.frags['background'] = subsec('today', body=para(' '.join(['word'] * 200) + '. ' + ' '.join(['Two.'] * 4),
+    def test_visible_paragraph_has_no_word_count(self):
+        # no word count: a long core of two sentences passes, the writer judges it by its content
+        self.p.frags['background'] = subsec('today', body=para(' '.join(['word'] * 200) + '. Two.',
                                                                ' '.join(['Wort'] * 200) + '.') + disclosure())
         self.ok()
 
