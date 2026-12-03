@@ -837,8 +837,11 @@ The steps, in order:
    is final, and only among the kinds the table allows for it: a Blocker is
    a `problem` when it needs a fix, a `question` when only the author's
    answer decides; a finding whose fix options include accepting the
-   behaviour (a limitation stated in the description) is a `question` at
-   either severity, since an accepted limitation is no defect; a non-blocking finding gets the kind its facts say, any
+   behaviour (stating it as a limitation in the description) is a
+   `question` at either severity, since an accepted limitation is no
+   defect; a finding a source already accepts or excludes is a `note` when
+   nothing contradicts the acceptance and a `question` when the code, the
+   goal or another source does (the kind table); a non-blocking finding gets the kind its facts say, any
    of the five. The aspect never decides the kind, and a kind never sends a
    finding back to a check or changes its severity. Then the principle: the
    one its check confirmed or named (`# Principle`), else the one a source
