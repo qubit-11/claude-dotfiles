@@ -16,15 +16,16 @@ flowchart TD
   A6 --> A7["Overview in chat<br/>and as a file"]
   A7 --> A8["Stop: wait for answers,<br/>or the go on the overview"]
   A8 -.->|"question for the author"| A13["Draft a ticket comment<br/>post only after OK"]
-  A8 --> A9{"Overview plan enough<br/>to carry out?"}
+  A8 --> A14["Answers into<br/>the overview file"]
+  A14 --> A9{"Overview plan enough<br/>to carry out?"}
   A9 -->|"yes"| A10{"Ask: skip the plan?"}
   A9 -->|"no"| A11["Write the detailed plan<br/>superpowers:writing-plans if available"]
   A10 -->|"no"| A11
-  A10 -->|"skip"| A12["Stop: nothing implemented"]
-  A11 --> A12
+  A10 -->|"skip"| A12["Stop, nothing implemented<br/>next: carry out the overview<br/>in this session"]
+  A11 --> A15["Stop, nothing implemented<br/>next: a new session in the<br/>worktree carries out the plan"]
 ```
 
-The skill never commits, pushes, opens a merge request or runs e2e suites. The plan is written so a new session in the worktree can carry it out.
+The skill never commits, pushes, opens a merge request or runs e2e suites. The overview file holds the answers to its open items, so the overview or the detailed plan carries the work into a new session without this conversation. A detailed plan is carried out in a new session; a small ticket's overview is carried out in the same one.
 
 ## Pre-check and worktree
 

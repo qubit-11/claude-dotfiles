@@ -121,8 +121,9 @@ from branch names.
 6. **Stop** and wait for the user's answers to the open items, or for their go on the
    overview when there are none. When a question is for the ticket
    author, draft it in the chat; post it as a ticket comment only after the user's
-   explicit OK. Done when every open item is answered, or the user gave the go or
-   moved on.
+   explicit OK. Write every answer into the overview file as FORMAT.md (Answered)
+   shows, so the file holds what a new session needs. Done when every open item is
+   answered and written, or the user gave the go or moved on.
 
 7. **Detailed plan.** When every step of the overview's plan can be carried out from its
    sentence (a small ticket), propose to skip the detailed plan: the overview is the
@@ -137,8 +138,11 @@ from branch names.
    - the e2e specs to run at the end, with their commands.
    A change in another repository is planned in a session there, never here:
    when the cause lies elsewhere, the plan holds only what this repository needs (often
-   nothing), and the overview is what goes on. Stop once the plan is saved; do not start implementing. Done when the plan
-   is saved, or the user chose to skip it.
+   nothing), and the overview is what goes on. Stop once the plan is saved; do not
+   start implementing. End with one line that names the next step: with a detailed
+   plan, carry it out in a new session in the worktree, with the plan's path; without
+   one, carry out the overview's plan in this session. Done when the plan is saved or
+   the user chose to skip it, and the next step is named.
 
 ## Never
 

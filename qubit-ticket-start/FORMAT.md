@@ -10,9 +10,10 @@ The overview is written in the language of the conversation with the user, label
 included. German: `Checked against` → `Stand`, `Goal` → `Ziel`, `Key points` →
 `Kernpunkte`, `Secure` → `Absichern`, `Open` → `Offen`, `Why` → `Warum`, `Question
 for <who>` → `Frage an <wer>` (`Frage an dich` when the user can answer),
-`Recommendation` → `Empfehlung`, `depends on` → `hängt an`, `Unlike the ticket` →
+`Recommendation` → `Empfehlung`, `Answer` → `Antwort`, `depends on` → `hängt an`, `Unlike the ticket` →
 `Anders als im Ticket`, `green` → `grün`, `not run` → `nicht ausgeführt`. It goes into
-the chat and, unchanged, into the overview file (SKILL.md, step 5).
+the chat and, unchanged, into the overview file (SKILL.md, step 5); only the file
+records the answers later (Answered).
 
 ## Shape
 
@@ -115,6 +116,18 @@ Each item follows the shape above:
 
 When nothing is open, the part is left out and the overview ends with the plan. Nothing
 follows Open.
+
+## Answered
+
+Once the user answers an item (SKILL.md, step 6), the overview file records it: the
+item's ❓ becomes ✅, and one line follows its recommendation:
+
+```md
+- **Answer:** <the decision, in one sentence>
+```
+
+A key point or plan step the answer settles changes to match, and its
+`(depends on ❓ <n>)` goes.
 
 ## Checklist
 
