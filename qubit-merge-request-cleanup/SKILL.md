@@ -30,7 +30,7 @@ remove one. An item without a merge request is reported, never removed.
 
 A run folder's merge request: `mrUrl` in its `report/findings.json`; without it, for
 `meta.subjectType` `branch`, those of the branch `meta.subjectLine` names before ` → `;
-`patch` and `files` runs have none. A run folder's reports are every `"artifactUrl"`
+`patch` and `files` runs have none. A run folder's reports are every `"reportUrl"`
 value in the JSON files anywhere below it (`rerun-*` subfolders and earlier
 `findings.*.json` included), without duplicates.
 
@@ -123,9 +123,10 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    Then one AskUserQuestion: remove all of them, some (the user names them), or none.
    An ask row is only removed when the user names it.
 6. **Remove** the remove rows and the named ask rows, item by item, in this order:
-   1. **Reports:** the Artifact tool, `action: "delete"`, per URL; each delete has its
-      own confirmation. A report already gone is noted. A report not deleted keeps its
-      run folder, and with it its worktree: the link is stored nowhere else.
+   1. **Reports:** `delete` per URL, then `unpin`, by the publish target's adapter
+      ([_publish/README.md](../_publish/README.md); read it at this step). A report
+      already gone is noted. A report not deleted keeps its run folder, and with it its
+      worktree: the link is stored nowhere else.
    2. **Worktree:** `git -C <main checkout> worktree remove <path>`. When git refuses,
       the item stays with git's message; its branch stays too.
    3. **Branch:** `git -C <main checkout> branch -D <branch>`. `-D`, because step 3

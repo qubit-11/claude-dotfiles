@@ -21,7 +21,7 @@ flowchart TD
     G -->|"no"| H["6 Writers, translator, cold read"]
     H --> I["assemble.py checks"]
     I -->|"fails"| H
-    I -->|"passes"| J["Publish the report"]
+    I -->|"passes"| J["Publish and pin the report<br/>(publish target)"]
     J --> K["User posts the GitLab comments"]
     K --> L["Author answers or pushes fixes"]
     L --> M["re-review"]

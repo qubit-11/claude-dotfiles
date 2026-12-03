@@ -32,7 +32,7 @@ Restart Claude Code afterwards.
 
 - The repository stays out of `~/.claude/skills`: that folder belongs to Claude Code, which
   keeps the skills of the claude.ai account (`synced/`) and replaced versions (`.trash/`)
-  there. [`install.sh`](install.sh) links each skill folder and `_profiles/` into it
+  there. [`install.sh`](install.sh) links each skill folder, `_profiles/` and `_publish/` into it
   instead; the skills read their profile as `~/.claude/skills/_profiles/`.
 - `install.sh` also links the status line, adds the `statusLine` setting and adds an
   import line to `~/.claude/CLAUDE.md` for each rule in `global/`. It asks nothing, leaves
@@ -93,8 +93,9 @@ style, independent of the working environment and the repository.
 | --- | --- | --- |
 | [`global/worktree-naming.md`](global/worktree-naming.md) | rules for git worktree folders: named `<TYPE>-<ticket>-<name>`, placed in `.claude/worktrees/` | imported in `~/.claude/CLAUDE.md` |
 | [`statusline/statusline.sh`](statusline/statusline.sh) | status line: folder, branch, context, model and effort, 5-hour and 7-day limits, account | linked as `~/.claude/statusline.sh` |
-| [`install.sh`](install.sh) | setup script: links the skills, `_profiles/` and the status line, adds the `statusLine` setting, adds the imports | run by the setup |
+| [`install.sh`](install.sh) | setup script: links the skills, `_profiles/`, `_publish/` and the status line, adds the `statusLine` setting, adds the imports | run by the setup |
 | [`_profiles/`](_profiles/README.md) | the values of a working environment: one folder per company with one entry per repository below it, and `profile.py`, which reads them for the skills | linked as `~/.claude/skills/_profiles`, where the skills call `profile.py`; only `example/` is in git |
+| [`_publish/`](_publish/README.md) | the publish layer: where the skills' pages go (operations publish, republish, delete, pin), with one adapter per target; default target a claude.ai artifact | linked as `~/.claude/skills/_publish`; the profile key `publishTarget` picks the target |
 
 ## Plugins
 

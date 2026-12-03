@@ -8,9 +8,9 @@ The first form reads <report dir>/findings.json, the fragments <slot>.html and d
 and <report dir>/inline.js (the report's scripts, for the parse check). It prints a short check result; exit code 1 when any
 check fails. The orchestrator reads only the check result.
 The second form prints the run-folder name of the review from findings.json (key, ticket, name, date, short sha, run).
-The first form also writes <report dir>/publish/ (the page and its files), names the files that changed since the
-last publish and plans their publish in batches, one publish subagent each; the third form, run after a batch's
-publish with that batch's files (or with none: the whole folder), records them as published (publish/manifest.json).
+The first form also writes <report dir>/publish/ (the page and its files) and names the files that changed since the
+last publish; how they go out is the publish target's (_publish/README.md). The third form, run after a publish with
+the files it sent (or with none: the whole folder), records them as published (publish/manifest.json).
 The page checks (parser, language twins, paragraph disclosures, citations, table of contents, active content) come from
 qubit-explanation-page/page_check.py, which also checks a standalone explanation page.
 """
@@ -1817,31 +1817,14 @@ def node_error(stderr):
     return lines[0] + (' ' + msg if msg and msg != lines[0] else '')
 
 
-# one Read call holds about 25k tokens; HTML with German text runs near 2.3 bytes per token
+# every line fits one Read call (about 25k tokens; HTML with German text runs near 2.3 bytes per token), so a
+# publish target that reads the files before it sends them can read each in parts
 READ_PART_BYTES = 45000
 
 
-def read_parts(text, limit=READ_PART_BYTES):
-    """1-based (first, last) line ranges of at most `limit` bytes each (a longer single line is its own part)."""
-    parts, start, size = [], 1, 0
-    lines = text.split('\n')
-    for n, line in enumerate(lines, 1):
-        b = len(line.encode('utf-8')) + 1
-        if size and size + b > limit:
-            parts.append((start, n - 1))
-            start, size = n, 0
-        size += b
-    parts.append((start, len(lines)))
-    return parts
-
-
-# a publish subagent reads its whole batch: about 100k tokens beside its own ~50k, within a 200k context
-BATCH_BYTES = 230000
-# a larger file is cut into parts, so the page and one part always fit a batch
+# a larger file is cut into parts, so a publish target that sends files in batches can fit the page and one part
 CHUNK_BYTES = 180000
 PUBLISH_DATA = [('findings', 'data'), ('manual', 'manual')]
-# batch 1 carries these, so the first version of the page already has its style, script and manual tests
-FIRST_BATCH = ['report.css', 'report.js', 'manual.js']
 
 
 def pushed_files(base, items, var, tail='', limit=CHUNK_BYTES):
@@ -1922,28 +1905,9 @@ def write_publish(pub, files):
     return changed
 
 
-def publish_batches(files, changed, limit=BATCH_BYTES):
-    """The changed files in publish batches of at most `limit` bytes, one subagent each: every batch sends the page,
-    since the Artifact tool takes no update without it, and batch 1 starts with FIRST_BATCH. The other files go
-    largest first into the first batch with room, so few subagents run."""
-    size = lambda n: len(files[n].encode('utf-8'))
-    first = ['index.html'] + [n for n in FIRST_BATCH if n in changed]
-    batches = [first]
-    totals = [sum(size(n) for n in first)]
-    for n in sorted((n for n in changed if n not in first), key=lambda n: (-size(n), n)):
-        i = next((i for i, t in enumerate(totals) if t + size(n) <= limit), None)
-        if i is None:
-            batches.append(['index.html'])
-            totals.append(size('index.html'))
-            i = len(batches) - 1
-        batches[i].append(n)
-        totals[i] += size(n)
-    return batches
-
-
 def mark_published(d, names=()):
     """Record files as published: their sha256 into publish/manifest.json, for every file of the publish folder, or
-    only for `names` (one batch), keeping the record of the others."""
+    only for `names` (one publish step), keeping the record of the others."""
     pub = d / 'publish'
     if not (pub / 'index.html').exists():
         fail('no publish folder in %s: run assemble.py first' % d)
@@ -2083,7 +2047,7 @@ def main():
     for n, line in enumerate(page.split('\n'), 1):
         size = len(line.encode('utf-8'))
         if size > READ_PART_BYTES:
-            # a Read part cannot split a line, so a publish subagent could not read the line's file whole
+            # a Read part cannot split a line, so a target that reads before it sends could not read the line's file whole
             fail('review.html line %d is %d KB, over the %d KB one Read part holds: break it (a fragment line or one '
                  'finding of data.json)' % (n, size // 1000, READ_PART_BYTES // 1000))
     copy_name = run_copy_name(spec.get('meta') or {})
@@ -2094,16 +2058,8 @@ def main():
             if len(line.encode('utf-8')) > READ_PART_BYTES:
                 fail('publish/%s line %d is %d KB, over the %d KB one Read part holds: break the fragment line' % (
                     name, n, len(line.encode('utf-8')) // 1000, READ_PART_BYTES // 1000))
-    if len(publish['index.html'].encode('utf-8')) > BATCH_BYTES - CHUNK_BYTES:
-        fail('publish/index.html is %d KB, over the %d KB a batch leaves beside one part: move content into a slot' % (
-            len(publish['index.html'].encode('utf-8')) // 1000, (BATCH_BYTES - CHUNK_BYTES) // 1000))
     changed = write_publish(d / 'publish', publish)
     print('changed since last publish: ' + ', '.join(changed))
-    batches = publish_batches(publish, changed)
-    print('publish batches: %d' % len(batches))
-    for i, batch in enumerate(batches, 1):
-        print('batch %d: %s' % (i, '; '.join(
-            '%s %s' % (f, ', '.join('%d-%d' % r for r in read_parts(publish[f]))) for f in batch)))
     for n in notes:
         print('note: ' + n)
     if errors:

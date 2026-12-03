@@ -363,14 +363,6 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['good'] = twin('<ul><li>Better.</li></ul>', '<ul><li>Besser.</li></ul>')
         self.ok()
         self.assertIn('changed since last publish: index.html, slots/good.js', self.p.out)
-        self.assertIn('publish batches: 1', self.p.out)
-        self.assertRegex(self.p.out, r'batch 1: index\.html 1-\d+(, \d+-\d+)*; slots/good\.js 1-\d+')
-
-    def test_first_batch_starts_with_style_script_and_manual(self):
-        self.ok()
-        line = next(l for l in self.p.out.splitlines() if l.startswith('batch 1: '))
-        self.assertEqual([p.split(' ')[0] for p in line[len('batch 1: '):].split('; ')][:4],
-                         ['index.html', 'report.css', 'report.js', 'manual.js'])
 
     def test_mark_published_with_files_records_only_those(self):
         self.ok()
@@ -651,10 +643,6 @@ class AssembleTest(unittest.TestCase):
         (self.p.dir / 'findings.json').write_text(json.dumps(self.p.spec, ensure_ascii=False))
         out = subprocess.run([sys.executable, str(HERE / 'assemble.py'), '--run-name', str(self.p.dir)], capture_output=True, text=True)
         self.assertEqual(out.stdout, 'review-mr-1-2026-10-01-0000000000-11112222\n')
-
-    def test_index_over_what_a_batch_leaves_fails(self):
-        self.p.spec['meta']['subjectLine'] = 'x' * (assemble.BATCH_BYTES - assemble.CHUNK_BYTES)
-        self.fails('publish/index.html is')
 
     def test_publish_file_line_over_read_part_fails(self):
         self.p.frags['questions'] = twin('<ul><li>%s</li></ul>' % ('<b class="x">"q"</b>' * 2200), '<ul><li>Gut.</li></ul>')
@@ -4070,7 +4058,7 @@ class UpdateInNewWorktreeTest(unittest.TestCase):
     def run_folder(self, wt, name, url=URL, published=True, runs=None, date='2026-11-01'):
         d = self.wts[wt] / 'review-runs' / name / 'report'
         d.mkdir(parents=True)
-        meta = {'state': 'a' * 40, 'published': published, 'date': date, 'artifactUrl': 'https://claude.ai/artifact/' + name}
+        meta = {'state': 'a' * 40, 'published': published, 'date': date, 'reportUrl': 'https://claude.ai/artifact/' + name}
         if runs:
             meta['runs'] = runs
         d.joinpath('findings.json').write_text(json.dumps({'meta': meta, 'mrUrl': url}))
@@ -4160,18 +4148,7 @@ class SourcesScriptTest(unittest.TestCase):
         self.assertFalse((sp / 'inputs' / 'sources' / 'mr-description.md').exists())
 
 
-class ReadPartsTest(unittest.TestCase):
-    def test_parts_cover_every_line_within_the_limit(self):
-        text = '\n'.join(['x' * 30] * 50 + ['y' * 500] + ['z' * 10] * 20)
-        parts = assemble.read_parts(text, limit=400)
-        self.assertEqual(parts[0][0], 1)
-        self.assertEqual(parts[-1][1], 71)
-        self.assertEqual([b[0] for b in parts[1:]], [a[1] + 1 for a in parts[:-1]])
-        lines = text.split('\n')
-        for a, b in parts:
-            size = sum(len(l) + 1 for l in lines[a - 1:b])
-            self.assertTrue(size <= 400 or a == b, (a, b, size))
-
+class NodeErrorTest(unittest.TestCase):
     def test_node_error_gives_location_and_message(self):
         err = '/x/inline.js:57\n  foo(\n     ^\n\nSyntaxError: missing ) after argument list\n    at ...\n'
         self.assertEqual(assemble.node_error(err), '/x/inline.js:57 SyntaxError: missing ) after argument list')
@@ -4205,27 +4182,7 @@ class ParseDiffTest(unittest.TestCase):
 
 
 
-class PublishBatchTest(unittest.TestCase):
-    FILES = {'index.html': 'i' * 10, 'report.css': 'c' * 20, 'report.js': 'j' * 20, 'manual.js': 'm' * 5,
-             'findings-1.js': 'f' * 40, 'findings-2.js': 'f' * 40, 'slots/good.js': 'g' * 30}
-
-    def test_every_batch_sends_the_page_and_holds_the_limit(self):
-        batches = assemble.publish_batches(self.FILES, sorted(self.FILES), limit=70)
-        self.assertEqual(sorted(n for b in batches for n in b[1:]), sorted(n for n in self.FILES if n != 'index.html'))
-        for b in batches:
-            self.assertEqual(b[0], 'index.html')
-            self.assertLessEqual(sum(len(self.FILES[n]) for n in b), 70, b)
-
-    def test_only_changed_files_are_batched(self):
-        self.assertEqual(assemble.publish_batches(self.FILES, ['index.html', 'slots/good.js']), [['index.html', 'slots/good.js']])
-
-    def test_page_alone_is_one_batch(self):
-        self.assertEqual(assemble.publish_batches(self.FILES, ['index.html']), [['index.html']])
-
-    def test_file_over_the_limit_gets_a_batch_of_its_own(self):
-        batches = assemble.publish_batches(self.FILES, ['index.html', 'report.css', 'findings-1.js'], limit=35)
-        self.assertEqual(batches, [['index.html', 'report.css'], ['index.html', 'findings-1.js']])
-
+class PushedFilesTest(unittest.TestCase):
     def test_pushed_files_cut_at_the_limit(self):
         items = [json.dumps('x' * 10)] * 10
         files = assemble.pushed_files('findings', items, 'V', limit=50)

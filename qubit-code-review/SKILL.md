@@ -86,6 +86,7 @@ Files:
   checks of `assemble.py`
 - [gitlab-comments.md](gitlab-comments.md): the GitLab comments
 - `ground_check.py`: the grounding check (§4)
+- [_publish/README.md](../_publish/README.md): where the report goes, read at the publish step only (§6.3)
 - `find_runs.py`: the earlier runs of the subject in every review worktree (§1, worktree.md)
 - `cold_read_input.py`: the cold reader's input, each GitLab comment beside
   its code and each card's title and field cores (§6.2)
@@ -545,7 +546,7 @@ The steps, in order:
    `inputs/` (they belong to the new run). An earlier report whose findings
    carry the old severities (Blocker, Optional, Nit, FYI) cannot be updated:
    the run reviews from scratch. Its ids, `meta.published`,
-   `meta.artifactUrl`, `meta.run` and `meta.runName` stay; `meta.state`
+   `meta.reportUrl`, `meta.run` and `meta.runName` stay; `meta.state`
    becomes the new sha; `meta.runs` gets `{"run": <this run id>, "sha":
    <new sha>, "date": <today>}` appended (a run without `meta.runs` first
    gets its own entry from `meta.run`, the old sha and `meta.date`); the new
@@ -566,7 +567,7 @@ The steps, in order:
    returns each kept finding's current `file:line`. New findings
    take the ids after the highest one, withdrawn ones included; manual test
    ids stay, new steps take the next `M<n>`. The report is republished to
-   `meta.artifactUrl` (§7.2), and 4.2 names both runs.
+   `meta.reportUrl` (§7.2), and 4.2 names both runs.
 
    **Two runs joined.** When the new run is a complete independent review
    of the same sha with investigators of its own, its findings carry final
@@ -995,31 +996,25 @@ topic, package, principle, verdict or consolidated text, or reads raw reviewer o
      slot, a file over about 180 KB cut into `<name>-1.js`, `<name>-2.js`,
      …), the same document as `review.html`. `assemble.py` prints "changed
      since last publish" (every file before the first publish; then
-     `index.html` and the files that differ from the last publish) and "publish
-     batches": those files in batches of at most about 230 KB, each with
-     `index.html` and the line ranges to read. Publish workers publish them
-     ([tooling.md](tooling.md), Claude subagents), one per batch, one after
-     another, never in parallel: the Artifact tool publishes no file the
-     publishing session has not read, and a whole report (about 900 KB, 390k
-     tokens, on a 67-finding MR) does not fit one context. The orchestrator
-     never reads a publish file or `review.html`. Batch 1 of a first publish
-     creates the artifact: set `meta.published` and `meta.artifactUrl` from its
-     URL at once, so every later batch, also after a stop, goes to that URL.
-     After each batch that returns `ok`, run `python3 <skill dir>/assemble.py
-     --mark-published "$SP/report" <the batch's files>`; a failed batch runs
-     once more fresh, then the run stops and names it in chat, and the next
-     `assemble.py` lists only what is still unpublished. A denial "Modify
-     Shared Resources" means the user's settings lack the `Artifact` allow
-     rule: stop and say so; never add it. `review.html` stays the file the
+     `index.html` and the files that differ from the last publish). Publish
+     exactly those files as a page folder with icon `review`, by the publish target's
+     adapter: [_publish/README.md](../_publish/README.md) names it; read the
+     adapter now, not earlier. The orchestrator never reads a publish file or
+     `review.html`; the adapter's workers do. The first `publish` gives the
+     URL: set `meta.published` and `meta.reportUrl` at once, then the
+     orchestrator runs `pin`. After
+     each part the adapter reports sent, run `python3 <skill dir>/assemble.py
+     --mark-published "$SP/report" <its files>`, so the next `assemble.py`
+     lists only what is still unpublished. `review.html` stays the file the
      checks, `render_check.py` and the run-folder copy use.
 
 Always English and German with the language switch, English first. Publish
 once per change of content. After the first publish set `meta.published` and
-`meta.artifactUrl`, so a later republish, also after a compaction or a
+`meta.reportUrl`, so a later republish, also after a compaction or a
 resume, goes to the same URL; `meta.run` stays as step 5 set it. After every
 publish set `notes.manualPublished` to the manual test ids on the page.
-The run ends in chat with the report link (`meta.artifactUrl`) and asks
-nothing (§5).
+The run ends in chat with the report link (`meta.reportUrl`), names a
+skipped or failed `pin`, and asks nothing (§5).
 
 Then copy the report with a doctype, as
 `<N>.html`, N the name `assemble.py --run-name "$SP/report"` prints (key, ticket, name, date, short sha or
@@ -1051,7 +1046,7 @@ consolidated text changes.
    <depth>` for a new review; start none.
 2. **Publish:** step 6 from 6.2 on, with the run's `$SP/state/trace.md`. A
    run whose report is already published (`meta.published`) is republished
-   to `meta.artifactUrl`, never as a second report; the copy into the run
+   to `meta.reportUrl`, never as a second report; the copy into the run
    folder counts as a republish into the run's existing subfolder.
 
 ## 8. A reported manual test failure
@@ -1107,7 +1102,7 @@ One line each; the rule stands where the pointer says.
 - A forced worktree add; a detached worktree without the user's choice, the patch worktree excepted (worktree.md).
 - A review worktree reused, or a new one created, without asking when one already exists for the subject; an existing worktree deleted or reset (worktree.md).
 - A question to the user, or a wait for an answer, after dispatch; an open point asked instead of written into 4.2 and the list (§3).
-- An option recommended in the worktree question; an update of an earlier report published as a new artifact, or a new independent report that reads the earlier one (worktree.md, §1).
+- An option recommended in the worktree question; an update of an earlier report published as a new page, or a new independent report that reads the earlier one (worktree.md, §1).
 - In an update, an earlier finding dropped because the new run did not raise it again, or kept at a new sha without the re-check (§4.1).
 - A reused worktree not brought to the sha, or re-run in while dirty; HEAD recorded as the subject sha without comparing (worktree.md).
 - An update not offered because the earlier worktree is dirty or behind a rebase; an update in a new worktree without the earlier run folder copied into it first (worktree.md, option 2).
@@ -1163,7 +1158,7 @@ One line each; the rule stands where the pointer says.
 - A run without `skip-report` whose list is printed in a response without a tool call; a list or run end that asks the user anything, tickets included (§5).
 - A list or verdict box without the depth's "covers" and "not searched" (§2, Regions); a report claiming no Blocker is left (§6.1).
 - A run with `skip-report` starting a writer, a translator or a publish (Commands).
-- The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, or a batch without `--mark-published` (§6.3).
+- The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, a sent part without `--mark-published`, a `pin` on a republish, or the publish adapter read before the publish step (§6.3).
 - A writer changing an id, severity, aspect, topic, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
 - A card whose title holds more than the effect, or a field whose visible text is more than its core: another field's content, a `file:line`, a list, its label, a third sentence or a second that adds a point; a card that misses a field its kind requires; a Blocker card without the evidence path (`file:line`) in `fields.cause.more` or without `fields.evidence.more` (report-sections.md, Findings 3.2).
 - An Architecture or Complexity finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).

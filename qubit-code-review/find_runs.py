@@ -6,7 +6,7 @@ Looks at every worktree of the repository whose directory starts with REVIEW- an
 review-runs/<name>/report/findings.json there. A run belongs to the subject when its top-level `mrUrl` is the
 given URL, or, for a subject without one, when its `meta.subject` is the given text. Prints one tab-separated
 line per run, newest first (by the last date in `meta.runs`, else `meta.date`, then by the number of runs):
-worktree, run folder name, reviewed sha, published (yes/no), runs, last date, artifact URL. The worktree
+worktree, run folder name, reviewed sha, published (yes/no), runs, last date, report URL. The worktree
 question (worktree.md) offers an update from the newest published one. Prints nothing when there is none;
 exit 2 on a wrong call, 1 when the repository is not a git repository.
 """
@@ -44,7 +44,7 @@ def runs_of(wt, key):
         last = max(dates) if dates else meta.get('date') or ''
         line = '\t'.join([str(wt), f.parent.parent.name, str(meta.get('state') or ''),
                           'yes' if meta.get('published') else 'no', str(max(len(runs), 1)), last,
-                          str(meta.get('artifactUrl') or '')])
+                          str(meta.get('reportUrl') or '')])
         found.append(((last, max(len(runs), 1)), line))
     return found
 

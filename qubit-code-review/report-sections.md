@@ -90,7 +90,7 @@ files, the system or process they describe.
             "run": "<first 8 characters of the session id, set when the list is printed (step 5)>",
             "runName": "<the run-folder name, set at the first copy, never changed>",
             "runs": [{ "run": "<run id>", "sha": "<sha>", "date": "YYYY-MM-DD" }],
-            "artifactUrl": "<claude.ai artifact URL, after the first publish>",
+            "reportUrl": "<the published page's URL, after the first publish>",
             "headAtPublish": "<the subject's head sha, read again right before each publish>",
             "scratchpad": "<absolute scratchpad path>",
             "effort": { "review": { "started": "<ISO 8601 time>", "ended": "<ISO 8601 time>",
@@ -135,7 +135,7 @@ files, the system or process they describe.
 `subjectLine`, `state`, `author`, `reference`, `depth`, `date`, `sources`,
 `lines`, `worktree`, `runDir` and `resume`; `subjectType` (default
 `branch`) and `scratchpad` are written from the start; `run` is set when the
-list is printed (SKILL.md step 5); `published` and `artifactUrl` are set at
+list is printed (SKILL.md step 5); `published` and `reportUrl` are set at
 the first publish, never before. `name` (at most 40 characters) and `ticket`
 (a ticket key such as `PROJ-1234`) are written with the other header values
 when the file starts; both are optional, and the title and the run-folder
@@ -188,7 +188,7 @@ recorded, so a compaction never leads to reading an output twice or not at
 all. Until every check has returned, ids are drafts (`D<n>`); one step then
 numbers them `F<n>` and rewrites every draft id in `verdict` and `notes`.
 `meta.published` turns true after the first publish (below), and the
-artifact URL goes into `meta.artifactUrl`, so a republish after a compaction
+page's URL goes into `meta.reportUrl`, so a republish after a compaction
 or a resume reaches the same report.
 
 `aspect` is one key of the aspect table under Findings (3.2); `package`
@@ -262,7 +262,7 @@ them (Findings 3.2).
 
 ## Header
 
-Title: `<meta.name> · <meta.subject> · <meta.ticket>` in the browser tab, the bar and the artifact's name (the name first, since a tab cuts the end off), above the heading a small label with the review type (Merge request review, Branch review, Pull request review, Patch review, Code review for `files`), the name as the heading (without a name `Review of <subject>`); without a name the tab shows `meta.title` and `assemble.py` prints a note. `meta.name` comes from the MR title, else the ticket summary, shortened by the orchestrator like `subjectLine`. No intro text under the heading: the arrow at the end of a paragraph with details and the "Expand all details" button explain themselves. Then the header rows, each fact once, labels per subject type
+Title: `<meta.name> · <meta.subject> · <meta.ticket>` in the browser tab, the bar and the published page's name (the name first, since a tab cuts the end off), above the heading a small label with the review type (Merge request review, Branch review, Pull request review, Patch review, Code review for `files`), the name as the heading (without a name `Review of <subject>`); without a name the tab shows `meta.title` and `assemble.py` prints a note. `meta.name` comes from the MR title, else the ticket summary, shortened by the orchestrator like `subjectLine`. No intro text under the heading: the arrow at the end of a paragraph with details and the "Expand all details" button explain themselves. Then the header rows, each fact once, labels per subject type
 (`assemble.py` `HEADER_LABELS`): the subject (Merge request: `!123 ·
 <branch> → <target>`, the number linked; Branch, Pull request, Patch,
 Files), Ticket (only with `meta.ticket`, linked to Jira), Reviewed up to

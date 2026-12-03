@@ -50,12 +50,12 @@ link_to() {
   fi
 }
 
-# 1. Skills: one link per folder with a SKILL.md, and _profiles, which the skills read
+# 1. Skills: one link per folder with a SKILL.md, plus _profiles and _publish, which the skills read
 #    as ~/.claude/skills/_profiles. Links into this repository whose target is gone
 #    (a renamed or removed skill) are removed.
 for dir in "$REPO"/*/; do
   name="$(basename "$dir")"
-  [ -f "$dir/SKILL.md" ] || [ "$name" = _profiles ] || continue
+  [ -f "$dir/SKILL.md" ] || [ "$name" = _profiles ] || [ "$name" = _publish ] || continue
   link_to "$SKILLS/$name" "${dir%/}"
 done
 for link in "$SKILLS"/*; do

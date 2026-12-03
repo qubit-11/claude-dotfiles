@@ -16,7 +16,7 @@ flowchart TD
   A5 --> A6["Translator subagent<br/>adds the German twins"]
   A6 --> A7["Build from the page skeleton"]
   A7 --> A8["Checks: structure, scripts,<br/>width at 1280 and 390 px"]
-  A8 --> A9["Publish as an artifact"]
+  A8 --> A9["Publish and pin<br/>(publish target)"]
   A10["Called by another skill"] --> A11["Sources, then the<br/>English sections only"]
   A11 --> A12["Hand back: HTML fragments<br/>the caller builds and publishes"]
 ```

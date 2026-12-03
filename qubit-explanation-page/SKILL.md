@@ -230,11 +230,13 @@ or the table of contents.
      `innerWidth`) in both languages:
      `python3 ~/.claude/skills/qubit-explanation-page/render_check.py page.html`
      (it opens every `<details>` before it measures).
-5. **Publish** with the Artifact tool, unless a calling skill owns the page;
-   then the caller publishes once, after its own sections are in. The translator
-   edited the page, so read the whole file right before the publish (the
-   Artifact tool publishes no file it has not read), in parts when one Read
-   call cannot hold it (parts of at most about 45 KB). If the project
+5. **Publish**, unless a calling skill owns the page; then the caller
+   publishes once, after its own sections are in. Publish it as a single page
+   by the publish target's adapter: [_publish/README.md](../_publish/README.md)
+   names it; read the adapter now, not earlier. The first `publish` gives the
+   URL, then `pin`; a later change of the page is a `republish` to that URL.
+   The closing line in chat gives the link and names a skipped or failed
+   `pin`. If the project
    keeps pages somewhere (an untracked folder),
    add the folder to the repository's exclude file first, in a git repository
    only:
