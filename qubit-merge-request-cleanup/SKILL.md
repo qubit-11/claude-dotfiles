@@ -59,10 +59,12 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    | Host | By branch | By number |
    | --- | --- | --- |
    | GitLab | `glab mr list --source-branch <branch> --all --per-page 100 -F json` | `glab mr view <iid> -F json` |
-   | GitHub | `gh pr list --head <branch> --state all --json number,state,headRefOid,baseRefName,url` | `gh pr view <n> --json number,state,headRefOid,baseRefName,url` |
+   | GitHub | `gh pr list --head <branch> --state all --json number,state,headRefOid,baseRefName,url,mergeCommit` | `gh pr view <n> --json number,state,headRefOid,baseRefName,url,mergeCommit` |
 
-   Keep per merge request its number, state, head sha (`sha`, `headRefOid`), target
-   branch and URL. Done: GitLab `merged`, `closed`; GitHub `MERGED`, `CLOSED`. Every
+   Keep per merge request its number, state, head sha (`sha`, `headRefOid`), landed
+   sha, target branch and URL. The landed sha is the commit the merge put on the target
+   branch: GitLab `squash_commit_sha`, else `merge_commit_sha`; GitHub `mergeCommit.oid`;
+   empty for an open or closed-unmerged request, and for a fast-forward or rebase merge. Done: GitLab `merged`, `closed`; GitHub `MERGED`, `CLOSED`. Every
    other state (`opened`, `locked`, `OPEN`) is open. A head sha that is not in the
    local repository is fetched without creating a ref:
    `git fetch <remote> refs/merge-requests/<iid>/head` on GitLab,
@@ -79,7 +81,7 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    | changes: `git -C <worktree> status --porcelain` prints anything | keep: changes |
    | own commits on no remote and in no merge request head (below) | keep: unpushed commits, without a merge request; ask, with one: a warning that names each such commit by its subject |
    | a stash made on the branch: `git stash list --format=%gs` has a line `WIP on <branch>:` or `On <branch>:` | keep: stash |
-   | a merge request targets a production branch, and its head sha is not an ancestor of `<remote>/<main branch>` | keep: not merged back |
+   | a merge request targets a production branch, and its landed sha (its head sha when it has none) is not an ancestor of `<remote>/<main branch>` | keep: not merged back |
    | a worktree's branch is in the remote listing | ask: remote branch still there |
    | none of the above | remove |
 
@@ -92,6 +94,11 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    work that never reached a merge request, usually a fix committed and not pushed before
    the merge. That should not happen, so it is a warning: its ask row names each such
    commit, and the user looks at it before naming the row.
+
+   The landed sha, not the head sha, is what must reach the main branch: a squash merge
+   never puts the head sha into history, so the head sha is no ancestor of anything and
+   would keep every squash-merged request. Only a merged request has a landed sha; a
+   closed one has none and falls back to its head sha.
 
    Keep wins over ask, ask over remove. A worktree's verdict covers its branch and its
    run folders: they go or stay together. Commits of others the merge request lacks (a
