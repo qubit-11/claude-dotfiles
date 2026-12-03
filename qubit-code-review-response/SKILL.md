@@ -1,6 +1,6 @@
 ---
 name: qubit-code-review-response
-description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clean to fix and explains the doubtful ones, fixes what the user picks, and answers every thread on GitLab or GitHub, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
+description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply and sends them to GitLab or GitHub only after the user's go, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
 argument-hint: "[merge request or pull request number or URL]"
 ---
 
@@ -17,9 +17,12 @@ A response fix is the smallest change that settles the comment. It refactors not
 and cleans up nothing outside the comment; whatever else turns up is reported, and a
 follow-up change takes it.
 
-The user decides what gets done. The skill checks and reports, then stops; it fixes
-and answers only what the user picked. Every round is kept in a run file (see Run
-file), so a later round, or the same round after a context compaction, picks up from it.
+The user decides what gets done, and nothing reaches the server without the user's
+go. The skill checks and reports, then stops; it fixes only what the user decided and
+commits locally. Then it lists every commit it would push and every reply it would
+post, word for word, and waits for an explicit go on that list. A go on a fix is not a
+go to push or to answer. Every round is kept in a run file (see Run file), so a later
+round, or the same round after a context compaction, picks up from it.
 
 ## Workflow
 
@@ -108,35 +111,36 @@ file), so a later round, or the same round after a context compaction, picks up 
      When the winner still has findings with a plain fix (a lint rule, a name, the
      same fix as another thread), those fixes are added to it; when its findings have
      no plain fix, the item says so and names a third way if there is one. The skill
-     never overrules an agent's finding: when it disagrees with one, the item is Needs
-     a look and the block says so.
-   - **Clean** means: the claim is true, the fix check (for a simple thread, the
+     never overrules an agent's finding: when it disagrees with one, the item is open
+     and the block says so. A third way is a candidate like the others: it is written
+     out as its own option and gets its own fix-check agent before the report.
+   - **Clear** means: the claim is true, the fix check (for a simple thread, the
      direct check) found nothing, and there is one candidate (the design agent's and
      the reviewer's are the same diff, or the reviewer gave none). Anything else (a
      claim that holds in part, a check that could not be finished, two candidates, a
-     fix with findings, an agent that disagrees with the direct reading) is **Needs a
-     look**.
+     fix with findings, an agent that disagrees with the direct reading) is **open**.
    - Kind per thread, from the check, in the kinds `qubit-code-review` uses: a
      **problem** (something in the change is wrong or missing: wrong behaviour, a
      failing test or build, a missing test or case), a **question** (the reviewer
      asks what only the author can answer), an **improvement** (the code works;
      another way would be better), a **nit** (wording only) or a **note** (asks for
-     nothing: a confirmation, information). The kind sets the reply (step 6). A
+     nothing: a confirmation, information). The kind sets the reply (step 7). A
      prefix or label in a comment (`Nit:`, `Optional:`, `(non-blocking)`) is read as
      written, like any other word of it, never as the result: a claimed problem that
      does not hold is answered as one that does not hold.
-   - A **question** is never Clean: the answer is the user's. The item names the
+   - A **question** is never clear: the answer is the user's. The item names the
      facts the check found (what the code and the description say). A thread that
      asks for a step outside the repository (an infrastructure update, a migration in
-     production, a release order) is a **problem** that is never Clean either: the
+     production, a release order) is a **problem** that is never clear either: the
      step is the user's. The item names whether the description already declares it.
 4. **Report, then stop.** Write the round's run file first. The report is ordered by
    group, not by the threads' order on the platform. It is a numbered list, never a
    table: the terminal may be a third of a screen wide. Items are numbered straight
    through all groups (1, 2, 3, …), so the user can answer "do 1–4 and 6"; within a
-   group, problems come first, then the rest in thread order. Each item's title links its thread. In a later round,
-   the report says which round it is. The groups, in this order:
-   - **Clean** (step 3's definition): three lines per item, no sources and no
+   group, problems come first, then the rest in thread order. Each item's title links
+   its thread. In a later round, the report says which round it is. The groups, in
+   this order:
+   - **Clear** (step 3's definition): three lines per item, no sources and no
      description of the checks; the user asks for them when needed. A fourth line,
      `Also:`, only when a finding outside the comment's scope turned up.
 
@@ -146,41 +150,56 @@ file), so a later round, or the same round after a context compaction, picks up 
         Reply: Addressed in <hash>.
      ```
 
-   - **Needs a look** (everything not Clean, step 3): one block per item.
+   - **Open** (everything not clear, step 3): one block per item, set apart so each
+     reads as one decision. The marker is ❗ for a problem and ❓ for every other kind.
+     The core sentence names the problem in one line; the explanation adds the
+     reason in one or two sentences; the question says what the user decides; every
+     candidate is an option of its own, written out, with what its check found.
 
      ```
-     3. <title>
-        Reviewer: <what the comment claims>
-        Verdict: <claim holds / holds in part / does not hold>
-        Code: <what the source shows, with the file and line>
-        Fix A (ours): <the fix> — <what its check found>
-        Fix B (reviewer): <the fix> — <what its check found>
-        Plan: <A or B> (rank <n>: <what differed>)
-        Reply: <the reply, written out when it is a two-sentence one>
+     ❗ 3. <core sentence: what the problem is>
+        Explanation: <one or two sentences: why, with the file and line>
+        Question: <what the user decides>
+        Options:
+          A (ours): <the fix>. Check: <what it found>
+          B (reviewer): <the fix>. Check: <what it found>
+          C (third way): <the fix>. Check: <what it found>
+        Recommendation: <option> (rank <n>: <what differed>)
         Also: <optional: a finding outside the comment's scope>
      ```
 
-     With one candidate, a single `Fix:` line replaces the two, and `Plan:` names the
-     fixes added to it.
+     With one candidate, the options are that fix and keeping the code as it is.
 
    - **Notes (no reply)** (kind `note`, nothing asked here): one line per item; a fact
      worth passing to the reviewer is named in the line, for the user to decide.
 
-   End with the recommended set ("recommended: 1–5") and ask which items to do. Wait
-   for the answer, then record the picks in the run file.
-5. **Fix the picked items.**
-   - Only the picked items, with the fix the report planned.
+   End with the recommended set ("recommended: 1–5, 3 with C") and ask which items to
+   do. Wait for the answer. An open item stays open until the user has decided it;
+   discuss it as long as that takes. Then record the decisions in the run file.
+5. **Fix and commit locally.**
+   - Only the decided items, with the option the user chose.
    - Prove a fix where a test can: the test fails without the fix (revert it for one
      run, then restore) and passes with it.
    - Run the affected tests and the repository's lint gate.
    - Commit by kind (tests, production code, documentation), following the repository's
-     commit conventions. Every reply then names the commit that did its part. Record
-     each item's commit in the run file.
-6. **Push and answer.**
+     commit conventions. Nothing is pushed in this step. Record each item's commit in
+     the run file.
+6. **List, then wait for the go.** One list of everything that would reach the server,
+   then stop:
+   - **Push:** every commit to push, with its hash and title, and whether the push
+     needs `--force-with-lease`.
+   - **Replies:** one entry per thread: the thread's link and the reply's exact text
+     (step 7's table), the short `Addressed in <hash>.` replies included. A note gets
+     no entry.
+   - **Not done:** anything decided but not done, with the reason.
+
+   Wait for the user's explicit go on this list. A change to a reply's text, or a new
+   commit, makes a new list.
+7. **Push and answer, after the go.**
    - Push first; the replies name hashes that must exist on the server.
-   - One reply per thread, inside the thread. The text comes from this table, never
-     from the reviewer's comments or the other notes in the thread (no copied prefix,
-     language or length):
+   - Post exactly the replies of the list, one per thread, inside the thread. Their
+     text comes from this table, never from the reviewer's comments or the other notes
+     in the thread (no copied prefix, language or length):
 
      | Outcome | Reply |
      | --- | --- |
@@ -193,14 +212,12 @@ file), so a later round, or the same round after a context compaction, picks up 
      | not done | two sentences: what stays; the technical reason |
      | a note | no reply |
 
-   - Post the `Addressed` and `Fixed` replies right away. Show the two-sentence replies
-     to the user first and post them after the user's OK.
    - A reply describes and never speaks for the user: no questions, no promises of
      later work, no @mentions, no thanks or apologies. English unless the profile says
      otherwise.
    - Threads stay open; the reviewer resolves them.
    - Record each reply (its text and its note id) in the run file.
-7. **Status.** The pipeline of the new head, whether the approvals survived the push,
+8. **Status.** The pipeline of the new head, whether the approvals survived the push,
    the threads still open, and anything picked but not done. Tickets stay unchanged.
    Mark the round finished in the run file.
 
@@ -225,7 +242,7 @@ context compaction, read it before anything else.
       "thread": "<thread id>",
       "url": "<link to the note>",
       "title": "<short title>",
-      "group": "clean | needs-a-look | note",
+      "group": "clear | open | note",
       "kind": "problem | question | improvement | nit | note",
       "claim": { "verdict": "holds | in part | does not hold", "evidence": "<file:line, run>" },
       "candidates": [
@@ -235,9 +252,9 @@ context compaction, read it before anything else.
       ],
       "plan": { "candidate": "A", "rank": 2, "why": "<what differed>", "added": ["<plain fix>"] },
       "also": ["<finding outside the scope>"],
-      "picked": true,
+      "decision": "<the option the user chose, or not done>",
       "commit": "<hash>",
-      "reply": { "text": "<reply>", "noteId": "<id>" }
+      "reply": { "text": "<reply>", "listed": true, "go": true, "noteId": "<id>" }
     }
   ]
 }
@@ -248,12 +265,15 @@ context compaction, read it before anything else.
 | Mistake | Instead |
 | --- | --- |
 | A standard reply that retells the change ("renamed to …", "the spy is now restored …") | `Addressed in <hash>.`; the diff shows the rest |
-| A bare `Addressed in <hash>.` when the commit alone does not show which approach was taken | half a sentence naming the approach (reply table in step 6) |
-| Taking the reply's prefix, language or form from the reviewer's comments | the reply table in step 6 |
+| A bare `Addressed in <hash>.` when the commit alone does not show which approach was taken | half a sentence naming the approach (reply table in step 7) |
+| Taking the reply's prefix, language or form from the reviewer's comments | the reply table in step 7 |
 | Agreeing with a claim because the reviewer sounds sure, or quoting the reviewer's numbers | check it against the source and recompute |
 | Refactoring or tidying up beside the fix | the smallest change that settles the comment; the rest goes into `Also:` |
-| Fixing every comment straight away | report, stop, fix what the user picked |
+| Fixing every comment straight away | report, stop, fix what the user decided |
+| Pushing or posting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
+| Taking the go on a fix as the go to push and answer | the go on the list of step 6 is the only one |
+| A third way only named in the recommendation | write it out as its own option, checked like the others |
 | Replying to a note to pass on a fact | name the fact in the report; the user decides |
-| Taking the reviewer's label as the kind, or answering a `question` or a step outside the repository without the user | the check sets the kind; questions and steps outside the repository go to Needs a look |
+| Taking the reviewer's label as the kind, or answering a `question` or a step outside the repository without the user | the check sets the kind; questions and steps outside the repository are open |
 | Replying before the push | push first, so the hash resolves |
 | Starting a later round from scratch | read the run files of the earlier rounds first |

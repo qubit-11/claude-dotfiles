@@ -1,6 +1,6 @@
 # qubit-code-review-response
 
-Works through a review of one's own merge request or pull request: checks every reviewer claim, fixes what the user picks and answers every thread, round after round.
+Works through a review of one's own merge request or pull request: checks every reviewer claim, puts each open point to the user as a decision, fixes and commits locally, and pushes and answers every thread only after the user's go on the list, round after round.
 
 Skill file: [SKILL.md](../../qubit-code-review-response/SKILL.md)
 
@@ -14,10 +14,13 @@ flowchart TD
   A4 -->|"yes"| A5["Stop and report"]
   A4 -->|"no"| A6["Collect the open threads"]
   A6 --> A7["Check each claim<br/>and design the fix"]
-  A7 --> A8["Write run file, report:<br/>Clean, Needs a look, Notes"]
-  A8 --> A9["Ask: which items to do"]
-  A9 --> A10["Fix the picked items<br/>test, lint, commit"]
-  A10 --> A11["Push"]
+  A7 --> A8["Write run file, report:<br/>Clear, Open, Notes"]
+  A8 --> A9["Discuss until every<br/>open item is decided"]
+  A9 --> A10["Fix the decided items<br/>test, lint, commit locally"]
+  A10 --> A14["List: commits to push,<br/>every reply word for word"]
+  A14 --> A15{"User's go?"}
+  A15 -->|"changes"| A14
+  A15 -->|"go"| A11["Push"]
   A11 --> A12["Answer each thread"]
   A12 --> A13["Status: pipeline, approvals,<br/>open threads"]
   A13 -->|"reviewer answers again"| A1
@@ -41,12 +44,12 @@ flowchart TD
   B4 -->|"does not hold"| B8["Fix checks dropped"]
   B9 --> B10{"Claim holds, no findings,<br/>one candidate?"}
   B2 --> B10
-  B10 -->|"yes"| B11["Clean"]
-  B10 -->|"no"| B12["Needs a look"]
+  B10 -->|"yes"| B11["Clear"]
+  B10 -->|"no"| B12["Open: a decision block<br/>problem, reason, question, options"]
   B8 --> B12
 ```
 
-Stage 2 starts as soon as the design agent is back, without waiting for the claim agent. Questions and steps outside the repository always go to Needs a look.
+Stage 2 starts as soon as the design agent is back, without waiting for the claim agent. A third way is written out as its own option and checked like the others. Questions and steps outside the repository are always open.
 
 ## Reply per thread
 
@@ -63,7 +66,7 @@ flowchart LR
   C1 -->|"a note"| C8["No reply"]
 ```
 
-Push first, so every hash resolves. Addressed and Fixed replies go out at once; two-sentence replies only after the user's OK.
+Every reply, short or long, is on the list the user approves before anything is pushed or posted. Push first, so every hash resolves.
 
 ## Commands
 
