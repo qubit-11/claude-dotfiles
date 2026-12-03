@@ -167,6 +167,13 @@ to a thread reply, context clauses ("With X now …", "Since …") and what to
 do. The core has no word limit; what keeps it short is what it leaves out,
 so it never drops its trigger to save words.
 
+A finding about a flaw that existed before the change (SKILL.md, Severity,
+Belongs to the change) opens the paragraph after the core with one sentence
+that says so and what the change does to it, before the cause: "This
+existed before this merge request; the change now triggers it for …" (or
+"makes it worse: …", "copies it to …"). The author sees at once that the
+flaw is not their own, and what part of it is.
+
 The kind decides what the core is and what follows:
 
 | Kind | Core (first paragraph) | Then |

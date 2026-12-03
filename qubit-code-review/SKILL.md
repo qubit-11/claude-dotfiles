@@ -158,17 +158,27 @@ never one situation before against another after. A wrong result the
 description, the ticket, a code comment or the author's reply in an MR
 thread accepts is a declared limitation, not a defect.
 
-**Belongs to the change.** A finding belongs to the change when its cause
-lies in lines the change adds or changes, on a path through the changed
-code, or in a direct caller or reader of existing code the change changes
-(Regions); or when the change copies an existing flaw to a new place or
-routes a new case through it. A flaw the target gives in the same way at
-the merge base, in code the change neither touches nor reaches (a legal link
-or a menu in a change about bookings), does not belong to the change: no
+**Belongs to the change.** A finding belongs to the change when the change
+causes what it reports: a wrong result, a broken rule or a cost that the
+same situation did not have at the merge base. That is a flaw in lines the
+change adds or changes, or an existing flaw that the change triggers (it
+routes a new case or new data through the flaw, or makes it reachable),
+makes worse, or copies to a new place. Where reviewers search is wider than
+what they report: they search every path through the changed code and the
+direct callers and readers of the existing code it changes (Regions), and
+report what they find there only under this rule. A flaw the target gives
+in the same way at the merge base does not belong to the change, also in
+code the change touches or reaches (an unchanged error in a handler beside
+the one the change fixes, a data error the change passes on as before): no
 reviewer lists it, an investigator that answers `Belongs to the change: NO`
-drops it (§4, step 10), and neither the list nor the report names it. The
-shared prompt carries the same rule, so every reviewer and investigator
-judges by one text.
+drops it (§4, step 10), and neither the list nor the report names it.
+Whether an existing flaw that belongs to the change is a Blocker follows
+from the Severity rules alone; its GitLab comment and its card open the
+paragraph after the core with one sentence that says the flaw existed
+before the change and what the change does to it (triggers, makes worse or
+copies), so the author sees it is not their own
+([gitlab-comments.md](gitlab-comments.md)). The shared prompt carries the same rule, so every reviewer and
+investigator judges by one text.
 
 What fails only because the target branch moved since the merge base (a
 merge conflict, a lint rule or a check the target switched on that the merge
@@ -1149,7 +1159,7 @@ One line each; the rule stands where the pointer says.
 - A defect judged against another situation at the merge base than the one it occurs in; a merge conflict or a check the target switched on made a Blocker of its own (Severity).
 - A severity other than blocking or non-blocking (possibly-blocking is a proposal only); an `improvement`, `nit` or `note` that is a Blocker; a Blocker whose reason does not hold; a Blocker whose `evidence` does not state the proof; a positive verdict with a Blocker open (Severity).
 - A severity lowered because the code is behind a flag, not linked or in a draft MR (Severity, live use).
-- A finding that does not belong to the change listed, of any kind, or named in the chat list or the report; an old flaw the change touches or reaches dropped as not belonging (Severity, Belongs to the change; §4, step 10).
+- A finding that does not belong to the change listed, of any kind, or named in the chat list or the report, an old flaw the change leaves as it was included; an old flaw the change triggers, makes worse or copies dropped as not belonging, or listed without the sentence after the core of its comment and card that says it existed before and what the change does to it (Severity, Belongs to the change; §4, step 10).
 - A rule or comment finding without the quoted rule; a style rule rated blocking; a code-health (c) Blocker for a problem the change did not introduce or worsen (reviewer-prompt.md, Conventions and Severity).
 
 ### List and report

@@ -226,8 +226,8 @@ Severity, by what the finding means for the merge:
   its limit); "an attacker could do that anyway" counts only at the same
   cost and the same effect. Fix effort never sets the severity.
   For (c): one broken boundary or inverted dependency is enough; only what
-  the change introduces or makes worse (an old problem that belongs to the
-  change is a non-blocking `problem` whose text says it existed before);
+  the change introduces or makes worse (an old problem the change leaves as
+  it was is no finding; one it makes worse says it existed before);
   an enforced invariant counts like a rule in a comment, whether or not a
   live path triggers it today, but only if all data and values met it
   before the change; an owned invariant is what the module exists
@@ -288,15 +288,21 @@ The severity follows from the facts of the finding only (the code, the
 trigger, the wrong result, the quoted intent). Do not sort a finding into a
 kind or an aspect: both are assigned after the checks, from their facts.
 
-A finding belongs to the change when its cause lies in lines the change
-adds or changes, on a path through the changed code, or in a direct caller
-or reader of existing code the change changes; or when the change copies an
-existing flaw to a new place or routes a new case through it. An old flaw
-that belongs to the change this way is a non-blocking `problem` whose text
-says it existed before (unless the change makes it worse). A flaw the target
-gives in the same way at the merge base, in code the change neither touches
-nor reaches (a legal link or a menu in a change about bookings), does not
-belong to the change: it is no finding, at any depth and of any kind.
+A finding belongs to the change when the change causes what it reports: a
+wrong result, a broken rule or a cost that the same situation did not have
+at the merge base. That is a flaw in lines the change adds or changes, or
+an existing flaw that the change triggers (it routes a new case or new data
+through the flaw, or makes it reachable), makes worse, or copies to a new
+place. Search wider than you report: follow every path through the changed
+code and the direct callers and readers of the existing code it changes,
+but report what you find there only under this rule. A flaw the target
+gives in the same way at the merge base does not belong to the change, also
+in code the change touches or reaches (an unchanged error in a handler
+beside the one the change fixes, a data error the change passes on as
+before): it is no finding, at any depth and of any kind. For an existing
+flaw that belongs to the change, say that it existed before and what the
+change does to it (triggers, makes worse or copies); its severity follows
+from the rules above alone.
 
 <Whole-review form, for core and lane reviewers and foreign whole-subject runs:>
 Your task: a thorough review. Look for the focus of your depth and of every
@@ -632,9 +638,11 @@ choice is behind it. A name a developer can look up, never one you form.
 - Wording only: YES | NO (names, comments, docs wording; nothing else changes)
 - Step elsewhere: NONE | DECLARED | UNDECLARED (a step someone must take outside the change: infrastructure, a migration in production, a release order; DECLARED: quote the description, doc or ticket that declares it)
 - Author decides: YES | NO (only the author can say whether it is intended)
-- Belongs to the change: YES | NO (as defined above the task; for NO: the
-  merge-base file:line that already gives the same wrong result, and why
-  the change neither touches nor reaches it)
+- Belongs to the change: YES | NO (as defined above the task; for YES on
+  a flaw that existed before: TRIGGERS, WORSENS or COPIES, with the
+  merge-base file:line and what the change does to it; for NO: the
+  merge-base file:line that already gives the same wrong result in the same
+  situation, and why the change neither triggers, worsens nor copies it)
 
 # Thread
 (only when a thread was given; else leave the section out)
