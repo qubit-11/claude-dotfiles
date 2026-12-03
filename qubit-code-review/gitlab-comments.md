@@ -171,7 +171,8 @@ A finding about a flaw that existed before the change (SKILL.md, Severity,
 Belongs to the change) opens the paragraph after the core with one sentence
 that says so and what the change does to it, before the cause: "This
 existed before this merge request; the change now triggers it for …" (or
-"makes it worse: …", "copies it to …"). The author sees at once that the
+"makes it worse: …", "copies it to …", "leaves it in …, which the goal
+… may cover"). The author sees at once that the
 flaw is not their own, and what part of it is.
 
 The kind decides what the core is and what follows:

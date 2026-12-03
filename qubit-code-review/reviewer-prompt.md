@@ -288,21 +288,34 @@ The severity follows from the facts of the finding only (the code, the
 trigger, the wrong result, the quoted intent). Do not sort a finding into a
 kind or an aspect: both are assigned after the checks, from their facts.
 
-A finding belongs to the change when the change causes what it reports: a
-wrong result, a broken rule or a cost that the same situation did not have
-at the merge base. That is a flaw in lines the change adds or changes, or
-an existing flaw that the change triggers (it routes a new case or new data
-through the flaw, or makes it reachable), makes worse, or copies to a new
-place. Search wider than you report: follow every path through the changed
-code and the direct callers and readers of the existing code it changes,
-but report what you find there only under this rule. A flaw the target
-gives in the same way at the merge base does not belong to the change, also
-in code the change touches or reaches (an unchanged error in a handler
-beside the one the change fixes, a data error the change passes on as
-before): it is no finding, at any depth and of any kind. For an existing
-flaw that belongs to the change, say that it existed before and what the
-change does to it (triggers, makes worse or copies); its severity follows
-from the rules above alone.
+A finding belongs to the change when it answers one of the two questions a
+review asks, each against its own reference:
+
+1. Goal, against the description, the ticket and the commit messages: the
+   change does not do what it sets out to do, or only the author can say
+   whether its goal covers a case.
+2. Effect, against the merge base: the change gives a wrong result, a
+   broken rule or a cost that the same situation did not have at the merge
+   base. That is a flaw in lines the change adds or changes, or an existing
+   flaw that the change triggers (it routes a new case or new data through
+   the flaw, or makes it reachable), makes worse (a new or larger wrong
+   result in the same situation; the same rule broken by the same lines as
+   before is not worse), or copies to a new place.
+
+Whatever a Blocker reason (a) to (d) names about the change answers one of
+the two, a missing test under (d) included; a source that excludes it, or
+accepts it as a limitation, decides its severity and kind, not whether it
+belongs. A flaw that answers neither is no finding, at any depth and of any kind,
+also in code the change touches or reaches: one the target gives in the
+same way at the merge base, in a case the change's goal does not cover (an
+unchanged error in a handler beside the one the change fixes, a data error
+the change passes on as before). Search wider than you report: follow
+every path through the changed code and the direct callers and readers of
+the existing code it changes, but report what you find there only under
+this rule. Belonging decides only whether the change is answerable; the
+severity follows from the rules above alone. For a flaw that existed
+before, say so and what the change does to it (triggers, makes worse,
+copies, or leaves unmet a goal that covers it).
 
 <Whole-review form, for core and lane reviewers and foreign whole-subject runs:>
 Your task: a thorough review. Look for the focus of your depth and of every
@@ -638,11 +651,13 @@ choice is behind it. A name a developer can look up, never one you form.
 - Wording only: YES | NO (names, comments, docs wording; nothing else changes)
 - Step elsewhere: NONE | DECLARED | UNDECLARED (a step someone must take outside the change: infrastructure, a migration in production, a release order; DECLARED: quote the description, doc or ticket that declares it)
 - Author decides: YES | NO (only the author can say whether it is intended)
-- Belongs to the change: YES | NO (as defined above the task; for YES on
-  a flaw that existed before: TRIGGERS, WORSENS or COPIES, with the
-  merge-base file:line and what the change does to it; for NO: the
-  merge-base file:line that already gives the same wrong result in the same
-  situation, and why the change neither triggers, worsens nor copies it)
+- Belongs to the change: YES | NO (as defined above the task; for YES:
+  GOAL, quoting the description, ticket or commit whose goal covers or may
+  cover the case, or EFFECT; on a flaw that existed before, also TRIGGERS,
+  WORSENS, COPIES or UNMET GOAL with the merge-base file:line; for NO: the
+  merge-base file:line that already gives the same result in the same
+  situation, why the change neither triggers, worsens nor copies it, and
+  why no stated goal covers the case)
 
 # Thread
 (only when a thread was given; else leave the section out)

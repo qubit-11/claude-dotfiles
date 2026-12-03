@@ -510,7 +510,7 @@ kind allows; it never changes the severity.
 | Kind | Means | Severity |
 | --- | --- | --- |
 | `question` | the review cannot tell whether there is a problem, or which, without what only the author knows: a contradiction between code, docs, ticket or description; an intent; whether something outside the change that it needs (an update, another ticket, a release step) is planned. The answer settles it or turns it into a problem. A finding whose fix options include accepting the behaviour (a limitation stated in the description) is a `question`: an accepted limitation is no defect, so only the answer says whether there is a problem. Blocking when one plausible answer is a Blocker (SKILL.md, Severity, open question), else non-blocking | either |
-| `problem` | something in the change is wrong or missing (a missing test included; also a problem that existed before and that the change triggers, makes worse or copies, SKILL.md, Severity, Belongs to the change; the sentence after the core of its comment and card says so, gitlab-comments.md) | either |
+| `problem` | something in the change is wrong or missing (a missing test included; also a problem that existed before and that the change triggers, makes worse or copies, or leaves unmet although its goal covers it, SKILL.md, Severity, Belongs to the change; the sentence after the core of its comment and card says so, gitlab-comments.md) | either |
 | `improvement` | it works and is complete; another way would be better | non-blocking |
 | `nit` | wording only: names by convention, comments, docs wording | non-blocking |
 | `note` | nothing to change in the change; information, such as a declared release precondition or a follow-up the change leaves for later (with its ticket) | non-blocking |
