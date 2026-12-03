@@ -1,134 +1,137 @@
-# Diagnosis format
+# Overview format
 
-The diagnosis is read by the user who will build the ticket. They know the ticket
-already; its title usually says what it is about. They need two things from the
-diagnosis: whether the ticket was understood (its intent), and what only the code can
-say: why the bug happens, or what a feature is really missing and where it lands. So
-the head states those first, and everything below it is the evidence and what was
-decided.
+The overview is read by the user who will build the ticket. The ticket is the starting
+point, not something to check: the overview gives the picture of what has to be done,
+in core sentences. It states the goal, the key points of how the ticket is understood,
+and the plan at a high level, and it ends with what is still open. For a small ticket
+it says everything, and no detailed plan follows (SKILL.md, step 7).
 
-A ticket may be wrong in details. The diagnosis does not grade the ticket: it shows
-what changes the build, decides what the intent or the current behaviour settles, and
-asks only the rest.
+The overview is written in the language of the conversation with the user, labels
+included. German: `Checked against` → `Stand`, `Goal` → `Ziel`, `Key points` →
+`Kernpunkte`, `Secure` → `Absichern`, `Open` → `Offen`, `Why` → `Warum`, `Question
+for <who>` → `Frage an <wer>` (`Frage an dich` when the user can answer),
+`Recommendation` → `Empfehlung`, `depends on` → `hängt an`, `Unlike the ticket` →
+`Anders als im Ticket`, `green` → `grün`, `not run` → `nicht ausgeführt`. It goes into
+the chat and, unchanged, into the overview file (SKILL.md, step 5).
 
-The diagnosis is written in the language of the conversation with the user. It goes
-into the chat and, unchanged, into the diagnosis file (SKILL.md, step 5).
-
-## Head
-
-The head is a fenced `text` block. Its shape depends on the ticket kind.
-
-**Bug:**
-
-```text
-PROJ-123 · Bug · <the ticket's title, verbatim>
-
-Intent:           <one sentence in your own words: what is different once the ticket is done>
-Cause:            <one or two sentences: why the bug happens, with file:line>
-Verdict:          <is the fix clear?>
-Judgement:        simple | questions needed
-Checked against:  <branch> @ <short sha>
-```
-
-When the cause is not certain, `Cause candidates:` takes the place of `Cause:`, as a
-list. Each candidate names its evidence and the check that would confirm or refute it:
-
-```text
-Cause candidates:
-  1. <cause>, file:line. Decided by: <a test, a log, a question>
-  2. …
-```
-
-**Feature:**
-
-```text
-PROJ-123 · Feature · <the ticket's title, verbatim>
-
-Intent:           <one sentence in your own words: what is different once the ticket is done>
-Gap:              <one sentence: what is really missing compared with the current state>
-Touch points:
-  - <package>: <file or area>, <what changes there>
-  - …
-  - Migration needed: yes | no
-Verdict:          <is it clear what to build?>
-Judgement:        simple | questions needed
-Checked against:  <branch> @ <short sha>
-```
-
-`Judgement` is `questions needed` as soon as there is a numbered open question, a ❓ row
-or a `Cause candidates:` list; otherwise `simple`.
-
-## Findings
-
-Every claim of step 1 of SKILL.md is checked. The findings show them in two parts.
-
-**The table** holds the claims whose finding changes what gets built, or where:
+## Shape
 
 ```md
-| # | Claim in the ticket | Finding | Evidence |
-|---|---|---|---|
-| 1 | <the claim, shortened> | ❌ <what is true instead>; changes <the place, size or touch point it moves> | `path/file.ts:88`, commit `abc1234` |
-| 2 | <the claim> | ❓ <the decision it needs> | <what would check it>; question 1 |
+**<KEY> · <Bug | Feature> · <the ticket's title, verbatim>** · Checked against: `<branch> @ <short sha>`
+
+**Goal:** <what is different once the ticket is done>
+
+**Key points**
+- <how the ticket is understood, what is clear>
+- …
+
+**Plan**
+1. <a step, naming the package or area it touches>
+2. …
+3. Secure: <the unit specs with their baseline result, the e2e specs marked not run>
+
+**Open**
+
+❓ **1. <core sentence: the problem>**
+- **Why:** <the background: the case in plain words and what it changes in the plan>
+- **Question for <who can answer>:** <the explicit question>
+- **Recommendation:** <your answer and its reason>
 ```
 
-- ❌: the code says otherwise, and that changes the change.
-- ❓: the claim needs a decision that neither the ticket's intent nor the current
-  behaviour settles; it has its numbered open question.
-- For a bug, a step to reproduce, the observed or the expected behaviour that does not
-  hold is a ❌ row.
-- For a feature, an acceptance criterion that cannot be written as a test is a ❓ row
-  when the intent does not say what it means; when the intent does, the reading goes
-  under Decisions. A ticket without acceptance criteria gets the criteria the intent
-  implies under Decisions.
-- Evidence is a `file:line`, a commit, a merge request or a test result that you read
-  yourself in this session.
-- When no claim changes the build, the table is left out.
+## Sentences
 
-**The `Holds:` line** follows the table and names every other claim in a few words:
+- The goal, every key point, every plan step and every core sentence is one sentence. A
+  second only when one cannot carry it.
+- **Why** is one or two sentences. The question is one sentence that ends with `?`. The
+  recommendation is one sentence.
+- One thought per sentence: a semicolon, a dash, an "and" or a comma never joins two
+  thoughts into one sentence. A reason ("because …") belongs to its thought, and so
+  does naming the candidates of an unproven cause.
+- Abstract: what and where, not how. File lists, line numbers, field lists and
+  commands belong in the detailed plan.
 
-```md
-Holds: <claim>; <claim>; <acceptance criterion, testable at path/file.ts>; …
-```
+## Key points
 
-A claim that does not hold but changes nothing appears nowhere: the intent, the gap
-and the touch points are written as the code shows them.
+What the plan rests on, typically three to seven:
 
-## Below the findings
+- how the ticket is read, when its wording leaves room;
+- what already exists and what is really missing;
+- for a bug, its cause with `file:line`; a cause that is not proven is not a key point
+  but an item under Open;
+- a decision that the ticket's intent or the current behaviour settles, with that
+  basis in a few words. A question whose answer is "as today", or whose recommendation
+  would be what today's code does, is such a decision;
+- what the ticket takes for granted but today's code does not do, or a statement about
+  today's state or a cause that does not hold, when it changes the plan: it starts with
+  "Unlike the ticket" and carries `file:line`. These are often the most important
+  findings, so they stay key points even when they shape one step only;
+- a risk the plan accepts, saying what is not verified about it.
 
-In this order, each under a bold lead-in:
+When more than seven qualify, keep those that shape the most plan steps and merge or
+leave out the rest. A ticket statement that holds, or that does not hold but changes
+nothing, appears nowhere; so does a decision that changes nothing in the plan. A
+decision that shapes one step only goes into that step. Evidence (`file:line`) appears
+only for a bug's cause, a key point that starts with "Unlike the ticket", and the cause
+candidates under Open.
 
-1. **Decisions.** What you settled yourself, one line each with its basis: the current
-   behaviour (`file:line`) or the ticket's intent. A question whose answer is "as
-   today" or follows from the intent is a decision; so is a question whose
-   recommendation would be what today's code does. Leave the part out when there is
-   none.
-2. **Open questions.** Numbered; only forks that the change itself opens and that
-   neither the intent nor the current behaviour settles. When today's code meets the
-   same case the same way, the fork exists without the change and is not listed. Each
-   one states the case in plain words (which error, which data, passed from where to
-   where), who can answer it, your recommendation with its reason, and what changes
-   with the answer. A question from the ticket's own open section is listed when its
-   answer changes the build. Leave the part out when there is none.
-3. **Tests.** The unit specs that cover the code, with the baseline result of the run
-   (`green`, `red: <failing test>`); a reproducing test, if one was written; the e2e specs
-   that cover the flow, each with its command, marked `not run`.
-4. **Approach.** At most three lines: where the change goes and what it does. Not a
-   plan; the plan comes after the open questions are settled.
+## Plan
+
+The steps in build order, each one sentence that names the package or area it touches.
+Changes in the same package that belong together share a step, which names what they
+achieve, not each change: "api-server stores the second message and keeps the order
+stable", not the list of routes, fields and services. The full list belongs in the
+detailed plan. A plan of more than seven steps, `Secure:` included, is too detailed;
+merge steps. A migration is a step of its own. A step that depends on an open fork
+builds the recommended answer, a step that applies to one cause candidate only names it
+("If A: …"), and either ends with `(depends on ❓ <n>)`. The last step is `Secure:`, the
+one sentence that may hold two parts joined by a semicolon: the unit specs by package
+with their baseline (`green`, `red: <failing test>`), a reproducing test if one was
+written, and the e2e specs by short name, marked `not run`. Unit spec files and commands
+belong in the detailed plan.
+
+## Open
+
+The overview ends with everything the user must settle before the plan is complete, so
+the user finds all of it in one place. An item is:
+
+- a fork that the change itself opens and that neither the intent nor the current
+  behaviour settles. When today's code meets the same case the same way, the fork
+  exists without the change and is not listed. A question from the ticket's own open
+  section is listed when its answer changes the plan;
+- a cause that is not proven: the candidates go into one item. The core sentence names
+  the candidates in words, Why gives their evidence (`file:line`), and the question
+  names the check or the answer that decides.
+
+Each item follows the shape above:
+
+- It starts with ❓ and its number. Nothing else in the overview starts with ❓.
+- The core sentence states the problem: what collides, what is missing or what is
+  unclear. It is never phrased as a question, carries no `file:line`, and is
+  understandable without the lines below it.
+- The question names who can answer it: the user, the ticket author or another role,
+  never a guessed person.
+- For a fork, the recommendation differs from what today's code does; otherwise the
+  item is a key point. For an unproven cause, it names the check to run first and why.
+
+When nothing is open, the part is left out and the overview ends with the plan. Nothing
+follows Open.
 
 ## Checklist
 
-Before the diagnosis is shown, every line is true:
+Before the overview is shown, every line is true:
 
-- The head starts with `Intent:`, then the cause (bug) or the gap and touch points
-  (feature).
-- `Cause:` holds only a cause that the evidence proves; anything less is under
-  `Cause candidates:`.
-- The table holds only ❌ and ❓ rows; every holding claim is in the `Holds:` line.
-- Every ❌ row has evidence you read yourself and names what it changes; every ❓ row
-  has its numbered question.
-- Every open question is a fork the change opens, that neither the intent nor the
-  current behaviour settles, and carries a recommendation that differs from what
-  today's code does.
-- `Checked against` names a branch and a sha.
-- `Judgement` is `questions needed` when there is any open question, ❓ row or cause
-  candidate.
+- It has the title line with branch and sha, the goal, the key points and the plan, in
+  this order, and Open last when anything is open.
+- The goal, every key point, every plan step and every core sentence is one sentence,
+  two only where one cannot carry it; no sentence joins two thoughts.
+- No key point repeats a ticket statement that holds; `file:line` appears only for a
+  bug's cause, an "Unlike the ticket" key point and the cause candidates under Open.
+- A bug's cause is a key point only when the evidence proves it; otherwise it is an
+  item under Open.
+- The plan has at most seven steps, each naming what it achieves; the last is
+  `Secure:`, with the baseline of the unit specs by package and no unit spec file or
+  command.
+- Every item under Open starts with ❓, its core sentence states the problem, carries
+  no `file:line` and does not end with `?`, and it has a Why of at most two sentences,
+  one question ending with `?` that names who can answer it, and a recommendation of
+  one sentence.

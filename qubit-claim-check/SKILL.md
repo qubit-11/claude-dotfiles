@@ -1,6 +1,6 @@
 ---
 name: qubit-claim-check
-description: "Checks whether what someone says is true: splits a report, a statement or a hypothesis into claims, checks each against the code, a run, logs, the tracker or the web with evidence, gives a verdict per claim, and ends with the core claim and its check in one sentence each. Leaves the user's checkout as it was; a run that needs another version or a changed file goes into a detached spike worktree. Use when the user passes on a Slack message or thread, a bug report, a colleague's or a document's statement, or their own hypothesis, and asks whether it holds or whether it needs a ticket; also during an implementation or a spike, to check an assumption before building on it. Not for open questions about how something works (answer them, or `qubit-explanation-page`), finding the root cause of a problem (the diagnosis of `qubit-ticket-start`), starting work on a ticket (`qubit-ticket-start`), or writing one (`qubit-ticket`)."
+description: "Checks whether what someone says is true: splits a report, a statement or a hypothesis into claims, checks each against the code, a run, logs, the tracker or the web with evidence, gives a verdict per claim, and ends with the core claim and its check in one sentence each. Leaves the user's checkout as it was; a run that needs another version or a changed file goes into a detached spike worktree. Use when the user passes on a Slack message or thread, a bug report, a colleague's or a document's statement, or their own hypothesis, and asks whether it holds or whether it needs a ticket; also during an implementation or a spike, to check an assumption before building on it. Not for open questions about how something works (answer them, or `qubit-explanation-page`), finding the root cause of a problem (the investigation of `qubit-ticket-start`), starting work on a ticket (`qubit-ticket-start`), or writing one (`qubit-ticket`)."
 ---
 
 # Claim check
@@ -16,7 +16,7 @@ skill does not ask about it.
 
 It checks what is said, not why something happens. A cause is checked when the source
 states one, like any other claim; a claim proven false needs no cause found in its
-place. Searching for the root cause is the diagnosis of `qubit-ticket-start`, from a
+place. Searching for the root cause is the investigation of `qubit-ticket-start`, from a
 ticket.
 
 The reader wants the verdict, not the investigation. The claim table holds the details

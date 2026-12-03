@@ -1,6 +1,6 @@
 ---
 name: qubit-ticket-start
-description: "Starts work on a ticket: sets up its worktree and branch, checks every claim of the ticket against the code, and reports the root cause of a bug or the gap of a feature with evidence and open questions, then hands over to a plan. Use when the user gives a ticket key or link to start work on, or asks whether a ticket is still correct, what causes the bug it describes, or what its feature would touch. Not for checking a report or a claim that has no ticket (`qubit-claim-check`), writing or cutting tickets (`qubit-ticket`), or carrying out a plan that already exists."
+description: "Starts work on a ticket: sets up its worktree and branch, investigates in the code what the ticket's goal needs, and reports an overview in core sentences (the goal, the key points, the plan at a high level) that ends with the open points, then hands over to a detailed plan when one is needed. Use when the user gives a ticket key or link to start work on, or asks what causes the bug a ticket describes or what its feature would take. Not for checking whether a report, a claim or a ticket holds (`qubit-claim-check`), writing or cutting tickets (`qubit-ticket`), or carrying out a plan that already exists."
 ---
 
 # Ticket start
@@ -8,16 +8,17 @@ description: "Starts work on a ticket: sets up its worktree and branch, checks e
 ## Overview
 
 Work on a ticket starts the same way every time: read the ticket, set up a worktree,
-compare the ticket with the code, find what is open. This skill does all of it from one
-call, `/qubit-ticket-start <KEY or link>`, and ends with a diagnosis and then a plan.
+build a picture of what has to be done, find what is open. This skill does all of it
+from one call, `/qubit-ticket-start <KEY or link>`, and ends with an overview and, when
+needed, a detailed plan.
 
-A ticket usually describes a symptom or a wish. The diagnosis first states the
-ticket's intent in your own words, so the user sees at a glance whether it was
-understood, then adds what only the code can say: why the bug happens, or what a
-feature is really missing and where it lands. It is the start of the implementation,
-so it is exact: every claim is checked, and every finding has evidence you read
-yourself. It shows only the findings that change the build, decides what the intent or
-the current behaviour settles, and asks the rest.
+The ticket is the starting point, not something to check. A ticket usually describes a
+symptom or a wish; the investigation finds what only the code can say: why the bug
+happens, or what a feature really needs and where it lands. The overview states it in
+core sentences: the goal, the key points, the plan at a high level, and at the end what
+is still open, each with the problem first and then the question. Every fact in it is
+one you read yourself; it decides what the intent or the current behaviour settles,
+and asks the rest.
 
 The user's session drives the ticket from start to plan. Explore agents may search,
 but they only read, and their findings are evidence only after you have read the cited
@@ -55,10 +56,10 @@ from branch names.
    with the key anywhere in it (path or query). Use the tracker's case for the ticket
    and the branch, lower case for the worktree directory. Read the ticket, its comments,
    its linked tickets and its attachments. Decide bug or feature by the issue type; ask
-   when the type does not tell. Write the ticket's intent in one sentence: what is
-   different once it is done. Split the ticket into numbered claims
-   ([FORMAT.md](FORMAT.md), Findings). Done when you have the intent, the claims and
-   the kind.
+   when the type does not tell. Write the ticket's goal in one sentence: what is
+   different once it is done. Do not split the ticket into claims: it says what is
+   wanted, and only the statements the plan would rest on (a named cause, a field or a
+   flag said to exist) are checked in step 4. Done when you have the goal and the kind.
 
 2. **Pre-check, before you create anything.** Fetch the remote first. Then look for
    work that exists, matching the key case-insensitively and not followed by a digit
@@ -69,7 +70,7 @@ from branch names.
    Show the user every match with its path, branch, commit or merge request, and ask:
    - **a worktree or branch exists:** reuse it, create a new one under another name, or
      stop;
-   - **the change already landed:** is a worktree still needed, or is the diagnosis
+   - **the change already landed:** is a worktree still needed, or is the overview
      enough?
    Done when nothing matched or the user has decided.
 
@@ -79,21 +80,22 @@ from branch names.
    - **New:** type `DEV` based on `<remote>/<main branch>`; when `Hotfix` applies, ask,
      and on a yes use type `HOTFIX` based on `<remote>/<production branch>`. Name the directory by
      the worktree-naming rule in your CLAUDE.md (`<TYPE>-<ticket>-<name>`) and the branch by `Branch name`. Create it by the `Worktree` route.
-   - **None** (the user chose the diagnosis only): stay in the main checkout and skip
+   - **None** (the user chose the overview only): stay in the main checkout and skip
      the install, the build and the test runs of step 4.
    Then enter the worktree, and only then start the install in the background, from
    inside it. When a directory or a branch is in the way, stop and tell the user; never
    delete, force, rename or retry. Done when the session is in the worktree.
 
-4. **Investigate.** Check every claim against the code, with no depth limit: follow the
-   calls, the data and the configuration as far as the claim needs.
-   - **Bug:** the ticket describes the symptom; finding the root cause is the diagnosis.
-     A cause the ticket does name is one more claim to check. When two causes remain
-     possible, keep both as candidates and name what decides.
-   - **Feature:** check that the current state the ticket describes is true (part of it
-     may exist, behind a flag or in another module). Find the gap, the touch points
-     (packages, files, interfaces, data model, migrations), the patterns and decisions
-     the change must follow, and whether each acceptance criterion can be tested.
+4. **Investigate** what the goal needs, with no depth limit: follow the calls, the data
+   and the configuration as far as the plan needs.
+   - **Bug:** the ticket describes the symptom; find the root cause. A cause the ticket
+     names is checked like any other cause. When two causes remain possible, keep both
+     as candidates and name what decides.
+   - **Feature:** find what already exists (part of it may, behind a flag or in another
+     module), what is really missing, where the change lands (packages, interfaces,
+     data model, migrations), and the patterns and decisions it must follow.
+   - **Ticket statements:** check one only where the plan rests on it. One that does not
+     hold and changes the plan becomes a key point; any other is left alone.
    - **Another repository:** when the calls lead into one, read it as you read this
      one: fetch its remote, take its branches from `profile.py` run inside it, and read
      `<remote>/<ref>` from git; its checkout as it lies is no evidence. When the cause
@@ -105,33 +107,37 @@ from branch names.
      test that reproduces it when that is cheap. List the e2e specs with their commands (`e2e`);
      do not run them.
    - **Decide what is settled:** a question that the ticket's intent or the current
-     behaviour answers is a decision; note it with its basis. A fork that neither
-     settles is an open question.
-   Done when every claim has a finding, every question is a decision or an open
-   question, and you can state the cause or the gap.
+     behaviour answers is a decision and becomes a key point with its basis. A fork
+     that neither settles is an open item.
+   Done when you can write the goal, the key points and every plan step, or name the
+   open item that keeps a step from being complete.
 
-5. **Report.** Write the diagnosis by [FORMAT.md](FORMAT.md) and run its checklist. Show
-   it in the chat and save it as `<ignored folder>/tickets/<KEY>-diagnose.md` in the
-   worktree, or in the main checkout when there is none. Done when both exist and match.
+5. **Report.** Write the overview by [FORMAT.md](FORMAT.md) and run its checklist; it
+   ends with every open item, each starting with ❓ and its problem (FORMAT.md, Open).
+   Show it in the chat and save it as `<ignored folder>/tickets/<KEY>-overview.md` in
+   the worktree, or in the main checkout when there is none. Done when both exist and
+   match.
 
-6. **Stop** and wait for the user's answers to the open questions, or for their go on
-   the intent and the decisions when there are none. When a question is for the ticket
+6. **Stop** and wait for the user's answers to the open items, or for their go on the
+   overview when there are none. When a question is for the ticket
    author, draft it in the chat; post it as a ticket comment only after the user's
-   explicit OK. Done when every open question is answered, or the user gave the go or
+   explicit OK. Done when every open item is answered, or the user gave the go or
    moved on.
 
-7. **Plan.** Write the plan as `<ignored folder>/plans/<KEY>-plan.md` in the worktree,
-   so a new session there can carry it out without this conversation. When the skill
-   `superpowers:writing-plans` is available, write it with that skill, the diagnosis
-   file as its spec, and skip its execution handoff. Either way the plan holds:
-   - a link to the diagnosis file, its decisions and the answers to its open questions;
+7. **Detailed plan.** When every step of the overview's plan can be carried out from its
+   sentence (a small ticket), propose to skip the detailed plan: the overview is the
+   plan. The user decides. Otherwise write the plan as
+   `<ignored folder>/plans/<KEY>-plan.md` in the worktree, so a new session there can
+   carry it out without this conversation. When the skill `superpowers:writing-plans`
+   is available, write it with that skill, the overview file as its spec, and skip its
+   execution handoff. Either way the plan holds:
+   - a link to the overview file and the answers to its open items;
    - the tasks in order, each with the files it changes, the test that proves it (a
      failing test first for a bug), and the command whose output shows it is done;
    - the e2e specs to run at the end, with their commands.
-   When the change is a few lines in one file, propose to skip the plan; the user
-   decides. A change in another repository is planned in a session there, never here:
+   A change in another repository is planned in a session there, never here:
    when the cause lies elsewhere, the plan holds only what this repository needs (often
-   nothing), and the diagnosis is what goes on. Stop once the plan is saved; do not start implementing. Done when the plan
+   nothing), and the overview is what goes on. Stop once the plan is saved; do not start implementing. Done when the plan
    is saved, or the user chose to skip it.
 
 ## Never
@@ -141,6 +147,6 @@ from branch names.
   OK. No status, assignee, field or link changes, even when a repository rule asks for
   them.
 - Delete, force, rename or retry when a worktree or branch is in the way.
-- Run e2e suites during the diagnosis.
+- Run e2e suites during the investigation.
 - Hand the ticket to a subagent that implements it.
-- Write a cause under `Cause:` that the evidence does not prove.
+- State a cause as a key point that the evidence does not prove.

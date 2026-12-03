@@ -80,7 +80,7 @@ style, independent of the working environment and the repository.
 | --- | --- | --- |
 | [`qubit-claim-check`](qubit-claim-check/SKILL.md) | checks whether a report, a statement or a hypothesis holds: one verdict per claim with evidence from the code, a run or the web; leaves your checkout as it was, runs another version in a detached spike worktree, and ends with the core claim and its check in one sentence each | [docs](docs/skills/qubit-claim-check.md) |
 | [`qubit-ticket`](qubit-ticket/SKILL.md) | cuts a request into vertical, ready tickets and writes each: what is wrong and what must be true afterwards, never the implementation; creates them in Jira or another tracker | [docs](docs/skills/qubit-ticket.md) |
-| [`qubit-ticket-start`](qubit-ticket-start/SKILL.md) | starts work on a ticket: sets up the worktree, checks every claim against the code, reports the root cause or the gap with evidence, then hands over to a plan | [docs](docs/skills/qubit-ticket-start.md) |
+| [`qubit-ticket-start`](qubit-ticket-start/SKILL.md) | starts work on a ticket: sets up the worktree, investigates what the goal needs, reports an overview in core sentences (goal, key points, high-level plan, open points), then a detailed plan when needed | [docs](docs/skills/qubit-ticket-start.md) |
 | [`qubit-merge-request`](qubit-merge-request/SKILL.md) | writes a layered merge request description: change, design, where to look, how to try it | [docs](docs/skills/qubit-merge-request.md) |
 | [`qubit-code-review`](qubit-code-review/SKILL.md) | reviews code changes with several independent AI reviewers, checks every claim, publishes a bilingual report; re-reviews the posted comments once the author answered | [docs](docs/skills/qubit-code-review.md) |
 | [`qubit-code-review-response`](qubit-code-review-response/SKILL.md) | answers a review of one's own change: checks every reviewer claim, fixes what the user picks, replies in every thread | [docs](docs/skills/qubit-code-review-response.md) |
@@ -105,7 +105,7 @@ it; without it, they do the same work their own way.
 | Plugin | Source | Used by | For | Without it |
 | --- | --- | --- | --- | --- |
 | `feature-dev` | Anthropic (`anthropics/claude-plugins-official`) | `qubit-code-review`, `qubit-explanation-page` | `feature-dev:code-explorer`, an explorer agent without shell or edit tools | `Explore`, told to only read |
-| `superpowers` | `obra/superpowers`, in the same marketplace | `qubit-ticket-start` | `superpowers:writing-plans` for the plan after a diagnosis | the skill writes the plan in its own shape |
+| `superpowers` | `obra/superpowers`, in the same marketplace | `qubit-ticket-start` | `superpowers:writing-plans` for the detailed plan after the overview | the skill writes the plan in its own shape |
 
 A new skill keeps to this: it calls only the skills of this repository, built-in tools,
 MCP servers and the built-in agents (`general-purpose`, `Explore`). It uses a plugin only
