@@ -71,7 +71,9 @@ round, or the same round after a context compaction, picks up from it.
        evidence either way (never "confirm"): the primary source (code, installed
        library, configuration, tests), every number and line reference recomputed, a
        behaviour claim run, a claimed defect reproduced (when a run is not possible, a
-       reading of the source counts only if it leaves no doubt). The *design agent*
+       reading of the source counts only if it leaves no doubt). It starts no e2e
+       suite, no server and nothing that writes to a database; when only such a run
+       would settle the claim, it names that run. The *design agent*
        gets the same problem statement, the files and lines it names, and the code, and
        returns its fix as a diff: the smallest change that settles the comment, with no
        refactoring and no cleanup outside the comment's scope; what else it notices it
@@ -96,6 +98,17 @@ round, or the same round after a context compaction, picks up from it.
        apart: <gaps in the existing code, or "none">
        ```
 
+     - **Second claim agent.** When the claim agent's verdict differs from the
+       skill's own reading of the code, one more claim agent runs on the same problem
+       statement and code, with no earlier verdict. A verdict two of the three readings
+       share stands, except over a verdict that rests on a run: a run outweighs any
+       reading of the code alone. When all three differ, or a run stands against
+       another run, the item is open and its block names them.
+     - **A run that needs the user's OK** (an e2e suite, a server, anything that writes
+       to a database) runs only after it, on its own ports and data, never against a
+       shared system it would write to. Until then the claim stands on the reading,
+       when that leaves no doubt; otherwise the item is open, with the run as its
+       `Deeper check`.
      - When the claim does not hold, the stage-2 results are dropped.
    - **Pick by rank.** The skill compares the candidates rank by rank; the first rank
      where they differ decides. Ranks 3 to 5 are counted from the diffs.
@@ -131,9 +144,9 @@ round, or the same round after a context compaction, picks up from it.
      each other, so the user looks at it; the recommendation stands unless the user
      objects.
    - **Open** (❓) means only the user can decide it, or the checks could not: a
-     question; a step outside the repository; a check that could not be finished; an
-     agent that disagrees with the direct reading, or a finding the skill disagrees
-     with; a defect that holds and that no candidate settles; or the choice between
+     question; a step outside the repository; a check that could not be finished or
+     waits for a run that needs the user's OK; readings of a claim that stay
+     split after the second claim agent, or a finding the skill disagrees with; a defect that holds and that no candidate settles; or the choice between
      the candidates, or between a fix and keeping the code, depends on what only the
      user knows or changes something beyond the code: the product, the goal of the
      ticket or the intent of the merge request, behaviour that users, stored data or
@@ -204,10 +217,16 @@ round, or the same round after a context compaction, picks up from it.
 
      **Recommendation:** <option> (rank <n>: <what differed>)
 
+     **Deeper check:** <optional: the run that would settle it, e.g. the local stack, an e2e suite, a related repository>
+
      **Also:** <optional: a finding outside the comment's scope>
      ```
 
      With one candidate, the options are that fix and keeping the code as it is.
+     `Deeper check` appears only on an item that is open because a check could not be
+     finished or waits for the user's OK; an item open for the user's decision alone has
+     none. The user orders it by number ("6 deep"); the skill runs it and reports the
+     item again, in its new group.
 
    End with the recommended set ("recommended: 1–5, 6 with C; 4 kept unless you
    object") and ask the user to answer the open items. Wait for the answer. An open
@@ -281,7 +300,9 @@ context compaction, read it before anything else.
       "title": "<short title>",
       "group": "clear | contested | open | note",
       "kind": "problem | question | improvement | nit | note",
-      "claim": { "verdict": "holds | in part | does not hold", "evidence": "<file:line, run>" },
+      "claim": { "verdict": "holds | in part | does not hold", "evidence": "<file:line, run>",
+                 "readings": ["<verdict of each reading, when a second claim agent ran>"] },
+      "deeperCheck": "<the run that would settle it, or null>",
       "candidates": [
         { "name": "A", "from": "design | reviewer", "diff": "<diff>",
           "solves": "yes | in part | no", "breaksOrWeakens": ["<finding>"],
@@ -314,4 +335,6 @@ context compaction, read it before anything else.
 | Replying to a note to pass on a fact | name the fact in the report; the user decides |
 | Taking the reviewer's label as the kind, or answering a `question` or a step outside the repository without the user | the check sets the kind; questions and steps outside the repository are open |
 | Replying before the push | push first, so the hash resolves |
+| Starting the local stack or an e2e suite to settle a claim | name it as the item's `Deeper check`; it runs after the user orders it |
+| Putting an item to the user because the claim agent disagreed with the skill's reading | run the second claim agent first; open only when the readings stay split |
 | Starting a later round from scratch | read the run files of the earlier rounds first |
