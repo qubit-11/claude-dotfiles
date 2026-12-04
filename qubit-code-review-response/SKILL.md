@@ -142,12 +142,13 @@ round, or the same round after a context compaction, picks up from it.
      production, a release order) is a **problem** that is never clear either: the
      step is the user's. The item names whether the description already declares it.
 4. **Report, then stop.** Write the round's run file first. The report is ordered by
-   group, not by the threads' order on the platform. It is a numbered list, never a
-   table: the terminal may be a third of a screen wide. Items are numbered straight
-   through all groups (1, 2, 3, …), so the user can answer "do 1–4 and 6"; within a
-   group, problems come first, then the rest in thread order. Each item's title links
-   its thread. In a later round, the report says which round it is. The groups, in
-   this order:
+   group, not by the threads' order on the platform, and it ends with what the user
+   decides: the terminal shows the end of a reply first, right above the prompt. It is
+   a numbered list, never a table: the terminal may be a third of a screen wide. Items
+   are numbered straight through all groups (1, 2, 3, …), so the user can answer "do
+   1–4 and 6"; within a group, problems come first, then the rest in thread order.
+   Each item's title links its thread. In a later round, the report says which round
+   it is. The groups, in this order:
    - **Clear** (step 3's definition): three lines per item, no sources and no
      description of the checks; the user asks for them when needed. Optional lines:
      `Instead of:` when the fix is not the reviewer's suggestion (the suggestion and
@@ -161,28 +162,36 @@ round, or the same round after a context compaction, picks up from it.
         Reply: Addressed in <hash>.
      ```
 
-   - **Open** (everything not clear, step 3): one block per item, set apart so each
-     reads as one decision. The marker is ❗ for a problem and ❓ for every other kind.
-     The core sentence names the problem in one line; the explanation adds the
-     reason in one or two sentences; the question says what the user decides; every
-     candidate is an option of its own, written out, with what its check found.
+   - **Notes (no reply)** (kind `note`, nothing asked here): one line per item; a fact
+     worth passing to the reviewer is named in the line, for the user to decide.
+
+   - **Open** (everything not clear, step 3), last: one block per item, set apart so
+     each reads as one decision. The marker is ❗ for a problem and ❓ for every other
+     kind. The title line is bold. Each part starts with a bold label and stands
+     apart by a blank line; each option is a paragraph of its own, its check in
+     italics. The core sentence names the problem in one line; the explanation adds
+     the reason in one or two sentences; the question says what the user decides;
+     every candidate is an option of its own, written out, with what its check found.
 
      ```
-     ❗ 3. <core sentence: what the problem is>
-        Explanation: <one or two sentences: why, with the file and line>
-        Question: <what the user decides>
-        Options:
-          A (ours): <the fix>. Check: <what it found>
-          B (reviewer): <the fix>. Check: <what it found>
-          C (third way): <the fix>. Check: <what it found>
-        Recommendation: <option> (rank <n>: <what differed>)
-        Also: <optional: a finding outside the comment's scope>
+     ❗ **3. <core sentence: what the problem is>** ([thread](<url>))
+
+     **Explanation:** <one or two sentences: why, with the file and line>
+
+     **Question:** <what the user decides>
+
+     **A (ours): <the fix>.** <what it does>
+     *Check:* <what it found>
+
+     **B (reviewer): <the fix>.** <what it does>
+     *Check:* <what it found>
+
+     **Recommendation:** <option> (rank <n>: <what differed>)
+
+     **Also:** <optional: a finding outside the comment's scope>
      ```
 
      With one candidate, the options are that fix and keeping the code as it is.
-
-   - **Notes (no reply)** (kind `note`, nothing asked here): one line per item; a fact
-     worth passing to the reviewer is named in the line, for the user to decide.
 
    End with the recommended set ("recommended: 1–5, 3 with C") and ask which items to
    do. Wait for the answer. An open item stays open until the user has decided it;
