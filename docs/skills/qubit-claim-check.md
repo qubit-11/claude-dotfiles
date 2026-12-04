@@ -9,14 +9,14 @@ Skill file: [SKILL.md](../../qubit-claim-check/SKILL.md)
 ```mermaid
 flowchart TD
   A1["Report, statement or hypothesis"] --> A2["Read the source in full"]
-  A2 --> A3["Split into numbered claims"]
+  A2 --> A3["Split into numbered claims<br/>name the core, mark its claims"]
   A3 --> A4{"Version clear from the profile?"}
   A4 -->|"no"| A5["Ask: which branch"]
   A4 -->|"yes"| A6["Fetch, read the remote ref from git"]
   A5 --> A6
   A6 --> A7["Check each claim<br/>strongest source first"]
   A7 --> A8["Note findings beyond the claims"]
-  A8 --> A9["Report: claim table,<br/>then claim and check"]
+  A8 --> A9["Report: claim table,<br/>then core claim and check"]
   A9 --> A10["Remove spike worktree<br/>if it holds no own files"]
   A10 --> A11["Stop: the user says what follows"]
 ```
@@ -52,5 +52,7 @@ flowchart TD
   C4 --> C6["Does not hold:<br/>what is true instead"]
   C4 --> C7["Partly: which part holds"]
 ```
+
+A claim about every case ("always", "never") holds only after every path to it is followed to its end, into related repositories too; one counterexample makes it not hold. The closing check follows from the claims that carry the core alone, and can itself be "cannot be checked".
 
 Evidence is only what was read or run in this session. A probable cause goes under Not verified, and into the check only as probable.

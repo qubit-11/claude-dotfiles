@@ -37,6 +37,10 @@ give, the run goes into a spike worktree of its own.
    behaviour, a stated cause, a "since when", a scope ("always", "for everyone"), and the
    assumption inside a question ("install.sh deletes everything, doesn't it?" claims that
    it does). The user's own hypothesis is a claim like any other.
+   Then name the core claim: the source's problem in one sentence, the **Claim:** line
+   of the report. Mark the numbered claims that carry it, usually the observed behaviour
+   and its scope; a stated cause carries it only when the source's problem is that
+   cause. The other claims are checked the same way, but they do not decide the core.
 3. **Settle the version** each claim is about, from the profile's branch keys
    (`python3 ~/.claude/skills/_profiles/profile.py get <key>`,
    [_profiles/README.md](../_profiles/README.md)):
@@ -62,6 +66,10 @@ give, the run goes into a spike worktree of its own.
    ❓ only when no source within reach settles it, or when its run waits for the
    user's OK. A related repository, a public web page and a run in the scratchpad are
    within reach.
+   - **A claim about every case** ("always", "everyone", "never", "only") stands as ✅
+     only after every path that reaches it has been followed to its end, into related
+     repositories too, and its evidence names those paths; one counterexample settles
+     it as ❌.
    - **A run** goes to the first place in this table that fits:
 
      | The run needs | It runs in |
@@ -128,12 +136,13 @@ git worktree add --detach <folder>/SPIKE-<ticket or noticket>-<name> <remote>/<r
 
 ## Format
 
-In the language of the conversation. First one row per claim, in the order of step 2:
+In the language of the conversation. First one row per claim, in the order of step 2;
+the number of a claim that carries the core is bold:
 
 ```md
 | # | Claim | Verdict | Evidence |
 |---|---|---|---|
-| 1 | <the claim, shortened> | ✅ holds | `path/file.sh:42` |
+| **1** | <a claim that carries the core> | ✅ holds | `path/file.sh:42` |
 | 2 | <the claim> | ❌ does not hold: <what is true instead> | `path/file.py:76`, test `test_name` |
 | 3 | <the claim> | ◐ partly: <which part holds> | <page>, <date or version> |
 | 4 | <the claim> | ❓ cannot be checked: <why> | <what would check it> |
@@ -150,14 +159,22 @@ The answer ends with two lines:
 
 ```md
 **Claim:** <one sentence: the core of what the source says, the problem in its words>
-**Check:** <✅ holds | ❌ does not hold | ◐ partly>: <one sentence: what is true>
+**Check:** <✅ holds | ❌ does not hold | ◐ partly | ❓ cannot be checked>: <one sentence: what is true, or the run that would settle it>
 ```
+
+The check follows from the bold claims alone: ✅ when all of them hold; ❌ when the
+problem of the core does not occur at all; ◐ when it occurs, but not as the source
+states it (another scope, another version, another case); ❓ when a ❓ claim among them
+decides it.
 
 ### Checklist
 
 - The last two lines are the claim and the check, one sentence each; nothing follows.
 - The claim states the source's problem, not the investigation; the check answers
   whether it holds before any reason.
+- The claims that carry the core are bold, and the check's verdict follows from them
+  alone.
+- A ✅ for a claim about every case names every path it followed.
 - Every ✅, ❌ and ◐ row has evidence read or run in this session; anything less is ❓
   or under **Not verified**.
 - No ❓ row and no **Not verified** item names a check that lies within reach.
