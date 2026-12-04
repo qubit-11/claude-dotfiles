@@ -159,10 +159,12 @@ Below the table, each part only when it has content, under a bold lead-in:
    point names stays there and is not repeated here.
 3. **Spike worktree kept.** Its path, when one stayed.
 
-Then a horizontal rule and two lines, so the result stands apart from the details:
+Then a double line of exactly 40 `═` characters and two lines, so the result stands
+apart from the details. The line is written out as characters, never as Markdown `---`,
+which a terminal may render as a short dash:
 
 ```md
----
+════════════════════════════════════════
 
 **Claim:** <one sentence: the core of what the source says, the problem in its words>
 **Check:** <✅ holds | ❌ does not hold | 🟡 partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
@@ -173,7 +175,7 @@ problem of the core does not occur at all; 🟡 when it occurs, but not as the s
 states it (another scope, another version, another case); ⏳ when an undecided claim
 among them decides it.
 
-**Open points** follow only when the check is ⏳, after a second horizontal rule: one
+**Open points** follow only when the check is ⏳, after a second double line: one
 block for each thing that keeps a bold claim undecided, and nothing else. A point is open for one of two reasons: it needs
 context only the user has (a decision, an access, knowledge outside the sources), or a
 run that needs the user's OK (step 4). ❓ marks these blocks and nothing else in the
@@ -189,9 +191,9 @@ answer. Numbered, so the user can answer "1 yes":
 
 ### Checklist
 
-- The answer ends with a horizontal rule, the claim and the check, one sentence each,
-  and nothing follows them unless the check is ⏳; then a second rule and only the open
-  points follow.
+- The answer ends with the double line, the claim and the check, one sentence each,
+  and nothing follows them unless the check is ⏳; then a second double line and only
+  the open points follow.
 - ✅, ❌, 🟡 and ⏳ appear only in the check, ❓ only on open points; the table's verdicts
   are words.
 - Every open point keeps a bold claim undecided and ends with a recommendation; with a
