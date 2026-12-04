@@ -35,18 +35,25 @@ before opening a file.
    input only; FORMAT.md says where a result may appear).
 4. **Draft** the title and the description by [FORMAT.md](FORMAT.md), then run its
    checklist on the draft.
-5. **Show** the title and the description to the user and wait for an OK or their changes.
+5. **Read it fresh.** A subagent in a fresh context gets the title and the description
+   only: no code, no ticket, no conversation. It answers four things: the idea of the
+   change in two sentences; the design as it understood it, drawn in at most six lines,
+   and where it had to piece the design together itself; every sentence it read twice,
+   quoted, with why; every paragraph, bullet or item whose first sentence is not its
+   core (FORMAT.md, Core first). Fix in the draft each point that the description can
+   answer. The answers are input only and never appear in the description.
+6. **Show** the title and the description to the user and wait for an OK or their changes.
    For a Screenshots section, find the user's screenshots instead of asking for paths:
    the folder is `defaults read com.apple.screencapture location` on macOS (else
    `~/Desktop`), and only images created since the branch's first commit count. View
    them, propose which image is the Before or After of which row, and let the user
    confirm. A Before image from the ticket counts too, unless it shows personal or
    customer data. With no After image, the section goes.
-6. **Create or update** the MR only after that OK. Right before the push, run the
+7. **Create or update** the MR only after that OK. Right before the push, run the
    ancestor check of step 2 again. When the target has moved, go back to step 2. A rebased
    branch that is already on the remote needs `git push --force-with-lease`; ask the user
    before you run it. Push the branch. Upload the confirmed screenshots to the project and
    put the returned Markdown into the table (the profile has the command). Then create
    the MR with the target of step 2, or update the existing MR of the branch. Write the description to a file and pass the
    file's text; never retype it into the command.
-7. **Finish** with the profile's last steps, and give the user the MR link.
+8. **Finish** with the profile's last steps, and give the user the MR link.

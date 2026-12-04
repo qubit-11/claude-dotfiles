@@ -17,6 +17,14 @@ The description is written in English. The title follows the repository's commit
 A profile may add sections, constrain the title or change the form of a slot. The sections
 stand in this order, each under its own `##` heading.
 
+## Core first
+
+Every paragraph, bullet and list item opens with its core: one sentence that tells a
+reader who stops there what it says and why it matters, the effect before the mechanism.
+The mechanism, the reasons, the identifiers and the examples follow it. The core of an
+accepted weakness is its consequence for the user ("a link with an invisible character
+at its end opens a wrong page on the right domain"), never its cause alone.
+
 ## Size
 
 Two shapes, chosen by an observable condition:
@@ -26,10 +34,11 @@ Two shapes, chosen by an observable condition:
 - **Small**: everything else. No Design section.
 
 Word budget: Context with Problem at most 100 words, Design at most 300. Count without
-headings, the ticket line, links, diagrams, tables and code blocks. Change has at most
-seven bullets; the other sections have their own limits below. A draft over budget is cut
-in this order: sentences that repeat the ticket, file paths, then Design items down to one
-sentence each.
+headings, the ticket line, links, diagrams, tables, code blocks, list markers and the bold
+lead-ins; inline code counts as words. Change has at most seven bullets; the other
+sections have their own limits below. A draft over budget is cut in this order: sentences
+that repeat the ticket, option names and values the reviewer need not judge, then Design
+items down to their core. The overview and the place of each part stay.
 
 ## Title
 
@@ -59,20 +68,29 @@ state after the merge is the Change. No file names.
 
 For every reader: what behaves differently after the merge, for whom, and what stays the
 same, as a user, a caller or an operator sees it. How it is built is the Design. One or
-two sentences; when more than two behaviours change, one bullet per behaviour.
+two sentences; when more than two behaviours change, one bullet per behaviour. A behaviour
+the ticket does not ask for, such as a defect fixed on the way, says in its bullet why it
+is in this MR.
 
 ## Design (large only)
 
 For the reviewer: whether the design holds. For the later developer: whether a part may
-be changed. Three parts, as bold lead-ins:
+be changed. An overview first, then three parts as bold lead-ins:
 
+- **Overview**, without a lead-in. One or two sentences: how the parts work together, and
+  where they live (the files or modules, each once). With three or more parts, one fenced
+  `text` diagram of the whole flow follows, from the input to what the user sees. When an
+  ADR describes the design, link it here.
 - **Parts.** A numbered list in the order the data or the control flows, at most seven
-  items. Each item: the part's role in one or two sentences, and its identifier once in
-  backticks. When there is a flow, a routing table or a state change, add one fenced
-  `text` diagram, indented to the list item. When an ADR describes the design, link it.
-- **Decisions.** One line each: the answer to an open question of the ticket ("Offen"),
-  an alternative that was rejected and why, or a known weakness the design accepts.
-  Leave the part out when there is none.
+  items. Each item opens with the part's role in the flow, in words of behaviour; how it
+  does it follows, with its identifier once in backticks. Option names and configuration
+  values appear only where the reviewer must judge them. A new dependency is named in the
+  part that uses it, with why and, for code shipped to a browser, its size. A diagram
+  that shows one part only (a routing table, a state change) is indented to its item.
+- **Decisions.** One bullet each: the answer to an open question of the ticket ("Offen"),
+  an alternative that was rejected and why, or a known weakness the design accepts. It
+  opens with what was decided and what that causes; the reason follows. Leave the part
+  out when there is none.
 - **Out of scope.** What the MR deliberately leaves to other work, each item with its
   ticket. Leave the part out when there is none.
 
@@ -88,7 +106,7 @@ For the reviewer: the change at a glance. Present when the diff changes what a u
 ```
 
 A row needs its After image; the Before image is optional (`–` without one). The images
-come from screenshots the user took while working (step 5); until then the cells hold
+come from screenshots the user took while working (step 6); until then the cells hold
 `<image>`. When there is no After image, the section is left out.
 
 ## How to set up and validate
@@ -130,8 +148,14 @@ other teams' workflows. Leave the section out when there is none.
 - Context starts with the ticket line, with the ticket's title copied from the ticket.
 - Context says how it works today, Problem only what is wrong with that, Change only the
   behaviour after; no sentence of one restates another.
-- Design is present exactly for a large MR; its Parts follow the flow and each has a
-  role, not only a file.
+- Design is present exactly for a large MR. It opens with an overview that says how the
+  parts work together and where they live, with a diagram of the whole flow when there
+  are three or more parts; its Parts follow the flow and each opens with its role.
+- Every paragraph, bullet and item opens with its core; an accepted weakness opens with
+  its consequence for the user.
+- Option names and configuration values stand only where the reviewer judges them; a
+  new dependency is named with why, and its size when it ships to a browser.
+- A behaviour the ticket does not ask for says why it is in this MR.
 - Screenshots is in the draft exactly when the diff changes what a user sees, and in the
   MR only with an After image in every row.
 - How to set up and validate has steps a reviewer can follow, each action with what they
