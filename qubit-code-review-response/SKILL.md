@@ -114,19 +114,32 @@ round, or the same round after a context compaction, picks up from it.
      never overrules an agent's finding: when it disagrees with one, the item is open
      and the block says so. A third way is a candidate like the others: it is written
      out as its own option and gets its own fix-check agent before the report.
-   - **Clear** means the skill can decide the item: the checks settled the claim
-     (true, in part or not), and the ranks pick a winner that settles the comment and
-     whose findings, if any, have a plain fix or cost only the code itself (an extra
-     query, a longer spec, a matter of taste). Two candidates, a claim that holds only
-     in part, or a winner other than the reviewer's suggestion do not make an item open.
-   - **Open** means only the user can decide it, or the checks could not: a question;
-     a step outside the repository; a check that could not be finished; an agent that
-     disagrees with the direct reading, or a finding the skill disagrees with; no
-     candidate settles the comment; or the choice between the candidates, or between a
-     fix and keeping the code, changes something beyond the code: behaviour that users,
-     stored data or other teams see, the scope or schedule of the change, or an
-     architecture direction. The user reads only the open items as decisions; every
-     other item costs reading time and buries the real ones.
+   - Every item that is not a note falls in one of three groups, by what the user has
+     to do with it. An item that fits open and contested is open.
+   - **Clear** means the skill can decide the item and agrees with the reviewer in
+     substance: the claim holds (in whole or in the part that matters), and the ranks
+     pick a winner that settles the comment and whose findings, if any, have a plain
+     fix or cost only the code itself (an extra query, a longer spec, a matter of
+     taste). Two candidates, or a winner other than the reviewer's suggestion that is
+     only smaller or worded better, do not take an item out of clear; the report says
+     so in an `Instead of:` line.
+   - **Contested** (❗) means the skill can decide the item but holds the reviewer
+     wrong in substance: the claim does not hold, or the reviewer's fix breaks or
+     weakens something, so the skill recommends another fix or keeping the code. The
+     latter also when no candidate settles the comment without a cost and keeping the
+     code leaves nothing wrong (an improvement or a nit). Two opinions stand against
+     each other, so the user looks at it; the recommendation stands unless the user
+     objects.
+   - **Open** (❓) means only the user can decide it, or the checks could not: a
+     question; a step outside the repository; a check that could not be finished; an
+     agent that disagrees with the direct reading, or a finding the skill disagrees
+     with; a defect that holds and that no candidate settles; or the choice between
+     the candidates, or between a fix and keeping the code, depends on what only the
+     user knows or changes something beyond the code: the product, the goal of the
+     ticket or the intent of the merge request, behaviour that users, stored data or
+     other teams see, the scope or schedule of the change, or an architecture
+     direction. The user answers only the open items; every other item costs reading
+     time and buries them.
    - Kind per thread, from the check, in the kinds `qubit-code-review` uses: a
      **problem** (something in the change is wrong or missing: wrong behaviour, a
      failing test or build, a missing test or case), a **question** (the reviewer
@@ -165,16 +178,19 @@ round, or the same round after a context compaction, picks up from it.
    - **Notes (no reply)** (kind `note`, nothing asked here): one line per item; a fact
      worth passing to the reviewer is named in the line, for the user to decide.
 
-   - **Open** (everything not clear, step 3), last: one block per item, set apart so
-     each reads as one decision. The marker is ❗ for a problem and ❓ for every other
-     kind. The title line is bold. Each part starts with a bold label and stands
+   - **Contested** (❗, step 3): one block per item in the form of the open block
+     below, marked ❗, with a **Reply:** part (the planned reply, word for word) in
+     place of the **Question:**, so the user reads what we would answer.
+
+   - **Open** (❓, step 3), last: one block per item, set apart so each reads as one
+     decision. The title line is bold. Each part starts with a bold label and stands
      apart by a blank line; each option is a paragraph of its own, its check in
      italics. The core sentence names the problem in one line; the explanation adds
      the reason in one or two sentences; the question says what the user decides;
      every candidate is an option of its own, written out, with what its check found.
 
      ```
-     ❗ **3. <core sentence: what the problem is>** ([thread](<url>))
+     ❓ **6. <core sentence: what the problem is>** ([thread](<url>))
 
      **Explanation:** <one or two sentences: why, with the file and line>
 
@@ -193,9 +209,10 @@ round, or the same round after a context compaction, picks up from it.
 
      With one candidate, the options are that fix and keeping the code as it is.
 
-   End with the recommended set ("recommended: 1–5, 3 with C") and ask which items to
-   do. Wait for the answer. An open item stays open until the user has decided it;
-   discuss it as long as that takes. Then record the decisions in the run file.
+   End with the recommended set ("recommended: 1–5, 6 with C; 4 kept unless you
+   object") and ask the user to answer the open items. Wait for the answer. An open
+   item stays open until the user has decided it; discuss it as long as that takes.
+   Then record the decisions in the run file.
 5. **Fix and commit locally.**
    - Only the decided items, with the option the user chose.
    - Prove a fix where a test can: the test fails without the fix (revert it for one
@@ -262,7 +279,7 @@ context compaction, read it before anything else.
       "thread": "<thread id>",
       "url": "<link to the note>",
       "title": "<short title>",
-      "group": "clear | open | note",
+      "group": "clear | contested | open | note",
       "kind": "problem | question | improvement | nit | note",
       "claim": { "verdict": "holds | in part | does not hold", "evidence": "<file:line, run>" },
       "candidates": [
@@ -292,7 +309,7 @@ context compaction, read it before anything else.
 | Fixing every comment straight away | report, stop, fix what the user decided |
 | Pushing or posting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
 | Taking the go on a fix as the go to push and answer | the go on the list of step 6 is the only one |
-| Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; open is only what the user must decide (step 3) |
+| Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; contested is only a substantive disagreement with the reviewer, open only what the user must decide (step 3) |
 | A third way only named in the recommendation | write it out as its own option, checked like the others |
 | Replying to a note to pass on a fact | name the fact in the report; the user decides |
 | Taking the reviewer's label as the kind, or answering a `question` or a step outside the repository without the user | the check sets the kind; questions and steps outside the repository are open |
