@@ -159,12 +159,13 @@ Below the table, each part only when it has content, under a bold lead-in:
    point names stays there and is not repeated here.
 3. **Spike worktree kept.** Its path, when one stayed.
 
-Then a double line of exactly 40 `═` characters and two lines, so the result stands
-apart from the details. The line is written out as characters, never as Markdown `---`,
+Then a double line of exactly 60 `═` characters, longer than the 40-character single
+line a terminal draws for a rule, and two lines, so the result stands apart from the
+details. The line is written out as characters, never as Markdown `---`,
 which a terminal may render as a short dash:
 
 ```md
-════════════════════════════════════════
+════════════════════════════════════════════════════════════
 
 **Claim:** <one sentence: the core of what the source says, the problem in its words>
 **Check:** <✅ holds | ❌ does not hold | 🟡 partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
