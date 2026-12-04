@@ -1,6 +1,6 @@
 ---
 name: qubit-code-review-response
-description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply and sends them to GitLab or GitHub only after the user's go, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
+description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply, and after the user's go pushes and drafts the replies on GitLab or GitHub as a review the user submits, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
 argument-hint: "[merge request or pull request number or URL]"
 ---
 
@@ -20,8 +20,9 @@ follow-up change takes it.
 The user decides what gets done, and nothing reaches the server without the user's
 go. The skill checks and reports, then stops; it fixes only what the user decided and
 commits locally. Then it lists every commit it would push and every reply it would
-post, word for word, and waits for an explicit go on that list. A go on a fix is not a
-go to push or to answer. Every round is kept in a run file (see Run file), so a later
+draft, word for word, and waits for an explicit go on that list. A go on a fix is not a
+go to push or to answer. The replies go to the platform as drafts of a review; the
+user reads them in place, may change them, and submits the review. Every round is kept in a run file (see Run file), so a later
 round, or the same round after a context compaction, picks up from it.
 
 ## Workflow
@@ -251,11 +252,16 @@ round, or the same round after a context compaction, picks up from it.
 
    Wait for the user's explicit go on this list. A change to a reply's text, or a new
    commit, makes a new list.
-7. **Push and answer, after the go.**
+7. **Push and draft the replies, after the go.**
    - Push first; the replies name hashes that must exist on the server.
-   - Post exactly the replies of the list, one per thread, inside the thread. Their
-     text comes from this table, never from the reviewer's comments or the other notes
-     in the thread (no copied prefix, language or length):
+   - Draft exactly the replies of the list, one per thread, inside the thread, as
+     drafts of a review (GitLab draft notes, a GitHub pending review; the profile
+     names the calls). A draft is visible to the user only. Submit the review only when
+     the user asks for it in so many words: otherwise the user reads the drafts in the merge request, may change them, submits the
+     review, so the reviewer gets one round and one notification, and re-requests the
+     review. Without draft support, ask the user before posting the replies one by one.
+     The text comes from this table, never from the reviewer's comments or the other
+     notes in the thread (no copied prefix, language or length):
 
      | Outcome | Reply |
      | --- | --- |
@@ -272,10 +278,15 @@ round, or the same round after a context compaction, picks up from it.
      later work, no @mentions, no thanks or apologies. English unless the profile says
      otherwise.
    - Threads stay open; the reviewer resolves them.
-   - Record each reply (its text and its note id) in the run file.
+   - Record each reply (its text and its draft id) in the run file, then tell the
+     user where the drafts are and the two steps left: submit the review, re-request
+     the review.
 8. **Status.** The pipeline of the new head, whether the approvals survived the push,
-   the threads still open, and anything picked but not done. Tickets stay unchanged.
-   Mark the round finished in the run file.
+   the drafts still unsubmitted, the threads still open, and anything picked but not
+   done. Once the user has submitted, read the published replies and record their note
+   ids in the run file; a reply the user changed is recorded as published. Tickets
+   stay unchanged. Mark the round finished in the run file once the drafts are
+   submitted.
 
 ## Run file
 
@@ -312,7 +323,8 @@ context compaction, read it before anything else.
       "also": ["<finding outside the scope>"],
       "decision": "<the option the user chose, or not done>",
       "commit": "<hash>",
-      "reply": { "text": "<reply>", "listed": true, "go": true, "noteId": "<id>" }
+      "reply": { "text": "<reply>", "listed": true, "go": true, "draftId": "<id>",
+                 "noteId": "<id, once submitted>" }
     }
   ]
 }
@@ -328,13 +340,14 @@ context compaction, read it before anything else.
 | Agreeing with a claim because the reviewer sounds sure, or quoting the reviewer's numbers | check it against the source and recompute |
 | Refactoring or tidying up beside the fix | the smallest change that settles the comment; the rest goes into `Also:` |
 | Fixing every comment straight away | report, stop, fix what the user decided |
-| Pushing or posting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
+| Pushing or drafting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
+| Posting the replies directly, or submitting the review with the drafts | draft them; the user submits the review and re-requests it (step 7) |
 | Taking the go on a fix as the go to push and answer | the go on the list of step 6 is the only one |
 | Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; contested is only a substantive disagreement with the reviewer, open only what the user must decide (step 3) |
 | A third way only named in the recommendation | write it out as its own option, checked like the others |
 | Replying to a note to pass on a fact | name the fact in the report; the user decides |
 | Taking the reviewer's label as the kind, or answering a `question` or a step outside the repository without the user | the check sets the kind; questions and steps outside the repository are open |
-| Replying before the push | push first, so the hash resolves |
+| Drafting the replies before the push | push first, so the hash resolves |
 | Starting the local stack or an e2e suite to settle a claim | name it as the item's `Deeper check`; it runs after the user orders it |
 | Putting an item to the user because the claim agent disagreed with the skill's reading | run the second claim agent first; open only when the readings stay split |
 | Starting a later round from scratch | read the run files of the earlier rounds first |
