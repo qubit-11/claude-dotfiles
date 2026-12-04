@@ -256,10 +256,11 @@ round, or the same round after a context compaction, picks up from it.
    - Push first; the replies name hashes that must exist on the server.
    - Draft exactly the replies of the list, one per thread, inside the thread, as
      drafts of a review (GitLab draft notes, a GitHub pending review; the profile
-     names the calls). A draft is visible to the user only. Submit the review only when
-     the user asks for it in so many words: otherwise the user reads the drafts in the merge request, may change them, submits the
-     review, so the reviewer gets one round and one notification, and re-requests the
-     review. Without draft support, ask the user before posting the replies one by one.
+     names the calls). A draft is visible to the user only. Submit the review only
+     when the user asks for it in so many words: otherwise the user reads the drafts
+     in the merge request, may change them, submits the review, so the reviewer gets
+     one round and one notification, and re-requests the review. Without draft
+     support, ask the user before posting the replies one by one.
      The text comes from this table, never from the reviewer's comments or the other
      notes in the thread (no copied prefix, language or length):
 
