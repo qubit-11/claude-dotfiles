@@ -137,7 +137,8 @@ git worktree add --detach <folder>/SPIKE-<ticket or noticket>-<name> <remote>/<r
 
 ## Format
 
-In the language of the conversation. First one row per claim, in the order of step 2;
+In English, unless the user asks for another language ("auf Deutsch"); the language of
+the conversation does not change it. First one row per claim, in the order of step 2;
 the number of a claim that carries the core is bold. The table is the reference for the
 evidence; its verdicts are words, without a sign:
 
