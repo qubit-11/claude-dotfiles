@@ -64,13 +64,13 @@ give, the run goes into a spike worktree of its own.
    (a test, a reproduction), the code at that version, logs and data, the tracker and
    merged merge requests, official documentation for the version in use, other web
    sources. Stop for a claim as soon as its verdict stands, and not before: a claim is
-   ⏳ undecided only when no source within reach settles it, or when its run waits for
+   undecided only when no source within reach settles it, or when its run waits for
    the user's OK. A related repository, a public web page and a run in the scratchpad are
    within reach.
-   - **A claim about every case** ("always", "everyone", "never", "only") stands as ✅
-     only after every path that reaches it has been followed to its end, into related
+   - **A claim about every case** ("always", "everyone", "never", "only") holds only
+     after every path that reaches it has been followed to its end, into related
      repositories too, and its evidence names those paths; one counterexample settles
-     it as ❌.
+     it as not holding.
    - **A run** goes to the first place in this table that fits:
 
      | The run needs | It runs in |
@@ -81,7 +81,7 @@ give, the run goes into a spike worktree of its own.
 
    - **e2e suites, and anything that starts servers or touches a database**, run only
      after the user's OK, only in a spike worktree, on their own ports and data, never
-     against a shared system they would write to. Until then the claim is ⏳ with the
+     against a shared system they would write to. Until then the claim is undecided, with the
      run named as what would check it.
    - **Another repository** that a claim leads into is read as this one: fetch its
      remote, settle its version by step 3 with `profile.py` run inside it, and read
@@ -138,15 +138,16 @@ git worktree add --detach <folder>/SPIKE-<ticket or noticket>-<name> <remote>/<r
 ## Format
 
 In the language of the conversation. First one row per claim, in the order of step 2;
-the number of a claim that carries the core is bold:
+the number of a claim that carries the core is bold. The table is the reference for the
+evidence; its verdicts are words, without a sign:
 
 ```md
 | # | Claim | Verdict | Evidence |
 |---|---|---|---|
-| **1** | <a claim that carries the core> | ✅ holds | `path/file.sh:42` |
-| 2 | <the claim> | ❌ does not hold: <what is true instead> | `path/file.py:76`, test `test_name` |
-| 3 | <the claim> | ◐ partly: <which part holds> | <page>, <date or version> |
-| 4 | <the claim> | ⏳ undecided: <what it waits for> | <what would check it> |
+| **1** | <a claim that carries the core> | holds | `path/file.sh:42` |
+| 2 | <the claim> | does not hold: <what is true instead> | `path/file.py:76`, test `test_name` |
+| 3 | <the claim> | partly: <which part holds> | <page>, <date or version> |
+| 4 | <the claim> | undecided: <what it waits for> | <what would check it> |
 ```
 
 Below the table, each part only when it has content, under a bold lead-in:
@@ -161,13 +162,13 @@ Then two lines:
 
 ```md
 **Claim:** <one sentence: the core of what the source says, the problem in its words>
-**Check:** <✅ holds | ❌ does not hold | ◐ partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
+**Check:** <✅ holds | ❌ does not hold | 🟡 partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
 ```
 
 The check follows from the bold claims alone: ✅ when all of them hold; ❌ when the
-problem of the core does not occur at all; ◐ when it occurs, but not as the source
-states it (another scope, another version, another case); ⏳ when a ⏳ claim among them
-decides it.
+problem of the core does not occur at all; 🟡 when it occurs, but not as the source
+states it (another scope, another version, another case); ⏳ when an undecided claim
+among them decides it.
 
 **Open points** follow only when the check is ⏳: one block for each thing that keeps a
 bold claim undecided, and nothing else. A point is open for one of two reasons: it needs
@@ -187,17 +188,19 @@ answer. Numbered, so the user can answer "1 yes":
 
 - The answer ends with the claim and the check, one sentence each, and nothing follows
   them unless the check is ⏳; then only the open points follow.
-- ✅, ❌, ◐ and ⏳ are verdicts; ❓ marks an open point and appears nowhere else.
+- ✅, ❌, 🟡 and ⏳ appear only in the check, ❓ only on open points; the table's verdicts
+  are words.
 - Every open point keeps a bold claim undecided and ends with a recommendation; with a
   verdict in the check there is no open point.
 - The claim states the source's problem, not the investigation; the check answers
   whether it holds before any reason.
 - The claims that carry the core are bold, and the check's verdict follows from them
   alone.
-- A ✅ for a claim about every case names every path it followed.
-- Every ✅, ❌ and ◐ row has evidence read or run in this session; anything less is ⏳
-  or under **Not verified**.
-- No ⏳ row, open point or **Not verified** item names a check that lies within reach.
+- A claim about every case that holds names every path it followed.
+- Every row with a verdict other than undecided has evidence read or run in this
+  session; anything less is undecided or under **Not verified**.
+- No undecided row, open point or **Not verified** item names a check that lies within
+  reach.
 - A probable cause is under **Not verified**, and in the check only as probable.
 - Evidence from another version than the main branch names its ref.
 - Every web source names its date, its version or the date you read it.
