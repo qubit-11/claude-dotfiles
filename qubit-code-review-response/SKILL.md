@@ -118,7 +118,7 @@ round, or the same round after a context compaction, picks up from it.
      | --- | --- | --- |
      | 1 | settles the comment | "solves" yes over in part over no |
      | 2 | breaks or weakens nothing | fewer findings in "breaks or weakens" |
-     | 3 | stays in scope | fewer changed files outside the comment's scope: the file the comment sits on and the files it names, each with its companion files (same base name: template, styles, test) |
+     | 3 | stays in scope | fewer changed files outside the comment's scope: the file the comment sits on and the files it names, each with its companion files (same base name: template, styles, test) and its mirrors (below) |
      | 4 | small | fewer changed lines (added plus removed) |
      | 5 | smaller still | fewer changed characters |
 
@@ -128,6 +128,12 @@ round, or the same round after a context compaction, picks up from it.
      never overrules an agent's finding: when it disagrees with one, the item is open
      and the block says so. A third way is a candidate like the others: it is written
      out as its own option and gets its own fix-check agent before the report.
+   - **Mirrors.** A mirror is code the merge request keeps in step with the commented
+     code in another place: the same logic in a second service, a typed copy beside a
+     plain one. When the pattern the comment is about stands in a mirror too, the
+     mirror is in the comment's scope: the same fix is added to the winner for it, and
+     the item's `Fix:` line names it. Only code the merge request adds or changes
+     counts; the same pattern in code that was there before stays under `Also:`.
    - Every item that is not a note falls in one of three groups, by what the user has
      to do with it. An item that fits open and contested is open.
    - **Clear** means the skill can decide the item and agrees with the reviewer in
@@ -238,6 +244,11 @@ round, or the same round after a context compaction, picks up from it.
    - Prove a fix where a test can: the test fails without the fix (revert it for one
      run, then restore) and passes with it.
    - Run the affected tests and the repository's lint gate.
+   - Read the whole diff of the round's changes once, as a reviewer would, not only
+     the lines each fix meant to change: every comment or doc block touched still
+     reads and wraps as one paragraph, imports point where the other files of the
+     folder point, new names fit the code around them, and every fix covers its
+     mirrors. Fix what this reading finds before the list of step 6.
    - Commit by kind (tests, production code, documentation), following the repository's
      commit conventions. Nothing is pushed in this step. Record each item's commit in
      the run file.
@@ -270,7 +281,7 @@ round, or the same round after a context compaction, picks up from it.
      | a problem that holds, fixed (not with the reviewer's fix as written) | `Fixed in <hash>.` |
      | a question, answered | two sentences: the answer; where it now stands (the description, or the commit with its hash) |
      | a step outside the repository, done by the user | `Done: <the step, in a few words>.` |
-     | the comment is settled, but the commit alone does not show which approach was taken: we took one of several options the reviewer offered (keeping the code counts as one); the reviewer named no remedy and the comment does not make the fix obvious; or the commit, however trivial, changes files beyond the commented file and its companions (as in rank 3) | the `Addressed` or `Fixed` reply plus half a sentence that names the approach, not the steps: `Addressed in <hash>: moved to the sibling entry point <path>.` |
+     | the comment is settled, but the commit alone does not show which approach was taken: we took one of several options the reviewer offered (keeping the code counts as one); the reviewer named no remedy and the comment does not make the fix obvious; or the commit, however trivial, changes files beyond the commented file and its companions (as in rank 3), mirrors included | the `Addressed` or `Fixed` reply plus half a sentence that names the approach, not the steps: `Addressed in <hash>: moved to the sibling entry point <path>.` |
      | another fix, or the comment settled in part | two sentences: what was done instead (with the hash); why the suggestion as written was not taken, or how its goal is still met |
      | not done | two sentences: what stays; the technical reason |
      | a note | no reply |
@@ -352,3 +363,5 @@ context compaction, read it before anything else.
 | Starting the local stack or an e2e suite to settle a claim | name it as the item's `Deeper check`; it runs after the user orders it |
 | Putting an item to the user because the claim agent disagreed with the skill's reading | run the second claim agent first; open only when the readings stay split |
 | Starting a later round from scratch | read the run files of the earlier rounds first |
+| Fixing only where the comment sits when the merge request keeps the same code in a mirror | the fix covers the mirror (step 3, Mirrors) |
+| Going to the list once the tests and the lint gate pass | read the whole diff of the round first (step 5) |
