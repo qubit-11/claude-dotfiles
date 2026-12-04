@@ -21,7 +21,8 @@ ticket.
 
 The reader wants the verdict, not the investigation. The claim table holds the details
 for whoever wants them; the answer ends with two sentences: the claim, what the source
-says the problem is, and the check, whether it holds.
+says the problem is, and the check, whether it holds. When the check has no verdict
+yet, the open points that block it come last, each one a decision for the user.
 
 The check never touches the user's work: the checkout the session is in keeps its
 branch, its changes and its files. When a claim needs a run that this checkout cannot
@@ -63,8 +64,8 @@ give, the run goes into a spike worktree of its own.
    (a test, a reproduction), the code at that version, logs and data, the tracker and
    merged merge requests, official documentation for the version in use, other web
    sources. Stop for a claim as soon as its verdict stands, and not before: a claim is
-   ❓ only when no source within reach settles it, or when its run waits for the
-   user's OK. A related repository, a public web page and a run in the scratchpad are
+   ⏳ undecided only when no source within reach settles it, or when its run waits for
+   the user's OK. A related repository, a public web page and a run in the scratchpad are
    within reach.
    - **A claim about every case** ("always", "everyone", "never", "only") stands as ✅
      only after every path that reaches it has been followed to its end, into related
@@ -80,7 +81,7 @@ give, the run goes into a spike worktree of its own.
 
    - **e2e suites, and anything that starts servers or touches a database**, run only
      after the user's OK, only in a spike worktree, on their own ports and data, never
-     against a shared system they would write to. Until then the claim is ❓ with the
+     against a shared system they would write to. Until then the claim is ⏳ with the
      run named as what would check it.
    - **Another repository** that a claim leads into is read as this one: fetch its
      remote, settle its version by step 3 with `profile.py` run inside it, and read
@@ -145,46 +146,65 @@ the number of a claim that carries the core is bold:
 | **1** | <a claim that carries the core> | ✅ holds | `path/file.sh:42` |
 | 2 | <the claim> | ❌ does not hold: <what is true instead> | `path/file.py:76`, test `test_name` |
 | 3 | <the claim> | ◐ partly: <which part holds> | <page>, <date or version> |
-| 4 | <the claim> | ❓ cannot be checked: <why> | <what would check it> |
+| 4 | <the claim> | ⏳ undecided: <what it waits for> | <what would check it> |
 ```
 
 Below the table, each part only when it has content, under a bold lead-in:
 
 1. **Beyond the claims.** At most three bullets, each with its evidence.
 2. **Not verified.** Every statement in this answer that you did not check yourself
-   (another machine, another version, a probable cause), each as such.
+   (another machine, another version, a probable cause), each as such; what an open
+   point names stays there and is not repeated here.
 3. **Spike worktree kept.** Its path, when one stayed.
 
-The answer ends with two lines:
+Then two lines:
 
 ```md
 **Claim:** <one sentence: the core of what the source says, the problem in its words>
-**Check:** <✅ holds | ❌ does not hold | ◐ partly | ❓ cannot be checked>: <one sentence: what is true, or the run that would settle it>
+**Check:** <✅ holds | ❌ does not hold | ◐ partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
 ```
 
 The check follows from the bold claims alone: ✅ when all of them hold; ❌ when the
 problem of the core does not occur at all; ◐ when it occurs, but not as the source
-states it (another scope, another version, another case); ❓ when a ❓ claim among them
+states it (another scope, another version, another case); ⏳ when a ⏳ claim among them
 decides it.
+
+**Open points** follow only when the check is ⏳: one block for each thing that keeps a
+bold claim undecided, and nothing else. A point is open for one of two reasons: it needs
+context only the user has (a decision, an access, knowledge outside the sources), or a
+run that needs the user's OK (step 4). ❓ marks these blocks and nothing else in the
+answer. Numbered, so the user can answer "1 yes":
+
+```md
+❓ **1. <core sentence: what is open>**
+
+**Explanation:** <one or two sentences: why it is open, with the evidence so far>
+
+**Recommendation:** <what the skill would do, and what that needs from the user>
+```
 
 ### Checklist
 
-- The last two lines are the claim and the check, one sentence each; nothing follows.
+- The answer ends with the claim and the check, one sentence each, and nothing follows
+  them unless the check is ⏳; then only the open points follow.
+- ✅, ❌, ◐ and ⏳ are verdicts; ❓ marks an open point and appears nowhere else.
+- Every open point keeps a bold claim undecided and ends with a recommendation; with a
+  verdict in the check there is no open point.
 - The claim states the source's problem, not the investigation; the check answers
   whether it holds before any reason.
 - The claims that carry the core are bold, and the check's verdict follows from them
   alone.
 - A ✅ for a claim about every case names every path it followed.
-- Every ✅, ❌ and ◐ row has evidence read or run in this session; anything less is ❓
+- Every ✅, ❌ and ◐ row has evidence read or run in this session; anything less is ⏳
   or under **Not verified**.
-- No ❓ row and no **Not verified** item names a check that lies within reach.
+- No ⏳ row, open point or **Not verified** item names a check that lies within reach.
 - A probable cause is under **Not verified**, and in the check only as probable.
 - Evidence from another version than the main branch names its ref.
 - Every web source names its date, its version or the date you read it.
 - The session's checkout has the branch, `git status` and stash list it had before.
 - A spike worktree without your files is removed; one with your files is named under
   **Spike worktree kept**.
-- No question about next steps.
+- No question about next steps; an open point is about the check itself.
 - Nothing else changed: no ticket, message, comment or shared system.
 
 ## Never
