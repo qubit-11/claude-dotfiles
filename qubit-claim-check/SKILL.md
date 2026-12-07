@@ -168,11 +168,11 @@ which a terminal may render as a short dash:
 ════════════════════════════════════════════════════════════
 
 **Claim:** <one sentence: the core of what the source says, the problem in its words>
-**Check:** <✅ holds | ❌ does not hold | 🟡 partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
+**Check:** <✅ holds | ❌ does not hold | ⚠️ partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
 ```
 
 The check follows from the bold claims alone: ✅ when all of them hold; ❌ when the
-problem of the core does not occur at all; 🟡 when it occurs, but not as the source
+problem of the core does not occur at all; ⚠️ when it occurs, but not as the source
 states it (another scope, another version, another case); ⏳ when an undecided claim
 among them decides it.
 
@@ -195,7 +195,7 @@ answer. Numbered, so the user can answer "1 yes":
 - The answer ends with the double line, the claim and the check, one sentence each,
   and nothing follows them unless the check is ⏳; then a second double line and only
   the open points follow.
-- ✅, ❌, 🟡 and ⏳ appear only in the check, ❓ only on open points; the table's verdicts
+- ✅, ❌, ⚠️ and ⏳ appear only in the check, ❓ only on open points; the table's verdicts
   are words.
 - Every open point keeps a bold claim undecided and ends with a recommendation; with a
   verdict in the check there is no open point.
