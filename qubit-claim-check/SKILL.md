@@ -159,16 +159,18 @@ Below the table, each part only when it has content, under a bold lead-in:
    point names stays there and is not repeated here.
 3. **Spike worktree kept.** Its path, when one stayed.
 
-Then a double line of exactly 60 `═` characters, longer than the 40-character single
-line a terminal draws for a rule, and two lines, so the result stands apart from the
-details. The line is written out as characters, never as Markdown `---`,
-which a terminal may render as a short dash:
+Then two lines between two double lines, so the result stands apart from the details
+as a closed block. A double line is exactly 60 `═` characters, longer than the
+40-character single line a terminal draws for a rule. It is written out as characters,
+never as Markdown `---`, which a terminal may render as a short dash:
 
 ```md
 ════════════════════════════════════════════════════════════
 
 **Claim:** <one sentence: the core of what the source says, the problem in its words>
 **Check:** <✅ holds | ❌ does not hold | ⚠️ partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
+
+════════════════════════════════════════════════════════════
 ```
 
 The check follows from the bold claims alone: ✅ when all of them hold; ❌ when the
@@ -176,7 +178,7 @@ problem of the core does not occur at all; ⚠️ when it occurs, but not as the
 states it (another scope, another version, another case); ⏳ when an undecided claim
 among them decides it.
 
-**Open points** follow only when the check is ⏳, after a second double line: one
+**Open points** follow only when the check is ⏳, after the closing double line: one
 block for each thing that keeps a bold claim undecided, and nothing else. A point is open for one of two reasons: it needs
 context only the user has (a decision, an access, knowledge outside the sources), or a
 run that needs the user's OK (step 4). ❓ marks these blocks and nothing else in the
@@ -192,9 +194,9 @@ answer. Numbered, so the user can answer "1 yes":
 
 ### Checklist
 
-- The answer ends with the double line, the claim and the check, one sentence each,
-  and nothing follows them unless the check is ⏳; then a second double line and only
-  the open points follow.
+- The answer ends with the claim and the check, one sentence each, between two double
+  lines, and nothing follows the closing line unless the check is ⏳; then only the
+  open points follow.
 - ✅, ❌, ⚠️ and ⏳ appear only in the check, ❓ only on open points; the table's verdicts
   are words.
 - Every open point keeps a bold claim undecided and ends with a recommendation; with a
