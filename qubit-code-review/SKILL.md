@@ -63,7 +63,8 @@ arguments come in any order.
   comments the user posted from a published run. It follows only
   [re-review.md](re-review.md): steps 1 to 8 and the worktree question do
   not apply. It takes no depth: with one, it stops with the line
-  re-review.md gives.
+  re-review.md gives. A review without a depth offers it as option 4 of
+  the worktree question when such a run exists ([worktree.md](worktree.md)).
 - A question about one finding ("explain F2", "F2 in detail") is answered in
   chat.
 - Questions the user settles first: §9.

@@ -69,6 +69,11 @@ checkout, without the user having to ask.
      from the earlier run is read or compared. The MR threads are no earlier
      run: they are read after dispatch as at every run (SKILL.md §1,
      Sources). The old worktree stays untouched.
+  4. Re-review the posted comments: offered only when the request names no
+     depth and [re-review.md](re-review.md) §1 finds a published run of the
+     subject with posted comments. The question ends, and only re-review.md
+     applies from its §1 on, as after `/qubit-code-review re-review`: no new
+     worktree, no reviewers, and the existing worktree stays as it is.
 
   Nothing is reused without this question. Never delete, reset, stash or
   check out anything in an existing worktree, the user's changes included.
