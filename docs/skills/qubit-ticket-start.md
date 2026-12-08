@@ -1,6 +1,6 @@
 # qubit-ticket-start
 
-Starts work on a ticket: sets up its worktree, investigates what the ticket's goal needs, reports an overview in core sentences, and ends with a detailed plan when one is needed. The ticket is the starting point, not something to check.
+Starts work on a ticket: sets up its worktree, investigates what the ticket's goal needs, reports an overview in core sentences, and ends with a detailed plan when one is needed. Called again on the same ticket, it goes on where the work stopped, up to carrying out the plan. The ticket is the starting point, not something to check.
 
 Skill file: [SKILL.md](../../qubit-ticket-start/SKILL.md)
 
@@ -22,10 +22,33 @@ flowchart TD
   A9 -->|"no"| A11["Write the detailed plan<br/>superpowers:writing-plans if available"]
   A10 -->|"no"| A11
   A10 -->|"skip"| A12["Stop, nothing implemented<br/>next: carry out the overview<br/>in this session"]
-  A11 --> A15["Stop, nothing implemented<br/>next: a new session in the<br/>worktree carries out the plan"]
+  A11 --> A15["Stop, nothing implemented<br/>next: call the skill again<br/>in a new session"]
 ```
 
-The skill never commits, pushes, opens a merge request or runs e2e suites. The overview file holds the answers to its open items, so the overview or the detailed plan carries the work into a new session without this conversation. A detailed plan is carried out in a new session; a small ticket's overview is carried out in the same one.
+Until the plan is carried out, the skill never commits or runs e2e suites; it never pushes or opens a merge request. The overview file holds the answers to its open items, so the overview or the detailed plan carries the work into a new session without this conversation. A detailed plan is carried out in a new session by calling the skill again; a small ticket's overview is carried out in the same one.
+
+## Work already started
+
+Both files start with the marker line `<!-- qubit-ticket-start <KEY> -->`; the overview's `Checked against` commit is the base.
+
+```mermaid
+flowchart TD
+  D1["Call again with the KEY"] --> D2["Pre-check finds the worktree<br/>with the overview or plan"]
+  D2 --> D3{"Stage from the files"}
+  D3 -->|"❓ items open"| D4["Step 6: the open items"]
+  D3 -->|"answered, no plan"| D5["Step 7: the plan"]
+  D3 -->|"plan, boxes unticked"| Q
+  D3 -->|"every box ticked"| D6["Done: next is review,<br/>then merge request"]
+  D3 -->|"no marker"| Q
+  D4 & D5 -.->|"base stale"| Q
+  Q{"One question:<br/>go on · check again · stop"}
+  Q -->|"go on"| D7["Step 8: carry out the plan<br/>tick boxes, commit per task,<br/>never push"]
+  Q -->|"check again"| D8["Update overview and plan<br/>to the main branch,<br/>keep every answer"]
+  D8 --> D3
+  Q -->|"stop"| D9["Stop"]
+```
+
+A file is stale when the main branch changed it since the base and it is one of the plan's `**Files:**` paths or lies beside one. The question shows what changed in each, and recommends **check again** when a change can alter a task, **go on** otherwise, and nothing for files without the marker. Without a question the skill goes straight on at the stage.
 
 ## Pre-check and worktree
 
@@ -65,4 +88,4 @@ Evidence (`file:line`) only for a bug's cause and for a key point that contradic
 
 | Command | What it does |
 | --- | --- |
-| `/qubit-ticket-start <KEY or link>` | Starts work on the ticket; the key may stand anywhere in the link. |
+| `/qubit-ticket-start <KEY or link>` | Starts work on the ticket, or goes on where it stopped; the key may stand anywhere in the link. |

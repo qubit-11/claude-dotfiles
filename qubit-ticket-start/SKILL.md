@@ -1,6 +1,6 @@
 ---
 name: qubit-ticket-start
-description: "Starts work on a ticket: sets up its worktree and branch, investigates in the code what the ticket's goal needs, and reports an overview in core sentences (the goal, the key points, the plan at a high level) that ends with the open points, then hands over to a detailed plan when one is needed. Use when the user gives a ticket key or link to start work on, or asks what causes the bug a ticket describes or what its feature would take. Not for checking whether a report, a claim or a ticket holds (`qubit-claim-check`), writing or cutting tickets (`qubit-ticket`), or carrying out a plan that already exists."
+description: "Starts work on a ticket: sets up its worktree and branch, investigates in the code what the ticket's goal needs, and reports an overview in core sentences (the goal, the key points, the plan at a high level) that ends with the open points, then hands over to a detailed plan when one is needed. Called again on a ticket it started, it picks up where the work stopped: the open points, the plan, or carrying out the plan. Use when the user gives a ticket key or link to start or continue work on, or asks what causes the bug a ticket describes or what its feature would take. Not for checking whether a report, a claim or a ticket holds (`qubit-claim-check`), or writing or cutting tickets (`qubit-ticket`)."
 ---
 
 # Ticket start
@@ -10,7 +10,9 @@ description: "Starts work on a ticket: sets up its worktree and branch, investig
 Work on a ticket starts the same way every time: read the ticket, set up a worktree,
 build a picture of what has to be done, find what is open. This skill does all of it
 from one call, `/qubit-ticket-start <KEY or link>`, and ends with an overview and, when
-needed, a detailed plan.
+needed, a detailed plan. The same call in a later session finds the overview and the
+plan in the ticket's worktree and goes on from there (Work already started), up to
+carrying out the plan (step 8).
 
 The ticket is the starting point, not something to check. A ticket usually describes a
 symptom or a wish; the investigation finds what only the code can say: why the bug
@@ -29,7 +31,8 @@ lines yourself.
 In the repository, run `python3 ~/.claude/skills/_profiles/profile.py doc ticket-start`
 ([_profiles/README.md](../_profiles/README.md)). Read every path it prints, in order; a
 later section replaces an earlier one of the same name. From `repo.md`, use the sections
-`Worktree`, `Branch name`, `Hotfix`, `Build and tests`, `e2e` and `Ignored folders`. Each
+`Worktree`, `Branch name`, `Hotfix`, `Build and tests`, `e2e`, `Ignored folders`, and
+for step 8 `Commits` and `Full stack`. Each
 section replaces the default of the same name below. For every section the profile lacks
 (all of them when it prints `none`), use the default and tell the user which defaults
 you used.
@@ -49,6 +52,8 @@ from branch names.
 | `Build and tests` | From the touched package's manifest and README. Merge request CLI: `glab` for a GitLab remote, `gh` for GitHub. |
 | `e2e` | The e2e specs and their commands from the touched package's manifest and README. |
 | `Ignored folders` | Ask; confirm the folder with `git check-ignore` before writing to it. |
+| `Commits` | The repository's commit rules from its CLAUDE.md or contributing guide. |
+| `Full stack` | The touched package's README; ask when it names no way to start the stack. |
 
 ## Workflow
 
@@ -64,7 +69,8 @@ from branch names.
 2. **Pre-check, before you create anything.** Fetch the remote first. Then look for
    work that exists, matching the key case-insensitively and not followed by a digit
    (`PROJ-12` must not match `PROJ-123`):
-   - `git worktree list` and `git branch -a`;
+   - `git worktree list` and `git branch -a`, each piped through
+     `grep -i -E '<KEY>([^0-9]|$)'`;
    - `git log --all --oneline -i -E --grep='<KEY>([^0-9]|$)'`;
    - open and merged merge requests that name the key (CLI from `Build and tests`).
    Show the user every match with its path, branch, commit or merge request, and ask:
@@ -72,7 +78,10 @@ from branch names.
      stop;
    - **the change already landed:** is a worktree still needed, or is the overview
      enough?
-   Done when nothing matched or the user has decided.
+   When a matching worktree, or the main checkout, holds this skill's overview or plan
+   for the key, go to Work already started instead: its question lists the matches and
+   replaces the reuse question. Done when nothing matched or the
+   user has decided.
 
 3. **Set up the worktree.**
    - **Reuse:** enter the existing worktree; for an existing branch without a worktree,
@@ -115,8 +124,9 @@ from branch names.
 5. **Report.** Write the overview by [FORMAT.md](FORMAT.md) and run its checklist; it
    ends with every open item, each starting with ❓ and its problem (FORMAT.md, Open).
    Show it in the chat and save it as `<ignored folder>/tickets/<KEY>-overview.md` in
-   the worktree, or in the main checkout when there is none. Done when both exist and
-   match.
+   the worktree, or in the main checkout when there is none. The file starts with the
+   marker line `<!-- qubit-ticket-start <KEY> -->`, which the chat leaves out. Done when
+   both exist and match.
 
 6. **Stop** and wait for the user's answers to the open items, or for their go on the
    overview when there are none. When a question is for the ticket
@@ -132,25 +142,117 @@ from branch names.
    carry it out without this conversation. When the skill `superpowers:writing-plans`
    is available, write it with that skill, the overview file as its spec, and skip its
    execution handoff. Either way the plan holds:
-   - a link to the overview file and the answers to its open items;
-   - the tasks in order, each with the files it changes, the test that proves it (a
-     failing test first for a bug), and the command whose output shows it is done;
+   - the marker line `<!-- qubit-ticket-start <KEY> -->` as its first line;
+   - a link to the overview file, the answers to its open items, and the overview's
+     `Checked against: <branch> @ <short sha>`;
+   - the tasks in order, each a heading `### Task <n>: <name>` with its steps as
+     `- [ ]` checkboxes, the test that proves it (a failing test first for a bug), and
+     the command whose output shows it is done;
+   - in each task, the files it creates or changes as a list under `**Files:**`, one
+     full path from the repository root per line, never a brace list or a bare name,
+     because Work already started compares these paths with the main branch;
    - the e2e specs to run at the end, with their commands.
    A change in another repository is planned in a session there, never here:
    when the cause lies elsewhere, the plan holds only what this repository needs (often
    nothing), and the overview is what goes on. Stop once the plan is saved; do not
    start implementing. End with one line that names the next step: with a detailed
-   plan, carry it out in a new session in the worktree, with the plan's path; without
-   one, carry out the overview's plan in this session. Done when the plan is saved or
-   the user chose to skip it, and the next step is named.
+   plan, call `/qubit-ticket-start <KEY>` again in a new session, which finds the plan
+   and carries it out (step 8); without one, carry out the overview's plan in this
+   session. Done when the plan is saved or the user chose to skip it, and the next step
+   is named.
+
+8. **Carry out the plan**, only after the user chose it in the question of Work
+   already started. Enter the worktree first. Read the overview and the plan in full:
+   the plan's tasks are the work, and the overview's answers are its decisions.
+   - **How:** with the way the user chose. `superpowers:subagent-driven-development`
+     or `superpowers:executing-plans` when available; otherwise take the tasks in
+     order yourself, and in each step write the test, see it fail, write the code, and
+     run the task's command.
+   - **After each task:** tick its boxes in the plan file, then commit the task by
+     `Commits`. A step that cannot run here (a manual check, a system not reachable)
+     is ticked with `(not run: <why>)` after it, and the final report names it. The
+     plan file itself stays uncommitted in its ignored folder.
+   - **A task that does not go as planned:** a test or command whose output differs
+     from the plan, or code that contradicts a decision. Stop and show it. A decision
+     the code contradicts goes back to the user as a new ❓ item in the overview; the
+     plan's decisions are never changed on your own.
+   - **At the end:** run the unit specs of every touched package, and the plan's e2e
+     specs by `Full stack`, and report each result as it came out.
+   Done when every box is ticked, the specs ran, and the last line names the next step:
+   a review (`qubit-code-review`), then the merge request (`qubit-merge-request`).
+
+## Work already started
+
+A ticket this skill started has its stage in two files in its worktree, or in the main
+checkout for an overview without one: `<ignored folder>/tickets/<KEY>-overview.md` and
+`<ignored folder>/plans/<KEY>-plan.md`. A file is this skill's when its first line is
+`<!-- qubit-ticket-start <KEY> -->`. Read the stage from them:
+
+| Files | Stage |
+|---|---|
+| overview with a line that starts with ❓ | step 6 |
+| overview without such a line, no plan | step 7 |
+| plan with a box still `- [ ]` | step 8, after the question |
+| plan with every box ticked | done: name the next step of step 8 |
+| an overview or plan at these paths without the marker | foreign: show it, then the question without a recommendation |
+
+A task is done when every box under its heading is ticked; progress counts tasks.
+
+**Base:** the commit in the overview's `Checked against`. Run
+`git diff --name-only <sha> <remote>/<main branch>` after the fetch of step 2. A changed
+file is stale when it is one of the plan's `**Files:**` paths or lies in the same folder
+as one; without a plan, when it is a `file:line` path of the overview. Files in another
+repository are not part of this check.
+
+**The question,** when the stage is step 8, the files are foreign, or a file is stale;
+otherwise enter the worktree and go on at the stage without asking. It shows:
+- the worktree and branch it found;
+- the stage and the progress (`2 of 6 tasks done`);
+- the branch's own commits since the base, and uncommitted changes from `git status`;
+- each stale file with what changed in it, in a few words from its diff.
+
+Its options:
+- **go on** at the stage. For step 8 with `superpowers` available, this splits into
+  **subagent-driven** and **in this session**;
+- **check again** (Check again);
+- **stop**.
+
+Recommend **check again** when a stale change can alter a task: code, a signature, a
+schema, a test. Recommend **go on** when no file is stale, or every stale change is in
+comments, formatting or a file no task depends on. For step 8, recommend the way of
+carrying out that the plan's header names, else **in this session**. Recommend nothing
+for foreign files. On any answer but stop, enter the worktree as in step 3 (Reuse)
+first.
+
+## Check again
+
+Brings the overview and the plan up to today's main branch and keeps the user's
+decisions.
+
+1. When the branch has no commits of its own and no uncommitted changes, move it with
+   `git merge --ff-only <remote>/<main branch>`. Otherwise leave it as it is and read
+   the main branch from git (`git show <remote>/<main branch>:<path>`).
+2. Check each key point, plan step and task against the main branch as in step 4,
+   starting with the stale files.
+3. Keep every ✅ answer as it stands. An answer that today's code no longer fits gets a
+   new ❓ item that names it and asks again.
+4. Update both files in place: the changed key points, steps and tasks, and every
+   `Checked against`. A ticked task stays ticked unless the main branch changed its
+   code.
+5. Show a short list of what changed. Then read the stage again: step 6 or 7 goes on at
+   once; step 8 asks the question again, now with **go on** recommended unless the
+   check found a new ❓ item.
 
 ## Never
 
-- Commit, push, or open a merge request.
+- Commit before step 8.
+- Push, or open a merge request.
 - Write to the ticket, except the drafted question of step 6 after the user's explicit
   OK. No status, assignee, field or link changes, even when a repository rule asks for
   them.
 - Delete, force, rename or retry when a worktree or branch is in the way.
-- Run e2e suites during the investigation.
-- Hand the ticket to a subagent that implements it.
+- Run e2e suites before step 8.
+- Hand the ticket to a subagent that implements it. In step 8, subagents carry out
+  single tasks only when the user chose subagent-driven.
+- Delete or rewrite an answer in the overview; Check again asks anew instead.
 - State a cause as a key point that the evidence does not prove.

@@ -13,6 +13,7 @@ for <who>` → `Frage an <wer>` (`Frage an dich` when the user can answer),
 `Recommendation` → `Empfehlung`, `Answer` → `Antwort`, `depends on` → `hängt an`, `Unlike the ticket` →
 `Anders als im Ticket`, `green` → `grün`, `not run` → `nicht ausgeführt`. It goes into
 the chat and, unchanged, into the overview file (SKILL.md, step 5); only the file
+starts with the marker line `<!-- qubit-ticket-start <KEY> -->`, and only the file
 records the answers later (Answered).
 
 ## Shape
