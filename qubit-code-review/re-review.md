@@ -34,8 +34,15 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
 
 ## 1. Find the run
 
-1. **The subject** is found as in SKILL.md (the handed number or URL, else
-   the open MR of the current branch).
+1. **The subject** is the handed number or URL. Without one, it is the MR
+   the current worktree's runs reviewed: the `mrUrl` of every
+   `review-runs/*/report/findings.json` in it (for a GitHub PR: the PR its
+   `meta.subjectLine` names), published or not, since the run may lie in
+   another worktree (step 2). Several MRs: ask which one. No run in the
+   current worktree: the open MR of the current branch, as in SKILL.md. No
+   run and no branch (a detached HEAD): stop with one line: "No review run
+   in this worktree and no branch to find the MR by; name it:
+   `/qubit-code-review re-review <MR>`."
 2. **The run.** `git worktree list`; in every `REVIEW-` worktree, every
    `review-runs/*/report/findings.json` whose `mrUrl` is the MR's `web_url`
    (for a GitHub PR: whose `meta.subjectLine` names the PR) and whose

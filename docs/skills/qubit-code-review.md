@@ -181,4 +181,4 @@ The posted comment is the measure, not the finding. Approving and merging stay w
 | `/qubit-code-review deep` | depth `deep` | yes |
 | `/qubit-code-review [standard\|deep] skip-report` | yes | no |
 | `/qubit-code-review publish-report` | no | for a finished run |
-| `/qubit-code-review re-review` | no, checks posted comments | no |
+| `/qubit-code-review re-review [<MR>]` | no, checks posted comments; without an MR, the one the current worktree's run reviewed, else the current branch's | no |
