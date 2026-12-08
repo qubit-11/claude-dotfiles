@@ -1,6 +1,7 @@
 ---
 name: qubit-ticket-start
-description: "Starts work on a ticket: sets up its worktree and branch, investigates in the code what the ticket's goal needs, and reports an overview in core sentences (the goal, the key points, the plan at a high level) that ends with the open points, then hands over to a detailed plan when one is needed. Called again on a ticket it started, it picks up where the work stopped: the open points, the plan, or carrying out the plan. Use when the user gives a ticket key or link to start or continue work on, or asks what causes the bug a ticket describes or what its feature would take. Not for checking whether a report, a claim or a ticket holds (`qubit-claim-check`), or writing or cutting tickets (`qubit-ticket`)."
+description: "Starts work on a ticket: sets up its worktree and branch, investigates in the code what the ticket's goal needs, and reports an overview in core sentences (the goal, the key points, the plan at a high level) that ends with the open points, then hands over to a detailed plan when one is needed. Called again on a ticket it started, it picks up where the work stopped: the open points, the plan, or carrying out the plan; with `implement`, it carries out a saved plan without asking, inside the worktree without the key. Use when the user gives a ticket key or link to start or continue work on, or asks what causes the bug a ticket describes or what its feature would take. Not for checking whether a report, a claim or a ticket holds (`qubit-claim-check`), or writing or cutting tickets (`qubit-ticket`)."
+argument-hint: "<KEY or link> | [<KEY or link>] implement"
 ---
 
 # Ticket start
@@ -12,7 +13,9 @@ build a picture of what has to be done, find what is open. This skill does all o
 from one call, `/qubit-ticket-start <KEY or link>`, and ends with an overview and, when
 needed, a detailed plan. The same call in a later session finds the overview and the
 plan in the ticket's worktree and goes on from there (Work already started), up to
-carrying out the plan (step 8).
+carrying out the plan (step 8). `/qubit-ticket-start implement`, called in the
+worktree, carries out its saved plan without the key and without a question
+(Implement).
 
 The ticket is the starting point, not something to check. A ticket usually describes a
 symptom or a wish; the investigation finds what only the code can say: why the bug
@@ -162,7 +165,7 @@ from branch names.
    is named.
 
 8. **Carry out the plan**, only after the user chose it in the question of Work
-   already started. Enter the worktree first. Read the overview and the plan in full:
+   already started, or called `implement` (Implement). Enter the worktree first. Read the overview and the plan in full:
    the plan's tasks are the work, and the overview's answers are its decisions.
    - **How:** with the way the user chose. `superpowers:subagent-driven-development`
      or `superpowers:executing-plans` when available; otherwise take the tasks in
@@ -223,6 +226,36 @@ comments, formatting or a file no task depends on. For step 8, recommend the way
 carrying out that the plan's header names, else **in this session**. Recommend nothing
 for foreign files. On any answer but stop, enter the worktree as in step 3 (Reuse)
 first.
+
+## Implement
+
+`/qubit-ticket-start implement`, or `/qubit-ticket-start <KEY or link> implement`, is
+the user's go on a saved plan: it carries the plan out without the question of Work
+already started. Steps 1 to 7 do not run: the ticket is not read, and no merge request
+is searched. Profile and defaults apply as always.
+
+1. **Find the plan.** A plan is a file `<ignored folder>/plans/<KEY>-plan.md` whose
+   first line is the marker.
+   - **Without a key:** the plans in the current checkout; the key is the one the
+     marker names. None: stop with one line: "No plan of this skill here; start with
+     `/qubit-ticket-start <KEY>`." Several: ask which one.
+   - **With a key:** the plan in the worktrees whose path or branch matches the key
+     (`git worktree list`, matched as in step 2), else in the main checkout. None: stop
+     with the same line.
+   - When the current branch names a ticket key (matched as in step 2) other than the
+     plan's, stop and show both.
+2. **Read the stage** as in Work already started. Only a plan with a box still `- [ ]`
+   goes on. Every box ticked: done, name the next step of step 8. A plan with open ❓
+   items in its overview: stop with one line: "<KEY> has open points; go on with
+   `/qubit-ticket-start <KEY>`."
+3. **Check the base:** fetch the remote, then the Base check of Work already started.
+   A stale change that can alter a task (code, a signature, a schema, a test): stop,
+   show each such file with what changed, and name `/qubit-ticket-start <KEY>`, whose
+   question offers Check again. Stale changes only in comments, formatting or a file
+   no task depends on: name them in one line and go on.
+4. **Carry out** the plan as in step 8, in the worktree that holds it (enter it as in
+   step 3, Reuse, when the session is elsewhere), the way the plan's header names
+   first, else in this session.
 
 ## Check again
 

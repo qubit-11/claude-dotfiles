@@ -50,6 +50,26 @@ flowchart TD
 
 A file is stale when the main branch changed it since the base and it is one of the plan's `**Files:**` paths or lies beside one. The question shows what changed in each, and recommends **check again** when a change can alter a task, **go on** otherwise, and nothing for files without the marker. Without a question the skill goes straight on at the stage.
 
+## Implement
+
+`implement` is the go on a saved plan. Called in the worktree, it needs no key: the plan file's marker names the ticket.
+
+```mermaid
+flowchart TD
+  I1["implement, key optional"] --> I2{"Plan with the marker?"}
+  I2 -->|"none"| I3["Stop: start with the key"]
+  I2 -->|"several"| I4{"Ask which one"}
+  I4 --> I5
+  I2 -->|"one"| I5{"Stage"}
+  I5 -->|"open points"| I6["Stop: call without implement"]
+  I5 -->|"every box ticked"| I7["Done: next is review,<br/>then merge request"]
+  I5 -->|"boxes unticked"| I8{"Stale change that<br/>can alter a task?"}
+  I8 -->|"yes"| I9["Stop: show it,<br/>check again via the plain call"]
+  I8 -->|"no"| I10["Step 8: carry out the plan<br/>without a question"]
+```
+
+The ticket is not read and no merge request is searched. A branch that names another ticket than the plan stops the call.
+
 ## Pre-check and worktree
 
 ```mermaid
@@ -89,3 +109,5 @@ Evidence (`file:line`) only for a bug's cause and for a key point that contradic
 | Command | What it does |
 | --- | --- |
 | `/qubit-ticket-start <KEY or link>` | Starts work on the ticket, or goes on where it stopped; the key may stand anywhere in the link. |
+| `/qubit-ticket-start implement` | In the worktree: carries out the saved plan without a question; the plan names the ticket. |
+| `/qubit-ticket-start <KEY or link> implement` | The same from anywhere, for that ticket's plan. |
