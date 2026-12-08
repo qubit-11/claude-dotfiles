@@ -46,8 +46,9 @@ checkout, without the user having to ask.
   is worded neutrally. An option that is not offered is left out.
   - **Re-review**: re-review the posted comments. Offered only when the
     request names no depth and [re-review.md](re-review.md) §1 finds a
-    published run of the subject with posted comments. The question ends,
-    and only re-review.md applies from its §1 on, as after
+    published run of the subject with posted comments; when §1 finds none,
+    the option is left out and the review goes on. Chosen, it ends the
+    question, and only re-review.md applies from its §1 on, as after
     `/qubit-code-review re-review`: no new worktree, no reviewers, and the
     existing worktree stays as it is.
   - **Update**: update the existing report: a new run whose findings are

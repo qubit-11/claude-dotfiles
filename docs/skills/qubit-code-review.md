@@ -109,12 +109,14 @@ Severity is decided first; the kind is picked among those the severity allows. T
 
 ## A second review of the same MR
 
-The skill finds earlier reports of the MR in every review worktree and asks first. In both choices the reviewers run blind.
+The skill finds earlier reports of the MR in every review worktree and asks first. The choices come most likely first; none is marked as recommended. In Update and New report the reviewers run blind.
 
 | Choice | After the review | Report |
 | --- | --- | --- |
+| Re-review | only without a depth, when comments of a published run were posted: checks those comments ([Re-review](#re-review)) | none |
 | Update | earlier findings matched and re-checked at the new commit; none dropped for not being found again | the earlier link |
-| New independent report | no matching | a new link |
+| New report | no matching | a new link |
+| Stop | nothing; the user checks the worktree first | none |
 
 An update runs in the earlier worktree when it is clean and not behind a rebase, else in a new one that takes a copy of the earlier run.
 
