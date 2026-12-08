@@ -1,6 +1,6 @@
-# Profile <company>: merge request response to reviewers
+# Profile <company>: merge request response
 
-Applies on top of the workflow of `qubit-merge-request-response-to-reviewers` at <company>. Commits and
+Applies on top of the workflow of `qubit-merge-request-response` at <company>. Commits and
 push are per repository, in its `repo.md`.
 
 ## Platform and calls

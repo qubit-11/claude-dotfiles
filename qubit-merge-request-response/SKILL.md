@@ -1,10 +1,10 @@
 ---
-name: qubit-merge-request-response-to-reviewers
+name: qubit-merge-request-response
 description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply, and after the user's go pushes and drafts the replies on GitLab or GitHub as a review the user submits, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
 argument-hint: "[merge request or pull request number or URL]"
 ---
 
-# Merge request response to reviewers
+# Merge request response
 
 ## Overview
 
@@ -29,7 +29,7 @@ round, or the same round after a context compaction, picks up from it.
 
 1. **Find the subject.**
    - Profile: in the repository, run
-     `python3 ~/.claude/skills/_profiles/profile.py doc merge-request-response-to-reviewers`
+     `python3 ~/.claude/skills/_profiles/profile.py doc merge-request-response`
      ([_profiles/README.md](../_profiles/README.md)). Read every path it prints, in
      order; a later section replaces an earlier one of the same name. From `repo.md`,
      use the sections `Commits` and `Review threads`. Follow them on top of this
