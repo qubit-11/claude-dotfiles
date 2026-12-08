@@ -49,7 +49,7 @@ flowchart TD
   B8 --> B12
 ```
 
-Stage 2 starts as soon as the design agent is back, without waiting for the claim agent. When the claim agent differs from the skill's own reading, a second claim agent decides by majority, and a run outweighs any reading alone; the item is open only when the readings stay split. The local stack, an e2e suite or anything that writes to a database never runs on its own: an item that needs one and that the reading does not settle is open with a `Deeper check` line, and runs when the user orders it ("6 deep"). A third way is written out as its own option and checked like the others. Questions and steps outside the repository are always open.
+Stage 2 starts as soon as the design agent is back, without waiting for the claim agent. When the claim agent differs from the skill's own reading, a second claim agent decides by majority, and a run outweighs any reading alone; the item is open only when the readings stay split. The local stack, an e2e suite or anything that writes to a database never runs on its own: an item that needs one and that the reading does not settle is open with a `Deeper check` line, and runs when the user orders it ("6 deep"). A third way is written out as its own option and checked like the others. Steps outside the repository are always open; a question only when its answer needs what only the user knows. Each open item says in a `Why open` line what only the user knows or may decide and why the checks could not settle it; an item with nothing to name there is clear or contested.
 
 ## Reply per thread
 

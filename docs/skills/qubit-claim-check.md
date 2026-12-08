@@ -53,6 +53,6 @@ flowchart TD
   C4 --> C7["Partly: which part holds"]
 ```
 
-A claim about every case ("always", "never") holds only after every path to it is followed to its end, into related repositories too; one counterexample makes it not hold. The claim table names its verdicts in words; the closing check alone carries a sign (✅ ❌ ⚠️ ⏳) and follows from the claims that carry the core. When it is undecided (⏳), the open points (❓) that block it come last, each with an explanation and a recommendation; with a verdict there are none.
+A claim about every case ("always", "never") holds only after every path to it is followed to its end, into related repositories too; one counterexample makes it not hold. The claim table names its verdicts in words; the closing check alone carries a sign (✅ ❌ ⚠️ ⏳) and follows from the claims that carry the core. When it is undecided (⏳), the open points (❓) that block it come last, each with an explanation, a `Why open` line (what only the user has or may decide, and why the check could not settle it without that) and a recommendation; with a verdict there are none.
 
 Evidence is only what was read or run in this session. A probable cause goes under Not verified, and into the check only as probable.

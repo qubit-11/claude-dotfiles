@@ -151,7 +151,7 @@ round, or the same round after a context compaction, picks up from it.
      each other, so the user looks at it; the recommendation stands unless the user
      objects.
    - **Open** (❓) means only the user can decide it, or the checks could not: a
-     question; a step outside the repository; a check that could not be finished or
+     question whose answer needs what only the user knows; a step outside the repository; a check that could not be finished or
      waits for a run that needs the user's OK; readings of a claim that stay
      split after the second claim agent, or a finding the skill disagrees with; a defect that holds and that no candidate settles; or the choice between
      the candidates, or between a fix and keeping the code, depends on what only the
@@ -169,8 +169,11 @@ round, or the same round after a context compaction, picks up from it.
      prefix or label in a comment (`Nit:`, `Optional:`, `(non-blocking)`) is read as
      written, like any other word of it, never as the result: a claimed problem that
      does not hold is answered as one that does not hold.
-   - A **question** is never clear: the answer is the user's. The item names the
-     facts the check found (what the code and the description say). A thread that
+   - A **question** is open only when its answer needs what only the user knows or
+     may decide (an intent that the ticket, the description and the code do not
+     record); when they or the checks answer it, the item is clear and its reply
+     gives that answer. An open question names the facts the check found (what the
+     code and the description say). A thread that
      asks for a step outside the repository (an infrastructure update, a migration in
      production, a release order) is a **problem** that is never clear either: the
      step is the user's. The item names whether the description already declares it.
@@ -206,13 +209,19 @@ round, or the same round after a context compaction, picks up from it.
      decision. The title line is bold. Each part starts with a bold label and stands
      apart by a blank line; each option is a paragraph of its own, its check in
      italics. The core sentence names the problem in one line; the explanation adds
-     the reason in one or two sentences; the question says what the user decides;
-     every candidate is an option of its own, written out, with what its check found.
+     the reason in one or two sentences; `Why open` names what only the user knows
+     or may decide here and why the checks could not settle it; the question says
+     what the user decides; every candidate is an option of its own, written out,
+     with what its check found; the recommendation is what the skill would pick from
+     what it knows. An item whose `Why open` names nothing of the kind is not open:
+     it goes to clear or contested.
 
      ```
      ❓ **6. <core sentence: what the problem is>** ([thread](<url>))
 
      **Explanation:** <one or two sentences: why, with the file and line>
+
+     **Why open:** <what only the user knows or may decide here, and why the checks could not settle it>
 
      **Question:** <what the user decides>
 
@@ -358,7 +367,8 @@ context compaction, read it before anything else.
 | Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; contested is only a substantive disagreement with the reviewer, open only what the user must decide (step 3) |
 | A third way only named in the recommendation | write it out as its own option, checked like the others |
 | Replying to a note to pass on a fact | name the fact in the report; the user decides |
-| Taking the reviewer's label as the kind, or answering a `question` or a step outside the repository without the user | the check sets the kind; questions and steps outside the repository are open |
+| Taking the reviewer's label as the kind, or answering a step outside the repository without the user | the check sets the kind; steps outside the repository are open, a question only when its answer needs what only the user knows |
+| An open item that does not say why the skill could not decide it, or one open only because the reviewer phrased it as a question | a `Why open:` line naming what only the user knows or may decide; with nothing to name, the item is clear or contested |
 | Drafting the replies before the push | push first, so the hash resolves |
 | Starting the local stack or an e2e suite to settle a claim | name it as the item's `Deeper check`; it runs after the user orders it |
 | Putting an item to the user because the claim agent disagreed with the skill's reading | run the second claim agent first; open only when the readings stay split |

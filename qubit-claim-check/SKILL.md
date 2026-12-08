@@ -187,7 +187,9 @@ answer. Numbered, so the user can answer "1 yes":
 ```md
 ❓ **1. <core sentence: what is open>**
 
-**Explanation:** <one or two sentences: why it is open, with the evidence so far>
+**Explanation:** <one or two sentences: the evidence so far>
+
+**Why open:** <what only the user has or may decide (a decision, an access, knowledge outside the sources) or the run that needs the user's OK, and why the check could not settle it without that>
 
 **Recommendation:** <what the skill would do, and what that needs from the user>
 ```
