@@ -167,7 +167,8 @@ from branch names.
 8. **Carry out the plan**, only after the user chose it in the question of Work
    already started, or called `implement` (Implement). Enter the worktree first. Read the overview and the plan in full:
    the plan's tasks are the work, and the overview's answers are its decisions.
-   - **How:** with the way the user chose. `superpowers:subagent-driven-development`
+   - **How:** with the way the user chose; under `implement`, the way Implement takes
+     from the plan. `superpowers:subagent-driven-development`
      or `superpowers:executing-plans` when available; otherwise take the tasks in
      order yourself, and in each step write the test, see it fail, write the code, and
      run the task's command.
@@ -254,8 +255,10 @@ is searched. Profile and defaults apply as always.
    question offers Check again. Stale changes only in comments, formatting or a file
    no task depends on: name them in one line and go on.
 4. **Carry out** the plan as in step 8, in the worktree that holds it (enter it as in
-   step 3, Reuse, when the session is elsewhere), the way the plan's header names
-   first, else in this session.
+   step 3, Reuse, when the session is elsewhere), the way the plan's header
+   recommends, else the first one it names, else in this session. A header names one
+   only when `superpowers:writing-plans` wrote the plan, and the way needs
+   `superpowers`; without it, in this session.
 
 ## Check again
 
@@ -286,6 +289,7 @@ decisions.
 - Delete, force, rename or retry when a worktree or branch is in the way.
 - Run e2e suites before step 8.
 - Hand the ticket to a subagent that implements it. In step 8, subagents carry out
-  single tasks only when the user chose subagent-driven.
+  single tasks only when the user chose subagent-driven, or `implement` took it from
+  the plan's header.
 - Delete or rewrite an answer in the overview; Check again asks anew instead.
 - State a cause as a key point that the evidence does not prove.
