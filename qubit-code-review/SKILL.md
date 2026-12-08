@@ -63,8 +63,9 @@ arguments come in any order.
   comments the user posted from a published run. It follows only
   [re-review.md](re-review.md): steps 1 to 8 and the worktree question do
   not apply. It takes no depth: with one, it stops with the line
-  re-review.md gives. A review without a depth offers it as option 4 of
-  the worktree question when such a run exists ([worktree.md](worktree.md)).
+  re-review.md gives. A review without a depth offers it as the option
+  Re-review of the worktree question when such a run exists
+  ([worktree.md](worktree.md)).
 - A question about one finding ("explain F2", "F2 in detail") is answered in
   chat.
 - Questions the user settles first: §9.
@@ -331,7 +332,7 @@ findings.json).
   ([tooling.md](tooling.md), Related repositories).
 - An earlier review in the repo is read only after dispatch, by the
   orchestrator only, and only when the user chose to update it
-  ([worktree.md](worktree.md), option 2; §4.1). A new independent report
+  ([worktree.md](worktree.md), Update; §4.1). A new independent report
   reads none. The MR threads are no earlier review: every run reads them
   after dispatch (§4, step 5, Threads).
 
@@ -564,7 +565,7 @@ The steps, in order:
    [tooling.md](tooling.md), Hygiene) and continue from the files, never
    from the summary.
 
-   **Update of an earlier report** ([worktree.md](worktree.md), option 2).
+   **Update of an earlier report** ([worktree.md](worktree.md), Update).
    After dispatch, `findings.json` starts as the earlier run's, not empty:
    copy only `report/findings.json` and `report/publish/manifest.json` from
    the earlier run folder (in the run's worktree; in a new worktree, the
@@ -1131,10 +1132,10 @@ One line each; the rule stands where the pointer says.
 - A forced worktree add; a detached worktree without the user's choice, the patch worktree excepted (worktree.md).
 - A review worktree reused, or a new one created, without asking when one already exists for the subject; an existing worktree deleted or reset (worktree.md).
 - A question to the user, or a wait for an answer, after dispatch; an open point asked instead of written into 4.2 and the list (§3).
-- An option recommended in the worktree question; an update of an earlier report published as a new page, or a new independent report that reads the earlier one (worktree.md, §1).
+- An option marked as recommended in the worktree question, or its options out of their order; an update of an earlier report published as a new page, or a new independent report that reads the earlier one (worktree.md, §1).
 - In an update, an earlier finding dropped because the new run did not raise it again, or kept at a new sha without the re-check (§4.1).
 - A reused worktree not brought to the sha, or re-run in while dirty; HEAD recorded as the subject sha without comparing (worktree.md).
-- An update not offered because the earlier worktree is dirty or behind a rebase; an update in a new worktree without the earlier run folder copied into it first (worktree.md, option 2).
+- An update not offered because the earlier worktree is dirty or behind a rebase; an update in a new worktree without the earlier run folder copied into it first (worktree.md, Update).
 - A worktree that still holds `.envrc` (worktree.md); the `.env` links to `.example.env` may stay.
 - A Bash call in a worktree session that is neither a bundled script with a literal path nor a plain command: a heredoc, a variable spliced into `python3 -c` text, `$(…)` as an argument, `cd "$VAR"`, git inside control flow, several commands in one call, a script or git call followed by `; echo $?`, an unquoted variable (tooling.md, Shell calls).
 

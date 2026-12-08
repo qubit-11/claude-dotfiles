@@ -894,7 +894,7 @@ is printed above it.
   run folder lives until the worktree is deleted. A resumed session whose
   scratchpad is gone copies these three back into a fresh scratchpad, sets
   `meta.scratchpad` to it, and continues from there. An update of an earlier
-  report ([worktree.md](worktree.md), option 2) keeps the earlier run's folder
+  report ([worktree.md](worktree.md), Update) keeps the earlier run's folder
   and name (`meta.run` does not change); in a new worktree that folder is the
   copy `scripts/copy-run.sh` made of the earlier one, the old worktree's stays
   as it was. It saves as a republish with a sixth

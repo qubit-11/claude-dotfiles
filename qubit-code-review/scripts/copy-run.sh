@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copies an earlier run folder whole into a new review worktree, for an update of an earlier report that runs in a
-# fresh worktree (worktree.md, option 2), so the record of every run stays in one place.
+# fresh worktree (worktree.md, Update), so the record of every run stays in one place.
 # Usage: copy-run.sh OLD_WT NEW_WT R N
 # OLD_WT: the worktree that holds the earlier run; NEW_WT: the new one; R: run folder relative to a worktree
 # (review-runs); N: the earlier run's folder name (`meta.runName`). The old worktree is only read.

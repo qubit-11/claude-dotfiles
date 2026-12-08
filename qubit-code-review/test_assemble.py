@@ -4043,7 +4043,7 @@ class SaveRunScriptTest(unittest.TestCase):
 
 class UpdateInNewWorktreeTest(unittest.TestCase):
     """find_runs.py finds the earlier runs of a subject in every REVIEW- worktree, newest first; scripts/copy-run.sh
-    copies one whole into a new worktree for an update there (worktree.md, option 2)."""
+    copies one whole into a new worktree for an update there (worktree.md, Update)."""
 
     URL = 'https://git.example.org/team/app/-/merge_requests/7'
 
