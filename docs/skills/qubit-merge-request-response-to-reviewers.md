@@ -1,8 +1,8 @@
-# qubit-code-review-response
+# qubit-merge-request-response-to-reviewers
 
 Works through a review of one's own merge request or pull request: checks every reviewer claim, puts each open point to the user as a decision, fixes and commits locally, and pushes and answers every thread only after the user's go on the list, round after round.
 
-Skill file: [SKILL.md](../../qubit-code-review-response/SKILL.md)
+Skill file: [SKILL.md](../../qubit-merge-request-response-to-reviewers/SKILL.md)
 
 ## Flow
 
@@ -72,4 +72,4 @@ Every reply, short or long, is on the list the user approves before anything is 
 
 | Command | What it does |
 | --- | --- |
-| `/qubit-code-review-response [number or URL]` | Works on that merge request or pull request; without it, on the open one of the current branch. |
+| `/qubit-merge-request-response-to-reviewers [number or URL]` | Works on that merge request or pull request; without it, on the open one of the current branch. |

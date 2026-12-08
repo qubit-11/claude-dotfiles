@@ -108,7 +108,7 @@ Without the key, the skill asks; it never guesses from branch names.
 Company `<skill>.md` holds the company's rules for one skill: the tracker and the team
 rules for tickets (`ticket.md`), how to read a ticket (`ticket-start.md`), the ticket line
 of a merge request (`merge-request.md`), the platform's review-thread calls and the reply
-language (`code-review-response.md`), the re-review calls (`code-review.md`).
+language (`merge-request-response-to-reviewers.md`), the re-review calls (`code-review.md`).
 
 Repository `repo.md` holds its procedures by topic. The section names are fixed, so
 skills find them; each skill names the ones it reads:
@@ -122,9 +122,9 @@ skills find them; each skill names the ones it reads:
 | `Build and tests` | ticket-start, claim-check |
 | `e2e` | ticket-start, claim-check, code-review |
 | `Full stack` | code-review |
-| `Commits` | merge-request, code-review-response |
+| `Commits` | merge-request, merge-request-response-to-reviewers |
 | `Merge requests` | merge-request |
-| `Review threads` | code-review, code-review-response |
+| `Review threads` | code-review, merge-request-response-to-reviewers |
 
 The `e2e` table marks each suite that needs the full stack; only the others run on their
 own, the rest only by the steps of `Full stack`. A skill reads every path `doc <skill>`
