@@ -1120,8 +1120,18 @@ class AssembleTest(unittest.TestCase):
         # a general MR comment may name no file at all, or a file outside the diff
         self.p.cards = [card(self.p.findings[0], [comment(path=None, startLine=None, anchor='mr')])]
         self.ok()
+        # one on a file outside the diff names the file and line in both texts, since GitLab shows no file for it
         self.p.cards = [card(self.p.findings[0], [comment(path='server/guard.ts', startLine=42, anchor='mr')])]
+        self.fails('mr comment on server/guard.ts:42 does not name `guard.ts:42` in its EN text')
+        self.p.cards = [card(self.p.findings[0], [comment(
+            path='server/guard.ts', startLine=42, anchor='mr',
+            en='The queue stops once a send fails.\n\n`guard.ts:42` resets `x`.\n\nSuggestion: increment `x`.',
+            de='Die Queue hält an, sobald ein Senden scheitert.\n\n`guard.ts:42` setzt `x` zurück.\n\nVorschlag: `x` erhöhen.')])]
         self.ok()
+        self.p.cards = [card(self.p.findings[0], [comment(
+            path='server/guard.ts', startLine=42, anchor='mr',
+            en='The queue stops once a send fails.\n\n`guard.ts:42` resets `x`.\n\nSuggestion: increment `x`.')])]
+        self.fails('does not name `guard.ts:42` in its DE text')
 
     def test_tool_name_or_id_in_comment_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment(en='`x` resets, as codex found in F1. It loops.\n\nSuggestion: fix `x`.')])]

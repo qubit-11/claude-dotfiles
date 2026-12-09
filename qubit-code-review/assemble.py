@@ -1497,10 +1497,22 @@ def link_key(c):
 
 
 def check_anchors(spec, data, diff, diff_file):
-    """Every `line` anchor lies inside a hunk of the diff, every line of a range in the same hunk, and every `file`
-    anchor names a file of the diff, with or without an MR."""
+    """Every `line` anchor lies inside a hunk of the diff, every line of a range in the same hunk, every `file`
+    anchor names a file of the diff, with or without an MR, and every `mr` comment with a path names its file and line
+    in both texts."""
     if not gitlab_on(spec):
         return []
+    for f in data:
+        for c in f.get('gitlab') or []:
+            if c.get('anchor') != 'mr' or not c.get('path'):
+                continue
+            # A general MR comment shows no file in GitLab: its text names the place, or the author cannot find it.
+            name = c['path'].rsplit('/', 1)[-1]
+            place = '%s:%s' % (name, c['startLine']) if is_line(c.get('startLine')) else name
+            for lang, text in zip(('EN', 'DE'), c.get('text') or []):
+                if place not in (text or ''):
+                    fail('%s: mr comment on %s does not name `%s` in its %s text (GitLab shows no file for it)'
+                         % (f.get('id'), comment_place(c), place, lang))
     if not diff:
         return ['%s missing or empty: line and file anchors not checked' % diff_file]
     for f in data:

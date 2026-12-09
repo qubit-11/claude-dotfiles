@@ -887,7 +887,9 @@ parsed, never executed, and the report carries exactly the checked array.
 - the fragment shape: no `<section>`, no `<h2>`, no id twice in the report, no fragment id `F<n>` or
   `glc-F<n>` (reserved for the cards and the GitLab list); every `.subsec`
   has an id and an `<h3>` first and is in the table of contents;
-- the GitLab rules: `line` and `file` anchors inside the diff, a range
+- the GitLab rules: `line` and `file` anchors inside the diff, an `mr`
+  comment with a `path` naming `<file name>:<line>` (or the file name
+  without `startLine`) in both texts, a range
   (`endLine`) in one hunk and on a `line` comment only, the place fields
   each anchor needs (`path` and `startLine` optional for `mr` only; a
   `thread` comment has a numeric `note` and a `discussion`, no `path` or

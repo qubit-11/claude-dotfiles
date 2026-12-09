@@ -98,7 +98,7 @@ of a deleted one).
 | an added line, or a context line inside a hunk | `line` | `path`, `startLine`: the new line |
 | a removed line | `line`, `side: 'old'` | `path`, `startLine`: the old line |
 | in a file of the diff, outside every hunk | `file` | `path`, `startLine`, the line also named in the text; the path must be in the diff (a renamed, binary or mode-only file counts, without `startLine`) |
-| in a file outside the diff | `mr` | `path`, `startLine`, named in the text |
+| in a file outside the diff | `mr` | `path`, `startLine`; both texts name the place as `` `<file name>:<line>` `` in the paragraph after the core, since GitLab shows no file for a general comment |
 | in no file (a missing test, a description that does not match the change) | `mr` | none |
 | a finding with a matched MR thread (SKILL.md §4, step 5, Threads), whatever the line | `thread` | `note` (the thread's first note id, a number) and `discussion` (the thread's id); no `path`, no lines |
 
