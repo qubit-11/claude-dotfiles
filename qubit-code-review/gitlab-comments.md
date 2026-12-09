@@ -633,16 +633,19 @@ GitLab shows the open threads itself.
 | none | **Approved.** | **Approved.** |
 | non-blocking only | **Approved with comments.** Feel free to address them or merge as is. No re-review needed. | **Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. Kein erneutes Review nötig. |
 | blocking only | **Not approved yet.** The comments must be addressed. | **Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden. |
-| blocking and non-blocking | **Not approved yet.** Feel free to address the comments marked <marks>; the others must be addressed. | **Noch nicht approved.** Kommentare mit <marks> sind freigestellt, die übrigen müssen umgesetzt oder beantwortet werden. |
+| blocking and non-blocking | **Not approved yet.** The comments must be addressed, except those marked <marks>, which are up to you. | **Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer denen mit <marks>, die freigestellt sind. |
 
 - `<marks>` are the prefixes the run's preset gives the non-blocking
   comments present, each bold, once, in the preset's order, joined as "A,
   B or C" / "A, B oder C" (`google`: "**Optional**, **Nit** or **FYI**"). They name what
   the author sees on the comments; "without a prefix" would make the author
   work out which words count as one. A preset that leaves a non-blocking
-  kind without a prefix names "the non-blocking comments" /
-  "Nicht blockierende Kommentare" instead.
-- "Feel free to address" means the same in both texts: the author decides.
+  kind without a prefix names "the non-blocking ones" / "den nicht
+  blockierenden" instead.
+- What blocks the approval comes first: the author reads what they must do
+  before what they may skip.
+- "Feel free to address", "up to you" and "freigestellt" mean the same: the
+  author decides.
   "No re-review needed" stands only beside an approval; without one, a
   re-review follows anyway.
 - In the report, the comments are the findings; at `submit`, the comments

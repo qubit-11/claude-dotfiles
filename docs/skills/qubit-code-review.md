@@ -193,7 +193,7 @@ The summary says whether the review approves and which comments the author may s
 | none | **Approved.** |
 | non-blocking only | **Approved with comments.** Feel free to address them or merge as is. No re-review needed. |
 | blocking only | **Not approved yet.** The comments must be addressed. |
-| blocking and non-blocking | **Not approved yet.** Feel free to address the comments marked **Nit** or **FYI**; the others must be addressed. |
+| blocking and non-blocking | **Not approved yet.** The comments must be addressed, except those marked **Nit** or **FYI**, which are up to you. |
 
 The marks are the non-blocking prefixes present on the comments, so the author sees the same words on the comments and in the summary.
 

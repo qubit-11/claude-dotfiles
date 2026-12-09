@@ -419,11 +419,13 @@ def review_summary(spec):
             marks.append('**%s**' % prefix)
     if not marks or any(not table.get(k) for k in kinds):
         # a preset that leaves a non-blocking kind unmarked: name the group instead of its marks
-        en, de = 'the non-blocking comments', 'Nicht blockierende Kommentare'
+        en, de = 'the non-blocking ones', 'den nicht blockierenden'
     else:
-        en, de = 'the comments marked ' + join_or(marks, 'or'), 'Kommentare mit ' + join_or(marks, 'oder')
-    return ['**Not approved yet.** Feel free to address %s; the others must be addressed.' % en,
-            '**Noch nicht approved.** %s sind freigestellt, die übrigen müssen umgesetzt oder beantwortet werden.' % de]
+        en, de = 'those marked ' + join_or(marks, 'or'), 'denen mit ' + join_or(marks, 'oder')
+    # what blocks the approval comes first, the exception second
+    return ['**Not approved yet.** The comments must be addressed, except %s, which are up to you.' % en,
+            '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer %s, die '
+            'freigestellt sind.' % de]
 
 
 def review_comment(spec, points):

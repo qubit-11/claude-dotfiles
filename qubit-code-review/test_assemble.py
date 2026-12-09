@@ -429,10 +429,10 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['good'] = twin('<ul><li>The retry is <code>bounded</code>.</li><li>Tests cover it.</li></ul>',
                                     '<ul><li>Der Retry ist begrenzt.</li><li>Tests decken es ab.</li></ul>')
         self.ok()
-        en = ('**Not approved yet.** Feel free to address the comments marked **Nit**; the others must be addressed.'
+        en = ('**Not approved yet.** The comments must be addressed, except those marked **Nit**, which are up to you.'
               '\n\nWhat works well:\n- The retry is `bounded`.\n- Tests cover it.')
-        de = ('**Noch nicht approved.** Kommentare mit **Nit** sind freigestellt, die übrigen müssen umgesetzt oder '
-              'beantwortet werden.\n\nWas gut funktioniert:\n- Der Retry ist begrenzt.\n- Tests decken es ab.')
+        de = ('**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer denen mit '
+              '**Nit**, die freigestellt sind.\n\nWas gut funktioniert:\n- Der Retry ist begrenzt.\n- Tests decken es ab.')
         self.assertIn('data-copy="%s"' % html.escape(en), self.p.page)
         self.assertIn('data-copy="%s"' % html.escape(de), self.p.page)
         self.assertLess(self.p.page.index('id="gitlab-empty"'), self.p.page.index('class="glc-review"'))
@@ -446,10 +446,10 @@ class AssembleTest(unittest.TestCase):
              '**Not approved yet.** The comments must be addressed.',
              '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden.'),
             ([finding(), nb('F2', 'problem'), nb('F3', 'improvement'), nb('F4', 'nit'), nb('F5', 'note')], None,
-             '**Not approved yet.** Feel free to address the comments marked **Optional**, **Nit** or **FYI**; '
-             'the others must be addressed.',
-             '**Noch nicht approved.** Kommentare mit **Optional**, **Nit** oder **FYI** sind freigestellt, die '
-             'übrigen müssen umgesetzt oder beantwortet werden.'),
+             '**Not approved yet.** The comments must be addressed, except those marked **Optional**, **Nit** or '
+             '**FYI**, which are up to you.',
+             '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer denen mit '
+             '**Optional**, **Nit** oder **FYI**, die freigestellt sind.'),
             ([nb('F1', 'nit'), nb('F2', 'note')], 'mergeable',
              '**Approved with comments.** Feel free to address them or merge as is. No re-review needed.',
              '**Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. Kein erneutes Review '
@@ -475,8 +475,8 @@ class AssembleTest(unittest.TestCase):
         self.p.findings = [finding(), finding('F2', severity='non-blocking', kind='nit', aspect='style')]
         self.p.frags['good'] = twin('<ul><li>It works.</li></ul>', '<ul><li>Es geht.</li></ul>')
         self.ok()
-        self.assertIn('Feel free to address the comments marked **nitpick (non-blocking)**; the others must be '
-                      'addressed.', self.p.page)
+        self.assertIn('The comments must be addressed, except those marked **nitpick (non-blocking)**, which are '
+                      'up to you.', self.p.page)
 
     # the Slack message that asked for the review: a header row beside the ticket
     def test_slack_row_links_the_request(self):
