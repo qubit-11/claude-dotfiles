@@ -128,6 +128,7 @@ files, the system or process they describe.
                   "fixOpen": "<what is open about the fix>" /* when the checks answered OPEN, or OPTIONS with "Recommended: NONE"; else left out */,
                   "tickets": ["PROJ-1234"] /* Jira keys of open tickets that name the finding's case, from the ticket search (SKILL.md §4, step 9) or added after the review; else left out */,
                   "threads": [ { "note": 1001, "discussion": "<discussion id>", "result": "settles | leaves | decision" } ] /* MR threads matched to the finding (SKILL.md §4, step 5, Threads); result from its investigator's # Thread; else left out */,
+                  "authorDecides": "YES | NO", "stepElsewhere": "NONE | DECLARED | UNDECLARED" /* from the checks' # Facts, on every checked finding (SKILL.md §4, step 5); a question needs YES or UNDECLARED */,
                   "sources": ["<reviewer run>"], "check": "pending | running | batch | investigator | investigator2 | unchecked" } ] }
 ```
 
@@ -863,6 +864,9 @@ parsed, never executed, and the report carries exactly the checked array.
 - the check a finding needs by the check table in SKILL.md §4 (the stronger
   of what `proposed`, the final severity and `meta.depth` need), or a
   stronger one, or `unchecked` (`required_check` in `assemble.py`);
+- on every checked finding `authorDecides` (`YES`, `NO`) and `stepElsewhere`
+  (`NONE`, `DECLARED`, `UNDECLARED`), and no `question` with `authorDecides:
+  "NO"` unless `stepElsewhere` is `UNDECLARED`;
 - for a branch, MR or PR subject, every finding has 1 or 2 GitLab comments,
   every kind included; no comment text starts with a prefix, every
   comment opens with its core (one sentence as the first paragraph; a

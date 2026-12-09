@@ -115,6 +115,9 @@ ASPECTS = [('architecture', ['Architecture', 'Architektur']), ('functionality', 
 # unchecked: an investigator failed three times (tooling.md, "Failed subagents"); 4.2 names the claim
 STRENGTHS = ['batch', 'investigator', 'investigator2']
 CHECKS = STRENGTHS + ['unchecked']
+# two of the checks' # Facts, kept on every checked finding because a question rests on them (SKILL.md §4, step 5)
+AUTHOR_DECIDES = ['YES', 'NO']
+STEP_ELSEWHERE = ['NONE', 'DECLARED', 'UNDECLARED']
 
 
 def required_check(proposed, severity, depth):
@@ -805,6 +808,18 @@ def check_spec(spec):
                 f.get('id'), f.get('proposed'), ', '.join(PROPOSALS)))
         if f.get('check') not in CHECKS:
             fail('%s: check is %r in findings.json (must be %s)' % (f.get('id'), f.get('check'), ', '.join(CHECKS)))
+        elif f['check'] != 'unchecked':
+            # the two facts a question rests on, copied from the checks' # Facts (SKILL.md §4, step 5)
+            author, step = f.get('authorDecides'), f.get('stepElsewhere')
+            if author not in AUTHOR_DECIDES:
+                fail('%s: authorDecides %r is not one of %s: copy it from the checks\' # Facts (SKILL.md §4, step 5)'
+                     % (f.get('id'), author, ', '.join(AUTHOR_DECIDES)))
+            if step not in STEP_ELSEWHERE:
+                fail('%s: stepElsewhere %r is not one of %s: copy it from the checks\' # Facts (SKILL.md §4, step 5)'
+                     % (f.get('id'), step, ', '.join(STEP_ELSEWHERE)))
+            if f.get('kind') == 'question' and author == 'NO' and step in ('NONE', 'DECLARED'):
+                fail('%s: a question, but its checks say the author does not decide it and no step outside the change is '
+                     'undeclared: take the kind again from the facts (SKILL.md §4, step 9)' % f.get('id'))
         severity, proposed, check, depth = f.get('severity'), f.get('proposed'), f.get('check'), meta.get('depth')
         if severity in SEVERITIES and proposed in PROPOSALS and check in STRENGTHS:
             need = required_check(proposed, severity, depth)

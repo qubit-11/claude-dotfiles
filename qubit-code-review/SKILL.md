@@ -690,7 +690,14 @@ The steps, in order:
    Every investigator, a batch included, states per claim the facts
    (`# Facts`) that the severity and the kind (step 9) both rest on, and
    then, as its judgment, `# Final severity` (`blocking` or
-   `non-blocking`), argued with the facts only. A `possibly-blocking` claim decided
+   `non-blocking`), argued with the facts only. The orchestrator copies two
+   facts into the finding, because a `question` rests on them (step 9):
+   `authorDecides` (`YES` when any check says YES, else `NO`) and
+   `stepElsewhere` (`UNDECLARED` when any check says so, else `DECLARED`
+   when any does, else `NONE`); `assemble.py` fails a checked `question`
+   with neither `authorDecides: "YES"` nor `stepElsewhere: "UNDECLARED"`:
+   what no one but the author can answer, or a step outside the change no
+   text declares, is a question; anything else the checks already settled. A `possibly-blocking` claim decided
    non-blocking gets no second investigator at `deep`. `proposed` in
    `findings.json` is the strongest proposal of any source; `assemble.py`
    checks the check against the stronger of what `proposed` and the final
@@ -1031,6 +1038,10 @@ topic, package, principle, verdict or consolidated text, or reads raw reviewer o
      published.
    - Until the first publish, set `meta.effort.report` (`ended` now, `runs`
      the writer and translator runs so far) before each `assemble.py` run.
+   - For a subject in a worktree, run `python3 <skill dir>/ground_check.py
+     --comments "$SP/report/data.json" <worktree>` first: a comment whose
+     quoted code sits on a line beside its anchor instead of on it fails,
+     and goes back to the findings writer with the line the check names.
    - Run `python3 <skill dir>/assemble.py "$SP/report"` (what it checks:
      [report-sections.md](report-sections.md), "What assemble.py checks")
      and read only its check result, never the fragments. Send each failure

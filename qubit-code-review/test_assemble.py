@@ -92,7 +92,8 @@ def summary(ids=('F1',)):
 def finding(fid='F1', severity='blocking', kind='problem', **kw):
     f = {'id': fid, 'severity': severity, 'kind': kind, 'proposed': severity, 'aspect': 'functionality', 'topic': 'T1', 'package': 'server',
          'file': 'src/a.ts:11', 'trigger': 'When it happens.', 'impact': 'Whom it hits.', 'cause': 'What causes it.',
-         'fix': 'The fix.', 'evidence': 'Checked.', 'sources': ['core'], 'check': 'investigator'}
+         'fix': 'The fix.', 'evidence': 'Checked.', 'sources': ['core'], 'check': 'investigator',
+         'authorDecides': 'YES' if kind == 'question' else 'NO', 'stepElsewhere': 'NONE'}
     if kind == 'nit':
         f['aspect'] = 'style'
     f.update(kw)
@@ -1620,6 +1621,21 @@ class AssembleTest(unittest.TestCase):
     def test_question_with_core_basis_and_question_passes(self):
         self.kind_run('question', 'The queue drops a message after a failed send.\n\nThe `catch` resets `x`.\n\nQuestion: may it?',
                       'Die Queue verwirft eine Nachricht.\n\nDer `catch` setzt `x` zurück.\n\nFrage: Darf sie das?')
+        self.ok()
+
+    def test_question_rests_on_its_facts(self):
+        # a question the checks settled (the author does not decide, no undeclared step) is another kind (SKILL.md §4)
+        q = ('The queue drops a message after a failed send.\n\nThe `catch` resets `x`.\n\nQuestion: may it?',
+             'Die Queue verwirft eine Nachricht.\n\nDer `catch` setzt `x` zurück.\n\nFrage: Darf sie das?')
+        self.kind_run('question', *q)
+        self.p.findings[0]['authorDecides'] = 'NO'
+        self.fails('a question, but its checks say the author does not decide it')
+        self.p.findings[0]['stepElsewhere'] = 'UNDECLARED'
+        self.ok()
+        del self.p.findings[0]['authorDecides']
+        self.fails("authorDecides None is not one of YES, NO")
+        self.p.findings[0].update(authorDecides='YES', check='unchecked')
+        del self.p.findings[0]['stepElsewhere']
         self.ok()
 
     def test_question_without_basis_fails(self):
