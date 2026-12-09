@@ -1,6 +1,6 @@
 ---
 name: qubit-merge-request-response
-description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply, and after the user's go pushes, posts the replies on GitLab or GitHub as one comment review and resolves the answered threads, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
+description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply, and after the user's go pushes, posts the replies on GitLab or GitHub as one comment review resolves the answered threads and, without an approval, hands the ticket and the review back to the reviewer, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
 argument-hint: "[merge request or pull request number or URL]"
 ---
 
@@ -305,11 +305,18 @@ round, or the same round after a context compaction, picks up from it.
    - Read the published replies and record each one (its text, draft id and note id)
      in the run file.
 8. **Status.** The pipeline of the new head, whether the reviewer's approval survived
-   the push, the threads left without a reply, and anything picked but not done. A new review
-   request is the user's step, and the status names it only when no approval of the
-   reviewer stands after the push (the push reset it, or there was none); with an
-   approval standing, the reviewer sees the replies without one. Tickets stay
-   unchanged. Mark the round finished in the run file.
+   the push, the threads left without a reply, and anything picked but not done. Then
+   the hand-back: the ticket and the review lie with whoever acts next.
+   - **An approval of the reviewer stands:** the next step is the merge, the author's;
+     the ticket and the review request stay as they are.
+   - **No approval stands** (the push reset it, or there was none): one question,
+     "Give <KEY> back to <reviewer> and re-request the review?" ("Both", "Re-request
+     only", "Leave it"). The ticket is assigned to the reviewer, its status stays;
+     the profile names the calls. Only a ticket assigned to the user is touched;
+     without a ticket, or one in someone else's name, the question asks for the
+     review request alone. Nothing else on the ticket changes.
+
+   Mark the round finished in the run file.
 
 ## Run file
 
@@ -326,6 +333,7 @@ context compaction, read it before anything else.
   "round": 1,
   "head": "<sha the claims were checked at>",
   "finished": false,
+  "handBack": { "approval": true, "ticket": "<key, assigned to the reviewer, or left>", "rereview": false },
   "items": [
     {
       "number": 1,
@@ -365,7 +373,7 @@ context compaction, read it before anything else.
 | Fixing every comment straight away | report, stop, fix what the user decided |
 | Pushing or drafting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
 | Posting the replies one by one where drafts exist, or approving or requesting changes with them | one review of the kind comment (step 7) |
-| Asking for a new review request while the reviewer's approval stands | name it only when no approval stands after the push (step 8) |
+| Leaving the ticket with the author when no approval stands, or handing it back while one stands | the ticket and the review lie with whoever acts next (step 8) |
 | Leaving an answered thread open for the reviewer to resolve | resolve every thread that got a reply; the reviewer reopens it to disagree (step 7) |
 | Taking the go on a fix as the go to push and answer | the go on the list of step 6 is the only one |
 | Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; contested is only a substantive disagreement with the reviewer, open only what the user must decide (step 3) |

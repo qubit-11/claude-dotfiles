@@ -22,7 +22,7 @@ flowchart TD
   A15 -->|"changes"| A14
   A15 -->|"go"| A11["Push"]
   A11 --> A12["Post the replies as one<br/>comment review, resolve<br/>the answered threads"]
-  A12 --> A13["Status: pipeline, approvals,<br/>open threads; review request<br/>only without an approval"]
+  A12 --> A13["Status: pipeline, approvals;<br/>without an approval, ticket and<br/>review back to the reviewer"]
   A13 -->|"reviewer answers again"| A1
 ```
 

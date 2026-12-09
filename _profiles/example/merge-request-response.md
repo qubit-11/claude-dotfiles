@@ -17,3 +17,8 @@ push are per repository, in its `repo.md`.
 ## Replies
 
 <The reply language, when it is not English.>
+
+## Ticket
+
+- <Where the ticket key comes from, e.g. the branch name.>
+- <How to find the reviewer's account in the tracker and assign the ticket to it.>
