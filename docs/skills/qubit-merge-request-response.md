@@ -21,12 +21,12 @@ flowchart TD
   A14 --> A15{"User's go?"}
   A15 -->|"changes"| A14
   A15 -->|"go"| A11["Push"]
-  A11 --> A12["Post the replies<br/>as one comment review"]
+  A11 --> A12["Post the replies as one<br/>comment review, resolve<br/>the answered threads"]
   A12 --> A13["Status: pipeline, approvals,<br/>open threads; review request<br/>only without an approval"]
   A13 -->|"reviewer answers again"| A1
 ```
 
-Each round is a JSON run file in the worktree, so a later round or a compacted session picks up from it. Threads stay open; the reviewer resolves them.
+Each round is a JSON run file in the worktree, so a later round or a compacted session picks up from it. Every thread that got a reply is resolved, as in Google's review tool; a reviewer who disagrees reopens it.
 
 ## Checking one thread
 

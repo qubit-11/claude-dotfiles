@@ -1,6 +1,6 @@
 ---
 name: qubit-merge-request-response
-description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply, and after the user's go pushes and posts the replies on GitLab or GitHub as one comment review, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
+description: "Works through a code review that came back on one's own merge request or pull request, the way an author answers reviewers: checks every reviewer claim against the code, reports which points are clear and puts each open one to the user as a decision, fixes what the user decides and commits locally, then lists every push and reply, and after the user's go pushes, posts the replies on GitLab or GitHub as one comment review and resolves the answered threads, over as many review rounds as it takes. Use when a review came back or the reviewer answered again, when the user asks to check, evaluate or address review comments, or to answer the reviewer. Not for reviewing someone else's change, or re-reviewing it after its author answered; that is `qubit-code-review` (`re-review`)."
 argument-hint: "[merge request or pull request number or URL]"
 ---
 
@@ -49,7 +49,8 @@ round, or the same round after a context compaction, picks up from it.
    a reviewer; system notes (pushes, "changed this line", approvals) do not count. A
    thread whose last non-system note is the author's is answered and is skipped.
    - **Later rounds**: a thread counts when the reviewer wrote after the last answer
-     (a pushback, a question, a new point), and so does every new thread. For such a
+     (a pushback, a question, a new point), resolved or reopened alike, and so does
+     every new thread. For such a
      thread, the earlier rounds' entries in the run files (claim verdict, plan, reply)
      are the context; the newest reviewer note is the comment to check.
 3. **Check the claim, design the fix, check the fix.** A reviewer's suggested fix is a
@@ -297,11 +298,14 @@ round, or the same round after a context compaction, picks up from it.
    - A reply describes and never speaks for the user: no questions, no promises of
      later work, no @mentions, no thanks or apologies. English unless the profile says
      otherwise.
-   - Threads stay open; the reviewer resolves them.
+   - Resolve every thread that got a reply, whatever the outcome, as Google's review
+     tool does with "Done" and "Ack" (Software Engineering at Google, chapter 19): a
+     resolved thread means the author has answered, an open one that the author still
+     owes an answer. A reviewer who disagrees reopens the thread.
    - Read the published replies and record each one (its text, draft id and note id)
      in the run file.
 8. **Status.** The pipeline of the new head, whether the reviewer's approval survived
-   the push, the threads still open, and anything picked but not done. A new review
+   the push, the threads left without a reply, and anything picked but not done. A new review
    request is the user's step, and the status names it only when no approval of the
    reviewer stands after the push (the push reset it, or there was none); with an
    approval standing, the reviewer sees the replies without one. Tickets stay
@@ -362,6 +366,7 @@ context compaction, read it before anything else.
 | Pushing or drafting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
 | Posting the replies one by one where drafts exist, or approving or requesting changes with them | one review of the kind comment (step 7) |
 | Asking for a new review request while the reviewer's approval stands | name it only when no approval stands after the push (step 8) |
+| Leaving an answered thread open for the reviewer to resolve | resolve every thread that got a reply; the reviewer reopens it to disagree (step 7) |
 | Taking the go on a fix as the go to push and answer | the go on the list of step 6 is the only one |
 | Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; contested is only a substantive disagreement with the reviewer, open only what the user must decide (step 3) |
 | A third way only named in the recommendation | write it out as its own option, checked like the others |

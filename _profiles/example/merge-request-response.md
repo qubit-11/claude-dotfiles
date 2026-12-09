@@ -10,6 +10,7 @@ push are per repository, in its `repo.md`.
 - Read the threads: <the API call, e.g. the merge request's discussions endpoint>.
 - Draft a reply inside a thread: <the API call, e.g. a draft note or a pending review>.
 - Publish the drafts as one review that only comments: <the API call>.
+- Resolve a thread: <the API call>.
 - Edit a reply: <the API call>.
 - <Any workaround the environment needs, e.g. a script file instead of `$(cat file)`.>
 
