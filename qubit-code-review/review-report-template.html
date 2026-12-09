@@ -371,6 +371,7 @@ html, body { overflow-anchor: none; }
   <dl class="meta">
     <div><dt>{{subjectLabel}}</dt><dd>{{subjectLine}}{{linesChanged}}</dd></div>
     <!-- ticket row: assemble.py writes it when meta.ticket is set -->
+    <!-- slack row: assemble.py writes it when slackUrl is set -->
     <div><dt>{{stateLabel}}</dt><dd>{{stateValue}}{{movedNote}}</dd></div>
     <div><dt><span data-lang="en">Reviewed</span><span data-lang="de">Geprüft am</span></dt><dd><span data-lang="en">{{date}} · depth {{depth}}</span><span data-lang="de">{{date}} · Tiefe {{depth}}</span></dd></div>
   </dl>

@@ -8,5 +8,19 @@ are per repository, in its `repo.md`.
 - <Platform host and how the CLI reaches it, e.g. an env variable for every call.>
 - Project path for API calls: from the repository's remote (`<group>/<project>`, URL-encoded).
 - <Read every thread of an MR, with pagination.>
-- <Reply inside a thread; resolve and reopen a thread.>
+- <Resolve and reopen a thread. Replies are drafts (Drafts, below).>
 - <Pipeline and merge state of an MR.>
+
+## Drafts
+
+- <Add a draft to the user's pending review: a comment at a position, or a reply in a thread.>
+- <List the user's drafts on an MR; publish them all at once.>
+- <Approve an MR at a given head sha.>
+
+## Submit
+
+- <Add the user to an MR's reviewers, keeping the others.>
+- <The tracker: how to assign a ticket, and how to find the user's and the MR author's
+  accounts in it.>
+- <The ticket statuses of a review: the one before it, the one while it runs, and the one a
+  not approved review hands back to.>

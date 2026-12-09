@@ -542,7 +542,7 @@ real tool set.
   card fields and the GitLab comments, the verdict text, and sections 3.3, 3.4,
   4.1 and 4.2 as HTML fragments, all in English. 3.4 (`good.html`) is one
   list of 1 to 3 points, one line each (at most 20 words): `assemble.py`
-  closes 3.5 with them in the review comment. Every text in `data.json`
+  closes 3.5 with them in the review summary. Every text in `data.json`
   is an `[en, de]` pair from the start, written as `["<English>", ""]`; the
   translator fills index 1. `severity`, `kind` and `tickets` are copied
   unchanged. A finding with

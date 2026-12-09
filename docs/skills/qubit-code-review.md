@@ -8,7 +8,7 @@ Skill file: [SKILL.md](../../qubit-code-review/SKILL.md)
 
 ```mermaid
 flowchart TD
-    A["Subject: branch, MR, PR, patch or files"] --> B["1 Frame: worktree, target, sources, standards"]
+    A["Subject: branch, MR, PR, patch, files<br/>or a Slack review request"] --> B["1 Frame: worktree, target, sources, standards;<br/>claim someone else's MR"]
     B --> Q{"Something unclear?"}
     Q -->|"yes"| U["Ask the user"]
     U --> B
@@ -22,9 +22,11 @@ flowchart TD
     H --> I["assemble.py checks"]
     I -->|"fails"| H
     I -->|"passes"| J["Publish and pin the report<br/>(publish target)"]
-    J --> K["User posts the GitLab comments"]
-    K --> L["Author answers or pushes fixes"]
-    L --> M["re-review"]
+    J --> K["Comments become GitLab drafts<br/>(by hand or through the API)"]
+    K --> S["submit: publish, approve or not,<br/>ticket back, Slack reaction"]
+    S --> L["Author answers or pushes fixes"]
+    L --> M["re-review: replies as drafts"]
+    M --> S
 ```
 
 From dispatch until the report is published the run asks nothing; open points go into the method section.
@@ -166,12 +168,34 @@ flowchart TD
     B --> C["Match each thread to its finding"]
     C --> D["One checker per thread, in parallel"]
     D --> E["List: Settled / Open or to clarify,<br/>reply drafts, verdict, CI"]
-    E --> Q{"One question:<br/>resolve? post replies?"}
-    Q -->|"approved"| R["Resolve, reply, reopen"]
+    E --> Q{"One question:<br/>resolve? draft replies?"}
+    Q -->|"approved"| R["Resolve, reopen, add reply drafts"]
     Q -->|"no"| Z["Nothing posted"]
 ```
 
-The posted comment is the measure, not the finding. Approving and merging stay with the user.
+The posted comment is the measure, not the finding. The replies are drafts; `submit` publishes them and decides the approval. Merging stays with the user.
+
+## Claim and submit
+
+A review of someone else's MR is claimed when it starts and handed back when it is submitted ([submit.md](../../qubit-code-review/submit.md)). The skill never posts a comment directly: every comment, reply and summary is a GitLab draft, so the author gets one notification per review.
+
+| | Claim, when the review starts | Submit, `/qubit-code-review submit` |
+| --- | --- | --- |
+| Asks | nothing | one question, each part on its own |
+| GitLab | the user added as reviewer | drafts and summary published at once; approved when no comment blocks |
+| Ticket | assigned to the user, moved to the review status | assigned back to the author; not approved: may move back to work |
+| Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved` |
+
+The summary says whether the review approves and which comments the author may skip, never how many there are:
+
+| Comments | Summary |
+| --- | --- |
+| none | **Approved.** |
+| non-blocking only | **Approved with comments.** Feel free to address them or merge as is. No re-review needed. |
+| blocking only | **Not approved yet.** The comments must be addressed. |
+| blocking and non-blocking | **Not approved yet.** Feel free to address the comments marked **Nit** or **FYI**; the others must be addressed. |
+
+The marks are the non-blocking prefixes present on the comments, so the author sees the same words on the comments and in the summary.
 
 ## Commands
 
@@ -182,3 +206,4 @@ The posted comment is the measure, not the finding. Approving and merging stay w
 | `/qubit-code-review [standard\|deep] skip-report` | yes | no |
 | `/qubit-code-review publish-report` | no | for a finished run |
 | `/qubit-code-review re-review [<MR>]` | no, checks posted comments; without an MR, the one the current worktree's run reviewed, else the current branch's | no |
+| `/qubit-code-review submit [<MR>]` | no, publishes the drafted review, approves or not, hands the ticket back, marks the Slack request | no |

@@ -5,7 +5,7 @@ reviewed MR answered: new commits, replies, threads resolved. The re-review
 checks whether that settles the comments the user posted from a published
 review run. It is no review: no reviewers, no depth, no explorer, no tests, no
 report; its only investigators check the side findings the checkers name in
-the fixes (§4). Steps 1 to 8 of [SKILL.md](SKILL.md) do not apply, the worktree
+the fixes (§4). Steps 1 to 9 of [SKILL.md](SKILL.md) do not apply, the worktree
 question included; only this file does.
 
 - **The posted comment is the measure.** The author read the comment, never
@@ -19,7 +19,10 @@ question included; only this file does.
 - **Read-only until the closing question.** Nothing changes the review
   worktree, `findings.json`, `data.json` or the report. Replies, resolves and
   reopens happen only after the user's answer to the one question at the end
-  (step 6). Approving and merging stay with the user, always.
+  (step 6). A reply is a draft of the user's pending review, never a note
+  ([gitlab-comments.md](gitlab-comments.md), Posting); it reaches the author
+  when the user submits the review ([submit.md](submit.md)), which also
+  decides the approval. Merging stays with the user, always.
 - `re-review` takes no depth and no `skip-report`. With one, it stops before
   any work with one line: "`re-review` checks the posted comments of a
   published review and takes no depth. For a new review:
@@ -77,7 +80,9 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
   pagination). A thread is in scope when its first note is no system note,
   is by the user's account (GitLab `glab api user`, GitHub `gh api user`),
   is resolvable, and is unresolved or was resolved by someone else. A thread
-  the user resolved is out. Save them to `$SP/inputs/threads.json`.
+  the user resolved is out, and so is a review summary
+  ([gitlab-comments.md](gitlab-comments.md), Review summary; it starts
+  with one of its heads in either language). Save them to `$SP/inputs/threads.json`.
 - **Merge state.** GitLab `head_pipeline.status` and
   `detailed_merge_status` of the MR; GitHub `statusCheckRollup` and
   `mergeable`.
@@ -281,13 +286,17 @@ left out when it has nothing to act on:
 
 1. "Resolve the <n> settled threads?" (the Settled threads that are still
    unresolved): all, or none; a subset through Other.
-2. "Post the <n> reply drafts?" (and reopen the threads of the Open block
-   that someone else resolved): all, or none; a subset through Other.
+2. "Add the <n> reply drafts to your pending review?" (and reopen the
+   threads of the Open block that someone else resolved): all, or none; a
+   subset through Other.
 
 Right before the first call, read the MR's head again. A head other than the
-checked one posts nothing: name both shas and offer a new re-review. Then
-resolve, reply and reopen as approved, each thread once. No mention, no
-approval, no merge.
+checked one changes nothing: name both shas and offer a new re-review. Then
+resolve and reopen as approved (resolving posts no comment, so it needs no
+draft), and add each approved reply as a draft
+(`in_reply_to_discussion_id`, the profile's Drafts calls), each thread once.
+No mention, no approval, no merge. The re-review ends in chat with the
+number of drafts added and the next step: `/qubit-code-review submit`.
 
 ## 7. Record
 
@@ -295,7 +304,7 @@ approval, no merge.
 before the question and updated after the calls: `{"reviewed": "<sha>",
 "head": "<sha>", "date": "YYYY-MM-DD", "verdict": "<word and reasons>",
 "threads": [{"discussion": "<id>", "note": <id>, "finding": "F<n>" | null,
-"severity": "…", "kind": "…", "result": "…", "resolved": true | false, "replied": true |
+"severity": "…", "kind": "…", "result": "…", "resolved": true | false, "drafted": true |
 false}], "sideFindings": [{"from": "F<n>", "text": "<bullet>", "proposed": "…",
 "final": "blocking | non-blocking | unchecked"}], "unpostedBlockers": ["F<n>"]}`. It stays beside `report/`, never inside it. A second re-review at
 the same head overwrites it.

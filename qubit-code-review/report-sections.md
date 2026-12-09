@@ -97,6 +97,7 @@ files, the system or process they describe.
                                     "runs": { "reviewers": { "Claude": 7, "Codex": 2 }, "investigators": { "Claude": 15 } } },
                         "report": { "started": "<ISO 8601 time>", "ended": "<ISO 8601 time>", "runs": { "writers": { "Claude": 3 } } } } },
   "mrUrl": "<web_url of the MR, only when the subject is an MR>",
+  "slackUrl": "<link of the Slack message that asked for the review, only when the review started from one>",
   "verdict": { "word": "<verdict word, English>", "openBlockers": ["F1"] },
   "concepts": ["<concept a finding depends on>"],
   "notes": { "works": "…", "samePass": "…", "questions": ["…"], "good": ["…"],
@@ -211,7 +212,10 @@ only for a GitLab MR (`meta.subjectType` `mr`; any other type fails, since a
 GitHub PR has another anchor scheme and a PR's comments stay plain text): `assemble.py` then links every comment's `path` and `startLine` to
 `<mrUrl>/diffs#<sha1 of the path>_<old>_<new>` (GitLab's line code, worked out
 from `$SP/inputs/change.diff`; a range links to its first line); a line outside the diff hunks links to the file,
-a general MR comment to the MR, a `thread` comment to its note (`<mrUrl>#note_<note>`). Without `mrUrl` the comments stay plain text. The subject's own `!<number>` (with or without `MR `) in `meta.subjectLine` links to `mrUrl` too (a note says so when there is none); the reviewed-up-to row links the head sha to its commit in the same project. Every review report has the same five numbered sections, so a
+a general MR comment to the MR, a `thread` comment to its note (`<mrUrl>#note_<note>`). Without `mrUrl` the comments stay plain text. `slackUrl` is the link of a
+Slack message (`https://<workspace>.slack.com/archives/<channel>/p<ts>`, a
+query allowed), set only when the review started from one (SKILL.md §1,
+Slack request); `assemble.py` fails any other value. The subject's own `!<number>` (with or without `MR `) in `meta.subjectLine` links to `mrUrl` too (a note says so when there is none); the reviewed-up-to row links the head sha to its commit in the same project. Every review report has the same five numbered sections, so a
 number means the same thing in every review:
 
 | # | Section | Subsections, in this order |
@@ -266,7 +270,8 @@ them (Findings 3.2).
 Title: `<meta.name> · <meta.subject> · <meta.ticket>` in the browser tab, the bar and the published page's name (the name first, since a tab cuts the end off), above the heading a small label with the review type (Merge request review, Branch review, Pull request review, Patch review, Code review for `files`), the name as the heading (without a name `Review of <subject>`); without a name the tab shows `meta.title` and `assemble.py` prints a note. `meta.name` comes from the MR title, else the ticket summary, shortened by the orchestrator like `subjectLine`. No intro text under the heading: the arrow at the end of a paragraph with details and the "Expand all details" button explain themselves. Then the header rows, each fact once, labels per subject type
 (`assemble.py` `HEADER_LABELS`): the subject (Merge request: `!123 ·
 <branch> → <target>`, the number linked; Branch, Pull request, Patch,
-Files), Ticket (only with `meta.ticket`, linked to Jira), Reviewed up to
+Files), Ticket (only with `meta.ticket`, linked to Jira), Slack (only with
+`slackUrl`: "Review request" linked to the message), Reviewed up to
 (the branch head sha from `meta.state`, short and linked to its commit,
 "(branch head)": the review covers the branch's whole change up to it;
 Applied to for a patch, Version for files, `meta.state` as it
@@ -742,7 +747,7 @@ data it writes into the report.
 Bullets, as EN/DE pairs. Praise names the concrete mechanism, not "good tests".
 3.4 is one list of 1 to 3 points (`GOOD_POINTS_MAX`), each one line of at most
 20 words (`GOOD_POINT_WORDS_MAX`), no paragraphs or details; `assemble.py`
-checks it. The points also close the review comment at the end of 3.5, so
+checks it. The points also close the review summary at the end of 3.5, so
 each reads on its own. Praise stays here: no finding has a `praise` kind.
 
 ## GitLab comments (3.5)
@@ -754,11 +759,14 @@ comments last. Each entry links back to its finding and has a copy button that
 copies the prefixed text; where the viewer blocks the clipboard, the button
 selects the text for Cmd/Ctrl+C. It follows the four filter rows, so
 "Blocking" with "Open" shows exactly the comments still to be posted before a merge.
-The subsection ends with the review comment, to post once when the review is
-done (GitLab's review summary or a general MR comment), copyable in both
-languages: the verdict in bold, the count of findings and of Blockers
-("2 findings, 1 Blocker"), then "What works well:" with the 3.4 points. `assemble.py` builds
-it from `verdict.word`, `findings.json` and `good.html`; no writer writes it.
+The subsection ends with the review summary, copyable in both languages:
+the summary text of [gitlab-comments.md](gitlab-comments.md), Review
+summary, for the findings' severities, then "What works well:" with the 3.4
+points. `submit` ([submit.md](submit.md)) posts the summary text alone,
+computed from the comments it publishes; the box is for a review submitted
+by hand.
+`assemble.py` builds it from `findings.json`, the run's comment convention
+and `good.html`; no writer writes it.
 For a subject without GitLab comments the subsection holds one line instead: "No GitLab
 comments for this subject type." / "Keine GitLab-Kommentare für diese Art von
 Gegenstand."
@@ -856,7 +864,8 @@ parsed, never executed, and the report carries exactly the checked array.
   order and no id that is not a finding;
 - every finding in `findings.json` with an id, a severity, a kind, an aspect and a package (else
   it stops before the other checks); `check` one of `batch`, `investigator`,
-  `investigator2`, `unchecked`; `mrUrl` an `https://` URL, set only for an `mr`; `gitlab`, when
+  `investigator2`, `unchecked`; `mrUrl` an `https://` URL, set only for an `mr`; `slackUrl`, when
+  given, the link of a Slack message; `gitlab`, when
   given, matching the subject type; `meta.headAtPublish`, when given, a sha
   next to a sha in `meta.state`; `meta.effort`, when given, both phases with
   ISO times (time zone included, `ended` not before `started`) and run counts

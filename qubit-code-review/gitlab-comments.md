@@ -593,17 +593,60 @@ Cold reader.
 ## Posting (only when asked)
 
 The skill posts nothing on its own; a team member copies the comments from
-the report. When the user explicitly asks to post them through the API, read
-the MR's head right before the first post (`glab mr view <n> -F json`, field
+the report. When the user explicitly asks to post them through the API, each
+comment becomes a draft of the user's pending review, never a note:
+GitLab shows a draft to its writer only, and submitting the review
+([submit.md](submit.md)) publishes all drafts at once, so the author gets
+one notification for the review instead of one per comment. The skill
+never posts a comment, a reply or a summary as a note.
+
+Read the MR's head right before the first draft (`glab mr view <n> -F json`, field
 `sha`) and compare it with the reviewed sha (`meta.state`). A different head
-posts nothing: tell the user both shas and let them choose between
-reviewing the new commits first and posting anyway, since a comment on a
+adds nothing: tell the user both shas and let them choose between
+reviewing the new commits first and drafting anyway, since a comment on a
 moved MR can land on the wrong line or on code that is gone. The same head:
-post each comment once, at its anchor, in the language the user names, with
-the prefix the run's preset gives (Prefix, above), so a posted comment
-equals what Copy copies. A
+add each comment once as a draft (`POST …/merge_requests/<n>/draft_notes`
+with `note` and `position`, the profile's Drafts calls), at its anchor, in
+the language the user names, with the prefix the run's preset gives (Prefix,
+above), so a drafted comment equals what Copy copies. The position takes
+`base_sha`, `start_sha` and `head_sha` from the MR's `diff_refs`. A context
+line needs `old_line` and `new_line`: GitLab accepts a draft without
+`old_line`, but the bulk publish then fails and drops it. A
 comment with `endLine` gets a `line_range` with `start` and `end` in its
 position, each with its `line_code`, `type` (`new`, or `old` for removed
-lines) and line numbers. A `thread` comment is posted as a reply to its
-discussion (`POST …/merge_requests/<n>/discussions/<discussion>/notes`); a
-resolved discussion is reopened only when the user asks for it.
+lines) and line numbers. A `thread` comment is a draft reply to its
+discussion (`in_reply_to_discussion_id`); a
+resolved discussion is reopened only when the user asks for it. After the
+last draft, the chat names the number of drafts and the next step:
+`/qubit-code-review submit`.
+
+## Review summary
+
+The text that closes a review: the last box of 3.5 in the report, and the
+summary `submit` posts ([submit.md](submit.md)). It says whether the review
+approves the MR and which comments the author may skip. It never counts
+comments: a count is wrong as soon as the first thread is answered, and
+GitLab shows the open threads itself.
+
+| Comments | Summary (EN) | Summary (DE) |
+| --- | --- | --- |
+| none | **Approved.** | **Approved.** |
+| non-blocking only | **Approved with comments.** Feel free to address them or merge as is. No re-review needed. | **Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. Kein erneutes Review nötig. |
+| blocking only | **Not approved yet.** The comments must be addressed. | **Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden. |
+| blocking and non-blocking | **Not approved yet.** Feel free to address the comments marked <marks>; the others must be addressed. | **Noch nicht approved.** Kommentare mit <marks> sind freigestellt, die übrigen müssen umgesetzt oder beantwortet werden. |
+
+- `<marks>` are the prefixes the run's preset gives the non-blocking
+  comments present, each bold, once, in the preset's order, joined as "A,
+  B or C" / "A, B oder C" (`google`: "**Optional**, **Nit** or **FYI**"). They name what
+  the author sees on the comments; "without a prefix" would make the author
+  work out which words count as one. A preset that leaves a non-blocking
+  kind without a prefix names "the non-blocking comments" /
+  "Nicht blockierende Kommentare" instead.
+- "Feel free to address" means the same in both texts: the author decides.
+  "No re-review needed" stands only beside an approval; without one, a
+  re-review follows anyway.
+- In the report, the comments are the findings; at `submit`, the comments
+  being published plus the user's open threads ([submit.md](submit.md)).
+  The report adds "What works well:" with the 3.4 points.
+  `assemble.py` builds the report's box (`review_summary`).
+

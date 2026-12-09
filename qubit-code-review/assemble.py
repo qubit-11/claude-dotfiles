@@ -352,10 +352,12 @@ def check_verdict(word, blockers):
 
 
 # verdict words whose banner text needs more than the word to stand alone; [en, de]
+# the link of the Slack message that asked for the review (SKILL.md §1, Slack request)
+SLACK_URL = re.compile(r'https://[a-z0-9-]+\.slack\.com/archives/[A-Z0-9]+/p\d{16}(\?[^\s"\'<>]*)?')
 VERDICT_DISPLAY = {'not yet': ['Not yet fit for use', 'Noch nicht einsatzbereit']}
 
 
-# 3.4 "What works well": a few points, one line each, so they also close the review comment (report-sections.md, 3.4)
+# 3.4 "What works well": a few points, one line each, so they also close the review summary (report-sections.md, 3.4)
 GOOD_POINTS_MAX = 3
 REVIEW_COMMENT_MARK = '\x00reviewComment\x00'
 GOOD_POINT_WORDS_MAX = 20
@@ -390,19 +392,46 @@ def check_good(root):
                 fail('good.html: a %s point has %d words, at most %d: one line' % (lang, len(t.split()), GOOD_POINT_WORDS_MAX))
 
 
+def join_or(items, word):
+    """'A', 'A or B', 'A, B or C' with the language's word for "or"."""
+    return items[0] if len(items) == 1 else '%s %s %s' % (', '.join(items[:-1]), word, items[-1])
+
+
+def review_summary(spec):
+    """The review summary, [en, de]: approved or not from the Blockers, no count (gitlab-comments.md, Review summary).
+    Beside a Blocker it names the marks of the non-blocking comments present, in the preset's order, each once."""
+    findings = spec['findings']
+    blocking = any(f.get('severity') == 'blocking' for f in findings)
+    kinds = {f.get('kind') for f in findings if f.get('severity') == 'non-blocking'}
+    if not blocking:
+        if not kinds:
+            return ['**Approved.**', '**Approved.**']
+        return ['**Approved with comments.** Feel free to address them or merge as is. No re-review needed.',
+                '**Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. '
+                'Kein erneutes Review nötig.']
+    if not kinds:
+        return ['**Not approved yet.** The comments must be addressed.',
+                '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden.']
+    table = load_convention(convention_name(spec))['prefix']['non-blocking']
+    marks = []
+    for kind, prefix in table.items():
+        if kind in kinds and prefix and '**%s**' % prefix not in marks:
+            marks.append('**%s**' % prefix)
+    if not marks or any(not table.get(k) for k in kinds):
+        # a preset that leaves a non-blocking kind unmarked: name the group instead of its marks
+        en, de = 'the non-blocking comments', 'Nicht blockierende Kommentare'
+    else:
+        en, de = 'the comments marked ' + join_or(marks, 'or'), 'Kommentare mit ' + join_or(marks, 'oder')
+    return ['**Not approved yet.** Feel free to address %s; the others must be addressed.' % en,
+            '**Noch nicht approved.** %s sind freigestellt, die übrigen müssen umgesetzt oder beantwortet werden.' % de]
+
+
 def review_comment(spec, points):
-    """The closing review comment to copy at the end of 3.5: the verdict, the count of findings and of Blockers
-    and the 3.4 points, [en, de]; '' for a subject without GitLab comments."""
+    """The closing review comment to copy at the end of 3.5: the review summary and the 3.4 points, [en, de]; '' for
+    a subject without GitLab comments."""
     if not gitlab_on(spec):
         return ''
-    word = (spec.get('verdict') or {}).get('word', '')
-    de_word = VERDICTS_DE.get(word, word)
-    verdict = VERDICT_DISPLAY.get(word, [word[:1].upper() + word[1:], de_word[:1].upper() + de_word[1:]])
-    severities = [f.get('severity') for f in spec['findings']]
-    n, blockers = len(severities), severities.count('blocking')
-    heads = ['**%s.** %d %s, %d %s.' % (verdict[0], n, 'finding' if n == 1 else 'findings', blockers,
-                                         'Blocker' if blockers == 1 else 'Blockers'),
-             '**%s.** %d %s, %d Blocker.' % (verdict[1], n, 'Finding' if n == 1 else 'Findings', blockers)]
+    heads = review_summary(spec)
     labels = [('What works well:', 'Copy'), ('Was gut funktioniert:', 'Kopieren')]
     boxes = ''
     for i, lang in enumerate(['en', 'de']):
@@ -412,7 +441,7 @@ def review_comment(spec, points):
         boxes += ('<div class="glc-box" data-lang="%s"><p class="glc-text">%s</p><button type="button" class="glc-copy" '
                   'data-copy="%s">%s</button></div>' % (lang, html.escape(text), html.escape(text), labels[i][1]))
     return ('<div class="glc-review"><p class="glc-file">%s</p>%s</div>' % (
-        lang_pair(['Review comment, to close the review', 'Review-Kommentar zum Abschluss des Reviews']), boxes))
+        lang_pair(['Review summary, to close the review', 'Review-Zusammenfassung zum Abschluss des Reviews']), boxes))
 
 
 def check_verdict_short(root):
@@ -758,6 +787,8 @@ def check_spec(spec):
             fail('commentConvention %r: %s' % (name, e))
     if spec.get('mrUrl') and not re.fullmatch(r'https://[^\s"\'<>]+', str(spec['mrUrl'])):
         fail('mrUrl must start with https:// and hold no space or quote')
+    if spec.get('slackUrl') and not SLACK_URL.fullmatch(str(spec['slackUrl'])):
+        fail('slackUrl must be the link of a Slack message (https://<workspace>.slack.com/archives/<channel>/p<ts>)')
     if spec.get('mrUrl') and st != 'mr':
         # the links are GitLab line codes; a branch has no MR page and a GitHub PR another anchor scheme
         fail('mrUrl is set, but meta.subjectType is %r: mrUrl belongs to a GitLab MR (subjectType "mr") only' % st)
@@ -1774,6 +1805,11 @@ def fill_template(spec, data, diff, blockers):
     page = page.replace('{{verdictLine}}', verdict_line(str((spec.get('verdict') or {}).get('word', ''))))
     ticket_row = '    <div><dt>Ticket</dt><dd>%s</dd></div>\n' % link_tickets(html.escape(ticket), ticket, base) if ticket else ''
     page = page.replace('    <!-- ticket row: assemble.py writes it when meta.ticket is set -->\n', ticket_row, 1)
+    slack = str(spec.get('slackUrl') or '')
+    slack_row = ('    <div><dt>Slack</dt><dd><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></dd></div>\n' % (
+        html.escape(slack, quote=True), lang_pair(['Review request', 'Review-Anfrage']))
+        if SLACK_URL.fullmatch(slack) else '')
+    page = page.replace('    <!-- slack row: assemble.py writes it when slackUrl is set -->\n', slack_row, 1)
     notes.extend(header_notes(meta, mr_base))
     for k, v in values.items():
         esc = html.escape(v)  # meta.key is a checked slug, so escaping leaves it unchanged

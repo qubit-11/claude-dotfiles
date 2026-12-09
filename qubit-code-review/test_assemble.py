@@ -429,21 +429,79 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['good'] = twin('<ul><li>The retry is <code>bounded</code>.</li><li>Tests cover it.</li></ul>',
                                     '<ul><li>Der Retry ist begrenzt.</li><li>Tests decken es ab.</li></ul>')
         self.ok()
-        en = ('**Not mergeable.** 2 findings, 1 Blocker.\n\nWhat works well:\n'
-              '- The retry is `bounded`.\n- Tests cover it.')
-        de = ('**Nicht mergebar.** 2 Findings, 1 Blocker.\n\nWas gut funktioniert:\n'
-              '- Der Retry ist begrenzt.\n- Tests decken es ab.')
+        en = ('**Not approved yet.** Feel free to address the comments marked **Nit**; the others must be addressed.'
+              '\n\nWhat works well:\n- The retry is `bounded`.\n- Tests cover it.')
+        de = ('**Noch nicht approved.** Kommentare mit **Nit** sind freigestellt, die übrigen müssen umgesetzt oder '
+              'beantwortet werden.\n\nWas gut funktioniert:\n- Der Retry ist begrenzt.\n- Tests decken es ab.')
         self.assertIn('data-copy="%s"' % html.escape(en), self.p.page)
         self.assertIn('data-copy="%s"' % html.escape(de), self.p.page)
         self.assertLess(self.p.page.index('id="gitlab-empty"'), self.p.page.index('class="glc-review"'))
 
-    def test_review_comment_counts_blockers(self):
-        self.p.findings = [finding(), finding('F2')]
-        self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
-        self.p.frags['good'] = twin('<ul><li>The retry is bounded.</li></ul>', '<ul><li>Der Retry ist begrenzt.</li></ul>')
+    def test_review_comment_follows_the_severities(self):
+        """The summary names no count: approved without a Blocker, the marks of the non-blocking comments named
+        when Blockers stand beside them, in the preset's order and each once."""
+        nb = lambda fid, kind: finding(fid, severity='non-blocking', kind=kind, aspect='style')
+        cases = [
+            ([finding(), finding('F2')], None,
+             '**Not approved yet.** The comments must be addressed.',
+             '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden.'),
+            ([finding(), nb('F2', 'problem'), nb('F3', 'improvement'), nb('F4', 'nit'), nb('F5', 'note')], None,
+             '**Not approved yet.** Feel free to address the comments marked **Optional**, **Nit** or **FYI**; '
+             'the others must be addressed.',
+             '**Noch nicht approved.** Kommentare mit **Optional**, **Nit** oder **FYI** sind freigestellt, die '
+             'übrigen müssen umgesetzt oder beantwortet werden.'),
+            ([nb('F1', 'nit'), nb('F2', 'note')], 'mergeable',
+             '**Approved with comments.** Feel free to address them or merge as is. No re-review needed.',
+             '**Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. Kein erneutes Review '
+             'nötig.'),
+            ([], 'mergeable', '**Approved.**', '**Approved.**'),
+        ]
+        for findings, word, en, de in cases:
+            with self.subTest(en=en):
+                self.tearDown()
+                self.setUp()
+                self.p.findings = findings
+                blockers = [f['id'] for f in findings if f['severity'] == 'blocking']
+                self.p.spec['verdict'].update(openBlockers=blockers, **({'word': word} if word else {}))
+                self.p.frags['good'] = twin('<ul><li>It works.</li></ul>', '<ul><li>Es geht.</li></ul>')
+                self.ok()
+                self.assertIn('data-copy="%s' % html.escape(en), self.p.page)
+                self.assertIn('data-copy="%s' % html.escape(de), self.p.page)
+                self.assertNotIn('finding', re.search(r'class="glc-review".*?</div></div>', self.p.page, re.S).group(0)
+                                 .split('What works well')[0].lower().replace('class="glc-', ''))
+
+    def test_review_comment_names_the_conventional_marks(self):
+        self.p.spec['meta']['commentConvention'] = 'conventional-comments'
+        self.p.findings = [finding(), finding('F2', severity='non-blocking', kind='nit', aspect='style')]
+        self.p.frags['good'] = twin('<ul><li>It works.</li></ul>', '<ul><li>Es geht.</li></ul>')
         self.ok()
-        self.assertIn('**Not mergeable.** 2 findings, 2 Blockers.', self.p.page)
-        self.assertIn('**Nicht mergebar.** 2 Findings, 2 Blocker.', self.p.page)
+        self.assertIn('Feel free to address the comments marked **nitpick (non-blocking)**; the others must be '
+                      'addressed.', self.p.page)
+
+    # the Slack message that asked for the review: a header row beside the ticket
+    def test_slack_row_links_the_request(self):
+        url = 'https://team.slack.com/archives/C0123ABCD/p1733650000123456?thread_ts=1733650000.123456'
+        self.p.spec['slackUrl'] = url
+        self.ok()
+        self.assertIn('<div><dt>Slack</dt><dd><a href="%s" target="_blank" rel="noopener noreferrer">'
+                      '<span data-lang="en">Review request</span><span data-lang="de">Review-Anfrage</span></a></dd></div>'
+                      % html.escape(url, quote=True), self.p.page)
+        self.assertNotIn('slack row', self.p.page)
+
+    def test_no_slack_row_without_slack_url(self):
+        self.ok()
+        self.assertNotIn('<dt>Slack</dt>', self.p.page)
+        self.assertNotIn('slack row', self.p.page)
+
+    def test_slack_url_must_be_a_message_link(self):
+        for url in ['http://team.slack.com/archives/C0123ABCD/p1733650000123456', 'https://team.slack.com/',
+                    'https://evil.example/archives/C0123ABCD/p1733650000123456',
+                    'https://team.slack.com/archives/C0123ABCD/p1733650000123456"x']:
+            with self.subTest(url=url):
+                self.tearDown()
+                self.setUp()
+                self.p.spec['slackUrl'] = url
+                self.fails('slackUrl must be the link of a Slack message')
 
     def test_no_review_comment_without_gitlab(self):
         self.p.spec['meta']['subjectType'] = 'files'

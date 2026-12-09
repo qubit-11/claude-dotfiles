@@ -10,5 +10,10 @@
   "secretFiles": [
     ".envrc"
   ],
-  "commentConvention": "google"
+  "commentConvention": "google",
+  "reviewReactions": {
+    "started": "eyes",
+    "approved": "white_check_mark",
+    "notApproved": "speech_balloon"
+  }
 }
