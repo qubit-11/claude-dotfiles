@@ -135,7 +135,10 @@ result to `$SP/inputs/`.
   §2 Threads: the user's resolvable threads that are unresolved or were
   resolved by someone else (an author's resolve does not settle a comment of
   the user). A thread whose draft reply resolves it (`resolve_discussion`)
-  is not open. A note that starts with a summary head of
+  is not open, nor is one resolved by someone else that the
+  `rereview-<sha>.json` at the current head records as `FIXED` or `ANSWER
+  HOLDS`: the re-review settled it for the user, so it is no comment of
+  the summary. A note that starts with a summary head of
   [gitlab-comments.md](gitlab-comments.md), Review summary, in either
   language ("**Approved", "**Not approved yet.**", "**Noch nicht
   approved.**"), is an earlier summary, never a comment.
