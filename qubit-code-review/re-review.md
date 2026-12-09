@@ -248,8 +248,17 @@ New Blockers in the fixes (checked)
 Not posted: F5 (problem, blocking), F9 (improvement, non-blocking)
 New in the fixes, not blocking: <side finding, file:line> (checked | unchecked)
 
-Verdict: mergeable | not mergeable (<reason>) · CI: <status> · Conflicts: none | yes
-Unposted Blockers: F5
+```
+
+Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
+
+```md
+════════════════════════════════════════════════════════════
+
+**Verdict:** <✅ Mergeable | ⚠️ Mergeable once the answer on F<n> is accepted | ❌ Not mergeable: <reasons>> · CI: <status> · Conflicts: none | yes
+**Unposted Blockers:** F5
+
+════════════════════════════════════════════════════════════
 ```
 
 - **Settled**: titles only (the `t` of `data.json` in the list's language),
@@ -268,12 +277,14 @@ Unposted Blockers: F5
   Blockers first.
 - **New Blockers in the fixes**: each side finding its batch confirmed
   `blocking`, with the thread whose answer brought it.
-- **Verdict**: mergeable when every blocking thread is FIXED or ANSWER HOLDS,
+- **Verdict**, the last thing the list shows: ✅ Mergeable when every
+  blocking thread is FIXED or ANSWER HOLDS,
   no fix brought a new Blocker, the pipeline passed (or there is none) and
   there are no conflicts; a Blocker that is settled only by ANSWER HOLDS
-  reads "mergeable once the answer on F<n> is accepted". Anything else is not
-  mergeable, with each reason. Unposted findings never change the verdict,
-  but every unposted blocking finding is named in the line under it, so a
+  reads "⚠️ Mergeable once the answer on F<n> is accepted". Anything else is
+  "❌ Not mergeable", with each reason. Unposted findings never change the verdict,
+  but every unposted blocking finding is named in the line under it (left
+  out when there is none), so a
   "mergeable" never hides a Blocker the user chose not to post. A new
   Blocker of a fix gets no reply draft: it is a finding for a review or for
   the user to post.

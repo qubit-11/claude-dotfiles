@@ -45,10 +45,10 @@ failed part only goes into the chat line, never stops the review.
    `p<ts>` with a dot before the last six digits.
 2. **GitLab**: the user added to the MR's reviewers, the others kept (the
    profile's Submit section).
-3. **Ticket**: assigned to the user. Moved to the status the profile's Submit
-   section names for a review in progress, only from the status it names
-   before a review; a ticket in any other status is still assigned, keeps its
-   status, and the chat line names it.
+3. **Ticket**: assigned to the user, and moved to the status the profile's
+   Submit section names for a review in progress, from whatever status it is
+   in. When no transition of the ticket leads there, it keeps its status and
+   the chat line names both.
 
 One chat line before dispatch: "Claimed: :<reaction>: · reviewer of <MR> ·
 <KEY> assigned to you, <status>", each part that was skipped or failed

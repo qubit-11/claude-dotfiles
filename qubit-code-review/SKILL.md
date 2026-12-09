@@ -960,7 +960,7 @@ First:
 Then print, in English, written by the orchestrator from `findings.json`:
 
 ```
-<subject> · <depth> · <verdict word>: <n> Blocker(s) open
+<subject> · <depth>
 Covers:       <the depth's "The verdict covers" (§2, Regions)>
 Not searched: <the depth's "Not searched" (§2, Regions)>
 Sources: <roster, foreign runs> · <n> investigators · <n> claims refuted
@@ -988,13 +988,31 @@ Settle first: <the ids of the blocking questions, for the user (§9)>, or none
 Full report: being built (step 6)
 ```
 
+The verdict closes the list, the last thing the user reads: one line
+between two double lines, so it stands apart from the details as a closed
+block. A double line is exactly 60 `═` characters, written out as
+characters, never as Markdown `---`, which a terminal may render as a short
+dash:
+
+```md
+════════════════════════════════════════════════════════════
+
+**Verdict:** <✅ | ❌> <Verdict word>: <n> Blocker(s) open (<ids>)
+
+════════════════════════════════════════════════════════════
+```
+
+- ✅ before a positive word (Mergeable, Applicable, Fit for use), ❌ before
+  a negative one (Not mergeable, Not applicable, Not yet fit for use), in
+  sentence case as on the report's banner. Without an open Blocker the line
+  ends after the word. Nothing follows the closing double line.
 - Each field is one sentence on one line, the core the report's card
   shows (`fields.*.text`), never a replacement for it; a field the kind
   does not require and that has nothing to say is left out, as on the card.
   Empty groups are left out. No German, no GitLab
   comments.
-- With `skip-report` the last line reads `Full report: /qubit-code-review
-  publish-report` instead.
+- With `skip-report` the Full report line reads `Full report:
+  /qubit-code-review publish-report` instead; the verdict still follows it.
 - The list asks nothing, and the run never offers tickets: the user creates
   any after reading the report (`qubit-ticket` where wanted); the keys the
   ticket search found are already in `tickets`. When the
@@ -1159,7 +1177,7 @@ The tick on the card itself never reaches `findings.json` or the verdict.
 ## 9. Questions the user settles first
 
 A blocking `question` goes to the user first, not to the author: usually
-the review lacked something the user may know. The list (§5) ends with the
+the review lacked something the user may know. The list (§5) names, in its Settle first line, the
 blocking questions by id, so the user settles them before anything goes to
 GitLab; a non-blocking question can be settled the same way, but no answer
 turns it into a Blocker, so the list does not name it. The user decides
@@ -1177,7 +1195,7 @@ One line each; the rule stands where the pointer says.
 - `re-review` judging a thread whose comment differs from its finding, or posting, resolving or approving without the user's answer to its one question (re-review.md).
 - A comment, reply or summary posted as a note instead of a draft (gitlab-comments.md, Posting).
 - The Slack message text in an input, a source or a prompt; a Slack link without an MR link guessed into a subject (§1, Slack request).
-- A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket moved from another status than the one before a review (submit.md, Claim).
+- A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket left out of the review status although a transition leads there (submit.md, Claim).
 - `submit` with a depth or `skip-report` doing any work instead of the one-line hint (submit.md).
 - `submit` publishing, approving, assigning or reacting before the user's answer; an approval offered beside a blocking comment or on the user's own MR; anything but the stop line on a moved head; the approval taken from the run's verdict instead of the comments (submit.md).
 - A second bulk publish after drafts were left; a ticket or a Slack reaction after a failed publish or "Keep the drafts" (submit.md).
