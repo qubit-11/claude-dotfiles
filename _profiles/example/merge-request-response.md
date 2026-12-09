@@ -8,7 +8,8 @@ push are per repository, in its `repo.md`.
 - Host and CLI: <e.g. `GITLAB_HOST=git.example.com glab`, or `gh`>.
 - Project path: from the repository's remote (`<group>/<project>`, URL-encoded).
 - Read the threads: <the API call, e.g. the merge request's discussions endpoint>.
-- Reply inside a thread: <the API call>.
+- Draft a reply inside a thread: <the API call, e.g. a draft note or a pending review>.
+- Publish the drafts as one review that only comments: <the API call>.
 - Edit a reply: <the API call>.
 - <Any workaround the environment needs, e.g. a script file instead of `$(cat file)`.>
 

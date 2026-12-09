@@ -21,8 +21,8 @@ flowchart TD
   A14 --> A15{"User's go?"}
   A15 -->|"changes"| A14
   A15 -->|"go"| A11["Push"]
-  A11 --> A12["Answer each thread"]
-  A12 --> A13["Status: pipeline, approvals,<br/>open threads"]
+  A11 --> A12["Post the replies<br/>as one comment review"]
+  A12 --> A13["Status: pipeline, approvals,<br/>open threads; review request<br/>only without an approval"]
   A13 -->|"reviewer answers again"| A1
 ```
 
