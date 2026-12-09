@@ -210,13 +210,12 @@ changes another question:
 
 1. **GitLab.** "Submit the review on <MR>?" A first review of someone
    else's MR (no `rereview-<sha>.json` beside the run) is always submitted
-   by the user in
-   GitLab, approving or not, so every first review closes the same way:
-   "Submit in GitLab" (recommended), "Keep the drafts". The run ends with the
-   summary to paste and the clicks (Submit review, the summary into its
-   field, Approve or Request changes as the block says, Submit), and the
-   user runs `submit` again afterwards, as below. The options that follow
-   are a re-review's. Approving: "Submit and approve",
+   by the user in GitLab, approving or not, so every first review closes
+   the same way: "Submit in GitLab" (recommended), "Keep the drafts". The
+   run ends with the summary to paste and the clicks (Submit review, the
+   summary into its field, Approve or Request changes as the block says,
+   Submit), and the user runs `submit` again afterwards, as below. The
+   options that follow are a re-review's. Approving: "Submit and approve",
    "Keep the drafts". Not approving: "Request changes in GitLab"
    (recommended), "Submit through the API, comments only", "Keep the
    drafts". On the user's own MR: "Publish the drafts", "Keep the drafts".
