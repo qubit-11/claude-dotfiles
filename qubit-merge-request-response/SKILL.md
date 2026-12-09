@@ -19,8 +19,9 @@ follow-up change takes it.
 
 The user decides what gets done, and nothing reaches the server without the user's
 go. The skill checks and reports, then stops; it fixes only what the user decided and
-commits locally. Then it lists every commit it would push and every reply it would
-draft, word for word, and waits for an explicit go on that list. A go on a fix is not a
+commits locally. Then it lists every commit it would push, every reply it would
+post, word for word, and whether the ticket and the review go back to the reviewer,
+and waits for an explicit go on that list; the user decides once. A go on a fix is not a
 go to push or to answer. After the go, the replies go to the platform as one review
 that only comments: it neither approves nor requests changes. Every round is kept in a run file (see Run file), so a later
 round, or the same round after a context compaction, picks up from it.
@@ -269,10 +270,20 @@ round, or the same round after a context compaction, picks up from it.
    - **Replies:** one entry per thread: the thread's link and the reply's exact text
      (step 7's table), the short `Addressed in <hash>.` replies included. A note gets
      no entry.
+   - **Hand-back:** the ticket and the review lie with whoever acts next. With an
+     approval of the reviewer that stands now and that the push keeps, the next step
+     is the merge, the author's: the entry reads "none: the approval stands". Without
+     one, the entry is "<KEY> to <reviewer>, review re-requested"; the ticket keeps
+     its status, and only a ticket assigned to the user is touched (without such a
+     ticket, the entry names the review request alone). Whether a push keeps
+     approvals, the profile says, else the platform's setting (the profile names the
+     call); when neither tells, the entry applies "only if the push resets the
+     approval", and step 8 checks it.
    - **Not done:** anything decided but not done, with the reason.
 
    Wait for the user's explicit go on this list. A change to a reply's text, or a new
-   commit, makes a new list.
+   commit, makes a new list. The user may answer an entry with no ("go without the
+   hand-back").
 7. **Push and post the replies, after the go.**
    - Push first; the replies name hashes that must exist on the server.
    - Draft exactly the replies of the list, one per thread, inside the thread, as
@@ -306,17 +317,13 @@ round, or the same round after a context compaction, picks up from it.
      in the run file.
 8. **Status.** The pipeline of the new head, whether the reviewer's approval survived
    the push, the threads left without a reply, and anything picked but not done. Then
-   the hand-back: the ticket and the review lie with whoever acts next.
-   - **An approval of the reviewer stands:** the next step is the merge, the author's;
-     the ticket and the review request stay as they are.
-   - **No approval stands** (the push reset it, or there was none): one question,
-     "Give <KEY> back to <reviewer> and re-request the review?" ("Both", "Re-request
-     only", "Leave it"). The ticket is assigned to the reviewer, its status stays;
-     the profile names the calls. Only a ticket assigned to the user is touched;
-     without a ticket, or one in someone else's name, the question asks for the
-     review request alone. Nothing else on the ticket changes.
-
-   Mark the round finished in the run file.
+   the hand-back of the list, as the user approved it: the ticket assigned to the
+   reviewer (the profile names the calls) and the review re-requested; nothing else
+   on the ticket changes. An entry "only if the push resets the approval" is carried
+   out when no approval of the reviewer stands after the push, and dropped otherwise.
+   When the approval is gone against the list's expectation, the status says so and
+   names the hand-back as not done; it needs a new go. Mark the round finished in the
+   run file.
 
 ## Run file
 
@@ -373,7 +380,7 @@ context compaction, read it before anything else.
 | Fixing every comment straight away | report, stop, fix what the user decided |
 | Pushing or drafting a reply, even a short `Addressed in <hash>.`, before the user's go on the list | step 6: list every push and reply, wait for the go |
 | Posting the replies one by one where drafts exist, or approving or requesting changes with them | one review of the kind comment (step 7) |
-| Leaving the ticket with the author when no approval stands, or handing it back while one stands | the ticket and the review lie with whoever acts next (step 8) |
+| Leaving the ticket with the author when no approval stands, or handing it back while one stands | the ticket and the review lie with whoever acts next (step 6) |
 | Leaving an answered thread open for the reviewer to resolve | resolve every thread that got a reply; the reviewer reopens it to disagree (step 7) |
 | Taking the go on a fix as the go to push and answer | the go on the list of step 6 is the only one |
 | Putting an item to the user because it has two candidates, a claim that holds in part, or a fix with findings that cost only the code | decide it by rank and report it as clear, with an `Instead of:` line; contested is only a substantive disagreement with the reviewer, open only what the user must decide (step 3) |

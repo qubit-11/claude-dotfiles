@@ -22,3 +22,4 @@ push are per repository, in its `repo.md`.
 
 - <Where the ticket key comes from, e.g. the branch name.>
 - <How to find the reviewer's account in the tracker and assign the ticket to it.>
+- <Whether a push keeps approvals, or the call that reads the setting.>

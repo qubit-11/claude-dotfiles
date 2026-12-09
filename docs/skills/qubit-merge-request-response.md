@@ -17,12 +17,12 @@ flowchart TD
   A7 --> A8["Write run file, report:<br/>Clear, Open, Notes"]
   A8 --> A9["Discuss until every<br/>open item is decided"]
   A9 --> A10["Fix the decided items<br/>test, lint, commit locally"]
-  A10 --> A14["List: commits to push,<br/>every reply word for word"]
+  A10 --> A14["List: commits to push,<br/>every reply word for word,<br/>ticket and review hand-back"]
   A14 --> A15{"User's go?"}
   A15 -->|"changes"| A14
   A15 -->|"go"| A11["Push"]
   A11 --> A12["Post the replies as one<br/>comment review, resolve<br/>the answered threads"]
-  A12 --> A13["Status: pipeline, approvals;<br/>without an approval, ticket and<br/>review back to the reviewer"]
+  A12 --> A13["Status: pipeline, approvals;<br/>hand-back as listed"]
   A13 -->|"reviewer answers again"| A1
 ```
 
