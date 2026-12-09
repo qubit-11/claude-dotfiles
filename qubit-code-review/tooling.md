@@ -683,9 +683,10 @@ real tool set.
   the last check, output name `ticket-search`, only when the session has the
   tracker's tools and the profile names `ticketProjects`. It never sees a
   reviewer or investigator output, only `$SP/state/ticket-search-input.md`,
-  which the orchestrator writes from `findings.json`: per finding its draft
-  id, the effect in one line, `file`, the files, components and functions
-  its `cause` names, and two or three words for its behaviour; plus the
+  which the orchestrator writes from `findings.json`: per finding (but one
+  whose fix only changes wording, SKILL.md §4, step 9) its draft id, the
+  effect in one line, `file`, the files, components and functions its
+  `cause` names, and two or three words for its behaviour; plus the
   subject's own ticket key, which is no match. Brief, in substance:
 
   ```text

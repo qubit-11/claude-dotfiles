@@ -832,7 +832,10 @@ The steps, in order:
 9. **Aspect, kind, package and topic.** First the **ticket search**, once,
    after the last check and before any kind: one Claude subagent looks for
    open tickets that already name a finding's case, for every finding, in
-   scope or not ([tooling.md](tooling.md), Ticket search). A ticket counts
+   scope or not, except one whose fix only changes wording (a name, a code
+   comment, doc wording: what the kind table makes a `nit`), since such a
+   finding hardly ever has a ticket of its own
+   ([tooling.md](tooling.md), Ticket search). A ticket counts
    only with a quoted line of it that names the case: the file, component or
    function of the finding's `cause`, or the behaviour of its `impact`; a
    ticket that only shares a topic does not count, and the subject's own
@@ -1038,10 +1041,6 @@ topic, package, principle, verdict or consolidated text, or reads raw reviewer o
      published.
    - Until the first publish, set `meta.effort.report` (`ended` now, `runs`
      the writer and translator runs so far) before each `assemble.py` run.
-   - For a subject in a worktree, run `python3 <skill dir>/ground_check.py
-     --comments "$SP/report/data.json" <worktree>` first: a comment whose
-     quoted code sits on a line beside its anchor instead of on it fails,
-     and goes back to the findings writer with the line the check names.
    - Run `python3 <skill dir>/assemble.py "$SP/report"` (what it checks:
      [report-sections.md](report-sections.md), "What assemble.py checks")
      and read only its check result, never the fragments. Send each failure
