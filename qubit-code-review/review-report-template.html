@@ -830,7 +830,7 @@ html, body { overflow-anchor: none; }
         fix: { text: ['<the change>', '<die Änderung>'], more: ['<where exactly, alternatives>', '<wo genau, Alternativen>'] },
         evidence: { text: ['<how the finding is proven>', '<wie das Finding belegt ist>'], more: ['<how to check it again>', '<wie man es wieder prüft>'] } },
       tickets: ['PROJ-1234'],
-      /* tickets: optional, the Jira keys of tickets that exist for the finding (created after the review, then republished).
+      /* tickets: optional, the Jira keys of tickets that exist for the finding (found by the ticket search, or created after the review, then republished).
          GitLab comments: text is an [en, de] pair without the label prefix (the renderer adds it from kind and severity).
          anchor 'line' = lines in the MR diff, 'file' = a file in the diff, 'mr' = general MR comment,
          'thread' = a reply in an existing MR thread (note, discussion; no path or lines).
@@ -930,10 +930,21 @@ html, body { overflow-anchor: none; }
   /* a card the reader opened or closed by hand keeps that until it is ticked or unticked; otherwise open means not done */
   function isOpen(f) { return f.id in opened ? opened[f.id] : false; }
   function tickets(f) { return Array.isArray(f.tickets) ? f.tickets : []; }
+  /* the last line of a comment with tickets: a note (nothing to change here) names where the work is done; any other
+     kind changes this MR, so the author says whether it closes the ticket (SKILL.md §4, step 9, Ticket search) */
+  function ticketLine(f, i) {
+    var t = tickets(f), keys = t.join(', '), many = t.length > 1;
+    if (f.kind === 'note') return (many ? 'Tickets: ' : 'Ticket: ') + keys;
+    return i === 1
+      ? (many ? 'Tickets: ' + keys + ' nennen das ebenfalls: schließt dieser MR sie?'
+              : 'Ticket: ' + keys + ' nennt das ebenfalls: schließt dieser MR es?')
+      : (many ? 'Tickets: ' + keys + ' also name this: does this MR close them?'
+              : 'Ticket: ' + keys + ' also names this: does this MR close it?');
+  }
   /* c.text is an [en, de] pair; each language gets its own box, and Copy copies the one on screen; the ticket line comes last */
   function commentText(f, c, i) {
     var t = Array.isArray(c.text) ? c.text[i] : c.text;
-    return prefix(f) + t + (tickets(f).length ? '\n\nTicket: ' + tickets(f).join(', ') : '');
+    return prefix(f) + t + (tickets(f).length ? '\n\n' + ticketLine(f, i) : '');
   }
   function commentBox(f, c, i) {
     return '<div class="glc-box" data-lang="' + ['en', 'de'][i] + '"><p class="glc-text">' + esc(commentText(f, c, i)) + '</p>' +

@@ -241,8 +241,10 @@ every reviewer, investigator and rater judges by that text.
   proposal of any source is the finding's `proposed` and picks its check
   (§4, step 5); investigators decide only `blocking` or `non-blocking`.
 - A non-blocking finding's `trigger` says when it starts to hurt, when such
-  a trigger exists. A ticket is no part of the review: tickets are created
-  after it where wanted, and their keys go into the finding's `tickets` (§5).
+  a trigger exists. The review creates no ticket, but it finds the open
+  tickets that already name a finding's case (§4, step 9, Ticket search),
+  so no work is done twice; tickets the user creates after it join them in
+  the finding's `tickets` (§5).
 
 ## 1. Frame the subject
 
@@ -820,7 +822,24 @@ The steps, in order:
    suite on the target branch. A claim only a test raised goes through steps 3 to 7 after
    the tests; its investigator works between two snapshots of its own
    ([tooling.md](tooling.md), Tests and lint).
-9. **Aspect, kind, package and topic.** Only now, with the facts of every check
+9. **Aspect, kind, package and topic.** First the **ticket search**, once,
+   after the last check and before any kind: one Claude subagent looks for
+   open tickets that already name a finding's case, for every finding, in
+   scope or not ([tooling.md](tooling.md), Ticket search). A ticket counts
+   only with a quoted line of it that names the case: the file, component or
+   function of the finding's `cause`, or the behaviour of its `impact`; a
+   ticket that only shares a topic does not count, and the subject's own
+   ticket is no match. The orchestrator writes the keys into the finding's
+   `tickets` and adds each quote to its `evidence`; a search the session
+   cannot run (no tracker tool, no `ticketProjects` in the profile) is
+   skipped, and 4.2 says so. A ticket changes neither the severity nor the
+   kind: the kind table decides them as below. A `note` names the ticket as
+   the place of the work; on any other kind the comment's last line asks
+   the author whether this MR closes it, since a closed case leaves that
+   ticket to be closed as done or obsolete
+   ([report-sections.md](report-sections.md), `tickets`).
+
+   Only now, with the facts of every check
    in, each finding gets exactly one aspect, its main one, one kind, its
    package and its topic (the aspect table, the kind table, the package rule
    and the topic rule in [report-sections.md](report-sections.md), Findings
@@ -944,7 +963,8 @@ Full report: being built (step 6)
 - With `skip-report` the last line reads `Full report: /qubit-code-review
   publish-report` instead.
 - The list asks nothing, and the run never offers tickets: the user creates
-  any after reading the report (`qubit-ticket` where wanted). When the
+  any after reading the report (`qubit-ticket` where wanted); the keys the
+  ticket search found are already in `tickets`. When the
   user later names the created tickets, the orchestrator writes the keys
   into the finding's `tickets` in `findings.json`; when a report exists, the
   findings writer copies them into `data.json` and the report is assembled
@@ -1167,6 +1187,7 @@ One line each; the rule stands where the pointer says.
 - At `deep`, a refuted or downgraded Blocker claim, a Blocker claim answered `Belongs to the change: NO`, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
 - A finding a batch raised to blocking without its own investigator; a check picked by aspect or kind instead of the proposed severity (§4.5).
 - A kind or an aspect asked of a reviewer or shown to an investigator; a severity changed, or a check started, because of a kind (§4, step 9).
+- A run with a tracker tool and `ticketProjects` that skips the ticket search; a ticket in `tickets` without a quoted line that names the finding's case; tickets shown to a reviewer or an investigator; a severity or a kind changed because a ticket was found (§4, step 9).
 - A topic for an area the diff does not touch, or a finding filed under the topic where its symptom shows instead of the part of the subject that triggers it (§4, step 9).
 - A `non-blocking` proposal without the closest Blocker reason and a fact that rules it out, taken as `non-blocking` instead of `possibly-blocking` (Severity, Proposals).
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).

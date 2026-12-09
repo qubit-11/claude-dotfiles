@@ -3305,7 +3305,7 @@ class DoneMarkTest(unittest.TestCase):
 
     LABELS = ("<script>(function(){" + HELP +
               "var copies=function(id){return Array.prototype.map.call(document.querySelectorAll('#'+id+' .glc-copy'),function(b){return b.dataset.copy})};"
-              "r.copyF1=copies('F1');r.copyF2=copies('F2');r.locked=document.querySelectorAll('.glc-copy[disabled]').length;"
+              "r.copyF1=copies('F1');r.copyF2=copies('F2');r.copyF3=copies('F3');r.locked=document.querySelectorAll('.glc-copy[disabled]').length;"
               "r.pillDe=[q('#F1 .pill [data-lang=de]').firstChild.textContent,q('#F2 .pill [data-lang=de]').firstChild.textContent];r.kw=document.querySelectorAll('.kw').length;"
               "var tips=function(){return [q('#F1 .pill').dataset.tip,q('#F2 .pill').dataset.tip]};"
               "r.sr=[q('#F1 .pill [data-lang=en] .sr-only').textContent,q('#F2 .pill [data-lang=de] .sr-only').textContent];"
@@ -3317,19 +3317,25 @@ class DoneMarkTest(unittest.TestCase):
 
     def test_prefix_ticket_line_pill_and_kind_filter(self):
         p = Report()
-        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', tickets=['PROJ-7', 'OPS-2'])]
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', tickets=['PROJ-7', 'OPS-2']),
+                      finding('F3', 'non-blocking', kind='note', tickets=['PROJ-9'])]
         p.spec['verdict']['openBlockers'] = ['F1']
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         r = self.probe(p.page, self.LABELS)
+        # a note names where the work is done; any other kind asks whether this MR closes the ticket
+        self.assertTrue(r['copyF3'][0].endswith('\n\nTicket: PROJ-9'), r['copyF3'][0])
+        self.assertTrue(r['copyF3'][1].endswith('\n\nTicket: PROJ-9'), r['copyF3'][1])
         self.assertEqual(len(r['copyF1']), 2)
         self.assertTrue(r['copyF1'][0].startswith('The queue stops once a send fails.\n\n`x` resets the counter.'), r['copyF1'][0])
         self.assertTrue(r['copyF1'][1].startswith('Die Queue hält'), r['copyF1'][1])
         self.assertNotIn('Ticket:', r['copyF1'][0])
         self.assertTrue(r['copyF2'][0].startswith('**Optional:** The counter would read'), r['copyF2'][0])
         self.assertTrue(r['copyF2'][1].startswith('**Optional:** '), r['copyF2'][1])
-        self.assertTrue(r['copyF2'][0].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][0])
-        self.assertTrue(r['copyF2'][1].endswith('\n\nTicket: PROJ-7, OPS-2'), r['copyF2'][1])
+        self.assertTrue(r['copyF2'][0].endswith('\n\nTickets: PROJ-7, OPS-2 also name this: does this MR close them?'),
+                        r['copyF2'][0])
+        self.assertTrue(r['copyF2'][1].endswith('\n\nTickets: PROJ-7, OPS-2 nennen das ebenfalls: schließt dieser MR sie?'),
+                        r['copyF2'][1])
         self.assertEqual(r['locked'], 0)
         self.assertEqual(r['pill'][:2], ['Problem', 'Improvement'])
         self.assertEqual(r['pillDe'], ['Problem', 'Verbesserung'])

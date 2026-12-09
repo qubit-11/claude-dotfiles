@@ -336,8 +336,12 @@ terms of the feature where it can be, then after a blank line `Question:`
 (DE `Frage:`) and one question, whatever its kind; its kind and severity,
 and so its prefix, stay as decided.
 
-A finding with `tickets` gets `Ticket: <keys>` as the comment's last line,
-which the renderer appends; the writer never writes it.
+A finding with `tickets` gets a ticket line as the comment's last line,
+which the renderer appends; the writer never writes it. On a `note` it
+reads `Ticket: <keys>`; on any other kind `Ticket: <key> also names this:
+does this MR close it?` (DE `Ticket: <key> nennt das ebenfalls: schließt
+dieser MR es?`), so the author says whether the ticket can be closed
+([report-sections.md](report-sections.md), `tickets`).
 
 A `thread` comment answers a discussion the author already read. It keeps
 the parts of its kind. Its core says what still breaks or stays open, like

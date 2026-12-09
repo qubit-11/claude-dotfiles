@@ -126,7 +126,7 @@ files, the system or process they describe.
                   "options": ["<option>: <the cases it fixes or leaves, its cost>"] /* two or more, the recommended one first, when the checks answered OPTIONS with a recommendation; else left out */,
                   "fixLeaves": "<the cases the fix leaves>" /* when the checks answered PARTIAL; else left out */,
                   "fixOpen": "<what is open about the fix>" /* when the checks answered OPEN, or OPTIONS with "Recommended: NONE"; else left out */,
-                  "tickets": ["PROJ-1234"] /* Jira keys of tickets that exist for the finding, added after the review; else left out */,
+                  "tickets": ["PROJ-1234"] /* Jira keys of open tickets that name the finding's case, from the ticket search (SKILL.md §4, step 9) or added after the review; else left out */,
                   "threads": [ { "note": 1001, "discussion": "<discussion id>", "result": "settles | leaves | decision" } ] /* MR threads matched to the finding (SKILL.md §4, step 5, Threads); result from its investigator's # Thread; else left out */,
                   "sources": ["<reviewer run>"], "check": "pending | running | batch | investigator | investigator2 | unchecked" } ] }
 ```
@@ -575,13 +575,19 @@ comments section from the same entries, so the two cannot drift. `text` is an
 `[en, de]` pair like every other text: the report shows the language of the
 switch, and Copy copies the one on screen, which is what gets posted.
 
-`tickets` lists the Jira keys of tickets that exist for a finding; most
-findings have none. No ticket is part of the review: the user creates any
-after reading the report (`qubit-ticket` where wanted), the orchestrator
-writes the keys into `findings.json`, the findings writer copies them into
-`data.json`, and the report is assembled and republished. The card shows a
-line "Ticket" with the keys, and the renderer appends `Ticket: <keys>` as the
-last line of the finding's GitLab comment.
+`tickets` lists the Jira keys of open tickets that name a finding's case.
+The ticket search finds them before the kinds are set (SKILL.md §4, step 9),
+each with a quoted line in the finding's `evidence`; the review creates no
+ticket, and the user creates any after reading the report (`qubit-ticket`
+where wanted): the orchestrator writes those keys into `findings.json`, the
+findings writer copies them into `data.json`, and the report is assembled
+and republished. The card shows a line "Ticket" with the keys, and the
+renderer appends the last line of the finding's GitLab comment: on a `note`,
+`Ticket: <keys>`, the place of the work; on any other kind, which changes
+this MR, `Ticket: <key> also names this: does this MR close it?` (DE
+`Ticket: <key> nennt das ebenfalls: schließt dieser MR es?`, plural with
+several keys), so the author says whether the ticket can be closed as done
+or obsolete.
 
 Mapping from a reviewer's output: Description becomes `cause`, the input or
 state of the Failure scenario becomes `trigger` and its wrong result
