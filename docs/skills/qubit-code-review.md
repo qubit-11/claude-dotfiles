@@ -8,7 +8,7 @@ Skill file: [SKILL.md](../../qubit-code-review/SKILL.md)
 
 ```mermaid
 flowchart TD
-    A["Subject: branch, MR, PR, patch, files<br/>or a Slack review request"] --> B["1 Frame: worktree, target, sources, standards;<br/>claim someone else's MR"]
+    A["Subject: branch, MR, PR, patch, files<br/>or a Slack review request"] --> B["1 Frame: worktree, target, sources, standards;<br/>from a Slack or MR link: claim someone else's MR"]
     B --> Q{"Something unclear?"}
     Q -->|"yes"| U["Ask the user"]
     U --> B
@@ -177,13 +177,13 @@ The posted comment is the measure, not the finding. The replies are drafts; `sub
 
 ## Claim and submit
 
-A review of someone else's MR is claimed when it starts and handed back when it is submitted ([submit.md](../../qubit-code-review/submit.md)). The skill never posts a comment directly: every comment, reply and summary is a GitLab draft, so the author gets one notification per review.
+A review of someone else's MR started from a Slack link or an MR link is claimed when it starts and handed back when it is submitted ([submit.md](../../qubit-code-review/submit.md)). The skill never posts a comment directly: every comment, reply and summary is a GitLab draft, so the author gets one notification per review.
 
-| | Claim, when the review starts | Submit, `/qubit-code-review submit` |
+| | Claim, when the review starts from a Slack or MR link | Submit, `/qubit-code-review submit` |
 | --- | --- | --- |
-| Asks | nothing | one question, each part on its own |
+| Asks | only when the MR already has another reviewer: second reviewer (ticket left alone) or take over | one question, each part on its own |
 | GitLab | the user added as reviewer | drafts and summary published at once; approved when no comment blocks |
-| Ticket | assigned to the user, moved to the review status | assigned back to the author; not approved: may move back to work |
+| Ticket | assigned to the user, moved to the review status | assigned back to the author, when it is the user's |
 | Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved` |
 
 The summary says whether the review approves and which comments the author may skip, never how many there are:

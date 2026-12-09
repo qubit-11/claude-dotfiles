@@ -5,26 +5,44 @@ when it is submitted. Both touch the same three places: GitLab, the ticket
 and the Slack request. Claiming shows the team who reviews; submitting
 shows the author that the next move is theirs.
 
-## Claim (when a review starts)
+## Claim (when a review starts from a Slack link or an MR link)
 
-Part of SKILL.md §1, once the sources named the ticket and before dispatch,
-for a new review and an update alike; a re-review and `submit` claim
-nothing. The ticket is the one the sources named (the first, when they named
-several), the Slack link the one of SKILL.md §1, Slack request. Both go to
-`$SP/state/claim.json` at once, with the result of each part, so a
-compaction keeps them; step 4 copies them into `findings.json` (`meta.ticket`,
-`slackUrl`).
+Claiming is what the user would do by hand on picking up a review request:
+the start reaction on the Slack message, themselves as the MR's reviewer,
+the ticket in their name and in review. Part of SKILL.md §1, once the
+sources named the ticket and before dispatch, and only when the request
+handed over the review request itself: a Slack link (SKILL.md §1, Slack
+request) or the MR (its URL or number), for a new review or an update. A
+review of the current branch or of a branch name, a re-review and `submit`
+claim nothing, and so does a request that says not to ("without claiming",
+"don't assign me"). The Slack part runs only with a Slack link.
+
+The ticket is the one the sources named (the first, when they named
+several). The ticket and the Slack link go to `$SP/state/claim.json` at
+once, with the result of each part, so a compaction keeps them; step 4
+copies them into `findings.json` (`meta.ticket`, `slackUrl`).
 
 Only when the MR's author is not the user (the MR's `author.username`
 against `glab api user`, `username`). On the user's own MR the chat line
-reads "Claim: none (your own MR)". The claim asks nothing, since the review
-request is the user's own; each part that is already true is left alone,
-and a failed part only goes into the chat line, never stops the review.
+reads "Claim: none (your own MR)".
 
-1. **Slack**, with a Slack link: the reaction `reviewReactions.started`
-   (default `eyes`) on the message, unless the user already set it there
-   (another person's reaction does not count). The message is the link's
-   channel and its timestamp: `p<ts>` with a dot before the last six digits.
+**Another reviewer.** When the MR already has a reviewer other than the
+user, the user is most likely a second reviewer, and the ticket belongs to
+the first. Then one AskUserQuestion before any part runs: "<MR> already
+has <names> as reviewer. How do you join?"
+- "Second reviewer" (first, as the likely case): the reaction and the user
+  added as reviewer; the ticket stays as it is.
+- "Take over the review": all three parts.
+- "Change nothing".
+
+Without another reviewer the claim asks nothing, since the review request
+is the user's own. Each part that is already true is left alone, and a
+failed part only goes into the chat line, never stops the review.
+
+1. **Slack**: the reaction `reviewReactions.started` (default `eyes`) on the
+   message, unless the user already set it there (another person's reaction
+   does not count). The message is the link's channel and its timestamp:
+   `p<ts>` with a dot before the last six digits.
 2. **GitLab**: the user added to the MR's reviewers, the others kept (the
    profile's Submit section).
 3. **Ticket**: assigned to the user. Moved to the status the profile's Submit
@@ -34,8 +52,9 @@ and a failed part only goes into the chat line, never stops the review.
 
 One chat line before dispatch: "Claimed: :<reaction>: · reviewer of <MR> ·
 <KEY> assigned to you, <status>", each part that was skipped or failed
-named with its reason. Without the profile's Submit section the GitLab
-part runs with `glab`, and the ticket part is skipped and named.
+named with its reason ("second reviewer" for a ticket left alone). Without
+the profile's Submit section the GitLab part runs with `glab`, and the
+ticket part is skipped and named.
 
 ## Submit
 
@@ -131,8 +150,11 @@ result to `$SP/inputs/`.
   blocking finding that no draft and no thread of the user matches, resolved
   threads included, matched as re-review.md §3 matches threads (by place,
   then by text).
-- **Ticket and author.** `meta.ticket`; the author's account in the
-  tracker, found as the profile's Submit section says. Without the section,
+- **Ticket and author.** `meta.ticket`, only when it is assigned to the
+  user: a ticket in someone else's name, such as the first reviewer's when
+  the user was the second, is left alone and the ticket question left out.
+  The author's account in the tracker, found as the profile's Submit
+  section says. Without the section,
   or without exactly one match, the ticket question names the candidates
   and the user gives the account through Other.
 - **Already done.** The ticket's assignee and status, the user's reaction on
@@ -176,10 +198,11 @@ changes another question:
    summary already posted and no draft pending, nothing is published: the
    question is "Approve <MR>?" ("Approve", "Leave it") when approving, and
    left out otherwise.
-2. **Ticket.** "Give <KEY> back to <name>?" Not approved: "Assign and move
-   to <status>" (the profile's Submit section names the status), "Assign
-   only", "Leave it". Approved: "Assign", "Leave it"; the status stays, since
-   the next one is the author's after the merge.
+2. **Ticket.** "Give <KEY> back to <name>?" Not approved, when the
+   profile's Submit section names a status to hand back to: "Assign and move
+   to <status>", "Assign only", "Leave it". Otherwise, and when approved:
+   "Assign", "Leave it"; the status stays, since the next one is the
+   author's.
 3. **Slack.** "Mark the review request with :<reaction>:?" "Yes", "No". The
    reaction is the profile's `reviewReactions`: `approved` for an approval,
    else `notApproved` (defaults `white_check_mark` and `speech_balloon`).

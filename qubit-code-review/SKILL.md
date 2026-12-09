@@ -322,10 +322,12 @@ findings.json).
   `$SP/inputs/sources/` as it is read: the commit messages and the MR
   description with `scripts/sources.sh` ([tooling.md](tooling.md),
   Preparation), never with improvised shell; the ticket from the Jira MCP.
-- **Claim.** For someone else's MR, once the sources named the ticket and
-  before dispatch: the Slack reaction, the user as the MR's reviewer, the
-  ticket assigned to the user and in review ([submit.md](submit.md),
-  Claim). It asks nothing and never stops the review.
+- **Claim.** Only for someone else's MR handed over as a Slack link or as
+  the MR itself (URL or number), unless the request says not to; once the
+  sources named the ticket and before dispatch: the Slack reaction, the
+  user as the MR's reviewer, the ticket assigned to the user and in review
+  ([submit.md](submit.md), Claim). With another reviewer already on the MR
+  it asks first (second reviewer or take over); it never stops the review.
 - **Truth ranking:** the subject itself; then its description (MR text,
   commit messages, a cover note); then the ticket, the oldest and least
   reliable source. The description is the standard for intent: the MR
@@ -1107,8 +1109,8 @@ needs. For a branch, MR, PR or patch the run folder is the worktree's
 `review-runs/` (added once to `info/exclude`); for code files it is
 `~/.claude/review-runs/` ([tooling.md](tooling.md), Hygiene).
 
-Posting to GitLab or Jira happens only when asked, the claim at the start
-excepted ([submit.md](submit.md), Claim); GitLab comments only as drafts and
+Posting to GitLab or Jira happens only when asked, the claim of a review
+started from a Slack link or an MR link excepted ([submit.md](submit.md), Claim); GitLab comments only as drafts and
 only while the MR's head is still the reviewed sha
 ([gitlab-comments.md](gitlab-comments.md), Posting). The drafts reach the
 author through `/qubit-code-review submit`.
@@ -1175,7 +1177,7 @@ One line each; the rule stands where the pointer says.
 - `re-review` judging a thread whose comment differs from its finding, or posting, resolving or approving without the user's answer to its one question (re-review.md).
 - A comment, reply or summary posted as a note instead of a draft (gitlab-comments.md, Posting).
 - The Slack message text in an input, a source or a prompt; a Slack link without an MR link guessed into a subject (§1, Slack request).
-- A claim on the user's own MR, a claim that asks or stops the review, or a ticket moved from another status than the one before a review (submit.md, Claim).
+- A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket moved from another status than the one before a review (submit.md, Claim).
 - `submit` with a depth or `skip-report` doing any work instead of the one-line hint (submit.md).
 - `submit` publishing, approving, assigning or reacting before the user's answer; an approval offered beside a blocking comment or on the user's own MR; anything but the stop line on a moved head; the approval taken from the run's verdict instead of the comments (submit.md).
 - A second bulk publish after drafts were left; a ticket or a Slack reaction after a failed publish or "Keep the drafts" (submit.md).
