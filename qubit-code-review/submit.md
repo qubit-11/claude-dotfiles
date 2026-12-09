@@ -60,9 +60,11 @@ ticket part is skipped and named.
 
 `/qubit-code-review submit [<MR number or URL>]`. The user has drafted the
 review of an MR: the comments of a run, drafted by the skill or by hand, or
-the replies of a re-review. `submit` closes the review in one step: it
-publishes the drafts with the review summary, approves the MR or not, gives
-the ticket back to the author and marks the Slack request. It is no review:
+the replies of a re-review. `submit` closes the review in two runs: the
+first checks the drafts, writes the review summary and hands the review to
+the user, who submits it in GitLab (Approve or Request changes); the second,
+after that click, gives the ticket back to the author and marks the Slack
+request. It is no review:
 no reviewers, no depth, no checks; nothing changes the review worktree,
 `findings.json`, `data.json` or the report. Steps 1 to 9 of
 [SKILL.md](SKILL.md) do not apply, the worktree question included; this
@@ -112,9 +114,10 @@ beside the run (by file time), else the last `meta.runs[].sha`, else
 `meta.state`. No run: stop with one line: "No review run of <MR>. `submit`
 closes a review the skill ran; submit a review written by hand in GitLab."
 
-A `submit-<sha>.json` at the current head with `"summaryPosted": true`
-means an earlier submit already published a summary (step 4.3): this one
-adds none, and its block reads "Summary: already posted".
+A `submit-<sha>.json` at the current head with `"handedToUser": true`
+means an earlier submit handed the review to the user: this one is the
+second run (step 3, GitLab), and once no draft is left its block reads
+"Summary: submitted in GitLab".
 
 ### 2. Collect
 
@@ -208,29 +211,21 @@ Then one AskUserQuestion with at most three questions, each left out when it
 has nothing to act on. Everything in it follows from the block, so no answer
 changes another question:
 
-1. **GitLab.** "Submit the review on <MR>?" A first review of someone
-   else's MR (no `rereview-<sha>.json` beside the run) is always submitted
-   by the user in GitLab, approving or not, so every first review closes
-   the same way: "Submit in GitLab" (recommended), "Keep the drafts". The
-   run ends with the summary to paste and the clicks (Submit review, the
-   summary into its field, Approve or Request changes as the block says,
-   Submit), and the user runs `submit` again afterwards, as below. The
-   options that follow are a re-review's. Approving: "Submit and approve",
-   "Keep the drafts". Not approving: "Request changes in GitLab"
-   (recommended), "Submit through the API, comments only", "Keep the
-   drafts". On the user's own MR: "Publish the drafts", "Keep the drafts".
-   GitLab's API cannot request changes (the profile's Drafts section), so
-   the first one leaves the drafts to the user: the run ends with the
-   summary to paste and the clicks (Submit review, the summary into its
-   field, Request changes, Submit), and the author gets GitLab's "changes
-   requested" notification. The user runs `submit` again afterwards: with
-   no draft left and the summary posted, it shows the reviewer state in the
-   block, publishes nothing, and asks the ticket and Slack questions.
-   Other: the user's text replaces the summary; the approval stays as the
-   block says. The user can still approve in GitLab by hand. With the
-   summary already posted and no draft pending, nothing is published: the
-   question is "Approve <MR>?" ("Approve", "Leave it") when approving, and
-   left out otherwise.
+1. **GitLab.** On someone else's MR the user submits every review in
+   GitLab, a first review or a re-review, approving or not, so every review
+   closes the same way and the author gets one round with GitLab's own
+   "approved" or "changes requested" notification. The skill publishes and
+   approves nothing there. "Submit the review on <MR> in GitLab?" with
+   "Submit in GitLab" (recommended) and "Keep the drafts"; "Submit in
+   GitLab" ends the run with the reminder of step 5. Other: the user's text
+   replaces the summary in the reminder. On the user's own MR: "Publish the
+   drafts", "Keep the drafts".
+   - **The second run**, after the click: no draft is left, so it reads the
+     reviewer state (the profile's Drafts section), shows it in the block,
+     publishes nothing and asks the ticket and Slack questions, the approval
+     taken from the state: `APPROVED` is approved, `REQUESTED_CHANGES` not
+     approved. With drafts still pending, or another state, it asks nothing
+     and ends with the reminder again.
 2. **Ticket.** "Give <KEY> back to <name>?" Not approved, when the
    profile's Submit section names a status to hand back to: "Assign and move
    to <status>", "Assign only", "Leave it". Otherwise, and when approved:
@@ -252,9 +247,8 @@ changes another question:
    The MR link follows only when the request does not link exactly this MR
    (it links several MRs, or none).
 
-"Keep the drafts", "Submit in GitLab", "Request changes in GitLab", and "Leave it" on "Approve
-<MR>?", stop the steps after them: a ticket or a reaction must not say the
-review is done while it is not.
+"Keep the drafts" and "Submit in GitLab" stop the steps after them: a ticket
+or a reaction must not say the review is done while it is not.
 
 ### 4. Carry out
 
@@ -264,10 +258,9 @@ ones after it, and the chat names what was done and what was not.
 1. **Head.** Read the MR's head again. A head other than the one in the
    block publishes nothing: name both shas and the next step, as in step 2,
    Head.
-2. **Summary.** Add the summary as a draft without a position
-   (`POST …/draft_notes` with `note` only), unless it is already posted
-   (step 1) or the MR is the user's own.
-3. **Publish**, when a draft is pending:
+2. **Summary.** On someone else's MR the summary goes into the reminder,
+   never into a draft: the user pastes it into the Submit review dialog.
+3. **Publish**, only on the user's own MR, when a draft is pending:
    `POST …/merge_requests/<n>/draft_notes/bulk_publish`, once. Then read the
    drafts again. None left: published, also when the call returned an
    error. Any left: stop, and never publish again: GitLab can fail the bulk
@@ -277,8 +270,7 @@ ones after it, and the chat names what was done and what was not.
    ones and publish the missing ones in GitLab, then run `submit` again for
    the steps after GitLab. The record says `"published": "partial"`, and
    `"summaryPosted"` is true when the summary is no longer a draft.
-4. **Approve**, when answered: `POST …/merge_requests/<n>/approve` with
-   `sha` set to the head, so GitLab refuses an approval of other commits.
+4. **Approve**: never by the skill; the user approves in the dialog.
 5. **Ticket**, when answered: the assignee set to the author's account,
    then the transition the answer named (the profile's Submit section).
 6. **Slack**, when answered: the reaction on the message `slackUrl` links
@@ -297,10 +289,26 @@ the drafts" writes none. `{"head": "<sha>", "date": "YYYY-MM-DD",
 "partial" | 0, "approved": true | false, "reviewerState": "<state read in
 step 2>" | null, "notPosted": ["F<n>"], "ticket": {"key": "…", "assignee":
 "…", "status": "…"} | null, "slack": "<reaction>" | null, "slackReply":
-"<the reply>" | null}`. `published` counts the user's drafts, without the
+"<the reply>" | null, "handedToUser": true | false}`. `published` counts the user's drafts, without the
 summary. A later submit at the same head overwrites it, and keeps
 `summaryPosted` true once it was. It stays beside `report/`, never inside
 it.
 
 The chat ends with one line per step: the MR link, the ticket and its
 assignee, the reaction, and what is left to do by hand. It asks nothing.
+
+**The reminder.** A run that hands the review to the user ("Submit in
+GitLab", or a second run before the click) ends with this block, the last
+thing in the chat, between two lines of 60 `═`, so it cannot be missed:
+
+```
+════════════════════════════════════════════════════════════
+**Your turn in GitLab:** <MR link>
+1. "Submit review" (top right), then paste the summary:
+   <summary>
+2. Choose "Approve" | "Request changes" (as the block says), then "Submit".
+3. Then run `/qubit-code-review submit <MR>` for the ticket and Slack.
+════════════════════════════════════════════════════════════
+```
+
+The record of such a run says `"handedToUser": true`.

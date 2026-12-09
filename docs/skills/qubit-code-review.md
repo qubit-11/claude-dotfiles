@@ -183,7 +183,7 @@ A review of someone else's MR started from a Slack link or an MR link is claimed
 | --- | --- | --- |
 | Asks | only when the MR already has another reviewer: second reviewer (ticket left alone) or take over | one question, each part on its own |
 | Checks | | the drafts against the report: text, prefix, line, findings not drafted |
-| GitLab | the user added as reviewer | first review: always the user's click (Submit review → Approve or Request changes), so every first review closes the same way; re-review approved: drafts and summary published at once and approved; re-review not approved: the user's click → Request changes, which the API cannot do |
+| GitLab | the user added as reviewer | every review: the user's click (Submit review, the summary pasted, Approve or Request changes), reminded at the end of the run; the skill publishes and approves nothing |
 | Ticket | assigned to the user, moved to the review status | assigned back to the author, when it is the user's |
 | Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved`, and a one-line status reply in the thread |
 
@@ -211,4 +211,4 @@ The legend names the same marks as the comments, with their meaning from the com
 | `/qubit-code-review [standard\|deep] skip-report` | yes | no |
 | `/qubit-code-review publish-report` | no | for a finished run |
 | `/qubit-code-review re-review [<MR>]` | no, checks posted comments; without an MR, the one the current worktree's run reviewed, else the current branch's | no |
-| `/qubit-code-review submit [<MR>]` | no, publishes the drafted review, approves or not, hands the ticket back, marks the Slack request | no |
+| `/qubit-code-review submit [<MR>]` | no, hands the drafted review to the user to submit in GitLab (own MR: publishes the drafts); after the click, hands the ticket back and marks the Slack request | no |

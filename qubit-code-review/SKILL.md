@@ -50,7 +50,7 @@ arguments come in any order.
 | `/qubit-code-review deep skip-report` | yes, steps 1 to 5, depth `deep` | no |
 | `/qubit-code-review publish-report` | no | yes, for a finished run (step 7) |
 | `/qubit-code-review re-review` | no, checks the posted comments of a published run ([re-review.md](re-review.md)) | no |
-| `/qubit-code-review submit` | no, publishes the drafted review, approves or not, hands the ticket back, marks the Slack request ([submit.md](submit.md)) | no |
+| `/qubit-code-review submit` | no, hands the drafted review to the user to submit in GitLab (own MR: publishes the drafts); after the click, hands the ticket back and marks the Slack request ([submit.md](submit.md)) | no |
 
 - The two depths are `standard` and `deep`; `standard` is the default, so a
   request without a depth runs it. A depth always means a new review at that
@@ -1197,7 +1197,7 @@ One line each; the rule stands where the pointer says.
 - The Slack message text in an input, a source or a prompt; a Slack link without an MR link guessed into a subject (§1, Slack request).
 - A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket left out of the review status although a transition leads there (submit.md, Claim).
 - `submit` with a depth or `skip-report` doing any work instead of the one-line hint (submit.md).
-- `submit` publishing, approving, assigning or reacting before the user's answer; an approval offered beside a blocking comment or on the user's own MR; anything but the stop line on a moved head; the approval taken from the run's verdict instead of the comments (submit.md).
+- `submit` publishing or approving on someone else's MR, or assigning or reacting before the user's answer and the click in GitLab; a reminder that does not end the run; an approval offered beside a blocking comment or on the user's own MR; anything but the stop line on a moved head; the approval taken from the run's verdict instead of the comments (submit.md).
 - A second bulk publish after drafts were left; a ticket or a Slack reaction after a failed publish or "Keep the drafts" (submit.md).
 - A review summary that counts comments or says "without a prefix" (gitlab-comments.md, Review summary).
 - A ticket's "merged" or "it is ticket X" taken as fact; a Blocker from the ticket alone other than an open question the description leaves unaddressed (§1, Truth ranking; Severity).
