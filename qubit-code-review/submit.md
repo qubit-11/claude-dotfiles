@@ -208,7 +208,15 @@ Then one AskUserQuestion with at most three questions, each left out when it
 has nothing to act on. Everything in it follows from the block, so no answer
 changes another question:
 
-1. **GitLab.** "Submit the review on <MR>?" Approving: "Submit and approve",
+1. **GitLab.** "Submit the review on <MR>?" A first review of someone
+   else's MR (no `rereview-<sha>.json` beside the run) is always submitted
+   by the user in
+   GitLab, approving or not, so every first review closes the same way:
+   "Submit in GitLab" (recommended), "Keep the drafts". The run ends with the
+   summary to paste and the clicks (Submit review, the summary into its
+   field, Approve or Request changes as the block says, Submit), and the
+   user runs `submit` again afterwards, as below. The options that follow
+   are a re-review's. Approving: "Submit and approve",
    "Keep the drafts". Not approving: "Request changes in GitLab"
    (recommended), "Submit through the API, comments only", "Keep the
    drafts". On the user's own MR: "Publish the drafts", "Keep the drafts".
@@ -245,7 +253,7 @@ changes another question:
    The MR link follows only when the request does not link exactly this MR
    (it links several MRs, or none).
 
-"Keep the drafts", "Request changes in GitLab", and "Leave it" on "Approve
+"Keep the drafts", "Submit in GitLab", "Request changes in GitLab", and "Leave it" on "Approve
 <MR>?", stop the steps after them: a ticket or a reaction must not say the
 review is done while it is not.
 

@@ -183,7 +183,7 @@ A review of someone else's MR started from a Slack link or an MR link is claimed
 | --- | --- | --- |
 | Asks | only when the MR already has another reviewer: second reviewer (ticket left alone) or take over | one question, each part on its own |
 | Checks | | the drafts against the report: text, prefix, line, findings not drafted |
-| GitLab | the user added as reviewer | approved: drafts and summary published at once and approved; not approved: the user clicks Submit review → Request changes in GitLab, which the API cannot do |
+| GitLab | the user added as reviewer | first review: always the user's click (Submit review → Approve or Request changes), so every first review closes the same way; re-review approved: drafts and summary published at once and approved; re-review not approved: the user's click → Request changes, which the API cannot do |
 | Ticket | assigned to the user, moved to the review status | assigned back to the author, when it is the user's |
 | Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved`, and a one-line status reply in the thread |
 
