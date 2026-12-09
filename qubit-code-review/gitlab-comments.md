@@ -622,34 +622,39 @@ last draft, the chat names the number of drafts and the next step:
 
 ## Review summary
 
-The text that closes a review: the last box of 3.5 in the report, and the
-summary `submit` posts ([submit.md](submit.md)). It says whether the review
-approves the MR and which comments the author may skip. It never counts
-comments: a count is wrong as soon as the first thread is answered, and
-GitLab shows the open threads itself.
+The text that closes a review: in the report under the verdict and again as
+the last box of 3.5, and the summary `submit` posts ([submit.md](submit.md)).
+A status line, then a legend: one line per mark the comments use, with what
+it means. No team needs to know the convention to read the comments, and
+nothing else is said: no instruction to the author, no first person, no
+count (a count is wrong as soon as the first thread is answered, and GitLab
+shows the open threads itself).
 
-| Comments | Summary (EN) | Summary (DE) |
+| Comments | Status line (EN) | Status line (DE) |
 | --- | --- | --- |
 | none | **Approved.** | **Approved.** |
-| non-blocking only | **Approved with comments.** Feel free to address them or merge as is. No re-review needed. | **Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. Kein erneutes Review nötig. |
-| blocking only | **Not approved yet.** The comments must be addressed. | **Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden. |
-| blocking and non-blocking | **Not approved yet.** The comments must be addressed, except those marked <marks>, which are up to you. | **Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer denen mit <marks>, die freigestellt sind. |
+| non-blocking only | **Approved with comments.** | **Approved mit Kommentaren.** |
+| blocking | **Not approved yet.** | **Noch nicht approved.** |
 
-- `<marks>` are the prefixes the run's preset gives the non-blocking
-  comments present, each bold, once, in the preset's order, joined as "A,
-  B or C" / "A, B oder C" (`google`: "**Optional**, **Nit** or **FYI**"). They name what
-  the author sees on the comments; "without a prefix" would make the author
-  work out which words count as one. A preset that leaves a non-blocking
-  kind without a prefix names "the non-blocking ones" / "den nicht
-  blockierenden" instead.
-- What blocks the approval comes first: the author reads what they must do
-  before what they may skip.
-- "Feel free to address", "up to you" and "freigestellt" mean the same: the
-  author decides.
-  "No re-review needed" stands only beside an approval; without one, a
-  re-review follows anyway.
+Without comments the status line stands alone. Otherwise a blank line and
+the legend follow, in `google` for example:
+
+```text
+**Not approved yet.**
+
+- Unmarked: blocks the approval.
+- **Optional:** a problem, question or suggestion; does not block the approval.
+- **Nit:** a detail of naming or wording; does not block the approval.
+- **FYI:** information; nothing to change.
+```
+
+- The legend lists each mark once, blocking ones first, then in the
+  preset's order, and only the marks the comments use. A mark's meaning
+  comes from the preset's `legend` (EN, DE), the missing prefix as
+  "Unmarked" / "Ohne Markierung"; `assemble.py` fails a preset without a
+  meaning for a prefix it uses.
 - In the report, the comments are the findings; at `submit`, the comments
   being published plus the user's open threads ([submit.md](submit.md)).
   The report adds "What works well:" with the 3.4 points.
-  `assemble.py` builds the report's box (`review_summary`).
+  `assemble.py` builds the report's boxes (`review_summary`).
 

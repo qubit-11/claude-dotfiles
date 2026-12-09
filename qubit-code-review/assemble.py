@@ -360,6 +360,7 @@ VERDICT_DISPLAY = {'not yet': ['Not yet fit for use', 'Noch nicht einsatzbereit'
 # 3.4 "What works well": a few points, one line each, so they also close the review summary (report-sections.md, 3.4)
 GOOD_POINTS_MAX = 3
 REVIEW_COMMENT_MARK = '\x00reviewComment\x00'
+REVIEW_TOP_MARK = '\x00reviewSummaryTop\x00'
 GOOD_POINT_WORDS_MAX = 20
 
 
@@ -392,45 +393,38 @@ def check_good(root):
                 fail('good.html: a %s point has %d words, at most %d: one line' % (lang, len(t.split()), GOOD_POINT_WORDS_MAX))
 
 
-def join_or(items, word):
-    """'A', 'A or B', 'A, B or C' with the language's word for "or"."""
-    return items[0] if len(items) == 1 else '%s %s %s' % (', '.join(items[:-1]), word, items[-1])
+REVIEW_STATUS = {'approved': ['**Approved.**', '**Approved.**'],
+                 'comments': ['**Approved with comments.**', '**Approved mit Kommentaren.**'],
+                 'not': ['**Not approved yet.**', '**Noch nicht approved.**']}
+UNMARKED = ['Unmarked', 'Ohne Markierung']
 
 
 def review_summary(spec):
-    """The review summary, [en, de]: approved or not from the Blockers, no count (gitlab-comments.md, Review summary).
-    Beside a Blocker it names the marks of the non-blocking comments present, in the preset's order, each once."""
-    findings = spec['findings']
-    blocking = any(f.get('severity') == 'blocking' for f in findings)
-    kinds = {f.get('kind') for f in findings if f.get('severity') == 'non-blocking'}
-    if not blocking:
-        if not kinds:
-            return ['**Approved.**', '**Approved.**']
-        return ['**Approved with comments.** Feel free to address them or merge as is. No re-review needed.',
-                '**Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. '
-                'Kein erneutes Review nötig.']
-    if not kinds:
-        return ['**Not approved yet.** The comments must be addressed.',
-                '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden.']
-    table = load_convention(convention_name(spec))['prefix']['non-blocking']
+    """The review summary, [en, de]: the status line from the Blockers, then a legend of the marks the comments
+    use, blocking first, each once in the preset's order, with its meaning from the preset; no count
+    (gitlab-comments.md, Review summary)."""
+    present = {(f.get('severity'), f.get('kind')) for f in spec['findings']}
+    blocking = any(s == 'blocking' for s, _ in present)
+    status = REVIEW_STATUS['not' if blocking else 'comments' if present else 'approved']
+    if not present:
+        return list(status)
+    preset = load_convention(convention_name(spec))
     marks = []
-    for kind, prefix in table.items():
-        if kind in kinds and prefix and '**%s**' % prefix not in marks:
-            marks.append('**%s**' % prefix)
-    if not marks or any(not table.get(k) for k in kinds):
-        # a preset that leaves a non-blocking kind unmarked: name the group instead of its marks
-        en, de = 'the non-blocking ones', 'den nicht blockierenden'
-    else:
-        en, de = 'those marked ' + join_or(marks, 'or'), 'denen mit ' + join_or(marks, 'oder')
-    # what blocks the approval comes first, the exception second
-    return ['**Not approved yet.** The comments must be addressed, except %s, which are up to you.' % en,
-            '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer %s, die '
-            'freigestellt sind.' % de]
+    for severity in SEVERITIES:
+        for kind, prefix in preset['prefix'][severity].items():
+            if (severity, kind) in present and (prefix or '') not in marks:
+                marks.append(prefix or '')
+    out = []
+    for i in (0, 1):
+        lines = ['- %s: %s.' % (UNMARKED[i], preset['legend'][''][i]) if not m
+                 else '- **%s:** %s.' % (m, preset['legend'][m][i]) for m in marks]
+        out.append(status[i] + '\n\n' + '\n'.join(lines))
+    return out
 
 
-def review_comment(spec, points):
-    """The closing review comment to copy at the end of 3.5: the review summary and the 3.4 points, [en, de]; '' for
-    a subject without GitLab comments."""
+def review_comment(spec, points, top=False):
+    """The closing review comment to copy at the end of 3.5, and once more under the verdict (`top`): the review
+    summary and the 3.4 points, [en, de]; '' for a subject without GitLab comments."""
     if not gitlab_on(spec):
         return ''
     heads = review_summary(spec)
@@ -442,7 +436,8 @@ def review_comment(spec, points):
             text += '\n\n' + labels[i][0] + '\n' + '\n'.join('- ' + t for t in points[lang])
         boxes += ('<div class="glc-box" data-lang="%s"><p class="glc-text">%s</p><button type="button" class="glc-copy" '
                   'data-copy="%s">%s</button></div>' % (lang, html.escape(text), html.escape(text), labels[i][1]))
-    return ('<div class="glc-review"><p class="glc-file">%s</p>%s</div>' % (
+    return ('<div class="%s"><p class="glc-file">%s</p>%s</div>' % (
+        'review-top glc-review' if top else 'glc-review',
         lang_pair(['Review summary, to close the review', 'Review-Zusammenfassung zum Abschluss des Reviews']), boxes))
 
 
@@ -681,6 +676,15 @@ def convention_errors(name):
     for i, p in enumerate(values.get('blocking', [])):
         if p in values.get('non-blocking', []) and p not in values['blocking'][:i]:
             errors_here.append('the blocking prefix %s is also a non-blocking one' % ('null' if p is None else repr(p)))
+    # the review summary explains every mark it shows: legend[prefix] (null as "") is its meaning [en, de]
+    legend = preset.get('legend')
+    if not isinstance(legend, dict):
+        errors_here.append('legend must be a table: each prefix (null as "") to its meaning [en, de]')
+    else:
+        for p in dict.fromkeys(v or '' for vs in values.values() for v in vs):
+            m = legend.get(p)
+            if not (isinstance(m, list) and len(m) == 2 and all(isinstance(x, str) and x.strip() for x in m)):
+                errors_here.append('legend %r needs its meaning as [en, de]' % p)
     return errors_here
 
 
@@ -1841,6 +1845,7 @@ def fill_template(spec, data, diff, blockers):
         page = re.sub(r'[ \t]*<p class="effort">\{\{effortLine\}\}</p>\n', '', page, count=1)
     # filled once the 3.4 fragment is read (main)
     page = page.replace('{{reviewComment}}', REVIEW_COMMENT_MARK)
+    page = page.replace('{{reviewSummaryTop}}', REVIEW_TOP_MARK)
     for left in re.findall(r'\{\{\w+\}\}', page):
         fail('template placeholder left unfilled: ' + left)
     return page, len(links), notes
@@ -2073,6 +2078,7 @@ def main():
                          ticket_base(spec.get('meta')))
         tokens[name] = frag
     page = page.replace(REVIEW_COMMENT_MARK, review_comment(spec, points))
+    page = page.replace(REVIEW_TOP_MARK, review_comment(spec, points, top=True))
     tokenized = page
     page = re.sub(r'\x00slot:(\w+)\x00', lambda m: tokens.get(m.group(1), ''), page)
     toc = '  ' + build_toc(page, topic_groups(spec)['groups'])

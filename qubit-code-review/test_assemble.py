@@ -429,31 +429,46 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['good'] = twin('<ul><li>The retry is <code>bounded</code>.</li><li>Tests cover it.</li></ul>',
                                     '<ul><li>Der Retry ist begrenzt.</li><li>Tests decken es ab.</li></ul>')
         self.ok()
-        en = ('**Not approved yet.** The comments must be addressed, except those marked **Nit**, which are up to you.'
+        en = ('**Not approved yet.**\n\n- Unmarked: blocks the approval.\n'
+              '- **Nit:** a detail of naming or wording; does not block the approval.'
               '\n\nWhat works well:\n- The retry is `bounded`.\n- Tests cover it.')
-        de = ('**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer denen mit '
-              '**Nit**, die freigestellt sind.\n\nWas gut funktioniert:\n- Der Retry ist begrenzt.\n- Tests decken es ab.')
+        de = ('**Noch nicht approved.**\n\n- Ohne Markierung: blockiert das Approval.\n'
+              '- **Nit:** ein Detail in Benennung oder Formulierung; blockiert das Approval nicht.'
+              '\n\nWas gut funktioniert:\n- Der Retry ist begrenzt.\n- Tests decken es ab.')
         self.assertIn('data-copy="%s"' % html.escape(en), self.p.page)
         self.assertIn('data-copy="%s"' % html.escape(de), self.p.page)
         self.assertLess(self.p.page.index('id="gitlab-empty"'), self.p.page.index('class="glc-review"'))
 
+    def test_review_summary_shows_under_the_verdict_too(self):
+        """The same summary stands under the verdict, where it is seen first, and at the end of 3.5."""
+        self.p.findings = [finding()]
+        self.p.frags['good'] = twin('<ul><li>It works.</li></ul>', '<ul><li>Es geht.</li></ul>')
+        self.ok()
+        top = self.p.page.index('class="review-top glc-review"')
+        self.assertLess(self.p.page.index('class="verdict'), top)
+        self.assertLess(top, self.p.page.index('id="gitlab-empty"'))
+        en = html.escape('**Not approved yet.**\n\n- Unmarked: blocks the approval.')
+        self.assertEqual(self.p.page.count('data-copy="%s' % en), 2)
+
     def test_review_comment_follows_the_severities(self):
-        """The summary names no count: approved without a Blocker, the marks of the non-blocking comments named
-        when Blockers stand beside them, in the preset's order and each once."""
+        """The summary names no count: the status from the Blockers, then each mark the comments use with its
+        meaning, blocking first, in the preset's order and each once."""
         nb = lambda fid, kind: finding(fid, severity='non-blocking', kind=kind, aspect='style')
+        unmarked = ('- Unmarked: blocks the approval.', '- Ohne Markierung: blockiert das Approval.')
+        optional = ('- **Optional:** a problem, question or suggestion; does not block the approval.',
+                    '- **Optional:** ein Problem, eine Frage oder ein Vorschlag; blockiert das Approval nicht.')
+        nit = ('- **Nit:** a detail of naming or wording; does not block the approval.',
+               '- **Nit:** ein Detail in Benennung oder Formulierung; blockiert das Approval nicht.')
+        fyi = ('- **FYI:** information; nothing to change.', '- **FYI:** zur Information; nichts zu ändern.')
         cases = [
             ([finding(), finding('F2')], None,
-             '**Not approved yet.** The comments must be addressed.',
-             '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden.'),
+             '**Not approved yet.**\n\n' + unmarked[0], '**Noch nicht approved.**\n\n' + unmarked[1]),
             ([finding(), nb('F2', 'problem'), nb('F3', 'improvement'), nb('F4', 'nit'), nb('F5', 'note')], None,
-             '**Not approved yet.** The comments must be addressed, except those marked **Optional**, **Nit** or '
-             '**FYI**, which are up to you.',
-             '**Noch nicht approved.** Die Kommentare müssen umgesetzt oder beantwortet werden, außer denen mit '
-             '**Optional**, **Nit** oder **FYI**, die freigestellt sind.'),
+             '**Not approved yet.**\n\n' + '\n'.join(x[0] for x in (unmarked, optional, nit, fyi)),
+             '**Noch nicht approved.**\n\n' + '\n'.join(x[1] for x in (unmarked, optional, nit, fyi))),
             ([nb('F1', 'nit'), nb('F2', 'note')], 'mergeable',
-             '**Approved with comments.** Feel free to address them or merge as is. No re-review needed.',
-             '**Approved mit Kommentaren.** Umsetzen ist freigestellt, gern auch so mergen. Kein erneutes Review '
-             'nötig.'),
+             '**Approved with comments.**\n\n' + nit[0] + '\n' + fyi[0],
+             '**Approved mit Kommentaren.**\n\n' + nit[1] + '\n' + fyi[1]),
             ([], 'mergeable', '**Approved.**', '**Approved.**'),
         ]
         for findings, word, en, de in cases:
@@ -475,8 +490,9 @@ class AssembleTest(unittest.TestCase):
         self.p.findings = [finding(), finding('F2', severity='non-blocking', kind='nit', aspect='style')]
         self.p.frags['good'] = twin('<ul><li>It works.</li></ul>', '<ul><li>Es geht.</li></ul>')
         self.ok()
-        self.assertIn('The comments must be addressed, except those marked **nitpick (non-blocking)**, which are '
-                      'up to you.', self.p.page)
+        self.assertIn(html.escape('- **issue (blocking):** a problem; blocks the approval.\n'
+                                  '- **nitpick (non-blocking):** a detail of naming or wording; does not block the '
+                                  'approval.'), self.p.page)
 
     # the Slack message that asked for the review: a header row beside the ticket
     def test_slack_row_links_the_request(self):
@@ -2564,7 +2580,9 @@ class ConventionTest(unittest.TestCase):
     PRESET = {'label': 'Test', 'source': 'https://example.com/c',
               'prefix': {'blocking': {'problem': None, 'question': None},
                          'non-blocking': {'problem': 'Optional', 'question': 'Optional', 'improvement': 'Optional',
-                                          'nit': 'Nit', 'note': 'FYI'}}}
+                                          'nit': 'Nit', 'note': 'FYI'}},
+              'legend': {'': ['blocks', 'blockiert'], 'Optional': ['optional', 'optional'], 'Nit': ['nit', 'Nit'],
+                         'FYI': ['info', 'Info']}}
 
     def errors_of(self, mutate=None, raw=None):
         """convention_errors of a preset written to a temporary copy of the folder."""
@@ -2635,6 +2653,14 @@ class ConventionTest(unittest.TestCase):
                 errs = self.errors_of(lambda p: p['prefix']['non-blocking'].update(nit=bad))
                 self.assertEqual(len(errs), 1, errs)
                 self.assertIn(repr(bad), errs[0])
+
+    def test_every_mark_in_use_has_a_meaning(self):
+        """The review summary explains each mark it shows, so a preset names the meaning of every prefix in use,
+        the missing one ("" for none) included."""
+        self.assertEqual(self.errors_of(lambda p: p['legend'].pop('Nit')), ["legend 'Nit' needs its meaning as [en, de]"])
+        self.assertEqual(self.errors_of(lambda p: p['legend'].update({'': ['only en']})),
+                         ["legend '' needs its meaning as [en, de]"])
+        self.assertEqual(len(self.errors_of(lambda p: p.pop('legend'))), 1)
 
     def test_unparsable_or_incomplete_file_is_one_error(self):
         self.assertEqual(len(self.errors_of(raw='{nope')), 1)

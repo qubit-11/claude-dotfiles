@@ -4,5 +4,11 @@
   "prefix": {
     "blocking": { "problem": null, "question": null },
     "non-blocking": { "problem": "Optional", "question": "Optional", "improvement": "Optional", "nit": "Nit", "note": "FYI" }
+  },
+  "legend": {
+    "": ["blocks the approval", "blockiert das Approval"],
+    "Optional": ["a problem, question or suggestion; does not block the approval", "ein Problem, eine Frage oder ein Vorschlag; blockiert das Approval nicht"],
+    "Nit": ["a detail of naming or wording; does not block the approval", "ein Detail in Benennung oder Formulierung; blockiert das Approval nicht"],
+    "FYI": ["information; nothing to change", "zur Information; nichts zu ändern"]
   }
 }

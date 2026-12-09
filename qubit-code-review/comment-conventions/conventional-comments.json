@@ -4,5 +4,14 @@
   "prefix": {
     "blocking": { "problem": "issue (blocking)", "question": "question (blocking)" },
     "non-blocking": { "problem": "issue (non-blocking)", "question": "question (non-blocking)", "improvement": "suggestion (non-blocking)", "nit": "nitpick (non-blocking)", "note": "note (non-blocking)" }
+  },
+  "legend": {
+    "issue (blocking)": ["a problem; blocks the approval", "ein Problem; blockiert das Approval"],
+    "question (blocking)": ["a question; blocks the approval", "eine Frage; blockiert das Approval"],
+    "issue (non-blocking)": ["a problem; does not block the approval", "ein Problem; blockiert das Approval nicht"],
+    "question (non-blocking)": ["a question; does not block the approval", "eine Frage; blockiert das Approval nicht"],
+    "suggestion (non-blocking)": ["a suggestion; does not block the approval", "ein Vorschlag; blockiert das Approval nicht"],
+    "nitpick (non-blocking)": ["a detail of naming or wording; does not block the approval", "ein Detail in Benennung oder Formulierung; blockiert das Approval nicht"],
+    "note (non-blocking)": ["information; nothing to change", "zur Information; nichts zu ändern"]
   }
 }

@@ -383,6 +383,8 @@ html, body { overflow-anchor: none; }
     <p data-lang="en">What the subject is for, in words a user understands. The gist of why it is or is not fit: it works as intended, it does not do what it promises, it breaks something, or it violates the architecture.</p><p data-lang="de">Wofür der Gegenstand da ist, in Worten, die ein User versteht. Der Kern, warum er taugt oder nicht: er funktioniert wie gedacht, er hält nicht, was er verspricht, er macht etwas kaputt oder verletzt die Architektur.</p>
     <!-- /slot:verdict -->
   </div>
+  <!-- reviewSummaryTop: the review summary once more, where it is seen first; the same text as at the end of 3.5 -->
+  {{reviewSummaryTop}}
   <!-- each tile sets the severity filter (the total: All), the other rows to All, and scrolls to the filter chips -->
   <div class="stats">
     <a class="stat" href="#filters" data-jump="all"><b>{{nFindings}}</b><span>Findings</span></a>

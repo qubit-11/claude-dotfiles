@@ -150,6 +150,17 @@ result to `$SP/inputs/`.
   blocking finding that no draft and no thread of the user matches, resolved
   threads included, matched as re-review.md §3 matches threads (by place,
   then by text).
+- **Check against the report.** With a `data.json` that has `gitlab`
+  entries, each new draft against the finding it matches: its text after
+  the prefix equals the comment of either language with its ticket line
+  (whitespace aside), its prefix is the one the finding's kind and severity
+  give, and its place is the comment's (path, and a line inside the
+  comment's lines; a general comment has none). Each draft that matches no
+  finding, or differs in text, prefix or place, is named with what differs;
+  each finding with neither draft nor thread is named with its severity.
+  The user decides on them; nothing is changed.
+- **Reviewer state.** The user's review state on the MR (the profile's
+  Drafts section), shown in the block once the user submitted in GitLab.
 - **Ticket and author.** `meta.ticket`, only when it is assigned to the
   user: a ticket in someone else's name, such as the first reviewer's when
   the user was the second, is left alone and the ticket question left out.
@@ -163,8 +174,8 @@ result to `$SP/inputs/`.
 
 **Approval and summary.** The review approves when no comment is blocking.
 The summary is the text of [gitlab-comments.md](gitlab-comments.md), Review
-summary, for these comments: their severities, and as `<marks>` the
-non-blocking prefixes present. Its language is the language of the drafts'
+summary, for these comments: the status line from their severities, and
+the legend of the marks they carry. Its language is the language of the drafts'
 text and the open threads' first notes (the prefixes say nothing about it);
 mixed or none: English.
 
@@ -175,14 +186,18 @@ the same language:
 
 ```
 Submit <MR> at <short sha>: <n> drafts, <n> open threads of yours
+Check: <n> of <n> drafts match the report · differ: F3 (line 40, report 42) · not drafted: F17 (nit)
 Blocking: <n> · non-blocking: <n> → approve | not approved
 Summary: "<summary>"
 Not posted: F5 (blocking)
-Ticket: <KEY> → <author's name in the tracker> · Slack: :<reaction>: on the review request
+Ticket: <KEY> → <author's name in the tracker> · Slack: :<reaction>: and "<reply>" on the review request
 ```
 
 - "Not posted" is left out when it is empty; "Ticket" without `meta.ticket`;
-  "Slack" without `slackUrl`.
+  "Slack" without `slackUrl`; "Check" without `gitlab` entries in the run,
+  and its "differ" and "not drafted" parts when they are empty.
+- The Summary line shows the whole text with its legend, as it will be
+  posted.
 - On the user's own MR the second line ends "→ your own MR: drafts only",
   and the Summary, Not posted, Ticket and Slack lines are left out.
 
@@ -191,8 +206,16 @@ has nothing to act on. Everything in it follows from the block, so no answer
 changes another question:
 
 1. **GitLab.** "Submit the review on <MR>?" Approving: "Submit and approve",
-   "Keep the drafts". Not approving: "Submit, not approved", "Keep the
+   "Keep the drafts". Not approving: "Request changes in GitLab"
+   (recommended), "Submit through the API, comments only", "Keep the
    drafts". On the user's own MR: "Publish the drafts", "Keep the drafts".
+   GitLab's API cannot request changes (the profile's Drafts section), so
+   the first one leaves the drafts to the user: the run ends with the
+   summary to paste and the clicks (Submit review, the summary into its
+   field, Request changes, Submit), and the author gets GitLab's "changes
+   requested" notification. The user runs `submit` again afterwards: with
+   no draft left and the summary posted, it shows the reviewer state in the
+   block, publishes nothing, and asks the ticket and Slack questions.
    Other: the user's text replaces the summary; the approval stays as the
    block says. The user can still approve in GitLab by hand. With the
    summary already posted and no draft pending, nothing is published: the
@@ -203,13 +226,25 @@ changes another question:
    to <status>", "Assign only", "Leave it". Otherwise, and when approved:
    "Assign", "Leave it"; the status stays, since the next one is the
    author's.
-3. **Slack.** "Mark the review request with :<reaction>:?" "Yes", "No". The
-   reaction is the profile's `reviewReactions`: `approved` for an approval,
-   else `notApproved` (defaults `white_check_mark` and `speech_balloon`).
+3. **Slack.** "Mark the review request with :<reaction>: and reply in its
+   thread?" "Yes", "Reaction only", "No". The reaction is the profile's
+   `reviewReactions`: `approved` for an approval, else `notApproved`
+   (defaults `white_check_mark` and `speech_balloon`). The reply is one line
+   with the summary's status, in the language of the review request (the
+   profile names the language for a request without text):
 
-"Keep the drafts", and "Leave it" on "Approve <MR>?", stop the steps after
-them: a ticket or a reaction must not say the review is done while it is
-not.
+   | Status | Reply (DE) | Reply (EN) |
+   | --- | --- | --- |
+   | not approved | Review abgeschlossen: noch nicht approved. | Review done: not approved yet. |
+   | approved with comments | Review abgeschlossen: approved mit Kommentaren. | Review done: approved with comments. |
+   | approved | Review abgeschlossen: approved. | Review done: approved. |
+
+   The MR link follows only when the request does not link exactly this MR
+   (it links several MRs, or none).
+
+"Keep the drafts", "Request changes in GitLab", and "Leave it" on "Approve
+<MR>?", stop the steps after them: a ticket or a reaction must not say the
+review is done while it is not.
 
 ### 4. Carry out
 
@@ -237,7 +272,8 @@ ones after it, and the chat names what was done and what was not.
 5. **Ticket**, when answered: the assignee set to the author's account,
    then the transition the answer named (the profile's Submit section).
 6. **Slack**, when answered: the reaction on the message `slackUrl` links
-   (channel and timestamp as in Claim), through the session's Slack tools.
+   (channel and timestamp as in Claim), and on "Yes" the reply in its
+   thread, through the session's Slack tools.
    Remove the start reaction (`reviewReactions.started`) when a Slack tool
    can; otherwise the end line names it to remove by hand. Without Slack
    tools: the end line names the link and the reaction to set by hand.
@@ -248,9 +284,10 @@ ones after it, and the chat names what was done and what was not.
 once step 4 ran, also when it stopped there; a stop before step 4 or "Keep
 the drafts" writes none. `{"head": "<sha>", "date": "YYYY-MM-DD",
 "summary": "…" | null, "summaryPosted": true | false, "published": <n> |
-"partial" | 0, "approved": true | false, "notPosted": ["F<n>"], "ticket":
-{"key": "…", "assignee": "…", "status": "…"} | null, "slack":
-"<reaction>" | null}`. `published` counts the user's drafts, without the
+"partial" | 0, "approved": true | false, "reviewerState": "<state read in
+step 2>" | null, "notPosted": ["F<n>"], "ticket": {"key": "…", "assignee":
+"…", "status": "…"} | null, "slack": "<reaction>" | null, "slackReply":
+"<the reply>" | null}`. `published` counts the user's drafts, without the
 summary. A later submit at the same head overwrites it, and keeps
 `summaryPosted` true once it was. It stays beside `report/`, never inside
 it.

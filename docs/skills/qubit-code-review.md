@@ -182,20 +182,25 @@ A review of someone else's MR started from a Slack link or an MR link is claimed
 | | Claim, when the review starts from a Slack or MR link | Submit, `/qubit-code-review submit` |
 | --- | --- | --- |
 | Asks | only when the MR already has another reviewer: second reviewer (ticket left alone) or take over | one question, each part on its own |
-| GitLab | the user added as reviewer | drafts and summary published at once; approved when no comment blocks |
+| Checks | | the drafts against the report: text, prefix, line, findings not drafted |
+| GitLab | the user added as reviewer | approved: drafts and summary published at once and approved; not approved: the user clicks Submit review → Request changes in GitLab, which the API cannot do |
 | Ticket | assigned to the user, moved to the review status | assigned back to the author, when it is the user's |
-| Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved` |
+| Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved`, and a one-line status reply in the thread |
 
-The summary says whether the review approves and which comments the author may skip, never how many there are:
+The summary is a status line and a legend of the marks the comments use, never a count; it stands in the report under the verdict and at the end of the GitLab comments:
 
-| Comments | Summary |
-| --- | --- |
-| none | **Approved.** |
-| non-blocking only | **Approved with comments.** Feel free to address them or merge as is. No re-review needed. |
-| blocking only | **Not approved yet.** The comments must be addressed. |
-| blocking and non-blocking | **Not approved yet.** The comments must be addressed, except those marked **Nit** or **FYI**, which are up to you. |
+```text
+**Not approved yet.**
 
-The marks are the non-blocking prefixes present on the comments, so the author sees the same words on the comments and in the summary.
+- Unmarked: blocks the approval.
+- **Optional:** a problem, question or suggestion; does not block the approval.
+- **Nit:** a detail of naming or wording; does not block the approval.
+- **FYI:** information; nothing to change.
+```
+
+The other status lines are **Approved with comments.** (with the legend of the marked types) and **Approved.** alone.
+
+The legend names the same marks as the comments, with their meaning from the comment convention, so a team that does not know the convention can read them.
 
 ## Commands
 
