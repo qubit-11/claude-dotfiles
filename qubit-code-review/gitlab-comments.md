@@ -634,13 +634,13 @@ shows the open threads itself).
 | --- | --- | --- |
 | none | **Approved.** | **Approved.** |
 | non-blocking only | **Approved with comments.** | **Approved mit Kommentaren.** |
-| blocking | **Not approved yet.** | **Noch nicht approved.** |
+| blocking | **Not approved.** | **Nicht approved.** |
 
 Without comments the status line stands alone. Otherwise a blank line and
 the legend follow, in `google` for example:
 
 ```text
-**Not approved yet.**
+**Not approved.**
 
 - Unmarked: blocks the approval.
 - **Optional:** a problem, question or suggestion; does not block the approval.

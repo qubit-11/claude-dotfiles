@@ -255,7 +255,7 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
 ```md
 ════════════════════════════════════════════════════════════
 
-**Verdict:** <✅ Mergeable | ⚠️ Mergeable once the answer on F<n> is accepted | ❌ Not mergeable: <reasons>> · CI: <status> · Conflicts: none | yes
+**Verdict:** <✅ Approved | ⚠️ Approved once the answer on F<n> is accepted | ❌ Not approved: <reasons>> · CI: <status> · Conflicts: none | yes
 **Unposted Blockers:** F5
 
 ════════════════════════════════════════════════════════════
@@ -277,12 +277,12 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
   Blockers first.
 - **New Blockers in the fixes**: each side finding its batch confirmed
   `blocking`, with the thread whose answer brought it.
-- **Verdict**, the last thing the list shows: ✅ Mergeable when every
+- **Verdict**, the last thing the list shows: ✅ Approved when every
   blocking thread is FIXED or ANSWER HOLDS,
   no fix brought a new Blocker and the pipeline passed (or there is none);
   a Blocker that is settled only by ANSWER HOLDS
-  reads "⚠️ Mergeable once the answer on F<n> is accepted". Anything else is
-  "❌ Not mergeable", with each reason. A merge conflict with the target
+  reads "⚠️ Approved once the answer on F<n> is accepted". Anything else is
+  "❌ Not approved", with each reason. A merge conflict with the target
   never changes the verdict, as in a review (SKILL.md, Severity: what fails
   only because the target moved is no Blocker of its own): resolving it is
   the author's routine step before the merge, and GitLab's merge gate shows
@@ -291,7 +291,7 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
   the author. Unposted findings never change the verdict,
   but every unposted blocking finding is named in the line under it (left
   out when there is none), so a
-  "mergeable" never hides a Blocker the user chose not to post. A new
+  "approved" never hides a Blocker the user chose not to post. A new
   Blocker of a fix gets no reply draft: it is a finding for a review or for
   the user to post.
 - An empty block is left out.

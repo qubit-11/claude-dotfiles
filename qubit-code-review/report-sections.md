@@ -301,7 +301,7 @@ verdict words and the type's wording in the report.
 
 The verdict: a label "Verdict" / "Urteil", the banner, and an abstract
 under it. `assemble.py` writes the banner from `verdict.word`: ✓ or ✕ and
-the word in sentence case ("Not mergeable" / "Nicht mergebar"; "not yet" reads
+the word in sentence case ("Not approved" / "Nicht approved"; "not yet" reads
 "Not yet fit for use" / "Noch nicht einsatzbereit"), green or red tint from the open
 Blockers.
 

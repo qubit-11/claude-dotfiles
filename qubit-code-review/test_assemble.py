@@ -229,7 +229,7 @@ class Report:
                      'state': 'abc123', 'author': 'A', 'reference': 'master', 'depth': 'standard', 'date': '2026-10-19',
                      'sources': 3, 'lines': 10, 'worktree': '/w', 'runDir': '/w/review-runs/', 'resume': 'claude --resume x',
                      'ticketBrowseUrl': 'https://example.atlassian.net/browse/', 'effort': effort()},
-            'gitlab': True, 'verdict': {'word': 'not mergeable', 'openBlockers': ['F1']},
+            'gitlab': True, 'verdict': {'word': 'not approved', 'openBlockers': ['F1']},
             'concepts': [], 'notes': {}, 'topics': [topic()],
             'manual': {'setup': 'Start the stack.', 'steps': [manual_step('M1')]}}
         self.manual = None  # manual.json; None builds it from spec['manual'], False leaves the file out
@@ -429,10 +429,10 @@ class AssembleTest(unittest.TestCase):
         self.p.frags['good'] = twin('<ul><li>The retry is <code>bounded</code>.</li><li>Tests cover it.</li></ul>',
                                     '<ul><li>Der Retry ist begrenzt.</li><li>Tests decken es ab.</li></ul>')
         self.ok()
-        en = ('**Not approved yet.**\n\n- Unmarked: blocks the approval.\n'
+        en = ('**Not approved.**\n\n- Unmarked: blocks the approval.\n'
               '- **Nit:** a detail of naming or wording; does not block the approval.'
               '\n\nWhat works well:\n- The retry is `bounded`.\n- Tests cover it.')
-        de = ('**Noch nicht approved.**\n\n- Ohne Markierung: blockiert das Approval.\n'
+        de = ('**Nicht approved.**\n\n- Ohne Markierung: blockiert das Approval.\n'
               '- **Nit:** ein Detail in Benennung oder Formulierung; blockiert das Approval nicht.'
               '\n\nWas gut funktioniert:\n- Der Retry ist begrenzt.\n- Tests decken es ab.')
         self.assertIn('data-copy="%s"' % html.escape(en), self.p.page)
@@ -447,7 +447,7 @@ class AssembleTest(unittest.TestCase):
         top = self.p.page.index('class="review-top glc-review"')
         self.assertLess(self.p.page.index('class="verdict'), top)
         self.assertLess(top, self.p.page.index('id="gitlab-empty"'))
-        en = html.escape('**Not approved yet.**\n\n- Unmarked: blocks the approval.')
+        en = html.escape('**Not approved.**\n\n- Unmarked: blocks the approval.')
         self.assertEqual(self.p.page.count('data-copy="%s' % en), 2)
 
     def test_review_comment_follows_the_severities(self):
@@ -462,14 +462,14 @@ class AssembleTest(unittest.TestCase):
         fyi = ('- **FYI:** information; nothing to change.', '- **FYI:** zur Information; nichts zu ändern.')
         cases = [
             ([finding(), finding('F2')], None,
-             '**Not approved yet.**\n\n' + unmarked[0], '**Noch nicht approved.**\n\n' + unmarked[1]),
+             '**Not approved.**\n\n' + unmarked[0], '**Nicht approved.**\n\n' + unmarked[1]),
             ([finding(), nb('F2', 'problem'), nb('F3', 'improvement'), nb('F4', 'nit'), nb('F5', 'note')], None,
-             '**Not approved yet.**\n\n' + '\n'.join(x[0] for x in (unmarked, optional, nit, fyi)),
-             '**Noch nicht approved.**\n\n' + '\n'.join(x[1] for x in (unmarked, optional, nit, fyi))),
-            ([nb('F1', 'nit'), nb('F2', 'note')], 'mergeable',
+             '**Not approved.**\n\n' + '\n'.join(x[0] for x in (unmarked, optional, nit, fyi)),
+             '**Nicht approved.**\n\n' + '\n'.join(x[1] for x in (unmarked, optional, nit, fyi))),
+            ([nb('F1', 'nit'), nb('F2', 'note')], 'approved',
              '**Approved with comments.**\n\n' + nit[0] + '\n' + fyi[0],
              '**Approved mit Kommentaren.**\n\n' + nit[1] + '\n' + fyi[1]),
-            ([], 'mergeable', '**Approved.**', '**Approved.**'),
+            ([], 'approved', '**Approved.**', '**Approved.**'),
         ]
         for findings, word, en, de in cases:
             with self.subTest(en=en):
@@ -557,7 +557,7 @@ class AssembleTest(unittest.TestCase):
                 ('files', 'Code review', 'Files', 'Version')]:
             with self.subTest(st=st):
                 self.p.spec['meta']['subjectType'] = st
-                self.p.spec['verdict']['word'] = assemble.SUBJECT_TYPES[st][0] if st != 'mr' else 'not mergeable'
+                self.p.spec['verdict']['word'] = assemble.SUBJECT_TYPES[st][0] if st != 'mr' else 'not approved'
                 if st in ('patch', 'files'):
                     self.p.spec['verdict']['word'] = 'not applicable' if st == 'patch' else 'not yet'
                     self.p.spec.pop('gitlab', None)
@@ -814,7 +814,7 @@ class AssembleTest(unittest.TestCase):
         del self.p.cards[0]['fields']['trigger']
         self.ok()
         self.p.findings = [finding(severity='non-blocking', kind='nit')]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
         self.p.cards[0]['fields'] = {'fix': self.p.cards[0]['fields']['fix']}
@@ -901,7 +901,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_non_blocker_needs_no_details(self):
         self.p.findings = [finding(severity='non-blocking', kind='nit')]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
         for k in CARD_FIELDS:
@@ -963,10 +963,10 @@ class AssembleTest(unittest.TestCase):
         self.assertIn('<p class="verdict-label"><span data-lang="en">Verdict</span><span data-lang="de">Urteil</span></p>', self.p.page)
         self.assertIn('<div class="verdict fail">', self.p.page)
         self.assertIn('<p class="verdict-word"><span class="verdict-icon" aria-hidden="true">✕</span><strong>'
-                      '<span data-lang="en">Not mergeable</span><span data-lang="de">Nicht mergebar</span></strong></p>', self.p.page)
+                      '<span data-lang="en">Not approved</span><span data-lang="de">Nicht approved</span></strong></p>', self.p.page)
 
     def test_verdict_banner_texts(self):
-        for word, icon, en, de in [('mergeable', '✓', 'Mergeable', 'Mergebar'),
+        for word, icon, en, de in [('approved', '✓', 'Approved', 'Approved'),
                                    ('not yet', '✕', 'Not yet fit for use', 'Noch nicht einsatzbereit'),
                                    ('fit for use', '✓', 'Fit for use', 'Einsatzbereit')]:
             with self.subTest(word=word):
@@ -982,7 +982,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_positive_verdict_needs_its_abstract_too(self):
         self.p.findings = [finding(severity='non-blocking', kind='nit')]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = ''
         self.fails('verdict.html is empty')
 
@@ -993,7 +993,7 @@ class AssembleTest(unittest.TestCase):
     def test_summary_restating_the_banner_fails(self):
         self.p.spec['meta']['date'] = '2026-11-06'
         for en, de, text in [('No Blocker is open; the cache breaks (F1).', 'Der Cache bricht (F1).', "restates 'No Blocker'"),
-                             ('The cache breaks (F1), so not mergeable.', 'Der Cache bricht (F1).', "restates 'not mergeable'"),
+                             ('The cache breaks (F1), so not approved.', 'Der Cache bricht (F1).', "restates 'not approved'"),
                              ('The cache breaks (F1).', 'Kein offener Blocker; der Cache bricht (F1).', "restates 'Kein offener Blocker'")]:
             with self.subTest(text=text):
                 self.p.frags['verdict'] = para(en, de)
@@ -1125,13 +1125,13 @@ class AssembleTest(unittest.TestCase):
         self.fails('openBlockers')
 
     def test_positive_verdict_with_blocker_fails(self):
-        self.p.spec['verdict']['word'] = 'mergeable'
+        self.p.spec['verdict']['word'] = 'approved'
         self.p.frags['verdict'] = verdict()
         self.fails('verdict')
 
     def test_positive_verdict_without_blocker_passes(self):
         self.p.findings = [finding(severity='non-blocking', kind='nit')]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.ok()
 
@@ -1290,7 +1290,7 @@ class AssembleTest(unittest.TestCase):
         self.fails("gitlab is true, but subjectType 'files' has no GitLab comments")
         self.p.spec['meta']['subjectType'] = 'mr'
         self.p.spec['gitlab'] = False
-        self.p.spec['verdict']['word'] = 'not mergeable'
+        self.p.spec['verdict']['word'] = 'not approved'
         self.p.frags['verdict'] = None
         self.fails("gitlab is false, but subjectType 'mr' has GitLab comments")
         # the root error only, no follow-up error per finding
@@ -1613,7 +1613,7 @@ class AssembleTest(unittest.TestCase):
 
     def kind_run(self, kind, en, de='Die Queue hält an.', **kw):
         self.p.findings = [finding(severity='non-blocking', kind=kind, **kw)]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment(en=en, de=de)])]
 
@@ -1861,7 +1861,7 @@ class AssembleTest(unittest.TestCase):
     # GitLab comment rules
     def test_nit_without_comment_fails(self):
         self.p.findings = [finding(severity='non-blocking', kind='nit')]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [])]
         self.fails('F1: no GitLab comment')
@@ -1916,7 +1916,7 @@ class AssembleTest(unittest.TestCase):
             with self.subTest(st=st):
                 self.p.spec['meta']['subjectType'] = st
                 self.p.spec['gitlab'] = st in ('branch', 'mr', 'pr')
-                word = {'branch': 'not mergeable', 'mr': 'not mergeable', 'pr': 'not mergeable', 'patch': 'not applicable',
+                word = {'branch': 'not approved', 'mr': 'not approved', 'pr': 'not approved', 'patch': 'not applicable',
                         'files': 'not yet'}[st]
                 self.p.spec['verdict'] = dict(self.p.spec['verdict'], word=word)
                 self.p.frags['verdict'] = verdict()
@@ -1997,7 +1997,7 @@ class AssembleTest(unittest.TestCase):
                     kind = 'problem' if severity == 'blocking' else 'improvement'
                     self.p.findings = [finding(severity=severity, kind=kind, proposed=proposed, check=check)]
                     if severity != 'blocking':
-                        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+                        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
                         self.p.frags['verdict'] = verdict()
                     if check == 'unchecked' or strengths.index(check) >= strengths.index(need):
                         self.ok()
@@ -2007,7 +2007,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_inline_check_is_gone(self):
         self.p.findings = [finding(severity='non-blocking', kind='nit', check='inline')]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.fails("F1: check is 'inline' in findings.json")
 
@@ -2047,7 +2047,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_every_kind_may_be_non_blocking(self):
         self.p.findings = [finding('F%d' % i, severity='non-blocking', kind=k) for i, k in enumerate(assemble.KINDS, 1)]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.ok()
 
@@ -2083,7 +2083,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_suggestion_line_only_in_a_problem_or_an_improvement(self):
         self.p.findings = [finding(severity='non-blocking', kind='note')]
-        self.p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment()])]
         self.fails('F1: English GitLab text at src/a.ts:11 has "Suggestion:", which only a problem or an improvement has')
@@ -2122,7 +2122,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_data_payload_has_one_finding_per_line(self):
         self.p.findings = [finding('F1'), finding('F2')]
-        self.p.spec['verdict'] = {'word': 'not mergeable', 'openBlockers': ['F1', 'F2']}
+        self.p.spec['verdict'] = {'word': 'not approved', 'openBlockers': ['F1', 'F2']}
         self.ok()
         payload = self.p.page.split('var findings = ', 1)[1].split(';\n', 1)[0]
         self.assertEqual(payload.count('\n'), 3)
@@ -2521,7 +2521,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_verdict_word_must_fit_the_subject_type(self):
         self.p.spec['meta']['subjectType'] = 'patch'
-        self.fails("verdict 'not mergeable' does not fit subjectType 'patch'")
+        self.fails("verdict 'not approved' does not fit subjectType 'patch'")
 
     # untested paths
     def test_unknown_or_missing_verdict_word_fails(self):
@@ -3369,7 +3369,7 @@ class DoneMarkTest(unittest.TestCase):
     def test_stat_tile_counting_zero_links_nowhere(self):
         p = Report()
         p.findings = [finding('F1', 'non-blocking', kind='improvement')]
-        p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         r = self.probe(p.page, "<script>(function(){" + self.HELP +
@@ -3382,7 +3382,7 @@ class DoneMarkTest(unittest.TestCase):
         # a longer id (F10) and the wider edge of a done card move no pill
         p = Report()
         p.findings = [finding('F%d' % i, 'non-blocking', kind='improvement') for i in range(1, 11)]
-        p.spec['verdict'] = {'word': 'mergeable', 'openBlockers': []}
+        p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         r = self.probe(p.page, "<script>(function(){" + self.HELP + "q('[data-done=F2]').click();"

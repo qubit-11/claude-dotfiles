@@ -143,7 +143,7 @@ result to `$SP/inputs/`.
   HOLDS`: the re-review settled it for the user, so it is no comment of
   the summary. A note that starts with a summary head of
   [gitlab-comments.md](gitlab-comments.md), Review summary, in either
-  language ("**Approved", "**Not approved yet.**", "**Noch nicht
+  language ("**Approved", "**Not approved.**", "**Nicht
   approved.**"), is an earlier summary, never a comment.
 - **Comments.** Each new draft (one without `discussion_id`) and each open
   thread is one comment; a draft reply belongs to its thread and adds no
@@ -240,7 +240,7 @@ changes another question:
 
    | Status | Reply (DE) | Reply (EN) |
    | --- | --- | --- |
-   | not approved | Review abgeschlossen: noch nicht approved. | Review done: not approved yet. |
+   | not approved | Review abgeschlossen: nicht approved. | Review done: not approved. |
    | approved with comments | Review abgeschlossen: approved mit Kommentaren. | Review done: approved with comments. |
    | approved | Review abgeschlossen: approved. | Review done: approved. |
 

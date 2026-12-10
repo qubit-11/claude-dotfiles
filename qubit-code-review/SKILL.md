@@ -29,7 +29,7 @@ Slack request). Anything handed over works the same way:
 
 | Subject | How reviewers see it | Judged against | Verdict wording | Package (location line) |
 | --- | --- | --- | --- | --- |
-| branch, MR, PR | diff against the target branch, without inflators | the target branch, the MR description, the ticket | mergeable / not mergeable | package |
+| branch, MR, PR | diff against the target branch, without inflators | the target branch, the MR description, the ticket | approved / not approved | package |
 | patch or diff file | the file itself, plus the repo at the stated base | the base commit, the cover note | applicable / not applicable | package |
 | code files or a directory | the paths, read in full | the spec or ticket they implement, neighbouring code | fit for use / not yet | module or file group |
 
@@ -216,7 +216,7 @@ and for personal data stand in the shared prompt only
 ([reviewer-prompt.md](reviewer-prompt.md), Conventions, Severity and Floor):
 every reviewer, investigator and rater judges by that text.
 
-- The verdict is mergeable (applicable, fit for use) exactly when
+- The verdict is approved (applicable, fit for use) exactly when
   no blocking finding is open.
 - **Open question.** When only the author can say whether a behaviour is
   intended, and one plausible answer makes it a Blocker, the finding is
@@ -1002,8 +1002,8 @@ dash:
 ════════════════════════════════════════════════════════════
 ```
 
-- ✅ before a positive word (Mergeable, Applicable, Fit for use), ❌ before
-  a negative one (Not mergeable, Not applicable, Not yet fit for use), in
+- ✅ before a positive word (Approved, Applicable, Fit for use), ❌ before
+  a negative one (Not approved, Not applicable, Not yet fit for use), in
   sentence case as on the report's banner. Without an open Blocker the line
   ends after the word. Nothing follows the closing double line.
 - Each field is one sentence on one line, the core the report's card
@@ -1193,7 +1193,7 @@ One line each; the rule stands where the pointer says.
 - `publish-report` with a depth starting a review or a run lookup instead of the one-line hint (Commands).
 - `re-review` asking the worktree question, starting reviewers, running tests or writing a report, or changing the worktree, `findings.json`, `data.json` or the report (re-review.md).
 - `re-review` judging a thread whose comment differs from its finding, or posting, resolving or approving without the user's answer to its one question (re-review.md).
-- A `re-review` verdict "Not mergeable" because of a merge conflict with the target alone (re-review.md, The list).
+- A `re-review` verdict "Not approved" because of a merge conflict with the target alone (re-review.md, The list).
 - A comment, reply or summary posted as a note instead of a draft (gitlab-comments.md, Posting).
 - The Slack message text in an input, a source or a prompt; a Slack link without an MR link guessed into a subject (§1, Slack request).
 - A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket left out of the review status although a transition leads there (submit.md, Claim).

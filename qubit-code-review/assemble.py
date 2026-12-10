@@ -138,9 +138,9 @@ ANCHORS = ['line', 'file', 'mr', 'thread']
 # a finding's matched MR threads: the result its investigator's # Thread gave (SKILL.md §4, step 5, Threads)
 THREAD_RESULTS = {'settles', 'leaves', 'decision'}
 # verdict word -> its negative; the negative is required exactly when a Blocker is open
-VERDICTS = {'mergeable': 'not mergeable', 'applicable': 'not applicable', 'fit for use': 'not yet'}
+VERDICTS = {'approved': 'not approved', 'applicable': 'not applicable', 'fit for use': 'not yet'}
 # the German verdict words the translator uses
-VERDICTS_DE = {'mergeable': 'mergebar', 'not mergeable': 'nicht mergebar', 'applicable': 'anwendbar',
+VERDICTS_DE = {'approved': 'approved', 'not approved': 'nicht approved', 'applicable': 'anwendbar',
                'not applicable': 'nicht anwendbar', 'fit for use': 'einsatzbereit', 'not yet': 'noch nicht'}
 # the explanation fragments: every subsection cites its source (a file:line in its details, a link or a <cite>)
 CITED = {'background', 'subject'}
@@ -156,9 +156,9 @@ FINDING_ID = re.compile(r'\bF(\d+)\b')
 RESERVED_ID = re.compile(r'^(glc-)?F\d+$')
 # per subject type: the positive verdict word, the section 2 heading, what a Blocker holds, where a change goes; [en, de]
 SUBJECT_TYPES = {
-    'branch': ('mergeable', ['The branch', 'Der Branch'], ['holds the merge', 'hält den Merge auf'], ['in this branch', 'in diesem Branch']),
-    'mr': ('mergeable', ['The MR', 'Der MR'], ['holds the merge', 'hält den Merge auf'], ['in this MR', 'in diesem MR']),
-    'pr': ('mergeable', ['The PR', 'Der PR'], ['holds the merge', 'hält den Merge auf'], ['in this PR', 'in diesem PR']),
+    'branch': ('approved', ['The branch', 'Der Branch'], ['holds the merge', 'hält den Merge auf'], ['in this branch', 'in diesem Branch']),
+    'mr': ('approved', ['The MR', 'Der MR'], ['holds the merge', 'hält den Merge auf'], ['in this MR', 'in diesem MR']),
+    'pr': ('approved', ['The PR', 'Der PR'], ['holds the merge', 'hält den Merge auf'], ['in this PR', 'in diesem PR']),
     'patch': ('applicable', ['The patch', 'Der Patch'], ['holds applying the patch', 'hält das Anwenden des Patches auf'],
               ['in this patch', 'in diesem Patch']),
     'files': ('fit for use', ['The code', 'Der Code'], ['holds their use', 'hält den Einsatz auf'],
@@ -395,7 +395,7 @@ def check_good(root):
 
 REVIEW_STATUS = {'approved': ['**Approved.**', '**Approved.**'],
                  'comments': ['**Approved with comments.**', '**Approved mit Kommentaren.**'],
-                 'not': ['**Not approved yet.**', '**Noch nicht approved.**']}
+                 'not': ['**Not approved.**', '**Nicht approved.**']}
 UNMARKED = ['Unmarked', 'Ohne Markierung']
 
 
@@ -486,8 +486,8 @@ def check_verdict_abstract(root):
 
 
 # what the banner and the stats row already say: the verdict and the Blocker count
-RESTATE = {'en': re.compile(r'\b(?:no|zero|0)\s+(?:open\s+)?blockers?\b|\b(?:not\s+)?(?:mergeable|applicable)\b', re.I),
-           'de': re.compile(r'\b(?:kein|keine|0)\s+(?:offenen?\s+|offener\s+)?blocker\b|\b(?:nicht\s+)?(?:mergebar|anwendbar)\b', re.I)}
+RESTATE = {'en': re.compile(r'\b(?:no|zero|0)\s+(?:open\s+)?blockers?\b|\b(?:not\s+)?(?:approved|applicable)\b', re.I),
+           'de': re.compile(r'\b(?:kein|keine|0)\s+(?:offenen?\s+|offener\s+)?blocker\b|\b(?:nicht\s+)?(?:approved|anwendbar)\b', re.I)}
 
 
 def check_verdict_no_restate(root):
@@ -597,7 +597,7 @@ def aspect_legend():
 
 def verdict_line(word):
     """The verdict banner's content from verdict.word: ✓ or ✕ (colour is never the only signal) and the word in
-    sentence case, e.g. `Not mergeable` / `Nicht mergebar`; the label "Verdict" stands above it in the template."""
+    sentence case, e.g. `Not approved` / `Nicht approved`; the label "Verdict" stands above it in the template."""
     de = VERDICTS_DE.get(word, word)
     text = VERDICT_DISPLAY.get(word, [word[:1].upper() + word[1:], de[:1].upper() + de[1:]])
     icon = '✓' if word in VERDICTS else '✕'

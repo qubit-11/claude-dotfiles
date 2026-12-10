@@ -608,7 +608,7 @@ real tool set.
   gitlab-comments.md and `$SP/inputs/sources/glossary/` and keeps its rules
   and their brevity. It gets the
   secret-file rule and the data rule too, and the German verdict words
-  `assemble.py` checks: mergebar / nicht mergebar, anwendbar / nicht
+  `assemble.py` checks: approved / nicht approved, anwendbar / nicht
   anwendbar, einsatzbereit / noch nicht. When a
   writer's fix (after an `assemble.py` failure or a cold read) changes
   English text the translator already translated, the writer sets the

@@ -378,7 +378,7 @@ html, body { overflow-anchor: none; }
   <!-- the verdict: a label, the banner with the verdict word (word, icon and colour from findings.json), then one text in paragraphs without a box, a paragraph with details where they pay off -->
   <div class="verdict {{verdictClass}}"><!-- class set by assemble.py: ok without an open Blocker, else fail -->
     <p class="verdict-label"><span data-lang="en">Verdict</span><span data-lang="de">Urteil</span></p>
-    <p class="verdict-word">{{verdictLine}}</p><!-- assemble.py: icon and "Mergeable" from verdict.word -->
+    <p class="verdict-word">{{verdictLine}}</p><!-- assemble.py: icon and "Approved" from verdict.word -->
     <!-- slot:verdict: verdict.html, written by the findings writer, without the verdict word (assemble.py writes the banner above): an abstract, 2 to 4 short sentences, its first sentence the core, no details, no ids, no code: what the subject is for, then the gist of why it is or is not fit -->
     <p data-lang="en">What the subject is for, in words a user understands. The gist of why it is or is not fit: it works as intended, it does not do what it promises, it breaks something, or it violates the architecture.</p><p data-lang="de">Wofür der Gegenstand da ist, in Worten, die ein User versteht. Der Kern, warum er taugt oder nicht: er funktioniert wie gedacht, er hält nicht, was er verspricht, er macht etwas kaputt oder verletzt die Architektur.</p>
     <!-- /slot:verdict -->

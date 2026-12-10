@@ -459,7 +459,7 @@ Output format (Markdown, English), exactly:
 
 # Summary
 (3 to 6 sentences: what the subject does, overall quality, verdict:
-<mergeable / not mergeable | applicable / not applicable | fit for use / not
+<approved / not approved | applicable / not applicable | fit for use / not
 yet, per subject type>)
 
 # Findings

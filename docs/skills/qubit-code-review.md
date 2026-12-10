@@ -75,8 +75,8 @@ flowchart TD
     V -->|"none holds"| N["Non-blocking"]
     B --> M{"Any blocking finding open?"}
     N --> M
-    M -->|"yes"| X["not mergeable"]
-    M -->|"no"| Y["mergeable"]
+    M -->|"yes"| X["not approved"]
+    M -->|"no"| Y["approved"]
 ```
 
 The orchestrator never sets a severity; only an investigator does. Data key: `severity` = `blocking` or `non-blocking`.
@@ -190,7 +190,7 @@ A review of someone else's MR started from a Slack link or an MR link is claimed
 The summary is a status line and a legend of the marks the comments use, never a count; it stands in the report under the verdict and at the end of the GitLab comments:
 
 ```text
-**Not approved yet.**
+**Not approved.**
 
 - Unmarked: blocks the approval.
 - **Optional:** a problem, question or suggestion; does not block the approval.
