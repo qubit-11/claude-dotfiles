@@ -1193,6 +1193,7 @@ One line each; the rule stands where the pointer says.
 - `publish-report` with a depth starting a review or a run lookup instead of the one-line hint (Commands).
 - `re-review` asking the worktree question, starting reviewers, running tests or writing a report, or changing the worktree, `findings.json`, `data.json` or the report (re-review.md).
 - `re-review` judging a thread whose comment differs from its finding, or posting, resolving or approving without the user's answer to its one question (re-review.md).
+- A `re-review` verdict "Not mergeable" because of a merge conflict with the target alone (re-review.md, The list).
 - A comment, reply or summary posted as a note instead of a draft (gitlab-comments.md, Posting).
 - The Slack message text in an input, a source or a prompt; a Slack link without an MR link guessed into a subject (§1, Slack request).
 - A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket left out of the review status although a transition leads there (submit.md, Claim).

@@ -279,10 +279,15 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
   `blocking`, with the thread whose answer brought it.
 - **Verdict**, the last thing the list shows: ✅ Mergeable when every
   blocking thread is FIXED or ANSWER HOLDS,
-  no fix brought a new Blocker, the pipeline passed (or there is none) and
-  there are no conflicts; a Blocker that is settled only by ANSWER HOLDS
+  no fix brought a new Blocker and the pipeline passed (or there is none);
+  a Blocker that is settled only by ANSWER HOLDS
   reads "⚠️ Mergeable once the answer on F<n> is accepted". Anything else is
-  "❌ Not mergeable", with each reason. Unposted findings never change the verdict,
+  "❌ Not mergeable", with each reason. A merge conflict with the target
+  never changes the verdict, as in a review (SKILL.md, Severity: what fails
+  only because the target moved is no Blocker of its own): resolving it is
+  the author's routine step before the merge, and GitLab's merge gate shows
+  it. It stands in the verdict line as `Conflicts: yes`, and the approval
+  (submit.md) does not wait for it. Unposted findings never change the verdict,
   but every unposted blocking finding is named in the line under it (left
   out when there is none), so a
   "mergeable" never hides a Blocker the user chose not to post. A new
