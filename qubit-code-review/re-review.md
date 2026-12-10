@@ -286,8 +286,9 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
   never changes the verdict, as in a review (SKILL.md, Severity: what fails
   only because the target moved is no Blocker of its own): resolving it is
   the author's routine step before the merge, and GitLab's merge gate shows
-  it. It stands in the verdict line as `Conflicts: yes`, and the approval
-  (submit.md) does not wait for it. Unposted findings never change the verdict,
+  it. It stands in the verdict line as `Conflicts: yes`, the approval
+  (submit.md) does not wait for it, and §6 offers a comment that tells
+  the author. Unposted findings never change the verdict,
   but every unposted blocking finding is named in the line under it (left
   out when there is none), so a
   "mergeable" never hides a Blocker the user chose not to post. A new
@@ -297,7 +298,7 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
 
 ## 6. One question
 
-Right after the list, one AskUserQuestion with at most two questions, each
+Right after the list, one AskUserQuestion with at most three questions, each
 left out when it has nothing to act on:
 
 1. "Resolve the <n> settled threads?" (the Settled threads that are still
@@ -305,12 +306,23 @@ left out when it has nothing to act on:
 2. "Add the <n> reply drafts to your pending review?" (and reopen the
    threads of the Open block that someone else resolved): all, or none; a
    subset through Other.
+3. Only with `Conflicts: yes`: "Add a comment on the merge conflict to your
+   pending review?" (yes or no; the option shows the text). The verdict
+   stays as it is (§5); the comment only tells the author, since the
+   approval does not wait for the conflict. One general comment (no
+   position), with the prefix the run's convention gives a non-blocking
+   `note` (`FYI:` in `google`; [gitlab-comments.md](gitlab-comments.md),
+   Prefix), in the language of the user's posted comments: "The branch has
+   a merge conflict with `<target>`; the merge waits until it is resolved."
+   / "Der Branch hat einen Merge-Konflikt mit `<target>`; der Merge wartet,
+   bis er gelöst ist." No forbidden word, no mention.
 
 Right before the first call, read the MR's head again. A head other than the
 checked one changes nothing: name both shas and offer a new re-review. Then
 resolve and reopen as approved (resolving posts no comment, so it needs no
 draft), and add each approved reply as a draft
-(`in_reply_to_discussion_id`, the profile's Drafts calls), each thread once.
+(`in_reply_to_discussion_id`, the profile's Drafts calls), each thread once,
+and the approved conflict comment as a draft without a position.
 No mention, no approval, no merge. The re-review ends in chat with the
 number of drafts added and the next step: `/qubit-code-review submit`.
 
@@ -322,5 +334,6 @@ before the question and updated after the calls: `{"reviewed": "<sha>",
 "threads": [{"discussion": "<id>", "note": <id>, "finding": "F<n>" | null,
 "severity": "…", "kind": "…", "result": "…", "resolved": true | false, "drafted": true |
 false}], "sideFindings": [{"from": "F<n>", "text": "<bullet>", "proposed": "…",
-"final": "blocking | non-blocking | unchecked"}], "unpostedBlockers": ["F<n>"]}`. It stays beside `report/`, never inside it. A second re-review at
+"final": "blocking | non-blocking | unchecked"}], "unpostedBlockers": ["F<n>"],
+"conflict": {"present": true | false, "drafted": true | false}}`. It stays beside `report/`, never inside it. A second re-review at
 the same head overwrites it.
