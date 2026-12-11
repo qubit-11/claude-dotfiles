@@ -600,7 +600,13 @@ real tool set.
   translator" below means the translator of the file in question.
   No two subagents edit one file at a time: a writer's fix to a file waits
   until that file's translator has returned, and a translator's run waits
-  for the writer's fix.
+  for the writer's fix. Both get the same term sources, so the German says
+  one thing one way across the page: `$SP/inputs/sources/glossary/` and the
+  German names `findings.json` already fixes (topics, packages). Once both
+  are back, the findings translator's next run (the one with the cold read's
+  German items, or a run of its own when there are none) also reads the
+  German terms of `glossary.html`, never editing it, and uses them in its
+  own files wherever its German names the same thing differently.
   Each gets its English fragments (and `data.json`), adds the German twin of
   every English text in the same structure, directly after it with the same
   tag, changes nothing else, edits the same files in place and returns the
@@ -646,15 +652,22 @@ real tool set.
   "$SP/report" <worktree>` (it refuses until the English notes exist), then
   resume the same reader with SendMessage ("The German is ready: go on with
   steps 2 and 3.") and save that reply as `cold-read-de`; the English items
-  go to the findings writer in the same turn. A resume that fails: one fresh
-  reader on fresh packets does the whole round as the second round does,
-  output `cold-read`. The second round (`--name cold-read-2 --since
+  go to the findings writer in the same turn. The `--de` call also rewrites
+  the labels file with the German as read, so the second round's `--since`
+  skips every text that did not change. A resume that fails: one fresh
+  reader on fresh packets (built once the findings writer's fixes are back)
+  does the whole round in one run, as the second
+  round does (its brief without `<stop>`), output `cold-read`. The second round (`--name cold-read-2 --since
   cold-read`) is one run of steps 1 to 3, since the German exists by then;
   its reader builds the German packet itself. A reader gets the paths, never
   `cold-read-labels.json`, `findings.json`, `data.json` or a fragment.
   Output names `cold-read` and `cold-read-de` (`cold-read-2`), saved with
-  `save_output.py`. Brief, with `<name>` `cold-read` or `cold-read-2` and
-  `<--since>` empty or `--since cold-read`:
+  `save_output.py`. Brief, with `<name>` `cold-read` or `cold-read-2`,
+  `<--since>` empty or `--since cold-read`, and `<stop>` only in the first
+  part of the first round, else left out with its line: "Stop here: reply
+  with "# Cold read" and the "## English" part of the shape below, nothing
+  else. The German does not exist yet; you are resumed for steps 2 and 3
+  once it does.":
 
   ```text
   You read GitLab review comments as their author will: beside the code, without any other document; then finding cards as a reader sees them before opening any details. Load no skill, edit no file except the one named in step 1, judge nothing but the wording.
@@ -673,9 +686,8 @@ real tool set.
      - core: "<field>: <its text as written>": the field holds what belongs to another field or to details (the cause in the trigger, a place, a list, options, the fix in the cause), a third sentence, or a second that adds a point instead of splitting the core; or "title": the title and the cores together do not say what happens, when, to whom and why.
      A card gets no ref: it is read without the code its details cite.
      Write these English notes to <SP>/state/<name>-en.md with the Write tool before you go on.
-     In the first round (<name> is cold-read), stop here: reply with "# Cold read" and the "## English" part of the
-     shape below, nothing else. The German does not exist yet; you are resumed for steps 2 and 3 once it does.
-  2. First round: read <SP>/state/<name>-input-de.md, which exists when you are resumed. Second round: run
+     <stop>
+  2. If you were resumed for this step, read <SP>/state/<name>-input-de.md, which exists by then. Otherwise run:
      python3 -I <skill dir>/cold_read_input.py --de <SP>/report <worktree> --name <name> <--since>
      It writes <SP>/state/<name>-input-de.md only once your English notes exist. Read that file. For each label write
      claim, ref, core and excess as in step 1 (a card: claim and core), then:
@@ -683,7 +695,7 @@ real tool set.
        gender, English word order, a word no German developer would use there.
   3. Then, per label, compare your English and German claim:
      - mismatch: what the English says / what the German says, when the two claims differ in fact, scope or direction.
-  Reply in this shape and nothing else (the first round's resume: "## German" and "## Comparison" only):
+  Reply in this shape and nothing else (when resumed for steps 2 and 3: "## German" and "## Comparison" only):
   # Cold read
   ## English
   ### C<n>
@@ -810,7 +822,9 @@ repository's env provisioning on it (the profile's sections Worktree and
 Review worktree name it; a provisioned secret file is deleted as there),
 and start the lockfile install below as its first background call. The skill creates and removes this worktree on
 its own, like `<worktree>-base` below; it is no review worktree and needs no
-question. Each suite is its own background call, one at a time: the next
+question. A `<worktree>-test` that an interrupted run left behind (also
+beside a reused review worktree) is removed first with `git worktree remove
+--force`; its scratch state is worthless. Each suite is its own background call, one at a time: the next
 starts when the previous one's notice arrives, while the orchestrator saves
 reviewer outputs and consolidates in between. Every call names the test
 worktree, `pnpm -C <test worktree> --filter '<package>' …`, since the
@@ -941,6 +955,11 @@ is printed above it.
   snapshots (the second taken after the last investigator, before the run
   copy); if
   something changed, name it, do not `git checkout --` it away. The run folder's own copy is untracked and excluded.
+- Before an e2e suite, check that the ports its Playwright `webServer`
+  entries use are free (`lsof -nP -iTCP:<port> -sTCP:LISTEN`): outside CI a
+  suite reuses a server already listening there (`reuseExistingServer`),
+  which may serve another checkout's code. A busy port means the suite does
+  not run, and 4.1 names the port and the process that holds it.
 - Look for other processes in the test worktree before the tests start; a
   concurrent dependency build wipes `dist` folders and fails unrelated
   suites. Never print `pm2 jlist` raw: it carries every process's full

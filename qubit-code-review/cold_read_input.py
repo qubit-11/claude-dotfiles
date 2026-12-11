@@ -6,7 +6,10 @@ Usage: python3 cold_read_input.py [--de] <report dir> <worktree> [--name <name>]
 
 Without --de it writes <SP>/state/<name>-input-en.md (the English texts) and <SP>/state/<name>-labels.json (label to
 finding, for the orchestrator only); with --de it writes <SP>/state/<name>-input-de.md (the German texts), and only
-once the reader's English notes <SP>/state/<name>-en.md exist and are not empty. <SP> is the report dir's parent;
+once the reader's English notes <SP>/state/<name>-en.md exist and are not empty; it then also rewrites the labels file
+with the texts as they are now, German included, so --since in a later round compares against the texts the reader
+read in both languages (the English packet may be built before the German exists). It refuses when the labels no
+longer match the findings and places of the English packet. <SP> is the report dir's parent;
 <name> defaults to cold-read. --since <name> keeps only the comments and cards whose visible text that round's labels
 file does not hold, compared by text, so a card dropped since then shifts nothing back in (the second round,
 gitlab-comments.md, Cold read). Labels are C1, C2, … in data.json
@@ -206,6 +209,13 @@ def packet(lang, items, wt, diff, sp, card_items=()):
     return '\n'.join(parts)
 
 
+def labels_of(items, card_items):
+    """Label to finding, place and the hash of its visible text in both languages, for the orchestrator only."""
+    labels = {label: {'finding': fid, 'place': place(c), 'sha256': text_hash(c)} for label, fid, c in items}
+    labels.update({label: {'finding': fid, 'place': 'card', 'sha256': card_hash(c)} for label, fid, c in card_items})
+    return labels
+
+
 def main(argv):
     de = '--de' in argv
     args = [a for a in argv if a != '--de']
@@ -242,22 +252,29 @@ def main(argv):
         items = [it for it in items if text_hash(it[2]) not in read]
         card_items = [it for it in card_items if card_hash(it[2]) not in read]
     state.mkdir(exist_ok=True)
+    labels = labels_of(items, card_items)
+    labels_file = state / ('%s-labels.json' % name)
     if de:
         notes = state / ('%s-en.md' % name)
         if not notes.exists() or not notes.read_text().strip():
             print('no German packet yet: write the English notes to %s first' % notes)
             return 1
+        if labels_file.exists():
+            before = {k: (v.get('finding'), v.get('place')) for k, v in json.loads(labels_file.read_text()).items()}
+            if before != {k: (v['finding'], v['place']) for k, v in labels.items()}:
+                print('the labels no longer match the English packet: build both packets again')
+                return 1
         out = state / ('%s-input-de.md' % name)
         out.write_text(packet('de', items, wt, diff, sp, card_items))
+        labels_file.write_text(json.dumps(labels, ensure_ascii=False, indent=2) + '\n')
         print(out)
+        print(labels_file)
         return 0
-    labels = {label: {'finding': fid, 'place': place(c), 'sha256': text_hash(c)} for label, fid, c in items}
-    labels.update({label: {'finding': fid, 'place': 'card', 'sha256': card_hash(c)} for label, fid, c in card_items})
     out = state / ('%s-input-en.md' % name)
     out.write_text(packet('en', items, wt, diff, sp, card_items))
-    (state / ('%s-labels.json' % name)).write_text(json.dumps(labels, ensure_ascii=False, indent=2) + '\n')
+    labels_file.write_text(json.dumps(labels, ensure_ascii=False, indent=2) + '\n')
     print(out)
-    print(state / ('%s-labels.json' % name))
+    print(labels_file)
     print('%d comments, %d cards' % (len(items), len(card_items)))
     return 0
 

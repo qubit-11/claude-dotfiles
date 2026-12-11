@@ -4699,6 +4699,36 @@ class ColdReadInputTest(unittest.TestCase):
         self.assertIn('EN mr, reworded.', en2)
         self.assertNotIn('EN old.', en2)
 
+    def test_second_round_after_a_split_first_round_skips_unchanged_texts(self):
+        """The English packet is built before the German exists; --de stores the texts as read in both languages,
+        so a second round without changes reads nothing again."""
+        german = [(c['gitlab'], [g['text'][1] for g in c['gitlab']]) for c in self.cards]
+        for c in self.cards:
+            for g in c['gitlab']:
+                g['text'][1] = ''
+        self.write()
+        self.build()
+        for comments, texts in german:
+            for g, t in zip(comments, texts):
+                g['text'][1] = t
+        self.write()
+        (self.sp / 'state' / 'cold-read-en.md').write_text('## C1\nclaim: …\nok\n')
+        rc, out = self.call('--de', str(self.sp / 'report'), str(self.wt))
+        self.assertEqual(rc, 0, out)
+        self.assertIn('DE eins', self.state('cold-read-input-de.md'))
+        out = self.build('--name', 'cold-read-2', '--since', 'cold-read')
+        self.assertIn('0 comments, 0 cards', out)
+
+    def test_german_packet_refuses_labels_that_moved(self):
+        self.build()
+        del self.cards[0]
+        self.write()
+        (self.sp / 'state' / 'cold-read-en.md').write_text('## C1\nclaim: …\nok\n')
+        rc, out = self.call('--de', str(self.sp / 'report'), str(self.wt))
+        self.assertEqual(rc, 1, out)
+        self.assertIn('no longer match', out)
+        self.assertFalse((self.sp / 'state' / 'cold-read-input-de.md').exists())
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)
