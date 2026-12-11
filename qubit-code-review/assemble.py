@@ -183,7 +183,7 @@ NO_MANUAL_TYPES = {'files'}
 MANUAL_TEXT = ['do', 'expect']
 # what the cold reader names in a GitLab comment (gitlab-comments.md, Cold read)
 COLD_READ_TYPES = ('ref', 'core', 'excess', 'calque', 'mismatch')
-# what a writer puts in the German side of a text it changed after the translator ran (tooling.md, Translator)
+# what a writer puts in the German side of a text it changed after the translator ran (tooling.md, Translators)
 PLACEHOLDER = 'TODO-DE'
 TICKET = re.compile(r'^[A-Z][A-Z0-9]*-\d+$')
 # the name leads the browser tab, which cuts the end off
@@ -1236,7 +1236,7 @@ def placeholder_paths(v, path=''):
 
 def check_placeholders(d, data):
     """No TODO-DE is left: a writer marks the German side of every text it changed after the translator ran, and the
-    translator fills each one before the report is built (tooling.md, Translator)."""
+    translator fills each one before the report is built (tooling.md, Translators)."""
     for f in data:
         if not isinstance(f, dict):
             continue
@@ -1245,14 +1245,14 @@ def check_placeholders(d, data):
             if k == 'id':
                 continue
             for p in placeholder_paths(v, k):
-                fail('%s: %s in data.json holds the placeholder %s: the translator fills it (tooling.md, Translator)'
+                fail('%s: %s in data.json holds the placeholder %s: the translator fills it (tooling.md, Translators)'
                      % (fid, p, PLACEHOLDER))
     for name in SLOTS:
         f = d / (name + '.html')
         if f.exists():
             for n, line in enumerate(f.read_text().split('\n'), 1):
                 if PLACEHOLDER in line:
-                    fail('%s.html line %d holds the placeholder %s: the translator fills it (tooling.md, Translator)'
+                    fail('%s.html line %d holds the placeholder %s: the translator fills it (tooling.md, Translators)'
                          % (name, n, PLACEHOLDER))
     f = d / 'manual.json'
     if f.exists():
@@ -1261,7 +1261,7 @@ def check_placeholders(d, data):
         except ValueError:
             return  # check_manual names the parse error
         for p in placeholder_paths(m):
-            fail('manual.json %s holds the placeholder %s: the translator fills it (tooling.md, Translator)'
+            fail('manual.json %s holds the placeholder %s: the translator fills it (tooling.md, Translators)'
                  % (p, PLACEHOLDER))
 
 

@@ -13,12 +13,12 @@ flowchart TD
     Q -->|"yes"| U["Ask the user"]
     U --> B
     Q -->|"no"| C["2 Pick depth and roster"]
-    C --> D["3 Dispatch all reviewers in parallel<br/>same prompt, no hints"]
+    C --> D["3 Dispatch all reviewers in parallel<br/>same prompt, no hints;<br/>tests start in their own worktree"]
     D --> E["4 Consolidate: merge, grounding check,<br/>investigators, severity, kind, aspect"]
     E --> F["5 Findings list in chat"]
     F --> G{"skip-report?"}
     G -->|"yes"| Z["Done"]
-    G -->|"no"| H["6 Writers, translator, cold read"]
+    G -->|"no"| H["6 Writers, one translator each,<br/>English cold read beside the translation"]
     H --> I["assemble.py checks"]
     I -->|"fails"| H
     I -->|"passes"| J["Publish and pin the report<br/>(publish target)"]

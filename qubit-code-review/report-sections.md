@@ -162,7 +162,7 @@ included. Roles, which the line shows in this order: `reviewers` (core,
 architecture, requirements, lanes, lenses, explorer, every whole-subject and
 extra run of another tool), `raters` (the blind severity rating, `deep`),
 `investigators` (every investigator and batch run), and in the report phase
-`writers` (the writers and the translator). Times: `review.started` from `$SP/state/review-started.txt` (step 1), `review.ended` right
+`writers` (the writers and the translators). Times: `review.started` from `$SP/state/review-started.txt` (step 1), `review.ended` right
 before the list is printed (step 5), `report.started` when step 6 starts,
 `report.ended` before every `assemble.py` run until the first publish, then
 never again; `publish-report` keeps the review phase of the run. A run
@@ -334,7 +334,7 @@ is `null`, e.g. a docs-only change), the subsection holds one line instead:
 Gegenstand."
 
 The steps come from the explorer's `# Manual tests` section, copied by the orchestrator into `findings.json` `manual`
-(English) and translated by the translator into `manual.json`:
+(English) and translated by the findings translator into `manual.json`:
 
 ```json
 { "setup": ["<EN>", "<DE>"], "steps": [ { "id": "M1", "do": ["<EN>", "<DE>"], "expect": ["<EN>", "<DE>"] } ] }
@@ -469,7 +469,7 @@ in the viewer's browser only (localStorage under `meta.key`, so they survive a
 republish; a report stored under the earlier "hide done" switch starts on
 `Open`). They change neither the verdict nor what other viewers see; one line
 under the rows says so. The GitLab list follows all four rows. All of it is
-template code: writers and the translator add nothing for it.
+template code: writers and translators add nothing for it.
 
 The aspect is the part of the review a finding falls under: what the reviewer
 checked, not what kind of finding it is (that is the kind, below) nor what it
@@ -934,7 +934,7 @@ parsed, never executed, and the report carries exactly the checked array.
   entry of `notes.withdrawn`;
 - no `TODO-DE` left in `data.json`, a fragment or `manual.json`: the
   placeholder a writer puts in the German side of a text it changed after
-  the translator ran ([tooling.md](tooling.md), Translator);
+  the translator ran ([tooling.md](tooling.md), Translators);
 - no active content in a fragment: no script, handler or SMIL animation, no
   attribute given twice on one tag, no outside URL in an attribute that loads
   a resource (`src`, `href` on any tag but `<a>`, and the like), and in CSS

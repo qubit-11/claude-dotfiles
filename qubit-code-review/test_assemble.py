@@ -4485,7 +4485,7 @@ class MethodWithdrawnTest(unittest.TestCase):
 
 
 class PlaceholderTest(unittest.TestCase):
-    """No TODO-DE is left in data.json, a fragment or manual.json (tooling.md, Translator)."""
+    """No TODO-DE is left in data.json, a fragment or manual.json (tooling.md, Translators)."""
 
     def setUp(self):
         self.p = Report()

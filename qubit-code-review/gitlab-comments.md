@@ -517,7 +517,7 @@ The writer still checks the facts:
 
 The writer and the translator know the report, so neither notices a word
 that only the report explains, and a check by its own author never does.
-After the translator and before `assemble.py`, one reader without the report
+Before `assemble.py`, one reader without the report
 reads every comment as the author will: beside the code at its place,
 without the finding. It also reads every card as a reader of the report sees
 it before opening any details: the title and the core of each field
@@ -538,6 +538,14 @@ Cold reader.
   notes (`$SP/state/cold-read-en.md`) exist: the reader paraphrases every
   English comment before it sees a German one, so a gap in one language is
   never filled from the other.
+- **Timing.** The English part does not wait for the German: the reader
+  starts on the English packet when the findings writer is back, in the
+  same turn as the findings translator, and stops after its English notes.
+  Once that translator is back too, the orchestrator builds the German
+  packet and resumes the same reader for the German and the comparison;
+  the English items go to the findings writer in that turn. The packets are
+  files the script writes once, so a translator or writer editing
+  `data.json` afterwards never changes what the reader reads.
 - **What the reader names**, per label and language: the claim in its own
   words; `ref`, a word whose referent it finds neither in the comment nor in
   the code shown (the name of a design principle, pattern or ADR is no
@@ -570,10 +578,12 @@ Cold reader.
   English and the German claim. A label without an item is `ok`.
 - **Routing.** The orchestrator maps the labels to findings with the labels
   file. A `ref`, a `core` or an `excess` in the English goes to the findings
-  writer; one in the German only and every `calque` go to the translator; a `mismatch` goes to
+  writer as soon as the English notes and the findings translator are back;
+  one in the German only and every `calque` go to the translator, in one run
+  with the `TODO-DE` the writer's fixes left; a `mismatch` goes to
   the writer when the English is wrong, else to the translator. A changed
   English text then goes to the translator with its German set to `TODO-DE`,
-  as for any fix ([tooling.md](tooling.md), Translator). The orchestrator
+  as for any fix ([tooling.md](tooling.md), Translators). The orchestrator
   never fixes a comment in place.
 - **Second round, the last.** The comments these fixes changed get one more
   cold read: `cold_read_input.py "$SP/report" <worktree> --name cold-read-2

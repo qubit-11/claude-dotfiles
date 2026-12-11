@@ -141,9 +141,12 @@ same point, compare the originals with the copy the reviewers got
 (`diff -r -x __pycache__` plus one `-x <name>` per secret file, `<original>
 "$SP/inputs/subject/<name>"`) and name a difference the same way.
 Take the second snapshot after the last reviewer and the last investigator
-have returned (the batches and the investigators started after
-consolidation included), right before the orchestrator's own tests, installs and
-run copy, which change ignored paths themselves. A difference is named, never undone:
+have returned (the batches, the investigators started after
+consolidation and those of claims the tests raised included), right before
+the run copy, which changes ignored paths itself. The tests never touch the
+review worktree: they run in a test worktree of their own (Tests and lint);
+for a files subject they run in the checkout, after this snapshot. A
+difference is named, never undone:
 
 ```bash
 WT=<absolute worktree or checkout path>; SP=<absolute scratchpad path>
@@ -585,11 +588,20 @@ real tool set.
   never executed).
   Text that quotes a `{{…}}` template binding stays as it is; `assemble.py`
   fills its own placeholders before inserting the fragments.
-- Translator (after both writers): `general-purpose` with `model: sonnet`.
-  Also writes `manual.json` from `findings.json` `manual` when it exists
+- Translators (one per writer, each started when its writer returns):
+  `general-purpose` with `model: sonnet`, the same brief for both, each
+  with its writer's files only. The explanation translator gets
+  `background.html`, `subject.html` and `glossary.html`; the findings
+  translator gets `verdict.html`, `summary.html`, `questions.html`,
+  `good.html`, `checks.html`, `method.html` and `data.json`, and also
+  writes `manual.json` from `findings.json` `manual` when it exists
   (shape: [report-sections.md](report-sections.md), Manual tests 3.1): the
-  English copied unchanged, the German added, `flow` left out.
-  Gets every English fragment and `data.json`, adds the German twin of
+  English copied unchanged, the German added, `flow` left out. "The
+  translator" below means the translator of the file in question.
+  No two subagents edit one file at a time: a writer's fix to a file waits
+  until that file's translator has returned, and a translator's run waits
+  for the writer's fix.
+  Each gets its English fragments (and `data.json`), adds the German twin of
   every English text in the same structure, directly after it with the same
   tag, changes nothing else, edits the same files in place and returns the
   paths. Every English text means every one: headings, table cells,
@@ -618,18 +630,31 @@ real tool set.
   `assemble.py` again, which fails while one is left. The translator writes the
   German comments from the finding, with the English as the template for the
   facts, never sentence by sentence (gitlab-comments.md, What it says).
-- Cold reader (SKILL.md §6.2, after the translator, for a branch, MR or PR):
+- Cold reader (SKILL.md §6.2, for a branch, MR or PR):
   `general-purpose` without a `model` override, so it runs on the
   orchestrator's model: it has to catch what the translator on the smaller
   model missed. Never `fork`: it must not know the report. One per run, a
   second only for the comments changed after the first
-  ([gitlab-comments.md](gitlab-comments.md), Cold read). Build its input
-  first with `python3 <skill dir>/cold_read_input.py "$SP/report" <worktree>`
-  (second round: `--name cold-read-2 --since cold-read`); it gets the paths,
-  never `cold-read-labels.json`, `findings.json`, `data.json` or a fragment.
-  Output name `cold-read` (`cold-read-2`), saved with `save_output.py`.
-  Brief, with `<name>` `cold-read` or `cold-read-2` and `<--since>` empty or
-  `--since cold-read`:
+  ([gitlab-comments.md](gitlab-comments.md), Cold read). The first round
+  runs in two parts, so the English read does not wait for the German. When
+  the findings writer returns, build the English input with `python3 <skill
+  dir>/cold_read_input.py "$SP/report" <worktree>` before the findings
+  translator starts, then start the reader and that translator in the same
+  turn; the reader does step 1 only. Save its reply as `cold-read` once it
+  is back. When both the reader and the findings translator are back, build
+  the German input with `python3 <skill dir>/cold_read_input.py --de
+  "$SP/report" <worktree>` (it refuses until the English notes exist), then
+  resume the same reader with SendMessage ("The German is ready: go on with
+  steps 2 and 3.") and save that reply as `cold-read-de`; the English items
+  go to the findings writer in the same turn. A resume that fails: one fresh
+  reader on fresh packets does the whole round as the second round does,
+  output `cold-read`. The second round (`--name cold-read-2 --since
+  cold-read`) is one run of steps 1 to 3, since the German exists by then;
+  its reader builds the German packet itself. A reader gets the paths, never
+  `cold-read-labels.json`, `findings.json`, `data.json` or a fragment.
+  Output names `cold-read` and `cold-read-de` (`cold-read-2`), saved with
+  `save_output.py`. Brief, with `<name>` `cold-read` or `cold-read-2` and
+  `<--since>` empty or `--since cold-read`:
 
   ```text
   You read GitLab review comments as their author will: beside the code, without any other document; then finding cards as a reader sees them before opening any details. Load no skill, edit no file except the one named in step 1, judge nothing but the wording.
@@ -648,14 +673,17 @@ real tool set.
      - core: "<field>: <its text as written>": the field holds what belongs to another field or to details (the cause in the trigger, a place, a list, options, the fix in the cause), a third sentence, or a second that adds a point instead of splitting the core; or "title": the title and the cores together do not say what happens, when, to whom and why.
      A card gets no ref: it is read without the code its details cite.
      Write these English notes to <SP>/state/<name>-en.md with the Write tool before you go on.
-  2. Run: python3 -I <skill dir>/cold_read_input.py --de <SP>/report <worktree> --name <name> <--since>
+     In the first round (<name> is cold-read), stop here: reply with "# Cold read" and the "## English" part of the
+     shape below, nothing else. The German does not exist yet; you are resumed for steps 2 and 3 once it does.
+  2. First round: read <SP>/state/<name>-input-de.md, which exists when you are resumed. Second round: run
+     python3 -I <skill dir>/cold_read_input.py --de <SP>/report <worktree> --name <name> <--since>
      It writes <SP>/state/<name>-input-de.md only once your English notes exist. Read that file. For each label write
      claim, ref, core and excess as in step 1 (a card: claim and core), then:
      - calque: "<German sentence as written>" → "<idiomatic German>": an English idiom carried over word for word, a wrong
        gender, English word order, a word no German developer would use there.
   3. Then, per label, compare your English and German claim:
      - mismatch: what the English says / what the German says, when the two claims differ in fact, scope or direction.
-  Reply in this shape and nothing else:
+  Reply in this shape and nothing else (the first round's resume: "## German" and "## Comparison" only):
   # Cold read
   ## English
   ### C<n>
@@ -714,7 +742,7 @@ real tool set.
 
 Output names are fixed at dispatch: `core`, `architecture`, `requirements`, `lane-<x>`, `lens-<x>`, `lens-<x>-2`,
 `explorer`, `investigator-batch-<n>`, `investigator-<draft id>`, `investigator2-<draft id>`,
-`<tool>.<scope>`, `<tool>.rating`, `ticket-search`, `cold-read`, `cold-read-2` (`<x>` the area or lens; the foreign architecture run is
+`<tool>.<scope>`, `<tool>.rating`, `ticket-search`, `cold-read`, `cold-read-de`, `cold-read-2` (`<x>` the area or lens; the foreign architecture run is
 `<tool>.architecture`, a focus run `<tool>.focus`). At dispatch, append one line per run to
 `$SP/state/dispatch.txt`, and update its status as each output is saved:
 
@@ -771,17 +799,36 @@ awk '/^# Mechanism trace/{f=1} /^# Docs vs code/{f=0} f' "$SP/reviews/explorer.m
 
 ## Tests and lint (orchestrator, once)
 
-Run once, after the last reviewer and the last investigator have returned
-(the batches and the investigators started after consolidation included), because
-installs and builds write `node_modules` and `dist` while others would still
-read. A claim that only a test result raises gets its investigator after the
-tests, between two snapshots of its own (the same command into
-`state.after-tests` before it and `state.after-late` after it, then the
-same `diff`), since the tests change ignored paths themselves; one suite at a time, only when the subject has something to
-run. Every call runs in the review worktree: `pnpm` resolves the workspace
-from the working directory. The worktree session starts each call there, so
-a suite is a plain command with no `cd` (Shell calls in a worktree session);
-a patch suite goes through `patch-suite.sh`. Suites with
+Run once, only when the subject has something to run, in a test worktree of
+their own, so they run while the reviewers and investigators read: installs
+and builds write `node_modules` and `dist`, which must never change under a
+reader of the review worktree. In the same turn as the reviewers (SKILL.md
+§3), create it detached at the reviewed sha (for a patch at the base it was
+made against), beside the review worktree:
+`git worktree add --detach <worktree>-test <sha>`. Then run the
+repository's env provisioning on it (the profile's sections Worktree and
+Review worktree name it; a provisioned secret file is deleted as there),
+and start the lockfile install below as its first background call. The skill creates and removes this worktree on
+its own, like `<worktree>-base` below; it is no review worktree and needs no
+question. Each suite is its own background call, one at a time: the next
+starts when the previous one's notice arrives, while the orchestrator saves
+reviewer outputs and consolidates in between. Every call names the test
+worktree, `pnpm -C <test worktree> --filter '<package>' …`, since the
+session's own calls start in the review worktree (Shell calls in a worktree
+session); a patch suite goes through `patch-suite.sh` with the test
+worktree. A claim that only a test result raises goes through steps 3 to 7
+like any claim: with the investigators still running when the suites end
+first, else after the last suite. Its investigator reads in the review
+worktree like any other; where it has to run a suite or a script against
+the built code, it runs it in the test worktree, after the last suite, with
+the same read-only rules. The test worktree is removed (`git worktree remove
+--force <worktree>-test`, a path only this skill creates) after the last
+investigator has returned and, at `deep`, after the full stack's step 6.
+For code files (no worktree) the suites run as before in the checkout the
+files sit in: after the last reviewer and investigator and the second
+snapshot, and a claim only a test raised gets its investigator between two
+snapshots of its own (the same command into `state.after-tests` before it
+and `state.after-late` after it, then the same `diff`). Suites with
 `pnpm --filter '<package>' run test '<spec path>'`, lint via the package's
 staged-lint script over the changed files, the AOT build when templates
 changed. Known pre-existing failures are named in the report, not attributed to
@@ -811,7 +858,7 @@ that kind of run does not happen, and 4.1 says so.
 whose e2e suite needs no local server stack (the profile's `e2e` rows
 marked as not needing the full stack, with the builds they need first; a
 row without that mark is treated as needing it), run it after the unit suites. A suite that is red
-runs once more on the target branch, in a second detached worktree at the
+runs once more on the target branch, in another detached worktree at the
 merge base (`git worktree add --detach <worktree>-base <merge base>`, the
 same builds, removed afterwards): a spec red on both is a known failure,
 named in 4.1 and not a claim; a spec red only with the change is a claim
@@ -825,8 +872,8 @@ these steps and records its times in the skill notes.
    goes on without it.
 2. Before starting, dump the local databases the stack writes into
    `$SP/checks/db-before/` (the profile's command), so step 6 can restore them.
-3. In the review worktree: the profile's builds and start command, in the
-   background, then its wait command.
+3. In the test worktree, after its last suite: the profile's builds and
+   start command, in the background, then its wait command.
 4. Run the e2e specs of the touched areas, each file named (the profile's
    command); a whole directory can abort on one spec's import. A
    red spec is a claim; its investigator decides whether it fails on the
@@ -839,13 +886,13 @@ these steps and records its times in the skill notes.
    from step 2 (the profile's command), and say in 4.1 that both happened.
 
 For a patch, the tests run on base + the whole original patch, and 4.1 says so
-and names the patch file tested. After the second worktree snapshot, three
-kinds of Bash call, each its own call, so the sequence survives a killed
+and names the patch file tested. In the test worktree, created at the base,
+three kinds of Bash call, each its own call, so the sequence survives a killed
 shell. Apply, and on success write the marker `$SP/checks/patch-applied`
 holding the patch path:
 
 ```bash
-SP=<absolute scratchpad path>; WT=<absolute worktree path>
+SP=<absolute scratchpad path>; WT=<absolute test worktree path>
 bash <skill dir>/scripts/patch-apply.sh "$SP" "$WT" <name>
 ```
 
@@ -853,7 +900,7 @@ Each suite runs as its own call; the script runs it in the patched tree,
 only while the marker exists:
 
 ```bash
-SP=<absolute scratchpad path>; WT=<absolute worktree path>
+SP=<absolute scratchpad path>; WT=<absolute test worktree path>
 bash <skill dir>/scripts/patch-suite.sh "$SP" "$WT" pnpm --filter '<package>' run test '<spec path>' \
   > "$SP/checks/<suite>.txt" 2>&1; echo "exit $?" >> "$SP/checks/<suite>.txt"
 ```
@@ -865,7 +912,7 @@ still present at the end, or after a compaction, means the patch is still
 applied: the reverse block runs next.
 
 ```bash
-SP=<absolute scratchpad path>; WT=<absolute worktree path>
+SP=<absolute scratchpad path>; WT=<absolute test worktree path>
 bash <skill dir>/scripts/patch-reverse.sh "$SP" "$WT"
 ```
 
@@ -888,11 +935,13 @@ is printed above it.
 
 ## Hygiene
 
-- Nothing in the review edits tracked files, except the orchestrator's own
-  apply, test and reverse of a patch (Tests and lint). Compare the two worktree
-  snapshots (the second taken before the orchestrator's own tests); if
+- Nothing in the review edits tracked files of the review worktree; the
+  orchestrator's own apply, test and reverse of a patch happen in the test
+  worktree (Tests and lint). Compare the two worktree
+  snapshots (the second taken after the last investigator, before the run
+  copy); if
   something changed, name it, do not `git checkout --` it away. The run folder's own copy is untracked and excluded.
-- Look for other processes in the worktree before the tests start; a
+- Look for other processes in the test worktree before the tests start; a
   concurrent dependency build wipes `dist` folders and fails unrelated
   suites. Never print `pm2 jlist` raw: it carries every process's full
   environment, credentials included. Filter it before it reaches the output:
