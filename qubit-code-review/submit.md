@@ -264,9 +264,13 @@ ones after it, and the chat names what was done and what was not.
    then the transition the answer named (the profile's Submit section).
 6. **Slack**, when answered: the reaction on the message `slackUrl` links
    (channel and timestamp as in Claim), through the session's Slack tools.
-   Remove the start reaction (`reviewReactions.started`) when a Slack tool
-   can; otherwise the end names it to remove by hand (step 5). Without Slack
-   tools: the end line names the link and the reaction to set by hand.
+   One review reaction of the user stays on the message, the one just set:
+   read the message's reactions, and every other `reviewReactions` value
+   (`started`, `approved`, `notApproved`) the user set there goes, also one
+   from an earlier round. Another person's reaction stays. Remove them when a
+   Slack tool can; otherwise the end names them to remove by hand (step 5).
+   Without Slack tools: the end line names the link and the reaction to set
+   by hand.
 
 ### 5. Record and end
 
@@ -284,8 +288,8 @@ it.
 
 The chat ends with one line per step: the MR link, the ticket and its
 assignee, the reaction, and what is left to do by hand. It asks nothing.
-A start reaction left to remove by hand gets a line of its own with the
-message's link: `Remove :<reviewReactions.started>: by hand: <slackUrl>`.
+Reactions left to remove by hand get a line of their own with the
+message's link: `Remove by hand: :<reaction>: :<reaction>: <slackUrl>`.
 
 **The reminder.** A run that hands the review to the user ("Submit in
 GitLab", or a second run before the click) ends with this block, the last

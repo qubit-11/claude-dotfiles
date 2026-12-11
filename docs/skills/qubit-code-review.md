@@ -185,7 +185,7 @@ A review of someone else's MR started from a Slack link or an MR link is claimed
 | Checks | | the drafts against the report: text, prefix, line, findings not drafted |
 | GitLab | the user added as reviewer | every review: the user's click (Submit review, the summary pasted, Approve or Request changes), reminded at the end of the run; the skill publishes and approves nothing |
 | Ticket | assigned to the user, moved to the review status | assigned back to the author, when it is the user's |
-| Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved`, no reply in the thread; the 👀 removed, or named with the message's link to remove by hand |
+| Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved`, no reply in the thread; the user's other review reactions (👀, an earlier round's) removed, or named with the message's link to remove by hand |
 
 The summary is a status line and a legend of the marks the comments use, never a count; it stands in the report under the verdict and at the end of the GitLab comments:
 
