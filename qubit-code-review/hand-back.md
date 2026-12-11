@@ -1,67 +1,12 @@
-# Claim and hand back
+# Hand back
 
-A review of someone else's MR is claimed when it starts and handed back
-once the user submitted it in GitLab. Both touch the same three places:
-GitLab, the ticket and the Slack request. Claiming shows the team who
-reviews; handing back shows the author that the next move is theirs. The
-review itself is submitted by the user, by hand, in GitLab's Submit review
-dialog: the skill publishes, approves and requests changes on no MR
-([gitlab-comments.md](gitlab-comments.md), Handing the review to the
+A review of someone else's MR is handed back once the user submitted it in
+GitLab, so the author sees that the next move is theirs. It touches the
+places the claim touched ([claim.md](claim.md)): the ticket and the Slack
+request. The review itself is submitted by the user, by hand, in GitLab's
+Submit review dialog: the skill publishes, approves and requests changes on
+no MR ([gitlab-comments.md](gitlab-comments.md), Handing the review to the
 user).
-
-## Claim (when a review starts from a Slack link or an MR link)
-
-Claiming is what the user would do by hand on picking up a review request:
-the start reaction on the Slack message, themselves as the MR's reviewer,
-the ticket in their name and in review. Part of SKILL.md §1, once the
-sources named the ticket and before dispatch, and only when the request
-handed over the review request itself: a Slack link (SKILL.md §1, Slack
-request) or the MR (its URL or number), for a new review or an update. A
-review of the current branch or of a branch name, a re-review and
-`hand-back` claim nothing, and so does a request that says not to
-("without claiming", "don't assign me"). The Slack part runs only with a
-Slack link.
-
-The ticket is the one the sources named (the first, when they named
-several). The ticket and the Slack link go to `$SP/state/claim.json` at
-once, with the result of each part, so a compaction keeps them; step 4
-copies them into `findings.json` (`meta.ticket`, `slackUrl`).
-
-Only when the MR's author is not the user (the MR's `author.username`
-against `glab api user`, `username`). On the user's own MR the chat line
-reads "Claim: none (your own MR)".
-
-**Another reviewer.** When the MR already has a reviewer other than the
-user, the user is most likely a second reviewer, and the ticket belongs to
-the first. Then one AskUserQuestion before any part runs: "<MR> already
-has <names> as reviewer. How do you join?"
-- "Second reviewer" (first, as the likely case): the reaction and the user
-  added as reviewer; the ticket stays as it is.
-- "Take over the review": all three parts.
-- "Change nothing".
-
-Without another reviewer the claim asks nothing, since the review request
-is the user's own. Each part that is already true is left alone, and a
-failed part only goes into the chat line, never stops the review.
-
-1. **Slack**: the reaction `reviewReactions.started` (default `eyes`) on the
-   message, unless the user already set it there (another person's reaction
-   does not count). The message is the link's channel and its timestamp:
-   `p<ts>` with a dot before the last six digits.
-2. **GitLab**: the user added to the MR's reviewers, the others kept (the
-   profile's Claim and hand-back section).
-3. **Ticket**: assigned to the user, and moved to the status the profile's
-   Claim and hand-back section names for a review in progress, from
-   whatever status it is in. When no transition of the ticket leads there,
-   it keeps its status and the chat line names both.
-
-One chat line before dispatch: "Claimed: :<reaction>: · reviewer of <MR> ·
-<KEY> assigned to you, <status>", each part that was skipped or failed
-named with its reason ("second reviewer" for a ticket left alone). Without
-the profile's Claim and hand-back section the GitLab part runs with `glab`,
-and the ticket part is skipped and named.
-
-## Hand back
 
 `/qubit-code-review hand-back [<MR number or URL>] [<Slack link>]`. The user
 submitted their review of someone else's MR in GitLab (Approve, Request
@@ -98,7 +43,7 @@ Without a section, use the platform's CLI (`glab`) and the session's tools,
 and say so in the block of step 3. A GitHub PR is out of scope: `hand-back`
 stops with one line saying so.
 
-### 1. Find the MR, the ticket and the Slack request
+## 1. Find the MR, the ticket and the Slack request
 
 The subject as re-review.md §1.1, its stop lines with `hand-back` in place
 of `re-review`. Then the MR's author (`author.username`, `author.name`);
@@ -118,7 +63,7 @@ but neither published nor with `gitlab` entries required, gives the ticket
 
 A Slack link handed over with the command wins over the run's `slackUrl`.
 
-### 2. Collect
+## 2. Collect
 
 `SP` is this session's scratchpad. Save every result to `$SP/inputs/`.
 
@@ -149,7 +94,7 @@ A Slack link handed over with the command wins over the run's `slackUrl`.
   the Slack message: a part that is already as the answer would make it is
   left out of the question.
 
-### 3. The block and the one question
+## 3. The block and the one question
 
 In the conversation's language, printed in one response; the question is in
 the same language:
@@ -178,7 +123,7 @@ step 5:
    `speech_balloon`). The reaction alone tells the outcome: the skill
    writes nothing in the thread.
 
-### 4. Carry out
+## 4. Carry out
 
 In the order ticket, Slack, each as answered. A failed ticket step stops the
 Slack step, and the chat names what was done and what was not.
@@ -187,7 +132,7 @@ Slack step, and the chat names what was done and what was not.
    then the transition the answer named (the profile's Claim and hand-back
    section).
 2. **Slack**, when answered: the reaction on the message the Slack link
-   names (channel and timestamp as in Claim), through the session's Slack
+   names (channel and timestamp as in [claim.md](claim.md)), through the session's Slack
    tools. One review reaction of the user stays on the message, the one
    just set: read the message's reactions, and every other
    `reviewReactions` value (`started`, `approved`, `notApproved`) the user
@@ -196,7 +141,7 @@ Slack step, and the chat names what was done and what was not.
    names them to remove by hand (step 5). Without Slack tools: the end line
    names the link and the reaction to set by hand.
 
-### 5. End
+## 5. End
 
 The chat ends with one line per part: the MR link and the outcome, the
 ticket and its assignee, the reaction, and what is left to do by hand. It

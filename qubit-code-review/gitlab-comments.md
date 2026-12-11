@@ -681,7 +681,7 @@ notification. The skill publishes, approves and requests changes on no
 MR. After its last draft, a review (Posting, above) and a re-review
 ([re-review.md](re-review.md) §6) read the MR again and end with the
 reminder; the ticket and the Slack request follow after the user's click,
-with `/qubit-code-review hand-back` ([claim-hand-back.md](claim-hand-back.md)).
+with `/qubit-code-review hand-back` ([hand-back.md](hand-back.md)).
 
 - **Drafts.** The user's pending drafts on the MR (the profile's Drafts
   calls): note text, position or `discussion_id`, `resolve_discussion`.
