@@ -346,6 +346,8 @@ pasted text must leave out) is in the tracker's document under [trackers/](track
 - A bug's Reproduktion works on any own instance: settings and data, no personal
   instance, no local data state; production or customer pages only under Beobachtet.
 - Beobachtet has numbered steps and what was seen; neither group has a status line.
+- Befund stands only in a bug; what the check of a story's current state confirmed goes
+  into the report, never into the ticket.
 - Ziel is one outcome in one sentence. Each Akzeptanzkriterium is a whole sentence
   without internal words, with where it shows, and has a source.
 - Every Entscheidung is an agreement with others and names who took part; a person as
