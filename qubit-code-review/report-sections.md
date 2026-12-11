@@ -763,9 +763,10 @@ The subsection ends with the review summary, copyable in both languages:
 the summary text of [gitlab-comments.md](gitlab-comments.md), Review
 summary, for the findings' severities, then "What works well:" with the 3.4
 points. The same box stands under the verdict, where a reader sees it
-first. `submit` ([submit.md](submit.md)) uses the summary text alone,
-computed from the comments it publishes; the box is for a review submitted
-by hand, in GitLab's Submit review dialog.
+first. The reminder after drafted comments
+([gitlab-comments.md](gitlab-comments.md), Handing the review to the user)
+uses the summary text alone, computed from the user's drafts and open
+threads; the box is for comments posted by hand from the report.
 `assemble.py` builds both boxes from `findings.json`, the run's comment
 convention and `good.html`; no writer writes them.
 For a subject without GitLab comments the subsection holds one line instead: "No GitLab

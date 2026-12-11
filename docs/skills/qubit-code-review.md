@@ -23,10 +23,11 @@ flowchart TD
     I -->|"fails"| H
     I -->|"passes"| J["Publish and pin the report<br/>(publish target)"]
     J --> K["Comments become GitLab drafts<br/>(by hand or through the API)"]
-    K --> S["submit: publish, approve or not,<br/>ticket back, Slack reaction"]
+    K --> G2["The user submits the review in GitLab:<br/>summary pasted, Approve or Request changes"]
+    G2 --> S["hand-back: outcome read from GitLab,<br/>ticket back, Slack reaction"]
     S --> L["Author answers or pushes fixes"]
     L --> M["re-review: replies as drafts"]
-    M --> S
+    M --> G2
 ```
 
 From dispatch until the report is published the run asks nothing; open points go into the method section.
@@ -173,17 +174,16 @@ flowchart TD
     Q -->|"no"| Z["Nothing posted"]
 ```
 
-The posted comment is the measure, not the finding. The replies are drafts; `submit` publishes them and decides the approval. Merging stays with the user.
+The posted comment is the measure, not the finding. The replies are drafts; the user submits them in GitLab, which decides the approval. Merging stays with the user.
 
-## Claim and submit
+## Claim and hand back
 
-A review of someone else's MR started from a Slack link or an MR link is claimed when it starts and handed back when it is submitted ([submit.md](../../qubit-code-review/submit.md)). The skill never posts a comment directly: every comment, reply and summary is a GitLab draft, so the author gets one notification per review.
+A review of someone else's MR started from a Slack link or an MR link is claimed when it starts and handed back after the user submitted it in GitLab ([claim-hand-back.md](../../qubit-code-review/claim-hand-back.md)). The skill never posts a comment directly: every comment, reply and summary is a GitLab draft, so the author gets one notification per review. The skill publishes, approves and requests changes on no MR: the user submits every review by hand, and a run that drafted comments ends with a reminder that holds the summary to paste and the approval the comments allow.
 
-| | Claim, when the review starts from a Slack or MR link | Submit, `/qubit-code-review submit` |
+| | Claim, when the review starts from a Slack or MR link | Hand back, `/qubit-code-review hand-back`, after the user's Submit review |
 | --- | --- | --- |
 | Asks | only when the MR already has another reviewer: second reviewer (ticket left alone) or take over | one question, each part on its own |
-| Checks | | the drafts against the report: text, prefix, line, findings not drafted |
-| GitLab | the user added as reviewer | every review: the user's click (Submit review, the summary pasted, Approve or Request changes), reminded at the end of the run; the skill publishes and approves nothing |
+| GitLab | the user added as reviewer | read only: the user's reviewer state decides approved (Approve) or not approved (Request changes, Comment); not submitted yet stops |
 | Ticket | assigned to the user, moved to the review status | assigned back to the author, when it is the user's |
 | Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved`, no reply in the thread; the user's other review reactions (👀, an earlier round's) removed, or named with the message's link to remove by hand |
 
@@ -211,4 +211,4 @@ The legend names the same marks as the comments, with their meaning from the com
 | `/qubit-code-review [standard\|deep] skip-report` | yes | no |
 | `/qubit-code-review publish-report` | no | for a finished run |
 | `/qubit-code-review re-review [<MR>]` | no, checks posted comments; without an MR, the one the current worktree's run reviewed, else the current branch's | no |
-| `/qubit-code-review submit [<MR>]` | no, hands the drafted review to the user to submit in GitLab (own MR: publishes the drafts); after the click, hands the ticket back and marks the Slack request | no |
+| `/qubit-code-review hand-back [<MR>] [<Slack link>]` | no, after the user submitted the review in GitLab: reads the outcome there, hands the ticket back and marks the Slack request | no |

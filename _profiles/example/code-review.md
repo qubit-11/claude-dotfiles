@@ -14,10 +14,10 @@ are per repository, in its `repo.md`.
 ## Drafts
 
 - <Add a draft to the user's pending review: a comment at a position, or a reply in a thread.>
-- <List the user's drafts on an MR; publish them all at once.>
-- <Approve an MR at a given head sha.>
+- <List the user's drafts on an MR.>
+- <Read the user's reviewer state on an MR: approved or not, and the review state.>
 
-## Submit
+## Claim and hand-back
 
 - <Add the user to an MR's reviewers, keeping the others.>
 - <The tracker: how to assign a ticket, and how to find the user's and the MR author's

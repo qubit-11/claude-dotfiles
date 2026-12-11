@@ -80,7 +80,7 @@ repository then leaves out more files, never fewer. Read them with `secret-files
 | `secretFiles` | code-review, explanation-page | secret files every repository of the company may have; added to each repository's |
 | `reposRoot` | code-review (`deep`) | the folder that holds the checkouts named by `dir`; default: the folder beside the main checkout |
 | `publishTarget` | code-review, explanation-page, merge-request-cleanup | where pages are published: an adapter name of [_publish/README.md](../_publish/README.md); default `claude-artifact` |
-| `reviewReactions` | code-review | the Slack reactions on a review request, as emoji names without colons: `started` when a review is claimed, `approved` and `notApproved` when it is submitted; defaults `eyes`, `white_check_mark`, `speech_balloon` |
+| `reviewReactions` | code-review | the Slack reactions on a review request, as emoji names without colons: `started` when a review is claimed, `approved` and `notApproved` when it is handed back; defaults `eyes`, `white_check_mark`, `speech_balloon` |
 | `commentConvention` | code-review | the comment convention preset for the review's GitLab comments, a file name in `qubit-code-review/comment-conventions/` without `.json` (`google`, `conventional-comments`); default `google` |
 
 ## Repository config.json
@@ -109,7 +109,7 @@ Without the key, the skill asks; it never guesses from branch names.
 Company `<skill>.md` holds the company's rules for one skill: the tracker and the team
 rules for tickets (`ticket.md`), how to read a ticket (`ticket-start.md`), the ticket line
 of a merge request (`merge-request.md`), the platform's review-thread calls and the reply
-language (`merge-request-response.md`), the re-review, draft and submit calls and the ticket statuses of a review (`code-review.md`).
+language (`merge-request-response.md`), the re-review, draft, claim and hand-back calls and the ticket statuses of a review (`code-review.md`).
 
 Repository `repo.md` holds its procedures by topic. The section names are fixed, so
 skills find them; each skill names the ones it reads:

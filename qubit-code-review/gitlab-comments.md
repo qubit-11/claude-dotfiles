@@ -605,10 +605,11 @@ Cold reader.
 The skill posts nothing on its own; a team member copies the comments from
 the report. When the user explicitly asks to post them through the API, each
 comment becomes a draft of the user's pending review, never a note:
-GitLab shows a draft to its writer only, and submitting the review
-([submit.md](submit.md)) publishes all drafts at once, so the author gets
-one notification for the review instead of one per comment. The skill
-never posts a comment, a reply or a summary as a note.
+GitLab shows a draft to its writer only, and the user's Submit review in
+GitLab publishes all drafts at once (Handing the review to the user,
+below), so the author gets one notification for the review instead of one
+per comment. The skill never posts a comment, a reply or a summary as a
+note, and never publishes the drafts.
 
 Read the MR's head right before the first draft (`glab mr view <n> -F json`, field
 `sha`) and compare it with the reviewed sha (`meta.state`). A different head
@@ -627,13 +628,14 @@ position, each with its `line_code`, `type` (`new`, or `old` for removed
 lines) and line numbers. A `thread` comment is a draft reply to its
 discussion (`in_reply_to_discussion_id`); a
 resolved discussion is reopened only when the user asks for it. After the
-last draft, the chat names the number of drafts and the next step:
-`/qubit-code-review submit`.
+last draft, the run ends with the reminder (Handing the review to the
+user, below).
 
 ## Review summary
 
 The text that closes a review: in the report under the verdict and again as
-the last box of 3.5, and the summary `submit` posts ([submit.md](submit.md)).
+the last box of 3.5, and in the reminder the user pastes it from (Handing
+the review to the user, below).
 A status line, then a legend: one line per mark the comments use, with what
 it means. No team needs to know the convention to read the comments, and
 nothing else is said: no instruction to the author, no first person, no
@@ -663,8 +665,74 @@ the legend follow, in `google` for example:
   comes from the preset's `legend` (EN, DE), the missing prefix as
   "Unmarked" / "Ohne Markierung"; `assemble.py` fails a preset without a
   meaning for a prefix it uses.
-- In the report, the comments are the findings; at `submit`, the comments
-  being published plus the user's open threads ([submit.md](submit.md)).
+- In the report, the comments are the findings; in the reminder, the
+  user's pending drafts plus their open threads (Handing the review to the
+  user, below).
   The report adds "What works well:" with the 3.4 points.
   `assemble.py` builds the report's boxes (`review_summary`).
 
+
+## Handing the review to the user
+
+The user submits every review in GitLab, a first review or a re-review,
+approving or not, so every review closes the same way and the author gets
+one round with GitLab's own "approved" or "changes requested"
+notification. The skill publishes, approves and requests changes on no
+MR. After its last draft, a review (Posting, above) and a re-review
+([re-review.md](re-review.md) §6) read the MR again and end with the
+reminder; the ticket and the Slack request follow after the user's click,
+with `/qubit-code-review hand-back` ([claim-hand-back.md](claim-hand-back.md)).
+
+- **Drafts.** The user's pending drafts on the MR (the profile's Drafts
+  calls): note text, position or `discussion_id`, `resolve_discussion`.
+  Each draft the run just added is there once with its text; a missing one
+  is named in the reminder with its finding.
+- **Open threads.** Every discussion of the MR, every page, as re-review.md
+  §2 Threads: the user's resolvable threads that are unresolved or were
+  resolved by someone else (an author's resolve does not settle a comment of
+  the user). A thread whose draft reply resolves it (`resolve_discussion`)
+  is not open, nor is one resolved by someone else that the
+  `rereview-<sha>.json` at the current head records as `FIXED` or `ANSWER
+  HOLDS`: the re-review settled it for the user. A note that starts with a
+  summary head (Review summary, above) in either language ("**Approved",
+  "**Not approved.**", "**Nicht approved.**") is an earlier summary, never
+  a comment.
+- **Comments.** Each new draft (one without `discussion_id`) and each open
+  thread is one comment; a draft reply belongs to its thread and adds no
+  comment. Its severity and its mark come from its first note's prefix
+  through the run's preset (Prefix, above). The prefix is read at the start
+  of the note, bold or not, case ignored (`**Nit:**`, `Nit:`); in `google`,
+  a note without a known non-blocking prefix (`Optional:`, `Nit:`, `FYI:`)
+  is blocking.
+- **Not posted.** Each blocking finding of the run's `data.json` that no
+  draft and no thread of the user matches, resolved threads included,
+  matched as re-review.md §3 matches threads (by place, then by text). It
+  is named, never counted: to hold the merge for it, the user drafts its
+  comment first.
+- **Approval and summary.** The review approves when no comment is
+  blocking. The summary is the text of Review summary (above) for these
+  comments: the status line from their severities, and the legend of the
+  marks they carry. Its language is the language of the drafts' text and
+  the open threads' first notes; mixed or none: English.
+
+The reminder is the last thing in the chat, after the report link when
+both fall in one response, between two lines of 60 `═`, so it cannot be
+missed. "Comment" in the dialog counts as not approved at `hand-back`. "Not posted" and "Missing drafts" are left out
+when empty:
+
+```
+════════════════════════════════════════════════════════════
+**Your turn in GitLab:** <MR link>
+<n> drafts · <n> open threads of yours · blocking: <n> → Approve | Request changes
+Not posted: F5 (blocking)
+Missing drafts: F3
+1. "Submit review" (top right), then paste the summary:
+   <summary>
+2. Choose "Approve" | "Request changes" (as the line above says), then "Submit".
+3. Then `/qubit-code-review hand-back <MR>` gives the ticket back and marks the Slack request.
+════════════════════════════════════════════════════════════
+```
+
+On the user's own MR there is no approval and nothing to hand back: the
+reminder holds the first line, the counts without the arrow, and one step:
+"Submit review" (top right), then "Submit".

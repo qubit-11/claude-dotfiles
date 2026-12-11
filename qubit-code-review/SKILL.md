@@ -1,7 +1,7 @@
 ---
 name: qubit-code-review
-description: "Reviews a branch, merge request, pull request, patch or set of code files with several independent AI reviewers (Claude subagents and codex) and publishes a bilingual review report (English and German). Two depths: `standard` (default) and `deep` for changes where a miss is expensive or hard to undo (authentication, wire formats, migrations). Use when a finished change needs a thorough review before merge, a second opinion from another model family, or a review report for the team, when the user asks for the report of a finished review run (\"make the report\"), when the author of a reviewed merge request answered or pushed fixes and the posted review comments need a re-review, or when a drafted review should be submitted (approval, ticket back to the author, Slack request marked). A Slack link to a review request works as the subject. Not for a quick check during development; that is the built-in `/code-review`."
-argument-hint: "[standard|deep] [skip-report] | publish-report | re-review | submit"
+description: "Reviews a branch, merge request, pull request, patch or set of code files with several independent AI reviewers (Claude subagents and codex) and publishes a bilingual review report (English and German). Two depths: `standard` (default) and `deep` for changes where a miss is expensive or hard to undo (authentication, wire formats, migrations). Use when a finished change needs a thorough review before merge, a second opinion from another model family, or a review report for the team, when the user asks for the report of a finished review run (\"make the report\"), when the author of a reviewed merge request answered or pushed fixes and the posted review comments need a re-review, or when a review the user submitted in GitLab should be handed back (ticket back to the author, Slack request marked with the outcome). A Slack link to a review request works as the subject. Not for a quick check during development; that is the built-in `/code-review`."
+argument-hint: "[standard|deep] [skip-report] | publish-report | re-review | hand-back"
 ---
 
 # Code review with independent agents
@@ -50,7 +50,7 @@ arguments come in any order.
 | `/qubit-code-review deep skip-report` | yes, steps 1 to 5, depth `deep` | no |
 | `/qubit-code-review publish-report` | no | yes, for a finished run (step 7) |
 | `/qubit-code-review re-review` | no, checks the posted comments of a published run ([re-review.md](re-review.md)) | no |
-| `/qubit-code-review submit` | no, hands the drafted review to the user to submit in GitLab (own MR: publishes the drafts); after the click, hands the ticket back and marks the Slack request ([submit.md](submit.md)) | no |
+| `/qubit-code-review hand-back` | no, after the user submitted the review in GitLab: reads the outcome there, hands the ticket back to the author and marks the Slack request ([claim-hand-back.md](claim-hand-back.md)) | no |
 
 - The two depths are `standard` and `deep`; `standard` is the default, so a
   request without a depth runs it. A depth always means a new review at that
@@ -68,10 +68,12 @@ arguments come in any order.
   re-review.md gives. A review without a depth offers it as the option
   Re-review of the worktree question when such a run exists
   ([worktree.md](worktree.md)).
-- `submit` closes a review the user drafted on the MR: it follows only the
-  Submit part of [submit.md](submit.md); steps 1 to 9 and the worktree
-  question do not apply. It takes no depth: with one, it stops with the line
-  submit.md gives.
+- `hand-back` records a review the user submitted in GitLab: it follows
+  only the Hand back part of [claim-hand-back.md](claim-hand-back.md); steps
+  1 to 9 and the worktree question do not apply. It takes no depth: with
+  one, it stops with the line claim-hand-back.md gives. The user submits
+  every review by hand ([gitlab-comments.md](gitlab-comments.md), Handing
+  the review to the user).
 - A question about one finding ("explain F2", "F2 in detail") is answered in
   chat.
 - Questions the user settles first: §9.
@@ -87,7 +89,8 @@ loads neither the skill nor a writer.
 Files:
 - [worktree.md](worktree.md): the review worktree
 - [re-review.md](re-review.md): the re-review of posted comments
-- [submit.md](submit.md): claiming a review at its start, and submitting it
+- [claim-hand-back.md](claim-hand-back.md): claiming a review at its start,
+  and handing it back after the user submitted it in GitLab
 - [tooling.md](tooling.md): commands, subagents, foreign runs, tests, and the
   shell rules a worktree session needs; `scripts/` holds the git steps it calls
 - [reviewer-prompt.md](reviewer-prompt.md): the shared prompt and its variants
@@ -264,11 +267,11 @@ findings.json).
   is the message that asked for the review; a link that is no message link
   (the shape `SLACK_URL` in `assemble.py` checks) is asked about before any
   work. Read that message with the session's Slack tools (channel and
-  timestamp as in [submit.md](submit.md), Claim) and take the MR links from
+  timestamp as in [claim-hand-back.md](claim-hand-back.md), Claim) and take the MR links from
   its text: exactly one is the subject, as if its URL had been handed over;
   several: ask the user which; none, or no Slack tools: stop and ask for
   the MR. The link goes into `findings.json` as `slackUrl`, so the report's
-  header links it and `submit` marks it. Only the link is kept: the message
+  header links it and `hand-back` marks it. Only the link is kept: the message
   text goes into no input, source or prompt.
 - **Profile.** The values and commands of the reviewed repository's
   environment (ticket links, secret files, related repositories, user
@@ -326,7 +329,7 @@ findings.json).
   the MR itself (URL or number), unless the request says not to; once the
   sources named the ticket and before dispatch: the Slack reaction, the
   user as the MR's reviewer, the ticket assigned to the user and in review
-  ([submit.md](submit.md), Claim). With another reviewer already on the MR
+  ([claim-hand-back.md](claim-hand-back.md), Claim). With another reviewer already on the MR
   it asks first (second reviewer or take over); it never stops the review.
 - **Truth ranking:** the subject itself; then its description (MR text,
   commit messages, a cover note); then the ticket, the oldest and least
@@ -1138,10 +1141,13 @@ needs. For a branch, MR, PR or patch the run folder is the worktree's
 `~/.claude/review-runs/` ([tooling.md](tooling.md), Hygiene).
 
 Posting to GitLab or Jira happens only when asked, the claim of a review
-started from a Slack link or an MR link excepted ([submit.md](submit.md), Claim); GitLab comments only as drafts and
+started from a Slack link or an MR link excepted ([claim-hand-back.md](claim-hand-back.md), Claim); GitLab comments only as drafts and
 only while the MR's head is still the reviewed sha
 ([gitlab-comments.md](gitlab-comments.md), Posting). The drafts reach the
-author through `/qubit-code-review submit`.
+author through the user's Submit review in GitLab
+([gitlab-comments.md](gitlab-comments.md), Handing the review to the user),
+the ticket and the Slack request after it through
+`/qubit-code-review hand-back`.
 
 ## 7. Publish a finished run
 
@@ -1206,10 +1212,10 @@ One line each; the rule stands where the pointer says.
 - A `re-review` verdict "Not approved" because of a merge conflict with the target alone (re-review.md, The list).
 - A comment, reply or summary posted as a note instead of a draft (gitlab-comments.md, Posting).
 - The Slack message text in an input, a source or a prompt; a Slack link without an MR link guessed into a subject (§1, Slack request).
-- A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket left out of the review status although a transition leads there (submit.md, Claim).
-- `submit` with a depth or `skip-report` doing any work instead of the one-line hint (submit.md).
-- `submit` publishing or approving on someone else's MR, or assigning or reacting before the user's answer and the click in GitLab; a reminder that does not end the run; an approval offered beside a blocking comment or on the user's own MR; anything but the stop line on a moved head; the approval taken from the run's verdict instead of the comments (submit.md).
-- A second bulk publish after drafts were left; a ticket or a Slack reaction after a failed publish or "Keep the drafts" (submit.md).
+- A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket left out of the review status although a transition leads there (claim-hand-back.md, Claim).
+- `hand-back` with a depth or `skip-report` doing any work instead of the one-line hint (claim-hand-back.md).
+- Any publish, approval or request for changes by the skill, on any MR; a run that drafts comments or replies without ending on the reminder, or with an approval in it beside a blocking comment (gitlab-comments.md, Handing the review to the user).
+- `hand-back` taking the outcome from the run's verdict or the comments instead of the user's reviewer state in GitLab; handing back a review not submitted yet or on the user's own MR; stopping for a moved head; assigning or reacting before the user's answer; a Slack reaction after a failed ticket step (claim-hand-back.md).
 - A review summary that counts comments or says "without a prefix" (gitlab-comments.md, Review summary).
 - A ticket's "merged" or "it is ticket X" taken as fact; a Blocker from the ticket alone other than an open question the description leaves unaddressed (§1, Truth ranking; Severity).
 - An open question one answer of which makes a Blocker, kept out of the list as an open point (Severity, open question).

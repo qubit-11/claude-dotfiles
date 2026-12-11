@@ -21,8 +21,9 @@ question included; only this file does.
   reopens happen only after the user's answer to the one question at the end
   (step 6). A reply is a draft of the user's pending review, never a note
   ([gitlab-comments.md](gitlab-comments.md), Posting); it reaches the author
-  when the user submits the review ([submit.md](submit.md)), which also
-  decides the approval. Merging stays with the user, always.
+  when the user submits the review in GitLab
+  ([gitlab-comments.md](gitlab-comments.md), Handing the review to the
+  user), which also decides the approval. Merging stays with the user, always.
 - `re-review` takes no depth and no `skip-report`. With one, it stops before
   any work with one line: "`re-review` checks the posted comments of a
   published review and takes no depth. For a new review:
@@ -287,7 +288,7 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
   only because the target moved is no Blocker of its own): resolving it is
   the author's routine step before the merge, and GitLab's merge gate shows
   it. It stands in the verdict line as `Conflicts: yes`, the approval
-  (submit.md) does not wait for it, and §6 offers a comment that tells
+  does not wait for it, and §6 offers a comment that tells
   the author. Unposted findings never change the verdict,
   but every unposted blocking finding is named in the line under it (left
   out when there is none), so a
@@ -323,8 +324,9 @@ resolve and reopen as approved (resolving posts no comment, so it needs no
 draft), and add each approved reply as a draft
 (`in_reply_to_discussion_id`, the profile's Drafts calls), each thread once,
 and the approved conflict comment as a draft without a position.
-No mention, no approval, no merge. The re-review ends in chat with the
-number of drafts added and the next step: `/qubit-code-review submit`.
+No mention, no approval, no merge. The re-review ends with the reminder
+([gitlab-comments.md](gitlab-comments.md), Handing the review to the
+user).
 
 ## 7. Record
 
