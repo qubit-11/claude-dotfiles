@@ -128,11 +128,13 @@ configuration, a refactor that changes no behaviour).
 
 ## Notes for the reviewer
 
-For the reviewer: where to spend attention. One to three bullets, each naming a place
-(a Design part number, or a file when there is no Design) and what feedback is wanted
-there: a risk to check, a decision to challenge, an assumption to confirm. Leave the
-section out when no specific feedback is wanted; it is a common optional section, not
-part of GitLab's default template.
+For the reviewer: where the author needs their opinion. One to three bullets, each
+naming a place (a Design part number, or a file when there is no Design) and the
+question: a decision to challenge, a trade-off to weigh, a name or a boundary to judge.
+Never a fact: what the author verified needs no note, and what the author has not
+verified is not ready for review (SKILL.md, step 3). Leave the section out when no
+opinion is needed; that is the usual case. It is a common optional section, not part of
+GitLab's default template.
 
 ## Effects on others
 
@@ -160,8 +162,9 @@ other teams' workflows. Leave the section out when there is none.
   MR only with an After image in every row.
 - How to set up and validate has steps a reviewer can follow, each action with what they
   should see; no line reports what was or was not tested, by hand or by a suite.
-- Notes for the reviewer is present only with a concrete question; every bullet names a
-  place and the feedback wanted.
+- Notes for the reviewer is present only when the author needs the reviewer's opinion;
+  every bullet names a place and a question of judgement, and none states or asks about
+  a fact.
 - No section or sentence tells how the change was reviewed or worked on; only the state.
 - Problem and Change are in the MR's own words, about what this diff does: no sentence is
   copied or translated from the ticket, and no acceptance-criteria table is reproduced.

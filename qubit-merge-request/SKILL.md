@@ -32,7 +32,10 @@ before opening a file.
    resolve it only with their OK. Then rerun the tests of the files the conflicts touched.
 3. **Gather.** The commits and the diff from the merge base, the ticket or issue with its
    title, the ADRs the change follows, and any review results of the branch (as
-   input only; FORMAT.md says where a result may appear).
+   input only; FORMAT.md says where a result may appear). Verify every assumption the
+   change rests on now: in the source of the other system, or with a local run. One
+   that cannot be verified goes to the user before the draft, never into the
+   description.
 4. **Draft** the title and the description by [FORMAT.md](FORMAT.md), then run its
    checklist on the draft.
 5. **Read it fresh.** A subagent in a fresh context gets the title and the description
