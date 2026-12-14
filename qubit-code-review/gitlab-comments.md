@@ -717,23 +717,20 @@ with `/qubit-code-review hand-back` ([hand-back.md](hand-back.md)).
 
 The reminder is the last thing in the chat, after the report link when
 both fall in one response, in the block of [SKILL.md](SKILL.md) §5 (The
-block), so it cannot be missed; the summary lines to paste carry no bar. "Comment" in the dialog counts as not approved at `hand-back`. "Not posted" and "Missing drafts" are left out
+block), so it cannot be missed. "Comment" in the dialog counts as not approved at `hand-back`. "Not posted" and "Missing drafts" are left out
 when empty:
 
 ```
 ════════════════════════════════════════════════════════════
 ┃ **Your turn in GitLab:**
 ┃ <MR link>
-┃ <n> drafts · <n> open threads of yours · blocking: <n>
-┃   → Approve | Request changes
+┃ <n> drafts · <n> open threads of yours · blocking: <n> → Approve | Request changes
 ┃ Not posted: F5 (blocking)
 ┃ Missing drafts: F3
 ┃ 1. "Submit review" (top right), then paste the summary:
-<summary>
-┃ 2. Choose "Approve" | "Request changes" (as the line above
-┃   says), then "Submit".
-┃ 3. Then `/qubit-code-review hand-back <MR>` gives the ticket
-┃   back and marks the Slack request.
+┃ <summary>
+┃ 2. Choose "Approve" | "Request changes" (as the line above says), then "Submit".
+┃ 3. Then `/qubit-code-review hand-back <MR>` gives the ticket back and marks the Slack request.
 ════════════════════════════════════════════════════════════
 ```
 

@@ -164,10 +164,8 @@ eye finds it from the top, the bottom and the left edge:
 
 ```md
 ════════════════════════════════════════════════════════════
-┃ **Claim:** <one sentence: the core of what the source says, the
-┃   problem in its words>
-┃ **Check:** <✅ holds | ❌ does not hold | ⚠️ partly | ⏳ undecided>:
-┃   <one sentence: what is true, or what is still unknown>
+┃ **Claim:** <one sentence: the core of what the source says, the problem in its words>
+┃ **Check:** <✅ holds | ❌ does not hold | ⚠️ partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
 ════════════════════════════════════════════════════════════
 ```
 
@@ -176,9 +174,9 @@ eye finds it from the top, the bottom and the left edge:
   never as Markdown `---`, which a terminal may render as a short dash.
 - Every line between them starts with `┃ ` (a heavy vertical bar and a space), with
   no blank line inside.
-- No line is longer than 70 characters, bar included: the terminal wraps a longer
-  one, and its wrapped part has no bar. A longer sentence goes on in a next line with
-  its own bar, indented by two spaces after it; a link stands on a line of its own.
+- A line is as long as its content: the terminal wraps it to the window's width, so
+  the block scales with the window. A link starts a line of its own, so it stays
+  whole and clickable.
 - Plain lines, never inside a code block.
 
 The check follows from the bold claims alone: ✅ when all of them hold; ❌ when the

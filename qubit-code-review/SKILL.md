@@ -1014,12 +1014,10 @@ the top, the bottom and the left edge:
   characters, never as Markdown `---`, which a terminal may render as a
   short dash.
 - Every line between them starts with `┃ ` (a heavy vertical bar and a
-  space), with no blank line inside. A line the user copies (a summary to
-  paste) carries no bar, since the bar would be copied with it.
-- No line is longer than 70 characters, bar included: the terminal wraps a
-  longer one, and its wrapped part has no bar. A longer line goes on in a
-  next line with its own bar, indented by two spaces after it; a link
-  stands on a line of its own.
+  space), with no blank line inside, the summary to paste included.
+- A line is as long as its content: the terminal wraps it to the window's
+  width, so the block scales with the window. A link starts a line of its
+  own, so it stays whole and clickable.
 - Plain lines, never inside a code block.
 
 - ✅ before a positive word (Approved, Applicable, Fit for use), ❌ before
