@@ -325,6 +325,28 @@ round, or the same round after a context compaction, picks up from it.
    names the hand-back as not done; it needs a new go. Mark the round finished in the
    run file.
 
+   The status ends in a block, so the eye finds it from the top, the bottom and the
+   left edge: a double line above and below, exactly 60 `═` characters written out, never
+   Markdown `---`, which a terminal may render as a short dash; every line between them
+   starts with `┃ ` (a heavy vertical bar and a space); between two parts stands a line
+   holding only `┃`, so the parts stand apart and the bar stays whole; a line that
+   belongs to a numbered step is indented after the bar to the step's text; a line is
+   as long as its content, since the terminal wraps it to the window, and a link starts
+   a line of its own; plain lines, never inside a code block.
+   Its first part is the result: the round, the pipeline, whether the approval stands.
+   Each thing left to the user follows as a part of its own: a hand-back that needs a
+   new go, a thread still owed an answer (its link on the next line), anything picked
+   but not done.
+
+   ```md
+   ════════════════════════════════════════════════════════════
+   ┃ Round <n> done · pipeline <status> · approval <stands | gone>
+   ┃
+   ┃ <what is left to the user>
+   ┃ <link, when it has one>
+   ════════════════════════════════════════════════════════════
+   ```
+
 ## Run file
 
 One JSON file per round, in the worktree:

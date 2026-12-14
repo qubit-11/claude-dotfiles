@@ -183,6 +183,27 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    Nothing else: no items kept only for an open merge request, not even counted, and no
    ask row the user just kept.
 
+   **Could be orphaned** comes last, in a block, since it is what the user has to look
+   at, so the eye finds it from the top, the bottom and the left edge: a double line above and below, exactly 60 `═` characters written out, never
+   Markdown `---`, which a terminal may render as a short dash; every line between them
+   starts with `┃ ` (a heavy vertical bar and a space); between two parts stands a line
+   holding only `┃`, so the parts stand apart and the bar stays whole; a line that
+   belongs to a numbered step is indented after the bar to the step's text; a line is
+   as long as its content, since the terminal wraps it to the window, and a link starts
+   a line of its own; plain lines, never inside a code block.
+   Each item is one part. Nothing could be orphaned: no block, and the report ends
+   with the swept line.
+
+   ```md
+   ════════════════════════════════════════════════════════════
+   ┃ **Could be orphaned**
+   ┃
+   ┃ <worktree or branch> · <reasons>
+   ┃
+   ┃ <worktree or branch> · <reasons>
+   ════════════════════════════════════════════════════════════
+   ```
+
 ## Never
 
 - Remove an item without its merge request state read in this run, or take git ancestry
