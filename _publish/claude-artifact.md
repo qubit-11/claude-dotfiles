@@ -7,7 +7,7 @@ the form `https://claude.ai/artifact/<id>`.
 | --- | --- |
 | `publish`, `republish` | the Artifact tool |
 | `delete` | the Artifact tool, `action: "delete"` |
-| `pin`, `unpin` | the `claude-artifacts` server: `get_artifact`, `pin_artifact`, `unpin_artifact` |
+| `pin`, `unpin`, `list` | the `claude-artifacts` server: `get_artifact`, `pin_artifact`, `unpin_artifact`, `list_artifacts` |
 
 ## Limits
 
@@ -81,3 +81,12 @@ Resolve the slug first (above): after the delete, `get_artifact` no longer finds
 Then `Artifact`, `action: "delete"`, per URL; each delete has its own confirmation. A
 page already gone is noted. After a delete that went through, `unpin_artifact` with the
 slug.
+
+## list
+
+Load `mcp__claude-artifacts__list_artifacts` (`ToolSearch`), then call it with
+`paged: true` and `limit: 100`, and again with each `next_cursor` until none comes. Keep
+the entries with `rel: "mine"`, without `soft_deleted: true`. Each gives `url`, `title`
+and `slug`: `delete` needs the slug, so the list's slug saves the lookup. The list holds
+only the pages of the claude.ai organization the session runs in: a page published from
+another account is not in it. Without the tool, or when a call fails, skip and name it.

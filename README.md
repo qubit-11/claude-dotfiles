@@ -84,7 +84,7 @@ style, independent of the working environment and the repository.
 | [`qubit-merge-request`](qubit-merge-request/SKILL.md) | writes a layered merge request description: change, design, where to look, how to try it | [docs](docs/skills/qubit-merge-request.md) |
 | [`qubit-code-review`](qubit-code-review/SKILL.md) | reviews code changes with several independent AI reviewers, checks every claim, publishes a bilingual report; claims a review of someone else's MR started from a Slack or MR link, posts only drafts and leaves the submit to the user in GitLab, then hands the ticket back and marks the Slack request with the outcome; re-reviews the posted comments once the author answered | [docs](docs/skills/qubit-code-review.md) |
 | [`qubit-merge-request-response`](qubit-merge-request-response/SKILL.md) | answers a review of one's own change: checks every reviewer claim, fixes what the user picks, replies in every thread | [docs](docs/skills/qubit-merge-request-response.md) |
-| [`qubit-merge-request-cleanup`](qubit-merge-request-cleanup/SKILL.md) | removes what merged or closed merge requests leave behind: worktrees, local branches whose remote branch is gone, review run folders and their published reports; keeps anything unpushed or without a merge request, asks only about uncertain items, reports what could be orphaned | [docs](docs/skills/qubit-merge-request-cleanup.md) |
+| [`qubit-merge-request-cleanup`](qubit-merge-request-cleanup/SKILL.md) | removes what merged or closed merge requests leave behind: worktrees, local branches whose remote branch is gone, review run folders and their published reports, and sweeps for reports whose run folder is gone; keeps anything unpushed or without a merge request, asks only about uncertain items, reports what could be orphaned | [docs](docs/skills/qubit-merge-request-cleanup.md) |
 | [`qubit-explanation-page`](qubit-explanation-page/SKILL.md) | explains a topic or a change as a page with diagrams and details per paragraph | [docs](docs/skills/qubit-explanation-page.md) |
 
 ### Other files
@@ -95,7 +95,7 @@ style, independent of the working environment and the repository.
 | [`statusline/statusline.sh`](statusline/statusline.sh) | status line: folder, branch, context, model and effort, 5-hour and 7-day limits, account | linked as `~/.claude/statusline.sh` |
 | [`install.sh`](install.sh) | setup script: links the skills, `_profiles/`, `_publish/` and the status line, adds the `statusLine` setting, adds the imports | run by the setup |
 | [`_profiles/`](_profiles/README.md) | the values of a working environment: one folder per company with one entry per repository below it, and `profile.py`, which reads them for the skills | linked as `~/.claude/skills/_profiles`, where the skills call `profile.py`; only `example/` is in git |
-| [`_publish/`](_publish/README.md) | the publish layer: where the skills' pages go (operations publish, republish, delete, pin), with one adapter per target; default target a claude.ai artifact | linked as `~/.claude/skills/_publish`; the profile key `publishTarget` picks the target |
+| [`_publish/`](_publish/README.md) | the publish layer: where the skills' pages go (operations publish, republish, delete, pin, list), with one adapter per target; default target a claude.ai artifact | linked as `~/.claude/skills/_publish`; the profile key `publishTarget` picks the target |
 
 ## Plugins
 

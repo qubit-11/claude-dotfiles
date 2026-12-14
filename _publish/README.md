@@ -32,8 +32,9 @@ step, never earlier: a run that never publishes does not carry it.
 | `delete` | gone, or a refusal | one URL at a time; a refusal keeps what points to the page |
 | `pin` | pinned, or skipped | optional; by the skill's own session, never a worker, right after the first `publish` only, so a republish does not pin again what the user unpinned |
 | `unpin` | unpinned, or skipped | optional; after a `delete` that went through |
+| `list` | the user's own pages: URL, title, and what `delete` needs | optional; a skill that sweeps for pages left behind; a target without it skips the sweep |
 
-A target without `pin` skips it. A failed `pin` or `unpin`, a failed lookup it needs included, stops nothing: the run goes on
+A target without `pin` skips it. A failed `pin`, `unpin` or `list`, a failed lookup it needs included, stops nothing: the run goes on
 and its closing line in chat names it.
 
 ## Adding a target

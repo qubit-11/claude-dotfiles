@@ -1,6 +1,6 @@
 ---
 name: qubit-merge-request-cleanup
-description: "Removes what merged or closed merge requests or pull requests leave behind: worktrees (own work and reviews), local branches whose remote branch is gone, review run folders, and the review reports published from them. Reads each item's merge request state from the host, keeps anything with unpushed work or without a merge request, removes clean items at once, asks only about uncertain ones, and ends with one report: what was removed and what could be orphaned. Use when the user asks to clean up, tidy or prune worktrees, local branches or review reports, or asks which of them are done or can go. Not for work whose merge request is still open (removing it is the user's call), or for remote branches, merge requests, tickets and comments."
+description: "Removes what merged or closed merge requests or pull requests leave behind: worktrees (own work and reviews), local branches whose remote branch is gone, review run folders, the review reports published from them, and review reports whose run folder is gone (found by the merge request number in their title). Reads each item's merge request state from the host, keeps anything with unpushed work or without a merge request, removes clean items at once, asks only about uncertain ones, and ends with one report: what was removed and what could be orphaned. Use when the user asks to clean up, tidy or prune worktrees, local branches or review reports, or asks which of them are done or can go. Not for work whose merge request is still open (removing it is the user's call), or for remote branches, merge requests, tickets and comments."
 ---
 
 # Merge request cleanup
@@ -19,6 +19,11 @@ work is done: never a folder name (naming rules change), never git ancestry (a r
 squash or a branch without own commits fools it). Ancestry may only keep an item, never
 remove one. An item without a merge request is reported, never removed.
 
+A report's link is stored in its run folder only. When the folder goes some other way (by
+hand, by another session, under a key the skill no longer reads), the report stays
+online with nothing pointing to it. Its title still names its merge request
+(`<name> · MR <n> · <ticket>`), so a sweep of the published pages finds it.
+
 ## Items
 
 | Item | Found by | Its merge requests |
@@ -27,6 +32,7 @@ remove one. An item without a merge request is reported, never removed.
 | detached worktree | the same | those of its run folders; without any, it has none |
 | local branch without a worktree, whose remote branch is gone | `git for-each-ref --format='%(refname:short)' refs/heads`, minus the branches of the remote listing (step 1) | those whose source branch is the branch |
 | run folder outside a worktree | the folders in `~/.claude/review-runs/` whose `mrUrl` names this repository's host and project | the one its `mrUrl` names |
+| report without run folder | the publish target's `list` (step 1): pages whose title matches `\b(MR\|PR) !?#?(\d+)\b`, minus every report URL of every run folder (all worktrees and `~/.claude/review-runs/`, kept items included) | the one with that number in this repository, when the title's ticket key (`[A-Z][A-Z0-9]+-\d+`), if it has one, is in that merge request's source branch or title |
 
 A run folder's merge request: `mrUrl` in its `report/findings.json`; without it, for
 `meta.subjectType` `branch`, those of the branch `meta.subjectLine` names before ` → `;
@@ -54,6 +60,11 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    command-line tool: `glab` for GitLab, `gh` for GitHub; when it is missing or not
    logged in, stop and say so. "Own" means authored with the main checkout's
    `git config user.email`.
+   Then list the published pages with the publish target's `list`
+   ([_publish/README.md](../_publish/README.md); read its adapter at this step). A
+   target without `list`, or a failed one, skips the sweep, and step 7 says so. The list
+   holds only the pages of the account the session runs in
+   (`${CLAUDE_CONFIG_DIR:-~/.claude}`).
 2. **Read the merge requests.** For each item, by branch or by number:
 
    | Host | By branch | By number |
@@ -73,6 +84,13 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    so "no merge request" does not hide changes or unpushed commits. `<tip>` is the
    branch, or `HEAD` of a detached worktree. A run folder outside a worktree is decided
    by its merge request's state alone.
+
+   A report without run folder is decided apart from this table: no merge request with
+   its number in this repository, or one whose source branch and title lack the title's
+   ticket key, means a report of another repository, and it is no item. A merge request
+   open: keep, without a line in step 7. Merged or closed: ask, "report without run
+   folder"; the title is the only proof, and a page about a merge request may be one the
+   user keeps, so it is never removed without the user naming it.
 
    | Condition | Verdict |
    | --- | --- |
@@ -117,7 +135,8 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    A worktree to remove with any such file becomes an ask row: unseen files.
 5. **Ask, only about the ask rows.** Without ask rows there is no question: invoking the
    skill is the OK for the remove rows. With ask rows, show only them, in this shape
-   (the Item cell: the worktree folder, the branch, or the run folder's name), and
+   (the Item cell: the worktree folder, the branch, the run folder's name, or the page's
+   title), and
    nothing else: no remove rows, no kept items.
 
    ```md
@@ -125,6 +144,7 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
    | --- | --- | --- | --- | --- |
    | REVIEW-proj-12-login | !41 merged | worktree, branch `ab/PROJ-12-login`, 1 run folder | remote branch still there | — |
    | DEV-proj-9-export | !37 closed | worktree, branch `cd/PROJ-9-export` | unseen files | `docs/plans/export.md` |
+   | Login rework · MR 12 · PROJ-12 | !12 merged | report https://claude.ai/artifact/… | report without run folder | — |
    ```
 
    Then one AskUserQuestion: remove all of them, some (the user names them), or none.
@@ -141,7 +161,9 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
       rebased and squashed branches.
    4. **Run folders outside a worktree:** `rm -r` on the folder, and on its `.html` copy
       beside it when there is one.
-   5. **Exclude lines:** the lines of `info/exclude` (below
+   5. **Reports without run folder:** `delete`, then `unpin`, as in 1, with the slug
+      from the list.
+   6. **Exclude lines:** the lines of `info/exclude` (below
       `git -C <main checkout> rev-parse --path-format=absolute --git-common-dir`) that
       name a removed run folder.
 
@@ -149,6 +171,9 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
 7. **Report,** the only text the user reads after step 1, in two parts:
    - **Removed:** one line per removed item with its merge request; a report already
      gone is said in that line.
+   - **Swept:** one line: the account whose pages the sweep listed, or that the sweep was
+     skipped and why. Pages published from another account are not in the list: run the
+     skill there for them.
    - **Could be orphaned:** one line per kept item that nothing anchors, with all its
      reasons: no merge request, own unpushed commits (counted), changes, a stash, not
      merged back, git's refusal. An item with an open merge request appears only for own
@@ -165,5 +190,6 @@ branch, the branches of the profile keys `mainBranch`, `productionBranches` and
 - Remove an item without a merge request, with changes, with own unpushed commits or with
   a stash; remove an ask row the user did not name.
 - `git worktree remove --force`, or remove an ask row before the user's answer in step 5.
-- Delete a remote branch, a merge request, a ticket, a comment, or a published page that
-  no run folder names.
+- Delete a remote branch, a merge request, a ticket or a comment; or a published page
+  that no run folder names, unless it is a report without run folder the user named in
+  step 5.
