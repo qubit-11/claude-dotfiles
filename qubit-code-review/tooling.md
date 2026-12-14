@@ -737,9 +737,12 @@ real tool set.
   For each finding, search by its file names (without the extension), its
   components and functions, and its behaviour words in the tickets'
   language (e.g. German and English); read each candidate's description.
-  A ticket counts only with a line that names the finding's case: its file,
-  component or function, or its behaviour. A ticket that only shares the
-  topic does not count. Quote that line exactly.
+  The names only find candidates. A ticket counts only with a line that
+  describes the finding's case: the same wrong behaviour, or the same field
+  or value with the same symptom, so that fixing the finding also settles
+  the ticket. A ticket that names the same file, component or function for
+  another case only shares the topic and does not count. Quote that line
+  exactly.
   Answer one line per finding, every finding:
   D<n>: <KEY> "<quoted line>"   (one line per matching ticket)
   D<n>: NONE

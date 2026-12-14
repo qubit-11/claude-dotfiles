@@ -868,10 +868,12 @@ The steps, in order:
    comment, doc wording: what the kind table makes a `nit`), since such a
    finding hardly ever has a ticket of its own
    ([tooling.md](tooling.md), Ticket search). A ticket counts
-   only with a quoted line of it that names the case: the file, component or
-   function of the finding's `cause`, or the behaviour of its `impact`; a
-   ticket that only shares a topic does not count, and the subject's own
-   ticket is no match. The orchestrator writes the keys into the finding's
+   only with a quoted line of it that describes the same case: the wrong
+   behaviour of the finding's `impact`, or the same field or value with the
+   same symptom, so that the finding's fix also settles the ticket. A line
+   that names only the same file, component or function shares the topic,
+   not the case (a central function holds many unrelated defects), and does
+   not count; the subject's own ticket is no match either. The orchestrator writes the keys into the finding's
    `tickets` and adds each quote to its `evidence`; a search the session
    cannot run (no tracker tool, no `ticketProjects` in the profile) is
    skipped, and 4.2 says so. A ticket changes neither the severity nor the
@@ -1277,7 +1279,7 @@ One line each; the rule stands where the pointer says.
 - At `deep`, a refuted or downgraded Blocker claim, a Blocker claim answered `Belongs to the change: NO`, or a non-blocking finding the blind rating calls blocking or possibly-blocking, without a second investigator (§4.5).
 - A finding a batch raised to blocking without its own investigator; a check picked by aspect or kind instead of the proposed severity (§4.5).
 - A kind or an aspect asked of a reviewer or shown to an investigator; a severity changed, or a check started, because of a kind (§4, step 9).
-- A run with a tracker tool and `ticketProjects` that skips the ticket search; a ticket in `tickets` without a quoted line that names the finding's case; tickets shown to a reviewer or an investigator; a severity or a kind changed because a ticket was found (§4, step 9).
+- A run with a tracker tool and `ticketProjects` that skips the ticket search; a ticket in `tickets` without a quoted line that describes the finding's case, or matched only by the same file, component or function; tickets shown to a reviewer or an investigator; a severity or a kind changed because a ticket was found (§4, step 9).
 - A topic for an area the diff does not touch, or a finding filed under the topic where its symptom shows instead of the part of the subject that triggers it (§4, step 9).
 - A `non-blocking` proposal without the closest Blocker reason and a fact that rules it out, taken as `non-blocking` instead of `possibly-blocking` (Severity, Proposals).
 - An investigator's side finding left unread, or merged into a finding whose fix does not remove it (§4.5, Side findings).
