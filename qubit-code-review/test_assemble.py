@@ -225,7 +225,7 @@ class Report:
         self.findings = [finding()]
         self.cards = None
         self.spec = {
-            'meta': {'title': 'Review MR !1', 'key': 'review-mr-1', 'subject': 'MR !1', 'subjectLine': 'b → master, MR !1',
+            'meta': {'title': 'Review MR 1', 'key': 'review-mr-1', 'subject': 'MR 1', 'subjectLine': 'b → master, MR !1',
                      'state': 'abc123', 'author': 'A', 'reference': 'master', 'depth': 'standard', 'date': '2026-10-19',
                      'sources': 3, 'lines': 10, 'worktree': '/w', 'runDir': '/w/review-runs/', 'resume': 'claude --resume x',
                      'ticketBrowseUrl': 'https://example.atlassian.net/browse/', 'effort': effort()},
@@ -531,8 +531,8 @@ class AssembleTest(unittest.TestCase):
     def test_title_has_name_and_ticket(self):
         self.p.spec['meta'].update(name='Login rework', ticket='PROJ-1')
         self.ok()
-        self.assertIn('<title>Login rework · MR !1 · PROJ-1</title>', self.p.page)
-        self.assertIn('<div class="brand">Login rework · MR !1 · PROJ-1</div>', self.p.page)
+        self.assertIn('<title>Login rework · MR 1 · PROJ-1</title>', self.p.page)
+        self.assertIn('<div class="brand">Login rework · MR 1 · PROJ-1</div>', self.p.page)
         self.assertIn('<h1><span data-lang="en">Login rework</span><span data-lang="de">Login rework</span></h1>', self.p.page)
         key = '<a href="https://example.atlassian.net/browse/PROJ-1" target="_blank" rel="noopener noreferrer">PROJ-1</a>'
         self.assertIn('<div><dt>Ticket</dt><dd>%s</dd></div>' % key, self.p.page)
@@ -541,8 +541,8 @@ class AssembleTest(unittest.TestCase):
     def test_title_with_ticket_without_name(self):
         self.p.spec['meta']['ticket'] = 'PROJ-1'
         self.ok()
-        self.assertIn('<title>Review MR !1 · PROJ-1</title>', self.p.page)
-        self.assertIn('<h1><span data-lang="en">Review of MR !1</span><span data-lang="de">Review von MR !1</span></h1>', self.p.page)
+        self.assertIn('<title>Review MR 1 · PROJ-1</title>', self.p.page)
+        self.assertIn('<h1><span data-lang="en">Review of MR 1</span><span data-lang="de">Review von MR 1</span></h1>', self.p.page)
 
     def test_no_ticket_no_ticket_row(self):
         self.ok()
@@ -599,8 +599,8 @@ class AssembleTest(unittest.TestCase):
 
     def test_title_without_ticket_and_name_unchanged(self):
         self.ok()
-        self.assertIn('<title>Review MR !1</title>', self.p.page)
-        self.assertIn('<span data-lang="en">Review of MR !1</span>', self.p.page)
+        self.assertIn('<title>Review MR 1</title>', self.p.page)
+        self.assertIn('<span data-lang="en">Review of MR 1</span>', self.p.page)
 
     def test_name_missing_is_note(self):
         self.ok()
@@ -3079,7 +3079,7 @@ class GitlabLinksTest(unittest.TestCase):
         self.assertIn('<dd>ab/PROJ-1-login → master</dd>', p.page)
         self.assertIn('<div><dt>Ticket</dt><dd>%s</dd></div>' % (link % ('PROJ-1', 'PROJ-1')), p.page)
         self.assertIn('<span data-lang="de">Weitere Quellen</span>: %s, docs/PROJ-3.md, UTF-8</p>' % (link % ('PROJ-22', 'PROJ-22')), p.page)
-        self.assertIn('<title>Login rework · MR !1 · PROJ-1</title>', p.page)
+        self.assertIn('<title>Login rework · MR 1 · PROJ-1</title>', p.page)
         p.tmp.cleanup()
 
     def test_without_a_ticket_url_ticket_keys_stay_plain(self):
@@ -3192,7 +3192,7 @@ class ManualTestsTest(unittest.TestCase):
         r = self.probe(self.build(), self.PROBE)
         self.assertEqual(r['start'], [False, False, True, ['0', '0', '1']])
         self.assertEqual(r['failed'], [False, True, False, ['0', '1', '1']])
-        self.assertEqual(r['line'], 'MR !1 · M1 ✗ · Expected: The dashboard opens. · Observed: stays on the error page')
+        self.assertEqual(r['line'], 'MR 1 · M1 ✗ · Expected: The dashboard opens. · Observed: stays on the error page')
         self.assertEqual(r['passed'], [True, False, True, ['1', '0', '1']])
         self.assertEqual(json.loads(r['stored']), {'M1': {'state': 'pass', 'note': 'stays on the error page'}})
         self.assertEqual(r['none'], [False, False, ['0', '0', '1']])

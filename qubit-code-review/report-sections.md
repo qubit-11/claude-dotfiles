@@ -77,7 +77,7 @@ files, the system or process they describe.
 ## findings.json
 
 ```json
-{ "meta": { "title": "Review MR !<n>", "key": "review-mr-<n>", "subject": "MR !<n>",
+{ "meta": { "title": "Review MR <n>", "key": "review-mr-<n>", "subject": "MR <n>",
             "name": "<2 to 5 words, at most 40 characters: what the subject is about>", "ticket": "<ticket key, e.g. PROJ-1234, if any>",
             "ticketBrowseUrl": "<the profile's ticketBrowseUrl, e.g. https://example.atlassian.net/browse/, if any>",
             "commentConvention": "<the profile's commentConvention, e.g. conventional-comments, if any; google without it>",
@@ -267,7 +267,7 @@ them (Findings 3.2).
 
 ## Header
 
-Title: `<meta.name> · <meta.subject> · <meta.ticket>` in the browser tab, the bar and the published page's name (the name first, since a tab cuts the end off), above the heading a small label with the review type (Merge request review, Branch review, Pull request review, Patch review, Code review for `files`), the name as the heading (without a name `Review of <subject>`); without a name the tab shows `meta.title` and `assemble.py` prints a note. `meta.name` comes from the MR title, else the ticket summary, shortened by the orchestrator like `subjectLine`. No intro text under the heading: the arrow at the end of a paragraph with details and the "Expand all details" button explain themselves. Then the header rows, each fact once, labels per subject type
+Title: `<meta.name> · <meta.subject> · <meta.ticket>` in the browser tab (`meta.subject` for an MR `MR <n>`, for a PR `PR <n>`: the word names the kind, so no `!` or `#`; the cleanup finds a report whose run folder is gone by it), the bar and the published page's name (the name first, since a tab cuts the end off), above the heading a small label with the review type (Merge request review, Branch review, Pull request review, Patch review, Code review for `files`), the name as the heading (without a name `Review of <subject>`); without a name the tab shows `meta.title` and `assemble.py` prints a note. `meta.name` comes from the MR title, else the ticket summary, shortened by the orchestrator like `subjectLine`. No intro text under the heading: the arrow at the end of a paragraph with details and the "Expand all details" button explain themselves. Then the header rows, each fact once, labels per subject type
 (`assemble.py` `HEADER_LABELS`): the subject (Merge request: `!123 ·
 <branch> → <target>`, the number linked; Branch, Pull request, Patch,
 Files), Ticket (only with `meta.ticket`, linked to Jira), Slack (only with
