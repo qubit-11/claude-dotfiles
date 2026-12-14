@@ -314,9 +314,13 @@ left out when it has nothing to act on:
    unresolved): all, or none; a subset through Other. **Approve.** When the
    verdict is ✅ Approved and nothing waits to be published (the user has
    no pending drafts on the MR, and questions 2 and 3 are left out), the
-   question reads "Resolve the <n> settled threads and approve <MR>?"
-   ("Approve <MR>?" when no thread is left to resolve), with the options
-   "Resolve and approve" (first), "Resolve only", "Neither". A ⚠️ or ❌
+   question names everything the answer starts and what it rests on, so
+   the user decides without scrolling back: "<n> threads settled (<ids>),
+   no new Blocker, CI <status>, head <short sha>. Resolve, approve <MR> and
+   hand back?" (without "Resolve" and the thread count when no thread is
+   left to resolve). The options: "Resolve, approve and hand back" (first),
+   "Resolve only", "Neither"; hand back means the ticket and the Slack
+   reaction of [hand-back.md](hand-back.md). A ⚠️ or ❌
    verdict never offers it, and neither does a pending draft: GitLab
    publishes drafts only with Submit review, which an approval by API
    does not do.
@@ -341,11 +345,11 @@ draft), and add each approved reply as a draft
 (`in_reply_to_discussion_id`, the profile's Drafts calls), each thread once,
 and the approved conflict comment as a draft without a position.
 No mention, no merge, and no approval unless the user chose "Resolve and
-approve". The re-review ends with the reminder
+approve and hand back". The re-review ends with the reminder
 ([gitlab-comments.md](gitlab-comments.md), Handing the review to the
 user), unless the user approved:
 
-- **Resolve and approve.** After the resolves, the approval by the
+- **Resolve, approve and hand back.** After the resolves, the approval by the
   profile's Approve call, with the checked head's sha, so GitLab refuses
   it when the head moved since the check; a refusal ends the run with
   both shas and the offer of a new re-review. Then the hand-back follows
