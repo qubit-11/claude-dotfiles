@@ -23,7 +23,9 @@ question included; only this file does.
   ([gitlab-comments.md](gitlab-comments.md), Posting); it reaches the author
   when the user submits the review in GitLab
   ([gitlab-comments.md](gitlab-comments.md), Handing the review to the
-  user), which also decides the approval. Merging stays with the user, always.
+  user), which also decides the approval. The one exception: a ✅ verdict
+  with nothing left to publish, where the user's answer can approve at
+  once (step 6, Approve). Merging stays with the user, always.
 - `re-review` takes no depth and no `skip-report`. With one, it stops before
   any work with one line: "`re-review` checks the posted comments of a
   published review and takes no depth. For a new review:
@@ -309,7 +311,15 @@ Right after the list, one AskUserQuestion with at most three questions, each
 left out when it has nothing to act on:
 
 1. "Resolve the <n> settled threads?" (the Settled threads that are still
-   unresolved): all, or none; a subset through Other.
+   unresolved): all, or none; a subset through Other. **Approve.** When the
+   verdict is ✅ Approved and nothing waits to be published (the user has
+   no pending drafts on the MR, and questions 2 and 3 are left out), the
+   question reads "Resolve the <n> settled threads and approve <MR>?"
+   ("Approve <MR>?" when no thread is left to resolve), with the options
+   "Resolve and approve" (first), "Resolve only", "Neither". A ⚠️ or ❌
+   verdict never offers it, and neither does a pending draft: GitLab
+   publishes drafts only with Submit review, which an approval by API
+   does not do.
 2. "Add the <n> reply drafts to your pending review?" (and reopen the
    threads of the Open block that someone else resolved): all, or none; a
    subset through Other.
@@ -330,9 +340,19 @@ resolve and reopen as approved (resolving posts no comment, so it needs no
 draft), and add each approved reply as a draft
 (`in_reply_to_discussion_id`, the profile's Drafts calls), each thread once,
 and the approved conflict comment as a draft without a position.
-No mention, no approval, no merge. The re-review ends with the reminder
+No mention, no merge, and no approval unless the user chose "Resolve and
+approve". The re-review ends with the reminder
 ([gitlab-comments.md](gitlab-comments.md), Handing the review to the
-user).
+user), unless the user approved:
+
+- **Resolve and approve.** After the resolves, the approval by the
+  profile's Approve call, with the checked head's sha, so GitLab refuses
+  it when the head moved since the check; a refusal ends the run with
+  both shas and the offer of a new re-review. Then the hand-back follows
+  at once, as [hand-back.md](hand-back.md) from its §2 on, with this MR:
+  the outcome read from GitLab (now approved), its ticket question when
+  it has one, the Slack reaction. The run ends with hand-back's end
+  lines, and no reminder, since nothing is left to do in GitLab.
 
 ## 7. Record
 
@@ -343,5 +363,6 @@ before the question and updated after the calls: `{"reviewed": "<sha>",
 "severity": "…", "kind": "…", "result": "…", "resolved": true | false, "drafted": true |
 false}], "sideFindings": [{"from": "F<n>", "text": "<bullet>", "proposed": "…",
 "final": "blocking | non-blocking | unchecked"}], "unpostedBlockers": ["F<n>"],
-"conflict": {"present": true | false, "drafted": true | false}}`. It stays beside `report/`, never inside it. A second re-review at
+"conflict": {"present": true | false, "drafted": true | false},
+"approved": true | false}`. It stays beside `report/`, never inside it. A second re-review at
 the same head overwrites it.

@@ -676,7 +676,9 @@ The user submits every review in GitLab, a first review or a re-review,
 approving or not, so every review closes the same way and the author gets
 one round with GitLab's own "approved" or "changes requested"
 notification. The skill publishes, approves and requests changes on no
-MR. After its last draft, a review (Posting, above) and a re-review
+MR, with one exception: a re-review with a ✅ verdict and nothing left to
+publish approves when the user's answer says so ([re-review.md](re-review.md)
+§6, Approve). After its last draft, a review (Posting, above) and a re-review
 ([re-review.md](re-review.md) §6) read the MR again and end with the
 reminder; the ticket and the Slack request follow after the user's click,
 with `/qubit-code-review hand-back` ([hand-back.md](hand-back.md)).

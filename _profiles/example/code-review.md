@@ -10,6 +10,7 @@ are per repository, in its `repo.md`.
 - <Read every thread of an MR, with pagination.>
 - <Resolve and reopen a thread. Replies are drafts (Drafts, below).>
 - <Pipeline and merge state of an MR.>
+- <Approve an MR with the checked head's sha, so the platform refuses it when the head moved (re-review only, on the user's answer).>
 
 ## Drafts
 

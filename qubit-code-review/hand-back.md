@@ -6,7 +6,9 @@ places the claim touched ([claim.md](claim.md)): the ticket and the Slack
 request. The review itself is submitted by the user, by hand, in GitLab's
 Submit review dialog: the skill publishes, approves and requests changes on
 no MR ([gitlab-comments.md](gitlab-comments.md), Handing the review to the
-user).
+user). The one exception is a re-review the user approved through its
+question, which runs this hand-back at once ([re-review.md](re-review.md)
+§6, Approve).
 
 `/qubit-code-review hand-back [<MR number or URL>] [<Slack link>]`. The user
 submitted their review of someone else's MR in GitLab (Approve, Request
