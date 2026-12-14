@@ -724,12 +724,16 @@ terminal's leading spaces, so the user writes it in the dialog. "Comment" in the
 ┃ Not posted: F5 (blocking)
 ┃ Missing drafts: F3
 ┃ Submit review → Approve | Request changes
-┃ Then `/qubit-code-review hand-back <MR>`
+┃ Then `/qubit-code-review hand-back< MR>`
 ════════════════════════════════════════════════════════════
 ```
 
 - The counts line only when one of the counts is not 0; "Not posted" and
   "Missing drafts" only when not empty.
+- The command without the MR when the session runs in the review worktree
+  of the MR: `hand-back` finds it from the worktree's runs (re-review.md
+  §1), so the user types the short command instead of copying it from the
+  terminal. Elsewhere it names the MR's number.
 
 On the user's own MR there is no approval and nothing to hand back: the
 reminder holds the first two lines, the counts, and `Submit review →
