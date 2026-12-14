@@ -159,19 +159,27 @@ Below the table, each part only when it has content, under a bold lead-in:
    point names stays there and is not repeated here.
 3. **Spike worktree kept.** Its path, when one stayed.
 
-Then two lines between two double lines, so the result stands apart from the details
-as a closed block. A double line is exactly 60 `═` characters, longer than the
-40-character single line a terminal draws for a rule. It is written out as characters,
-never as Markdown `---`, which a terminal may render as a short dash:
+Then the two lines in a block, so the result stands apart from the details and the
+eye finds it from the top, the bottom and the left edge:
 
 ```md
 ════════════════════════════════════════════════════════════
-
-**Claim:** <one sentence: the core of what the source says, the problem in its words>
-**Check:** <✅ holds | ❌ does not hold | ⚠️ partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
-
+┃ **Claim:** <one sentence: the core of what the source says, the
+┃   problem in its words>
+┃ **Check:** <✅ holds | ❌ does not hold | ⚠️ partly | ⏳ undecided>:
+┃   <one sentence: what is true, or what is still unknown>
 ════════════════════════════════════════════════════════════
 ```
+
+- A double line above and below: exactly 60 `═` characters, longer than the
+  40-character single line a terminal draws for a rule, written out as characters,
+  never as Markdown `---`, which a terminal may render as a short dash.
+- Every line between them starts with `┃ ` (a heavy vertical bar and a space), with
+  no blank line inside.
+- No line is longer than 70 characters, bar included: the terminal wraps a longer
+  one, and its wrapped part has no bar. A longer sentence goes on in a next line with
+  its own bar, indented by two spaces after it; a link stands on a line of its own.
+- Plain lines, never inside a code block.
 
 The check follows from the bold claims alone: ✅ when all of them hold; ❌ when the
 problem of the core does not occur at all; ⚠️ when it occurs, but not as the source

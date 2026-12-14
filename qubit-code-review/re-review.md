@@ -252,14 +252,14 @@ New in the fixes, not blocking: <side finding, file:line> (checked | unchecked)
 
 ```
 
-Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
+Then the verdict, in the block of [SKILL.md](SKILL.md) §5 (The block):
 
 ```md
 ════════════════════════════════════════════════════════════
-
-**Verdict:** <✅ Approved | ⚠️ Approved once the answer on F<n> is accepted | ❌ Not approved: <reasons>> · CI: <status> · Conflicts: none | yes
-**Unposted Blockers:** F5
-
+┃ **Verdict:** <✅ Approved | ⚠️ Approved once the answer on F<n> is
+┃   accepted | ❌ Not approved: <reasons>>
+┃ CI: <status> · Conflicts: none | yes
+┃ **Unposted Blockers:** F5
 ════════════════════════════════════════════════════════════
 ```
 

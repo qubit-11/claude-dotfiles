@@ -997,19 +997,30 @@ Settle first: <the ids of the blocking questions, for the user (§9)>, or none
 Full report: being built (step 6)
 ```
 
-The verdict closes the list, the last thing the user reads: one line
-between two double lines, so it stands apart from the details as a closed
-block. A double line is exactly 60 `═` characters, written out as
-characters, never as Markdown `---`, which a terminal may render as a short
-dash:
+The verdict closes the list, the last thing the user reads, in a block:
 
 ```md
 ════════════════════════════════════════════════════════════
-
-**Verdict:** <✅ | ❌> <Verdict word>: <n> Blocker(s) open (<ids>)
-
+┃ **Verdict:** <✅ | ❌> <Verdict word>: <n> Blocker(s) open (<ids>)
 ════════════════════════════════════════════════════════════
 ```
+
+**The block.** Every block this skill prints for the user (this verdict,
+the re-review's verdict, the reminder in
+[gitlab-comments.md](gitlab-comments.md), the steps left by hand in
+[hand-back.md](hand-back.md)) follows one form, so the eye finds it from
+the top, the bottom and the left edge:
+- A double line above and below: exactly 60 `═` characters, written out as
+  characters, never as Markdown `---`, which a terminal may render as a
+  short dash.
+- Every line between them starts with `┃ ` (a heavy vertical bar and a
+  space), with no blank line inside. A line the user copies (a summary to
+  paste) carries no bar, since the bar would be copied with it.
+- No line is longer than 70 characters, bar included: the terminal wraps a
+  longer one, and its wrapped part has no bar. A longer line goes on in a
+  next line with its own bar, indented by two spaces after it; a link
+  stands on a line of its own.
+- Plain lines, never inside a code block.
 
 - ✅ before a positive word (Approved, Applicable, Fit for use), ❌ before
   a negative one (Not approved, Not applicable, Not yet fit for use), in
@@ -1216,7 +1227,7 @@ One line each; the rule stands where the pointer says.
 - A claim for a review of a branch (current or named), on the user's own MR, or against the request's word; a claim that changes anything before asking when another reviewer is on the MR, asks without one, or stops the review; a ticket left out of the review status although a transition leads there (claim.md).
 - `hand-back` with a depth or `skip-report` doing any work instead of the one-line hint (hand-back.md).
 - Any publish, approval or request for changes by the skill, on any MR; a run that drafts comments or replies without ending on the reminder, or with an approval in it beside a blocking comment (gitlab-comments.md, Handing the review to the user).
-- `hand-back` taking the outcome from the run's verdict or the comments instead of the user's reviewer state in GitLab; handing back a review not submitted yet or on the user's own MR; stopping for a moved head; assigning before the user's answer; a question about the Slack reaction; a Slack reaction after a failed ticket step; steps left to do by hand outside a block between two double lines, or in a code block; a reaction in the chat named by its Slack name when it has a character, the name added outside a `Set by hand:` line (hand-back.md).
+- `hand-back` taking the outcome from the run's verdict or the comments instead of the user's reviewer state in GitLab; handing back a review not submitted yet or on the user's own MR; stopping for a moved head; assigning before the user's answer; a question about the Slack reaction; a Slack reaction after a failed ticket step; steps left to do by hand outside the block (§5, The block); a reaction in the chat named by its Slack name when it has a character, the name added outside a `Set by hand:` line (hand-back.md).
 - A review summary that counts comments or says "without a prefix" (gitlab-comments.md, Review summary).
 - A ticket's "merged" or "it is ticket X" taken as fact; a Blocker from the ticket alone other than an open question the description leaves unaddressed (§1, Truth ranking; Severity).
 - An open question one answer of which makes a Blocker, kept out of the list as an open point (Severity, open question).
