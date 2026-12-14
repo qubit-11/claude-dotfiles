@@ -23,10 +23,13 @@ worktree, `findings.json`, `data.json` or the report. Steps 1 to 9 of
   requested changes for a nit.
 - **After the click only.** A review the user has not submitted yet hands
   nothing back (step 2, Outcome).
-- **The ticket asks, Slack follows.** Nothing is assigned before the
-  user's answer to the ticket question (step 3). The Slack reaction asks
-  nothing: the user's click in GitLab already decided it, and it follows
-  from the outcome alone (step 4).
+- **No question when it is clear.** The user's click in GitLab already
+  decided the hand-back: the ticket goes back to the author and the Slack
+  request gets the reaction of the outcome, both without a question
+  (step 4). The ticket key comes from the run, the MR or its branch, so it
+  is no question either. Only what the run cannot settle asks: the author's
+  account in the tracker, when the lookup has not exactly one match
+  (step 3).
 - **Fixed order: ticket, Slack.** The Slack reaction tells the team the
   review is done, so it comes last; a failed ticket step stops the Slack
   step.
@@ -59,9 +62,9 @@ but neither published nor with `gitlab` entries required, gives the ticket
 
 - **Ticket**: the first `<KEY>-<number>` of a project in the company's
   `ticketProjects` in the MR's title, then its source branch, then its
-  description; none: the Ticket line and question are left out.
+  description; none: the Ticket line and the ticket step are left out.
 - **Slack**: the Slack link handed over with the command; none: the Slack
-  line and question are left out.
+  line and the Slack step are left out.
 
 A Slack link handed over with the command wins over the run's `slackUrl`.
 
@@ -75,7 +78,7 @@ A Slack link handed over with the command wins over the run's `slackUrl`.
   1. `approved` true, or `reviewState` `APPROVED`: **approved**.
   2. `REQUESTED_CHANGES`, `REVIEWED` or `UNAPPROVED`: **not approved**.
      `UNAPPROVED` also follows an approval that a push reset; the block
-     shows the state, so the user sees it before answering.
+     shows the state, so the user sees it.
   3. `UNREVIEWED`, `REVIEW_STARTED`, or the user not among the reviewers:
      no submitted review, either not yet or reset by a re-requested review.
      `hand-back` stops with one line: "Your review of <MR> is not
@@ -87,19 +90,20 @@ A Slack link handed over with the command wins over the run's `slackUrl`.
   block. It changes nothing else.
 - **Ticket and author.** The ticket only when it is assigned to the user: a
   ticket in someone else's name, such as the first reviewer's when the
-  user was the second, is left alone and the ticket question left out. The
+  user was the second, is left alone and the ticket step left out. The
   author's account in the tracker, found as the profile's Claim and
-  hand-back section says. Without the section, or without exactly one
-  match, the ticket question names the candidates and the user gives the
-  account through Other.
+  hand-back section says; exactly one match is the account. Without the
+  section, or without exactly one match, the account question of step 3
+  names the candidates.
 - **Already done.** The ticket's assignee and status, the user's reaction on
-  the Slack message: a part that is already as the answer would make it is
-  left out of the question.
+  the Slack message: a part that is already as step 4 would make it is
+  left out.
 
-## 3. The block and the one question
+## 3. The block, and a question only when the account is unclear
 
-In the conversation's language, printed in one response; the question is in
-the same language:
+In the conversation's language, printed in one response together with the
+calls of step 4 (a response with text only ends the turn); a question, when
+there is one, is in the same language:
 
 ```
 Hand back <MR>: your review <approved | not approved> (<reviewState>)
@@ -117,29 +121,28 @@ has no character and is named by its name alone.
 "Pending drafts" is left out when there are none; "Ticket" without a ticket
 or when it is not the user's; "Slack" without a Slack request.
 
-Then one AskUserQuestion, the ticket question, left out when it has
-nothing to act on; without it, the run goes straight on to step 4:
+The run goes straight on to step 4 and asks nothing, unless the author's
+account is unclear (step 2, Ticket and author). Then, before any call, one
+AskUserQuestion: "Who is <author's name> in <tracker>?", the candidates as
+options (at most three, by display name and email) and "Leave the ticket";
+the user gives another account through Other. The Slack step waits for the
+answer, since it comes after the ticket.
 
-1. **Ticket.** "Give <KEY> back to <name>?" Not approved, when the
-   profile's Claim and hand-back section names a status to hand back to:
-   "Assign and move to <status>", "Assign only", "Leave it". Otherwise, and
-   when approved: "Assign", "Leave it"; the status stays, since the next
-   one is the author's.
-
-The Slack reaction gets no question: it is the profile's
+The Slack reaction gets no question either: it is the profile's
 `reviewReactions`, `approved` for an approved review, else `notApproved`
 (defaults `white_check_mark` and `speech_balloon`), set in step 4. The
 reaction alone tells the outcome: the skill writes nothing in the thread.
 
 ## 4. Carry out
 
-In the order ticket, Slack: the ticket as answered, Slack always when
-there is a Slack request. A failed ticket step stops the
-Slack step, and the chat names what was done and what was not.
+In the order ticket, Slack, each when there is one. A failed ticket step
+stops the Slack step, and the chat names what was done and what was not.
 
-1. **Ticket**, when answered: the assignee set to the author's account,
-   then the transition the answer named (the profile's Claim and hand-back
-   section).
+1. **Ticket**: the assignee set to the author's account. A not approved
+   review then moves the ticket to the status the profile's Claim and
+   hand-back section names for it, when it names one; an approved review
+   keeps the status, since the next one is the author's. "Leave the
+   ticket" (step 3) skips this step.
 2. **Slack**, without a question: the reaction on the message the Slack link
    names (channel and timestamp as in [claim.md](claim.md)), through the session's Slack
    tools. One review reaction of the user stays on the message, the one

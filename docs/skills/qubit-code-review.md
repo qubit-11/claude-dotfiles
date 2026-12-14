@@ -182,7 +182,7 @@ A review of someone else's MR started from a Slack link or an MR link is claimed
 
 | | Claim, when the review starts from a Slack or MR link | Hand back, `/qubit-code-review hand-back`, after the user's Submit review |
 | --- | --- | --- |
-| Asks | only when the MR already has another reviewer: second reviewer (ticket left alone) or take over | one question, each part on its own |
+| Asks | only when the MR already has another reviewer: second reviewer (ticket left alone) or take over | only when the author's account in the tracker is unclear |
 | GitLab | the user added as reviewer | read only: the user's reviewer state decides approved (Approve) or not approved (Request changes, Comment); not submitted yet stops |
 | Ticket | assigned to the user, moved to the review status | assigned back to the author, when it is the user's |
 | Slack | `reviewReactions.started` (👀) | `approved` (✅) or `notApproved`, no reply in the thread; the user's other review reactions (👀, an earlier round's) removed, or named with the message's link to remove by hand |
