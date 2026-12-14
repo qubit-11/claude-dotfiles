@@ -107,11 +107,12 @@ Pending drafts: <n>, not published
 Ticket: <KEY> → <author's name in the tracker> · Slack: <reaction> on the review request
 ```
 
-<reaction> is how the chat names a Slack reaction everywhere: the
-character, then the name, as `✴️ (:eight_pointed_black_star:)`. The
-terminal shows no Slack name as an emoji, and the name is what the user
-types into Slack's picker. A workspace's own emoji has no character: the
-name alone.
+<reaction> is how the chat names a Slack reaction everywhere: its
+character alone, as `✴️`, since the terminal shows a Slack name such as
+`:eight_pointed_black_star:` as text. The name follows the character only
+where the user has to find the emoji in Slack's picker, in a `Set by
+hand:` line (`✴️ (:eight_pointed_black_star:)`); a workspace's own emoji
+has no character and is named by its name alone.
 
 "Pending drafts" is left out when there are none; "Ticket" without a ticket
 or when it is not the user's; "Slack" without a Slack request.
