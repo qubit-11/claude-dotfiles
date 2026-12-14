@@ -718,16 +718,18 @@ terminal's leading spaces, so the user writes it in the dialog. "Comment" in the
 
 ```
 ════════════════════════════════════════════════════════════
-┃ **In GitLab:**
+┃ In GitLab: Submit review → Approve | Request changes
 ┃ <MR link>
 ┃ <n> drafts · <n> open threads · blocking: <n>
 ┃ Not posted: F5 (blocking)
 ┃ Missing drafts: F3
-┃ Submit review → Approve | Request changes
 ┃ Then `/qubit-code-review hand-back< MR>`
 ════════════════════════════════════════════════════════════
 ```
 
+- Every line says what the user does, or what they need to know to do
+  it; no heading. The click comes first, naming where it happens, then
+  the link it happens at.
 - The counts line only when one of the counts is not 0; "Not posted" and
   "Missing drafts" only when not empty.
 - The command without the MR when the session runs in the review worktree
@@ -736,5 +738,5 @@ terminal's leading spaces, so the user writes it in the dialog. "Comment" in the
   terminal. Elsewhere it names the MR's number.
 
 On the user's own MR there is no approval and nothing to hand back: the
-reminder holds the first two lines, the counts, and `Submit review →
-Submit`.
+reminder holds `In GitLab: Submit review → Submit`, the link and the
+counts.
