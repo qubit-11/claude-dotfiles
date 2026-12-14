@@ -634,8 +634,8 @@ user, below).
 ## Review summary
 
 The text that closes a review: in the report under the verdict and again as
-the last box of 3.5, and in the reminder the user pastes it from (Handing
-the review to the user, below).
+the last box of 3.5. The user writes the summary in GitLab's dialog; the
+reminder in the chat holds none (Handing the review to the user, below).
 A status line, then a legend: one line per mark the comments use, with what
 it means. No team needs to know the convention to read the comments, and
 nothing else is said: no instruction to the author, no first person, no
@@ -665,9 +665,7 @@ the legend follow, in `google` for example:
   comes from the preset's `legend` (EN, DE), the missing prefix as
   "Unmarked" / "Ohne Markierung"; `assemble.py` fails a preset without a
   meaning for a prefix it uses.
-- In the report, the comments are the findings; in the reminder, the
-  user's pending drafts plus their open threads (Handing the review to the
-  user, below).
+- In the report, the comments are the findings.
   The report adds "What works well:" with the 3.4 points.
   `assemble.py` builds the report's boxes (`review_summary`).
 
@@ -709,17 +707,14 @@ with `/qubit-code-review hand-back` ([hand-back.md](hand-back.md)).
   matched as re-review.md §3 matches threads (by place, then by text). It
   is named, never counted: to hold the merge for it, the user drafts its
   comment first.
-- **Approval and summary.** The review approves when no comment is
-  blocking. The summary is the text of Review summary (above) for these
-  comments: the status line from their severities, and the legend of the
-  marks they carry. Its language is the language of the drafts' text and
-  the open threads' first notes; mixed or none: English.
+- **Approval.** The review approves when no comment is blocking.
 
 The reminder is the last thing in the chat, after the report link when
 both fall in one response, in the block of [SKILL.md](SKILL.md) §5 (The
 block), so it cannot be missed. It is a reminder, not a manual: the user
-knows GitLab's dialog, so it names the click and what to paste, nothing
-more. "Comment" in the dialog counts as not approved at `hand-back`.
+knows GitLab's dialog, so it names the click, nothing
+more. It holds no summary: copied from a terminal, it brings the
+terminal's leading spaces, so the user writes it in the dialog. "Comment" in the dialog counts as not approved at `hand-back`.
 
 ```
 ════════════════════════════════════════════════════════════
@@ -728,18 +723,13 @@ more. "Comment" in the dialog counts as not approved at `hand-back`.
 ┃ <n> drafts · <n> open threads · blocking: <n>
 ┃ Not posted: F5 (blocking)
 ┃ Missing drafts: F3
-┃ Submit review → Approve | Request changes<, Summary:>
-┃    <summary, every line of it indented the same>
+┃ Submit review → Approve | Request changes
 ┃ Then `/qubit-code-review hand-back <MR>`
 ════════════════════════════════════════════════════════════
 ```
 
 - The counts line only when one of the counts is not 0; "Not posted" and
   "Missing drafts" only when not empty.
-- The summary only when the review has comments (drafts or open threads):
-  then its legend says what the marks mean. Without comments it is the
-  status line alone, which GitLab shows after the click anyway, so the
-  reminder leaves it and `, Summary:` out.
 
 On the user's own MR there is no approval and nothing to hand back: the
 reminder holds the first two lines, the counts, and `Submit review →
