@@ -86,7 +86,8 @@ platform's CLI (`glab` for GitLab, `gh` for GitHub) and say so in the list.
   with one of its heads in either language). Save them to `$SP/inputs/threads.json`.
 - **Merge state.** GitLab `head_pipeline.status` and
   `detailed_merge_status` of the MR; GitHub `statusCheckRollup` and
-  `mergeable`.
+  `mergeable`. Both are shown in the verdict line only and never change the
+  verdict (§5).
 
 ## 3. Match threads to findings
 
@@ -280,10 +281,16 @@ Then the verdict, closed by two double lines as in [SKILL.md](SKILL.md) §5:
   `blocking`, with the thread whose answer brought it.
 - **Verdict**, the last thing the list shows: ✅ Approved when every
   blocking thread is FIXED or ANSWER HOLDS,
-  no fix brought a new Blocker and the pipeline passed (or there is none);
+  and no fix brought a new Blocker;
   a Blocker that is settled only by ANSWER HOLDS
   reads "⚠️ Approved once the answer on F<n> is accepted". Anything else is
-  "❌ Not approved", with each reason. A merge conflict with the target
+  "❌ Not approved", with each reason. The pipeline never changes the
+  verdict, as in a review, whose verdict rests on the findings alone: the
+  verdict judges the code, and GitLab's merge gate shows the pipeline. It
+  stands in the verdict line as `CI: <status>` (running, success, failed,
+  none); a failed pipeline also gets one line above the verdict, `CI failed
+  at <short head sha>: <pipeline link>`, so the user looks before
+  approving. A merge conflict with the target
   never changes the verdict, as in a review (SKILL.md, Severity: what fails
   only because the target moved is no Blocker of its own): resolving it is
   the author's routine step before the merge, and GitLab's merge gate shows
