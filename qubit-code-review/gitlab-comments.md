@@ -728,7 +728,7 @@ when empty:
 ┃ Not posted: F5 (blocking)
 ┃ Missing drafts: F3
 ┃ 1. "Submit review" (top right), then paste the summary:
-┃ <summary>
+┃    <summary, every line of it indented the same>
 ┃ 2. Choose "Approve" | "Request changes" (as the line above says), then "Submit".
 ┃ 3. Then `/qubit-code-review hand-back <MR>` gives the ticket back and marks the Slack request.
 ════════════════════════════════════════════════════════════

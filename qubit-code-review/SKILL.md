@@ -1014,7 +1014,9 @@ the top, the bottom and the left edge:
   characters, never as Markdown `---`, which a terminal may render as a
   short dash.
 - Every line between them starts with `┃ ` (a heavy vertical bar and a
-  space), with no blank line inside, the summary to paste included.
+  space), with no blank line inside, the summary to paste included. A
+  line that belongs to a numbered step (the summary under step 1) is
+  indented after the bar to the step's text, so it reads as part of it.
 - A line is as long as its content: the terminal wraps it to the window's
   width, so the block scales with the window. A link starts a line of its
   own, so it stays whole and clickable.
