@@ -717,23 +717,30 @@ with `/qubit-code-review hand-back` ([hand-back.md](hand-back.md)).
 
 The reminder is the last thing in the chat, after the report link when
 both fall in one response, in the block of [SKILL.md](SKILL.md) §5 (The
-block), so it cannot be missed. "Comment" in the dialog counts as not approved at `hand-back`. "Not posted" and "Missing drafts" are left out
-when empty:
+block), so it cannot be missed. It is a reminder, not a manual: the user
+knows GitLab's dialog, so it names the click and what to paste, nothing
+more. "Comment" in the dialog counts as not approved at `hand-back`.
 
 ```
 ════════════════════════════════════════════════════════════
-┃ **Your turn in GitLab:**
+┃ **In GitLab:**
 ┃ <MR link>
-┃ <n> drafts · <n> open threads of yours · blocking: <n> → Approve | Request changes
+┃ <n> drafts · <n> open threads · blocking: <n>
 ┃ Not posted: F5 (blocking)
 ┃ Missing drafts: F3
-┃ 1. "Submit review" (top right), then paste the summary:
+┃ Submit review → Approve | Request changes<, Summary:>
 ┃    <summary, every line of it indented the same>
-┃ 2. Choose "Approve" | "Request changes" (as the line above says), then "Submit".
-┃ 3. Then `/qubit-code-review hand-back <MR>` gives the ticket back and marks the Slack request.
+┃ Then `/qubit-code-review hand-back <MR>`
 ════════════════════════════════════════════════════════════
 ```
 
+- The counts line only when one of the counts is not 0; "Not posted" and
+  "Missing drafts" only when not empty.
+- The summary only when the review has comments (drafts or open threads):
+  then its legend says what the marks mean. Without comments it is the
+  status line alone, which GitLab shows after the click anyway, so the
+  reminder leaves it and `, Summary:` out.
+
 On the user's own MR there is no approval and nothing to hand back: the
-reminder holds the first line, the counts without the arrow, and one step:
-"Submit review" (top right), then "Submit".
+reminder holds the first two lines, the counts, and `Submit review →
+Submit`.
