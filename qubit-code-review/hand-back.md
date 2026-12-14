@@ -23,8 +23,10 @@ worktree, `findings.json`, `data.json` or the report. Steps 1 to 9 of
   requested changes for a nit.
 - **After the click only.** A review the user has not submitted yet hands
   nothing back (step 2, Outcome).
-- **One question, then the calls.** Nothing is assigned or marked before
-  the user's answer to the one question (step 3).
+- **The ticket asks, Slack follows.** Nothing is assigned before the
+  user's answer to the ticket question (step 3). The Slack reaction asks
+  nothing: the user's click in GitLab already decided it, and it follows
+  from the outcome alone (step 4).
 - **Fixed order: ticket, Slack.** The Slack reaction tells the team the
   review is done, so it comes last; a failed ticket step stops the Slack
   step.
@@ -108,30 +110,30 @@ Ticket: <KEY> → <author's name in the tracker> · Slack: :<reaction>: on the r
 "Pending drafts" is left out when there are none; "Ticket" without a ticket
 or when it is not the user's; "Slack" without a Slack request.
 
-Then one AskUserQuestion with at most two questions, each left out when it
-has nothing to act on; with neither, the run ends with the end lines of
-step 5:
+Then one AskUserQuestion, the ticket question, left out when it has
+nothing to act on; without it, the run goes straight on to step 4:
 
 1. **Ticket.** "Give <KEY> back to <name>?" Not approved, when the
    profile's Claim and hand-back section names a status to hand back to:
    "Assign and move to <status>", "Assign only", "Leave it". Otherwise, and
    when approved: "Assign", "Leave it"; the status stays, since the next
    one is the author's.
-2. **Slack.** "Mark the review request with :<reaction>:?" "Yes", "No". The
-   reaction is the profile's `reviewReactions`: `approved` for an approved
-   review, else `notApproved` (defaults `white_check_mark` and
-   `speech_balloon`). The reaction alone tells the outcome: the skill
-   writes nothing in the thread.
+
+The Slack reaction gets no question: it is the profile's
+`reviewReactions`, `approved` for an approved review, else `notApproved`
+(defaults `white_check_mark` and `speech_balloon`), set in step 4. The
+reaction alone tells the outcome: the skill writes nothing in the thread.
 
 ## 4. Carry out
 
-In the order ticket, Slack, each as answered. A failed ticket step stops the
+In the order ticket, Slack: the ticket as answered, Slack always when
+there is a Slack request. A failed ticket step stops the
 Slack step, and the chat names what was done and what was not.
 
 1. **Ticket**, when answered: the assignee set to the author's account,
    then the transition the answer named (the profile's Claim and hand-back
    section).
-2. **Slack**, when answered: the reaction on the message the Slack link
+2. **Slack**, without a question: the reaction on the message the Slack link
    names (channel and timestamp as in [claim.md](claim.md)), through the session's Slack
    tools. One review reaction of the user stays on the message, the one
    just set: read the message's reactions, and every other
@@ -144,8 +146,14 @@ Slack step, and the chat names what was done and what was not.
 ## 5. End
 
 The chat ends with one line per part: the MR link and the outcome, the
-ticket and its assignee, the reaction, and what is left to do by hand. It
-asks nothing. Reactions left to remove by hand get a line of their own with
-the message's link: `Remove by hand: :<reaction>: :<reaction>: <slackUrl>`.
+ticket and its assignee, the reaction. It asks nothing. What is left to do
+by hand comes last, between two lines of exactly 60 `═` characters, so it
+cannot be missed (as the reminder in
+[gitlab-comments.md](gitlab-comments.md), Handing the review to the user):
+one line per step, a reaction to remove with the message's link, `Remove
+by hand: :<reaction>: :<reaction>: <slackUrl>`, a reaction to set by hand
+(no Slack tools) the same way with `Set by hand:`. Nothing left to do: no
+block.
+
 `hand-back` writes no record: a later run reads the same state from GitLab,
 the tracker and Slack again.
