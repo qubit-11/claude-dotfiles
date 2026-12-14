@@ -52,7 +52,7 @@ failed part only goes into the chat line, never stops the review.
    whatever status it is in. When no transition of the ticket leads there,
    it keeps its status and the chat line names both.
 
-One chat line before dispatch: "Claimed: :<reaction>: · reviewer of <MR> ·
+One chat line before dispatch: "Claimed: <reaction> · reviewer of <MR> ·
 <KEY> assigned to you, <status>", each part that was skipped or failed
 named with its reason ("second reviewer" for a ticket left alone). Without
 the profile's Claim and hand-back section the GitLab part runs with `glab`,

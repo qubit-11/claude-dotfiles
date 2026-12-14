@@ -104,8 +104,14 @@ the same language:
 ```
 Hand back <MR>: your review <approved | not approved> (<reviewState>)
 Pending drafts: <n>, not published
-Ticket: <KEY> → <author's name in the tracker> · Slack: :<reaction>: on the review request
+Ticket: <KEY> → <author's name in the tracker> · Slack: <reaction> on the review request
 ```
+
+<reaction> is how the chat names a Slack reaction everywhere: the
+character, then the name, as `✴️ (:eight_pointed_black_star:)`. The
+terminal shows no Slack name as an emoji, and the name is what the user
+types into Slack's picker. A workspace's own emoji has no character: the
+name alone.
 
 "Pending drafts" is left out when there are none; "Ticket" without a ticket
 or when it is not the user's; "Slack" without a Slack request.
@@ -147,11 +153,11 @@ Slack step, and the chat names what was done and what was not.
 
 The chat ends with one line per part: the MR link and the outcome, the
 ticket and its assignee, the reaction. It asks nothing. What is left to do
-by hand comes last, between two lines of exactly 60 `═` characters, so it
-cannot be missed (as the reminder in
+by hand comes last, between two lines of exactly 60 `═` characters, as plain lines and never
+in a code block, so it cannot be missed (as the reminder in
 [gitlab-comments.md](gitlab-comments.md), Handing the review to the user):
 one line per step, a reaction to remove with the message's link, `Remove
-by hand: :<reaction>: :<reaction>: <slackUrl>`, a reaction to set by hand
+by hand: <reaction> <reaction> <slackUrl>`, one line, a reaction to set by hand
 (no Slack tools) the same way with `Set by hand:`. Nothing left to do: no
 block.
 
