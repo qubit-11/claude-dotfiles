@@ -257,6 +257,7 @@ Then the verdict, in the block of [SKILL.md](SKILL.md) §5 (The block):
 ```md
 ════════════════════════════════════════════════════════════
 ┃ **Verdict:** <✅ Approved | ⚠️ Approved once the answer on F<n> is accepted | ❌ Not approved: <reasons>> · CI: <status> · Conflicts: none | yes
+┃
 ┃ **Unposted Blockers:** F5
 ════════════════════════════════════════════════════════════
 ```

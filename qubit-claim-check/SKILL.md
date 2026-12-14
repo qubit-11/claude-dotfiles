@@ -165,6 +165,7 @@ eye finds it from the top, the bottom and the left edge:
 ```md
 ════════════════════════════════════════════════════════════
 ┃ **Claim:** <one sentence: the core of what the source says, the problem in its words>
+┃
 ┃ **Check:** <✅ holds | ❌ does not hold | ⚠️ partly | ⏳ undecided>: <one sentence: what is true, or what is still unknown>
 ════════════════════════════════════════════════════════════
 ```
@@ -172,8 +173,9 @@ eye finds it from the top, the bottom and the left edge:
 - A double line above and below: exactly 60 `═` characters, longer than the
   40-character single line a terminal draws for a rule, written out as characters,
   never as Markdown `---`, which a terminal may render as a short dash.
-- Every line between them starts with `┃ ` (a heavy vertical bar and a space), with
-  no blank line inside.
+- Every line between them starts with `┃ ` (a heavy vertical bar and a space).
+  Between two parts (the claim and the check) stands a line holding only `┃`, so the
+  parts stand apart and the bar stays whole.
 - A line is as long as its content: the terminal wraps it to the window's width, so
   the block scales with the window. A link starts a line of its own, so it stays
   whole and clickable.

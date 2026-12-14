@@ -158,7 +158,8 @@ stops the Slack step, and the chat names what was done and what was not.
 The chat ends with one line per part: the MR link and the outcome, the
 ticket and its assignee, the reaction. It asks nothing. What is left to do
 by hand comes last, in the block of [SKILL.md](SKILL.md) §5 (The block),
-so it cannot be missed: each step from a line of its own, a reaction to
+so it cannot be missed: each step from a line of its own, the steps
+apart by a line holding only `┃`, a reaction to
 remove as `Remove by hand: <reaction> <reaction>` with the message's link
 on the next line, a reaction to set by hand
 (no Slack tools) the same way with `Set by hand:`. Nothing left to do: no

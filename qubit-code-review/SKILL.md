@@ -1016,9 +1016,12 @@ the top, the bottom and the left edge:
   characters, never as Markdown `---`, which a terminal may render as a
   short dash.
 - Every line between them starts with `┃ ` (a heavy vertical bar and a
-  space), with no blank line inside. A line that belongs to a numbered
-  step is indented after the bar to the step's text, so it reads as part
-  of it.
+  space). Between two parts (the GitLab click and the hand-back
+  command, two steps to do by hand) stands a line holding only `┃`, so
+  the parts stand apart and the bar stays whole; the lines of one part
+  (a click, its link, its counts) stay together. A line that belongs to a
+  numbered step is indented after the bar to the step's text, so it reads
+  as part of it.
 - A line is as long as its content: the terminal wraps it to the window's
   width, so the block scales with the window. A link starts a line of its
   own, so it stays whole and clickable.

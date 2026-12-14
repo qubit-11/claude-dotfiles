@@ -723,6 +723,7 @@ terminal's leading spaces, so the user writes it in the dialog. "Comment" in the
 ┃ <n> drafts · <n> open threads · blocking: <n>
 ┃ Not posted: F5 (blocking)
 ┃ Missing drafts: F3
+┃
 ┃ Then `/qubit-code-review hand-back< MR>`
 ════════════════════════════════════════════════════════════
 ```
