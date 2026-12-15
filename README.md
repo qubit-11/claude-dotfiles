@@ -92,6 +92,7 @@ style, independent of the working environment and the repository.
 | Path | What it is | How it is wired in |
 | --- | --- | --- |
 | [`global/worktree-naming.md`](global/worktree-naming.md) | rules for git worktree folders: named `<TYPE>-<ticket>-<name>`, placed in `.claude/worktrees/` | imported in `~/.claude/CLAUDE.md` |
+| [`global/working-documents.md`](global/working-documents.md) | rules for specs, plans and handover notes: never committed, kept in the git-ignored `docs/local/specs/` and `docs/local/plans/` | imported in `~/.claude/CLAUDE.md` |
 | [`statusline/statusline.sh`](statusline/statusline.sh) | status line: folder, branch, context, model and effort, 5-hour and 7-day limits, account | linked as `~/.claude/statusline.sh` |
 | [`install.sh`](install.sh) | setup script: links the skills, `_profiles/`, `_publish/` and the status line, adds the `statusLine` setting, adds the imports | run by the setup |
 | [`_profiles/`](_profiles/README.md) | the values of a working environment: one folder per company with one entry per repository below it, and `profile.py`, which reads them for the skills | linked as `~/.claude/skills/_profiles`, where the skills call `profile.py`; only `example/` is in git |

@@ -11,4 +11,4 @@ _profiles/*/
 .claude/worktrees/
 .claude/settings.local.json
 # design specs and implementation plans are working documents and stay local
-docs/superpowers/
+docs/local/

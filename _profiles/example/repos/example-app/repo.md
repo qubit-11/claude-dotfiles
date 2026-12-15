@@ -74,4 +74,4 @@ not answered. The platform calls are the company's.>
 ## Ignored folders
 
 <A git-ignored folder in the repository for the overview and the plan, e.g.
-`docs/superpowers/`.>
+`docs/local/`.>
