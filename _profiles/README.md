@@ -81,6 +81,7 @@ repository then leaves out more files, never fewer. Read them with `secret-files
 | `reposRoot` | code-review (`deep`) | the folder that holds the checkouts named by `dir`; default: the folder beside the main checkout |
 | `publishTarget` | code-review, explanation-page, merge-request-cleanup | where pages are published: an adapter name of [_publish/README.md](../_publish/README.md); default `claude-artifact` |
 | `reviewReactions` | code-review | the Slack reactions on a review request, as emoji names without colons: `started` when a review is claimed, `approved` and `notApproved` when it is handed back; defaults `eyes`, `white_check_mark`, `speech_balloon` |
+| `codexModel` | code-review | the model the review's Codex runs use (`codex exec -m`): one the company's Codex account offers, since that depends on the account (`codex debug models` lists the catalog; try one with `codex exec -m <model> "say ok"`). Without it Codex takes the model of the user's own Codex config |
 | `commentConvention` | code-review | the comment convention preset for the review's GitLab comments, a file name in `qubit-code-review/comment-conventions/` without `.json` (`google`, `conventional-comments`); default `google` |
 
 ## Repository config.json

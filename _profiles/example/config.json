@@ -10,6 +10,7 @@
   "secretFiles": [
     ".envrc"
   ],
+  "codexModel": "gpt-6-astra",
   "commentConvention": "google",
   "reviewReactions": {
     "started": "eyes",

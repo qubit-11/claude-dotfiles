@@ -413,9 +413,17 @@ never a `cd "$DIR" &&` in front.
 ```bash
 SP=<absolute scratchpad path>
 DIR=<absolute path of the review worktree>   # a subject without a worktree: DIR="$SP/inputs"
-codex exec -s read-only -C "$DIR" - < "$SP/inputs/review-prompt.codex.<scope>.md" \
+MODEL=<the value `profile.py get codexModel` prints, without quotes>   # null: leave out -m "$MODEL"
+codex exec -m "$MODEL" -s read-only -C "$DIR" - < "$SP/inputs/review-prompt.codex.<scope>.md" \
   > "$SP/reviews/codex.<scope>.md" 2> "$SP/reviews/codex.<scope>.stderr.log"
 ```
+
+The model comes from the company profile (`codexModel`,
+[_profiles/README.md](../_profiles/README.md)), since which models a Codex
+account offers depends on the account; without the key Codex takes the
+model of the user's own Codex config. A run whose `ERROR` line says
+`model_not_found` is not retried with the same model: it is skipped at
+once, and the method table names the model and the profile key to set.
 
 `DIR="$SP/inputs"` is no git repository: add `--skip-git-repo-check` there,
 and only there.
