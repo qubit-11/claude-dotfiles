@@ -520,8 +520,10 @@ that only the report explains, and a check by its own author never does.
 Before `assemble.py`, one reader without the report
 reads every comment as the author will: beside the code at its place,
 without the finding. It also reads every card as a reader of the report sees
-it before opening any details: the title and the core of each field
-([report-sections.md](report-sections.md), Findings 3.2). Brief: [tooling.md](tooling.md), Claude subagents,
+it before opening any details: the title and the core of each part
+([report-sections.md](report-sections.md), Findings 3.2); the comment
+part's core is the comments it reads anyway, so a card shows its comment
+text only when it has no GitLab comments. Brief: [tooling.md](tooling.md), Claude subagents,
 Cold reader.
 
 - **Input.** `python3 <skill dir>/cold_read_input.py "$SP/report" <worktree>`
@@ -531,7 +533,7 @@ Cold reader.
   removed line from the old side of the diff; an `mr` comment without a path
   gets the MR title and description from `inputs/sources/mr-description.md`
   when it exists) and the English text; then per card a label (`K1`, `K2`,
-  …) with its title and each field's label and core. It also writes
+  …) with its title and each part's label and core. It also writes
   `$SP/state/cold-read-labels.json`, which maps each label to its finding;
   the reader never gets it. The German packet, `cold-read-input-de.md`,
   comes from the same script with `--de`, and only once the reader's English
@@ -563,11 +565,12 @@ Cold reader.
   identifier, or the point comes later); also a first paragraph that
   carries more than what happens, to whom and when: a cause or mechanism,
   a place, options, a list, the reference to a thread reply, a context
-  clause or the fix; for a card, `core` is a field whose core holds what
-  belongs to another field or its details (the cause in the trigger, a
-  place, a list, options, the fix in the cause), or a title and cores that
-  together do not say what happens, when, to whom and why (a card gets no
-  `ref`: it is read without the code its details cite); `excess`, in a
+  clause or the fix; for a card, `core` is a part whose core holds what
+  belongs to another part or its details (the example in the reason, a
+  place, a list, options, the cause in the code), or a title and cores that
+  together do not say what the mechanism is, what happens with which
+  values, why it counts, how it is proven and what the fix costs (a card
+  gets no `ref`: it is read without the code its details cite); `excess`, in a
   comment, a word, clause or sentence the comment loses nothing without: a
   filler word, a restatement of the core or of another part, a hedge,
   background that changes nothing for the author, or a part that carries

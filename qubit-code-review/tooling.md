@@ -550,31 +550,51 @@ real tool set.
   report 2.1 is always Goal / Ziel, 2.2 Approach / Ansatz, 2.3 Topics / Themen, 2.4 Flow / Ablauf (code files: no Topics, 2.3 Flow). Findings writer: gets `$SP/report/findings.json`,
   `report-sections.md`, `gitlab-comments.md`, `$SP/inputs/change.diff` (for
   the anchors) and `$SP/inputs/sources/glossary/`, and returns the findings array (`data.json`, shape in `report-sections.md`) with the
-  card fields and the GitLab comments, the verdict text, and sections 3.3, 3.4,
+  card parts and the GitLab comments, the verdict text, and sections 3.3, 3.4,
   4.1 and 4.2 as HTML fragments, all in English. 3.4 (`good.html`) is one
   list of 1 to 3 points, one line each (at most 20 words): `assemble.py`
   closes 3.5 with them in the review summary. Every text in `data.json`
   is an `[en, de]` pair from the start, written as `["<English>", ""]`; the
   translator fills index 1. `severity`, `kind` and `tickets` are copied
-  unchanged. A finding with
-  `triggers` lists them in its `fields.trigger.more` and in its GitLab
-  comment, in `triggers` order (`report-sections.md`, `gitlab-comments.md`).
-  It writes each card's fields (`trigger`, `impact`, `cause`, `fix`,
-  `evidence`, those the kind requires and the others only when they have
-  something to say; report-sections.md, Findings 3.2) from the fields of the
-  same names in `findings.json`, the record it never changes and never
-  copies into `data.json`. The title says only what happens; the card reads
-  like a GitLab comment written out. `text` is the field's core: one
-  paragraph, one sentence, a second only to split the core readably, never a
-  third, only what its field says
-  (the trigger never in the cause), with the real names, no `file:line`, no
-  list, never opening with its label. `more` is the body of the field and
+  unchanged. It also gets `$SP/state/trace.md` (the explorer's trace of
+  the mechanism, for each card's context) and the checks' outputs in
+  `$SP/reviews/` the findings name (for the reason and the evidence). A
+  finding with `triggers` lists them in its `parts.example.more` and in its
+  GitLab comment, in `triggers` order (`report-sections.md`,
+  `gitlab-comments.md`). It writes each card's six parts (`context`,
+  `example`, `reason`, `evidence`, `effort`, `comment`; every card holds
+  all six, whatever its kind; report-sections.md, Findings 3.2) from the
+  record in `findings.json`, which it never changes and never copies into
+  `data.json`, and adds no facts. The card lets a reader who does not know
+  the code understand the finding without asking: the context says how the
+  mechanism works, what the change wanted with it and whether the code is
+  new or was there before (`before`), and names related findings by id
+  (always those of `removes`); the example is the case with concrete
+  values, what it shows following the kind (a `question` the two plausible
+  answers, an `improvement` the code today and the proposed, a `nit` the
+  two wordings, a `note` the case it applies to), with the steps numbered in
+  its details; the reason says why it is a finding (from `reason`, with the
+  quoted intent, the rule or the `principle`); the evidence what proves it,
+  after the proof word the page puts first (from `proof`), and for a
+  `question` what only the author can answer; the effort the facts of the
+  fix after the level word (from `effort`), every option with its effort
+  in its details; the comment's text is `null` when the finding has GitLab
+  comments (they are its core) and what the author is told when it has
+  none, its details the cause in the code with `file:line` and a code
+  excerpt where it helps. The title says only what happens. `text` is the
+  part's core: one paragraph, one sentence, a second only to split the core
+  readably, never a third (the context up to three), only what its part says, with the real names, no `file:line`, no
+  list, never opening with its label or the word the page puts before it.
+  No confidence level, no percentage, no count of lines; how often a case
+  happens goes into the example, whether it is intended into the reason.
+  `more` is the body of the part and
   holds most of the text: it explains the core further, each fact with its
   consequence, `file:line` allowed, a sequence as "1. " lines, parallel cases
-  as "- " lines, at most one bold lead (`**…**`) per paragraph; `null` only
-  where the core says everything. A Blocker's `fields.cause.more` traces the
-  path through the code with `file:line` up to the faulty spot, and its
-  `fields.evidence.more` says what was read or run and how to check it
+  as "- " lines, a code excerpt between two lines of three backticks, at
+  most one bold lead (`**…**`) per paragraph; `null` only
+  where the core says everything. A Blocker's `parts.comment.more` traces
+  the path through the code with `file:line` up to the faulty spot, and its
+  `parts.evidence.more` says what was read or run and how to check it
   again. No word limit: what keeps a core short is what it leaves to its
   details. The verdict is an abstract under the banner `assemble.py`
   writes: 2 to 4 short sentences, the first one its core, no details, no ids, no code, no verdict word: what the subject
@@ -629,7 +649,7 @@ real tool set.
   `url(#…)`, so no id occurs twice; `data.json` stays valid JSON. In the
   fragments every `.ptxt` gets its German twin `.ptxt` right after it, inside
   the same summary; in `data.json` the `text` and `more` pair of every card
-  field is translated (a `more` that is `null` stays `null`). The GitLab
+  part is translated (a `text` or `more` that is `null` stays `null`). The GitLab
   comments are translated too; for the comments it also gets
   gitlab-comments.md and `$SP/inputs/sources/glossary/` and keeps its rules
   and their brevity. It gets the
@@ -690,8 +710,8 @@ real tool set.
      - core: "<the first paragraph as written>": the first paragraph is not the comment's point: for a comment with a "Suggestion:" paragraph, or one that describes a fault without one, it does not say what breaks or gets better for a feature, the data a user sees or the maintenance, and under which trigger; for a comment with a "Question:" paragraph, it does not state what depends on the open point, or it asks the question itself instead of stating; for any other comment (a change or a piece of information, whose reason may follow in the next paragraph), the point comes only later (it explains the mechanism instead, names only an identifier, or the point comes later); also a first paragraph that carries more than what happens, to whom and when: a cause or mechanism ("With X now …", "since …"), a place, options ("…, or …?"), a list, the reference to a thread reply, or the fix;
      - excess: "<the words as written>": a word, clause or sentence the comment loses nothing without: a filler word, a restatement of the core or of another part, a hedge, background that changes nothing for the author, or a part that carries more than its role (a second cause, weighed options, an evidence path).
      For each card label (K1, K2, …) write:
-     claim: what the card says happens, when, to whom and why, in one or two sentences of your own;
-     - core: "<field>: <its text as written>": the field holds what belongs to another field or to details (the cause in the trigger, a place, a list, options, the fix in the cause), a third sentence, or a second that adds a point instead of splitting the core; or "title": the title and the cores together do not say what happens, when, to whom and why.
+     claim: what the card says: the mechanism, what happens with which values, why it counts, how it is proven and what the fix costs, in two or three sentences of your own;
+     - core: "<part>: <its text as written>": the part holds what belongs to another part or to details (the example in the reason, a place, a list, options, the cause in the code), a sentence over its limit (the context three, every other part two), or a second that adds a point instead of splitting the core; or "title": the title and the cores together leave you asking what the mechanism is, what happens, why it counts, how sure it is or what the fix costs.
      A card gets no ref: it is read without the code its details cite.
      Write these English notes to <SP>/state/<name>-en.md with the Write tool before you go on.
      <stop>

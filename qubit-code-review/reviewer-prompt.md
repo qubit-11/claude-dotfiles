@@ -671,6 +671,27 @@ choice is behind it. A name a developer can look up, never one you form.
 - Wording only: YES | NO (names, comments, docs wording; nothing else changes)
 - Step elsewhere: NONE | DECLARED | UNDECLARED (a step someone must take outside the change: infrastructure, a migration in production, a release order; DECLARED: quote the description, doc or ticket that declares it)
 - Author decides: YES | NO (only the author can say whether it is intended)
+- Reason: BROKEN-INTENT | GAP | VULNERABILITY | CODE-HEALTH | MISSING-TEST
+  (the Blocker reason the claim rests on: (a) broken intent or gap, (b),
+  (c), (d); when none holds, the closest one)
+- Proof: REPRODUCED | TRACED | QUOTED | SEARCHED | NONE (how you proved
+  it: REPRODUCED, a test, run or script you ran showed the wrong result;
+  TRACED, you read the path step by step, for a case that cannot run here
+  (a race, data only production holds); QUOTED, the rule word for word and
+  the spot, or both sources of a contradiction; SEARCHED, where you looked
+  and found nothing; NONE when REFUTED. Run it where it can run: a case you
+  could reproduce and only read is TRACED, and says why it did not run)
+- Effort: SMALL | MEDIUM | LARGE | UNCLEAR | NONE: <the facts of the fix you
+  answered OK, PARTIAL or recommended: scope (one place, files, modules,
+  services), contract (signature, API, schema, stored data, and who has to
+  follow), test, dependency (a decision, a translator, another team), model
+  (the pattern the code already holds)>. SMALL: one module, no contract
+  another module relies on (a test with it, or a signature changed with its
+  callers, stays SMALL); MEDIUM: several modules, or delicate logic
+  (timing, concurrency, state across calls); LARGE: across services or
+  repositories, stored data to migrate, a public API or wire format;
+  UNCLEAR: the fix is OPEN; NONE: nothing to change. Never count lines. For
+  OPTIONS, one line per option in the same form
 - Belongs to the change: YES | NO (as defined above the task; for YES:
   GOAL, quoting the description, ticket or commit whose goal covers or may
   cover the case, or EFFECT; on a flaw that existed before, also TRIGGERS,

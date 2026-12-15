@@ -102,7 +102,7 @@ Files:
 - [_publish/README.md](../_publish/README.md): where the report goes, read at the publish step only (§6.3)
 - `find_runs.py`: the earlier runs of the subject in every review worktree (§1, worktree.md)
 - `cold_read_input.py`: the cold reader's input, each GitLab comment beside
-  its code and each card's title and field cores (§6.2)
+  its code and each card's title and part cores (§6.2)
 - from `qubit-explanation-page`: `page_check.py`, the page checks
   `assemble.py` imports, and `render_check.py` (§6.3)
 
@@ -233,9 +233,12 @@ every reviewer, investigator and rater judges by that text.
   false Blocker is read and answered; an open point in the method section
   is not read.
 - The reasons (a) to (d) define a Blocker and pick its investigator question
-  (§4); they are no field. A Blocker's `evidence` states the proof its reason
-  needs (the trigger, the exploit path, the ADR, the missing test), so the
-  reader sees whether it rests on a fact or a judgment.
+  (§4). The one the checks confirmed, for a non-blocking finding the closest,
+  is the finding's `reason` (`broken-intent`, `gap`, `vulnerability`,
+  `code-health`, `missing-test`), which the card's Reason part explains. A
+  Blocker's `evidence` states the proof its reason needs (the trigger, the
+  exploit path, the ADR, the missing test), so the reader sees whether it
+  rests on a fact or a judgment.
 - Reason and aspect are independent: the card and the list show the
   aspect, a Tests finding can rest on (a), and personal data in a log in
   live use is (a) with aspect Security.
@@ -727,7 +730,15 @@ The steps, in order:
    when any does, else `NONE`); `assemble.py` fails a checked `question`
    with neither `authorDecides: "YES"` nor `stepElsewhere: "UNDECLARED"`:
    what no one but the author can answer, or a step outside the change no
-   text declares, is a question; anything else the checks already settled. A `possibly-blocking` claim decided
+   text declares, is a question; anything else the checks already settled.
+   It copies three more facts the card shows, never judging them: `reason`
+   from `Reason` (lower case), `proof` from `Proof` (the strongest any
+   confirming check states: `reproduced`, `traced`, `quoted`, `searched`;
+   none on an `unchecked` finding) and `effort` from `Effort` (`level` and
+   `text`, of the fix the finding recommends; when checks differ, the one
+   whose fix it takes; with OPTIONS the recommended option's, the others'
+   go into `options`; `none` for a `note`, whatever the check said)
+   ([report-sections.md](report-sections.md), Card). A `possibly-blocking` claim decided
    non-blocking gets no second investigator at `deep`. `proposed` in
    `findings.json` is the strongest proposal of any source; `assemble.py`
    checks the check against the stronger of what `proposed` and the final
@@ -942,8 +953,10 @@ The steps, in order:
     Findings 3.2): `trigger` the situation in which it happens, `impact` whom
     it hits and how, `cause` the path through the code with `file:line` up to
     the faulty spot, `fix` the change, `evidence` what was read or run and how
-    the reader can check it again. From it the findings writer (step 6)
-    writes each card's fields, the visible `text` and its details (`more`),
+    the reader can check it again; `reason`, `proof` and `effort` the facts
+    the checks stated. From it the findings writer (step 6)
+    writes each card's parts (context, example, reason, evidence, effort,
+    comment), the visible `text` and its details (`more`),
     and the verdict text and the GitLab comments; never the orchestrator or
     a reviewer. No writer changes the record, and `data.json` does not carry
     it. The shared prompt stays as it is.
@@ -987,6 +1000,9 @@ F1  question · <topic> · <file:line> · <aspect>
     Cause:    <one sentence>
     Fix:      <one sentence>
     Evidence: <one sentence: investigator, or unchecked and why, and the proof that decided it>
+    Reason:   <reason>: <one sentence: why it is a finding>
+    Proof:    <proof>
+    Effort:   <effort.level>: <effort.text>
 ── non-blocking ──
 F2  question · … the same lines (question, problem)
 F3  improvement · <file:line>  <one line> (improvement, nit, note)
@@ -1036,9 +1052,9 @@ the top, the bottom and the left edge:
   a negative one (Not approved, Not applicable, Not yet fit for use), in
   sentence case as on the report's banner. Without an open Blocker the line
   ends after the word. Nothing follows the closing double line.
-- Each field is one sentence on one line, the core the report's card
-  shows (`fields.*.text`), never a replacement for it; a field the kind
-  does not require and that has nothing to say is left out, as on the card.
+- Each line is one sentence on one line, from `findings.json` (the record
+  and the checks' facts), never the card's text; a record field the kind
+  does not need and that has nothing to say is left out.
   Empty groups are left out. No German, no GitLab
   comments.
 - With `skip-report` the Full report line reads `Full report:
@@ -1079,8 +1095,8 @@ topic, package, principle, verdict or consolidated text, or reads raw reviewer o
    decision; nothing downstream changes it.
 2. **Write and translate.** Two writers start in the same turn, both writing
    English only: the explanation writer (sections 1 and 2, glossary) and the
-   findings writer (the card fields per finding, written from the
-   consolidated text, the verdict text, the findings summary, sections 3.3, 3.4, 4.1 and 4.2 from the notes, and the GitLab
+   findings writer (the card parts per finding, written from the
+   consolidated text, the checks' outputs and the explorer's trace, the verdict text, the findings summary, sections 3.3, 3.4, 4.1 and 4.2 from the notes, and the GitLab
    comments). Each writer's files get their own translator subagent on a
    smaller model, started as soon as that writer is back, so the two
    translations run side by side: it adds the German twin of every English
@@ -1099,8 +1115,8 @@ topic, package, principle, verdict or consolidated text, or reads raw reviewer o
    For a branch, MR or PR, the cold read of the GitLab comments and the
    cards follows ([gitlab-comments.md](gitlab-comments.md), Cold read): one
    reader without the report reads each comment beside its code and each
-   card's title and field cores, English first, then German, and names
-   unclear references, a comment whose first paragraph or a card field whose
+   card's title and part cores, English first, then German, and names
+   unclear references, a comment whose first paragraph or a card part whose
    core is not its core, words or parts a comment loses nothing without,
    translated German and differences between the languages. Its English
    part starts with the findings translator, as soon as the findings writer
@@ -1311,9 +1327,11 @@ One line each; the rule stands where the pointer says.
 - A run with `skip-report` starting a writer, a translator or a publish (Commands).
 - The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, a sent part without `--mark-published`, a `pin` on a republish, or the publish adapter read before the publish step (§6.3).
 - A writer changing an id, severity, aspect, topic, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
-- A card whose title holds more than the effect, or a field whose visible text is more than its core: another field's content, a `file:line`, a list, its label, a third sentence or a second that adds a point; a card that misses a field its kind requires; a Blocker card without the evidence path (`file:line`) in `fields.cause.more` or without `fields.evidence.more` (report-sections.md, Findings 3.2).
+- A card whose title holds more than the effect, or a part whose visible text is more than its core: another part's content, a `file:line`, a list, its label, a sentence over the limit or a second that adds a point; a card that misses a part (every card holds all six, whatever its kind); a Blocker card without the evidence path (`file:line`) in `parts.comment.more` or without `parts.evidence.more` (report-sections.md, Findings 3.2).
+- A confidence level or a percentage on a card, or an evidence part that says how often a case happens or whether it is intended: the proof word says how it is proven, the example how often, the reason and the kind whether it is intended (report-sections.md, Evidence).
+- An effort counted in lines, or a level that is no fact of the fix (report-sections.md, Effort).
 - An Architecture or Complexity finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).
-- A principle as a sentence or paragraph of its own in a GitLab comment or a card's `cause`, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).
+- A principle as a sentence or paragraph of its own in a GitLab comment or a card's reason, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).
 - A principle written out where a common acronym exists ("Don't Repeat Yourself" instead of DRY), or a principle field that explains instead of naming (§4, step 9).
 - A shared fix that removes other findings written as a pointer ("see F3", "see the other comment") instead of the consequence in plain words, or findings merged because one alternative fix removes them all (§4, step 3).
 - Findings without the explanation (sections 1 and 2) first, in a report (report-sections.md, section order).

@@ -125,17 +125,18 @@ An update runs in the earlier worktree when it is clean and not behind a rebase,
 
 ## Finding card
 
-The title says what happens. Each field opens with its core, one to three sentences; its details hold the rest.
+The card lets a reader who does not know the code understand the finding without asking. The title says what happens. Every card holds the same six parts, whatever its kind; each opens with its core, and its details hold the rest.
 
-| Field | Core |
-| --- | --- |
-| Trigger / Auslöser | when it happens |
-| Impact / Auswirkung | whom it hits and what it means for them |
-| Cause / Ursache | what causes it |
-| Fix / Lösung | the change |
-| Evidence / Beleg | how the finding is proven |
+| Part | Core | Details |
+| --- | --- | --- |
+| Context / Kontext | how the mechanism works, what the change wanted, whether the code is new | – |
+| Example / Beispiel | the case with concrete values (a question: its two answers; an improvement: code before and after) | the steps |
+| Reason / Grund | why it is a finding: broken intent, gap, vulnerability, code health, missing test | the investigator's reasoning |
+| Evidence / Beleg | how it is proven: reproduced, traced in the code, quoted or searched | the proof and how to check it again |
+| Effort / Aufwand | the fix's level (small, medium, large, unclear, none) and its facts | every option with its effort |
+| Comment / Kommentar | the GitLab comment as posted | the cause in the code |
 
-A `problem` has every field; a `nit` or `note` only what it needs.
+There is no confidence level: a finding the review cannot decide is a question, so every other finding is proven, and the evidence says how.
 
 ## From finding to GitLab comment
 
