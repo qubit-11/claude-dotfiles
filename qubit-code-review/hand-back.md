@@ -116,8 +116,8 @@ Ticket: <KEY> → <author's name in the tracker> · Slack: <reaction> on the rev
 <reaction> is how the chat names a Slack reaction everywhere: its
 character alone, as `✴️`, since the terminal shows a Slack name such as
 `:eight_pointed_black_star:` as text. The name follows the character only
-where the user has to find the emoji in Slack's picker, in a `Set by
-hand:` line (`✴️ (:eight_pointed_black_star:)`); a workspace's own emoji
+where the user has to find the emoji in Slack's picker, in an `In Slack,
+set by hand:` line (`✴️ (:eight_pointed_black_star:)`); a workspace's own emoji
 has no character and is named by its name alone.
 
 "Pending drafts" is left out when there are none; "Ticket" without a ticket
@@ -162,9 +162,11 @@ ticket and its assignee, the reaction. It asks nothing. What is left to do
 by hand comes last, in the block of [SKILL.md](SKILL.md) §5 (The block),
 so it cannot be missed: each step from a line of its own, the steps
 apart by a line holding only `┃`, a reaction to
-remove as `Remove by hand: <reaction> <reaction>` with the message's link
-on the next line, a reaction to set by hand
-(no Slack tools) the same way with `Set by hand:`. Nothing left to do: no
+remove as `In Slack, remove by hand: <reaction> <reaction>` with the
+message's link on the next line, a reaction to set by hand (no Slack tools)
+the same way with `In Slack, set by hand:`. Every step names first where it
+is done (`In Slack,`, `In Jira,`), since the review itself was done in
+GitLab and the user must not look for the step there. Nothing left to do: no
 block.
 
 `hand-back` writes no record: a later run reads the same state from GitLab,
