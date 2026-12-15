@@ -3700,25 +3700,26 @@ class CardRenderTest(unittest.TestCase):
 
     LINES_PROBE = ("<script>(function(){var q=function(s){return document.querySelector(s)},r={};"
                    "var c=q('#F1');c.open=true;var box=q('#F1 dd[data-part=\"comment\"] > details.pt');"
-                   "var l=q('#F1 .glc-lines');r.closed=!l.open;"
+                   "var l=q('#F1 .glc-lines');r.visible=l.querySelector('pre').checkVisibility();"
+                   "r.folded=!!q('#F1 details.glc-lines, #F1 .glc-lines summary');"
                    "r.marked=l.querySelectorAll('.dl-mark').length;r.rows=l.querySelectorAll('.dl').length;"
-                   "r.added=l.querySelectorAll('.dl-add').length;"
-                   "l.querySelector('summary').click();r.opened=l.open;r.commentStays=!box.open;"
+                   "r.added=l.querySelectorAll('.dl-add').length;r.commentClosed=!box.open;"
                    "r.text=l.querySelector('.dl-mark').textContent;"
                    "r.inList=!!q('#gitlab-list .glc-lines');"
                    "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
 
-    def test_comment_shows_its_lines_on_a_click(self):
+    def test_comment_always_shows_its_lines(self):
         p = Report()
         p.cards = [card(p.findings[0], [comment(endLine=12)])]
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         i = at_end(p.page)
         r = DoneMarkTest.run_page(self, p.page[:i] + self.LINES_PROBE + p.page[i:])
-        self.assertTrue(r['closed'], 'the lines are open before a click')
+        # visible without a click, also while the comment's details stay closed: no disclosure of their own
+        self.assertTrue(r['commentClosed'])
+        self.assertTrue(r['visible'], 'the lines are not visible on the open card')
+        self.assertFalse(r['folded'], 'the lines sit in a disclosure')
         self.assertEqual((r['rows'], r['marked'], r['added']), (4, 2, 1))
-        self.assertTrue(r['opened'])
-        self.assertTrue(r['commentStays'], 'opening the lines opened the comment details')
         self.assertEqual(r['text'], '11+b')
         self.assertTrue(r['inList'], 'the GitLab list (3.5) shows no lines')
 

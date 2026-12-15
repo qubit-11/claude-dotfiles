@@ -759,8 +759,8 @@ a pair when it has none. The comment part opens on a click like every other
 part: its summary is the GitLab comments, each with its Copy button, its
 details the cause in the code; the disclosure has no label of its own, since
 it is no longer version of the comment but its explanation. 3.5 lists the
-comments without the details. Under the place line of each `line` comment a
-folded "Show lines" / "Zeilen zeigen" holds the lines it marks in GitLab,
+comments without the details. Under the place line of each `line` comment stand,
+always visible, the lines it marks in GitLab,
 from `change.diff`, with up to three lines of context inside their hunk,
 the marked ones with a bar and the number of the comment's side
 (`assemble.py` `comment_lines`; on the card and in 3.5 alike); a `file`,
