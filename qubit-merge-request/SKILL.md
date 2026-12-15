@@ -40,11 +40,13 @@ before opening a file.
    checklist on the draft.
 5. **Read it fresh.** A subagent in a fresh context gets the title and the description
    only: no code, no ticket, no conversation. It answers five things: what the title
-   alone makes it expect the change does; the idea of the change in two sentences; the design as it understood it, drawn in at most six lines,
-   and where it had to piece the design together itself; every sentence it read twice,
-   quoted, with why; every paragraph, bullet or item whose first sentence is not its
-   core (FORMAT.md, Core first). Fix in the draft each point that the description can
-   answer, and the title when what it promises differs from the idea. The answers are input only and never appear in the description.
+   alone makes it expect the change does; the idea of the change in two sentences; the
+   design as it understood it, drawn in at most six lines, and where it had to piece the
+   design together itself; every sentence it read twice, quoted, with why; every
+   paragraph, bullet or item whose first sentence is not its core (FORMAT.md, Core
+   first). Fix in the draft each point that the description can answer, and the title
+   when what it promises differs from the idea. The answers are input only and never
+   appear in the description.
 6. **Show** the title and the description to the user and wait for an OK or their changes.
    For a Screenshots section, find the user's screenshots instead of asking for paths:
    the folder is `defaults read com.apple.screencapture location` on macOS (else
