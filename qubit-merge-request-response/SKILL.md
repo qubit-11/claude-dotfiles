@@ -336,13 +336,15 @@ round, or the same round after a context compaction, picks up from it.
    Its first part is the result: the round, the pipeline, whether the approval stands.
    Each thing left to the user follows as a part of its own: a hand-back that needs a
    new go, a thread still owed an answer (its link on the next line), anything picked
-   but not done.
+   but not done. A step the user does outside this session starts with where it
+   happens, as `In <place>: ` (`In GitLab: answer the thread`, `In Slack: …`), so the
+   user does not look for it in the wrong tool.
 
    ```md
    ════════════════════════════════════════════════════════════
    ┃ Round <n> done · pipeline <status> · approval <stands | gone>
    ┃
-   ┃ <what is left to the user>
+   ┃ In <place>: <what is left to the user>
    ┃ <link, when it has one>
    ════════════════════════════════════════════════════════════
    ```
