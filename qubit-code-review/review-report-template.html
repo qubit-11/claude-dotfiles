@@ -305,7 +305,8 @@ summary:focus-visible > .pill[data-tip]::after { opacity: 1; transition-delay: .
 .glc-diff .dl-k { display: inline-block; width: 1.4em; color: var(--muted); user-select: none; }
 .glc-diff .dl-add { background: var(--new-soft); }
 .glc-diff .dl-del { background: var(--warn-soft); }
-.glc-diff .dl-mark { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+/* the lines the comment marks: orange as GitLab marks a selection, over the green or red of an added or removed line */
+.glc-diff .dl-mark { background: var(--mid-soft); box-shadow: inset 3px 0 0 var(--mid); font-weight: 600; }
 .glc-at { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .8rem; margin-bottom: 4px; }
 .glc-at code { overflow-wrap: anywhere; }
 .glc-at a { font-family: var(--font-mono); }
