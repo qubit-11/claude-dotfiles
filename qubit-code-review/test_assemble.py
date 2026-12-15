@@ -3704,9 +3704,11 @@ class CardRenderTest(unittest.TestCase):
                    "r.folded=!!q('#F1 details.glc-lines, #F1 .glc-lines summary');"
                    "r.marked=l.querySelectorAll('.dl-mark').length;r.rows=l.querySelectorAll('.dl').length;"
                    "r.added=l.querySelectorAll('.dl-add').length;r.commentClosed=!box.open;"
+                   "r.boxes=l.querySelectorAll('.dl-sel').length;r.inBox=l.querySelectorAll('.dl-sel > .dl-mark').length;"
                    "r.themes=['light','dark'].map(function(th){document.documentElement.setAttribute('data-theme',th);"
-                   "var m=getComputedStyle(l.querySelector('.dl-mark.dl-add'));"
-                   "return [m.backgroundColor,m.boxShadow,getComputedStyle(l.querySelector('pre')).backgroundColor]});"
+                   "var b=getComputedStyle(l.querySelector('.dl-sel')),m=getComputedStyle(l.querySelector('.dl-mark.dl-add'));"
+                   "return [b.backgroundColor,b.borderTopColor+' '+b.borderTopWidth+' '+b.borderLeftColor,m.backgroundColor,m.fontWeight,"
+                   "getComputedStyle(l.querySelector('pre')).backgroundColor]});"
                    "r.text=l.querySelector('.dl-mark').textContent;"
                    "r.inList=!!q('#gitlab-list .glc-lines');"
                    "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
@@ -3723,12 +3725,15 @@ class CardRenderTest(unittest.TestCase):
         self.assertTrue(r['visible'], 'the lines are not visible on the open card')
         self.assertFalse(r['folded'], 'the lines sit in a disclosure')
         self.assertEqual((r['rows'], r['marked'], r['added']), (4, 2, 1))
-        # GitLab's highlight (#693c14, bar #ab6100) over the green of an added line, on a dark code block in either
-        # theme, since GitLab shows code dark
-        for theme, (bg, bar, pre) in zip(['light', 'dark'], r['themes']):
+        # GitLab's selection: one box around the consecutive marked lines, border #ab6100, inside #693c14, over the green
+        # of an added line, the text not bold; on a dark code block in either theme, since GitLab shows code dark
+        self.assertEqual((r['boxes'], r['inBox']), (1, 2))
+        for theme, (bg, border, line_bg, weight, pre) in zip(['light', 'dark'], r['themes']):
             with self.subTest(theme=theme):
                 self.assertEqual(bg, 'rgb(105, 60, 20)')
-                self.assertIn('rgb(171, 97, 0)', bar)
+                self.assertEqual(border, 'rgb(171, 97, 0) 1px rgb(171, 97, 0)')
+                self.assertEqual(line_bg, 'rgba(0, 0, 0, 0)')
+                self.assertEqual(weight, '400')
                 self.assertEqual(pre, 'rgb(24, 32, 41)')
         self.assertEqual(r['text'], '11+b')
         self.assertTrue(r['inList'], 'the GitLab list (3.5) shows no lines')

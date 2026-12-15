@@ -299,15 +299,16 @@ summary:focus-visible > .pill[data-tip]::after { opacity: 1; transition-delay: .
 .glc-item + .glc-item { margin-top: 10px; }
 /* the lines a line comment marks in GitLab, from the diff (assemble.py comment_lines): always shown under the place line */
 .glc-lines { margin: 0 0 6px; }
-/* dark in either theme, as GitLab shows code (the dark theme's colours); the lines the comment marks in GitLab's own
-   highlight, over the green or red of an added or removed line */
+/* dark in either theme, as GitLab shows code (the dark theme's colours); the lines the comment marks as GitLab marks a
+   selection: one box around them, border #ab6100, inside #693c14, over the green or red of an added or removed line */
 .glc-diff { margin: 0; padding: 6px 0; font-size: .78rem; background: #182029; color: #e5eaf0; border-color: #2b3745; }
 .glc-diff .dl { display: block; padding: 0 10px; white-space: pre; }
 .glc-diff .dl-no { display: inline-block; min-width: 3em; color: #9aa6b4; user-select: none; }
 .glc-diff .dl-k { display: inline-block; width: 1.4em; color: #9aa6b4; user-select: none; }
 .glc-diff .dl-add { background: #153b36; }
 .glc-diff .dl-del { background: #3d1f1d; }
-.glc-diff .dl-mark { background: #693c14; box-shadow: inset 3px 0 0 #ab6100; font-weight: 600; }
+.glc-diff .dl-sel { display: block; background: #693c14; border: 1px solid #ab6100; }
+.glc-diff .dl-mark { background: none; }
 .glc-at { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .8rem; margin-bottom: 4px; }
 .glc-at code { overflow-wrap: anywhere; }
 .glc-at a { font-family: var(--font-mono); }
@@ -1008,16 +1009,17 @@ html, body { overflow-anchor: none; }
       commentBox(f, c, 0) + commentBox(f, c, 1) + '</div>';
   }
   /* the lines a line comment marks in GitLab, always shown: each [old, new, kind, text, marked] (assemble.py comment_lines),
-     the number of the side the comment is on, the marked lines with a bar */
+     the number of the side the comment is on; consecutive marked lines share one box (.dl-sel), as GitLab marks a selection */
   function commentLines(c) {
     if (!Array.isArray(c.lines) || !c.lines.length) { return ''; }
-    var col = c.side === 'old' ? 0 : 1;
-    return '<div class="glc-lines"><pre class="glc-diff"><code>' +
-      c.lines.map(function (r) {
-        var no = r[col] === null || r[col] === undefined ? '' : r[col];
-        return '<span class="dl' + (r[2] === '+' ? ' dl-add' : r[2] === '-' ? ' dl-del' : '') + (r[4] ? ' dl-mark' : '') + '">' +
-          '<span class="dl-no">' + esc(String(no)) + '</span><span class="dl-k">' + esc(r[2]) + '</span>' + esc(r[3]) + '</span>';
-      }).join('') + '</code></pre></div>';
+    var col = c.side === 'old' ? 0 : 1, html = '', inBox = false;
+    c.lines.forEach(function (r) {
+      if (!!r[4] !== inBox) { html += inBox ? '</span>' : '<span class="dl-sel">'; inBox = !!r[4]; }
+      var no = r[col] === null || r[col] === undefined ? '' : r[col];
+      html += '<span class="dl' + (r[2] === '+' ? ' dl-add' : r[2] === '-' ? ' dl-del' : '') + (r[4] ? ' dl-mark' : '') + '">' +
+        '<span class="dl-no">' + esc(String(no)) + '</span><span class="dl-k">' + esc(r[2]) + '</span>' + esc(r[3]) + '</span>';
+    });
+    return '<div class="glc-lines"><pre class="glc-diff"><code>' + html + (inBox ? '</span>' : '') + '</code></pre></div>';
   }
   /* the core of the comment part: the GitLab comments as posted, each with its Copy button; without them its text */
   function commentCore(f, v) {

@@ -763,7 +763,8 @@ comments without the details. Under the place line of each `line` comment stand,
 always visible, the lines it marks in GitLab,
 from `change.diff`, with up to three lines of context inside their hunk,
 on a dark code block in either theme, as GitLab shows code, the marked
-ones in GitLab's own highlight (background `#693c14`, bar `#ab6100`), and
+ones as GitLab marks a selection: one box around the consecutive marked
+lines, border `#ab6100`, inside `#693c14`, the text not bold, and
 the number of the comment's side
 (`assemble.py` `comment_lines`; on the card and in 3.5 alike); a `file`,
 `mr` or `thread` comment, or a run without `change.diff`, has none. No
