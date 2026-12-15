@@ -1648,6 +1648,32 @@ def ref_lines(rows, path, start, end):
     return None
 
 
+def short_path(rows, path):
+    """The shortest end of a path of change.diff that names only that file (diff_path), for a readable reference."""
+    parts = path.split('/')
+    for n in range(1, len(parts) + 1):
+        end = '/'.join(parts[-n:])
+        if diff_path(rows, end)[0] == path:
+            return end
+    return path
+
+
+def copied_place(rows, block):
+    """The place of the change a code block copies: 'path:start-end' when its lines, two or more that are not blank,
+    stand one after another on the new side of one hunk, indentation aside; else None."""
+    want = [l.strip() for l in block.split('\n') if l.strip()]
+    if len(want) < 2:
+        return None
+    for path, hunks in rows.items():
+        for hunk in hunks:
+            have = [(r[1], r[3].strip()) for r in hunk if r[1] is not None and r[3].strip()]
+            for i in range(len(have) - len(want) + 1):
+                if all(have[i + j][1] == w for j, w in enumerate(want)):
+                    start, end = have[i][0], have[i + len(want) - 1][0]
+                    return '%s:%d' % (short_path(rows, path), start) + ('-%d' % end if end != start else '')
+    return None
+
+
 def marked_ranges(g):
     """The new-side ranges the card's line comments mark: [(path, start, end)]."""
     out = []
@@ -1674,6 +1700,12 @@ def check_code_refs(data, diff_text):
             if not is_pair(more):
                 continue
             for i, lang in enumerate(['English', 'German']):
+                for m in FENCE.finditer(more[i]):
+                    place = copied_place(rows, re.sub(r'^```[^\n]*\n|\n```[ \t]*$', '', m.group(0)))
+                    if place:
+                        fail('%s: the %s parts.%s.more copies %s of the change as a code block: a paragraph that is '
+                             'only `%s` shows it (report-sections.md, Findings 3.2, Code in the details)'
+                             % (fid, lang, k, place, place))
                 shown = []
                 for ref, path, start, end in code_refs(more[i]):
                     full, n = diff_path(rows, path)

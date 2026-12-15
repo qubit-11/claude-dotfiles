@@ -787,7 +787,9 @@ diff ends in it), the same in both languages: the page shows that range's
 lines from `change.diff` under it, on the dark code block of the comment
 lines, numbered on the new side, nothing marked (`assemble.py`
 `with_code_refs`). No writer copies code of the change, so what the page
-shows is what the change holds. Code the change does not touch, or lines
+shows is what the change holds: `assemble.py` fails a code block whose
+lines, two or more, stand one after another in the diff, and names the
+reference that shows them. Code the change does not touch, or lines
 it removes, is copied as a block between two lines of three backticks, its
 `file:line` in the sentence before it. The comment's details show the code
 of every place they name, so the reader sees what the comment refers to
@@ -991,7 +993,9 @@ references (`with_code_refs`).
   naming one file only); in `parts.comment.more` none overlaps the lines a
   `line` comment of the card marks, and every `file:line` it names inside
   the diff and outside those lines lies in the range of one of its
-  reference paragraphs, in each language;
+  reference paragraphs, in each language; in every part's details no code
+  block copies two or more consecutive lines of the diff (new side,
+  indentation aside);
 - the verdict: `verdict.word` fits the open Blockers, a lead `<strong>`
   verdict word agrees with it, each language names every open Blocker in id
   order and no id that is not a finding;

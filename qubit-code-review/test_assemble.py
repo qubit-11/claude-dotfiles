@@ -1315,6 +1315,15 @@ class AssembleTest(unittest.TestCase):
         self.more_with('comment', 'The caller at `src/b.ts:5`:\n\n```\nrun();\n```')
         self.ok()
 
+    def test_code_block_copying_the_change_fails(self):
+        # the lines stand in the diff, re-indented or not: a reference shows them; proposed or removed code stays a block
+        for part in ('comment', 'example'):
+            with self.subTest(part=part):
+                self.more_with(part, 'Today:\n\n```\n  c\n  d\n```')
+                self.fails('the English parts.%s.more copies a.ts:12-13 of the change as a code block' % part)
+        self.more_with('example', 'Proposed:\n\n```\nc\ne\n```')
+        self.ok()
+
     def test_code_refs_without_a_diff_are_not_checked(self):
         (self.p.sp / 'inputs' / 'change.diff').unlink()
         self.more_with('comment', 'See:\n\n`src/a.ts:40`')
