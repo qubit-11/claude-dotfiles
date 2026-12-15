@@ -192,9 +192,11 @@ The rules follow the ticket from top to bottom; the last three hold for all of i
    startet nicht auf Wix-Seiten, die globale Browser-Objekte sperren"). A chore: the
    state afterwards („`Router.getCurrentNavigation()` in otk-booking ersetzt“). A story: the
    outcome. A clarification ticket: the decision that is pending ("Klären, ob die
-   native Einbettung das iframe ablöst"), never an outcome nobody has decided. Never
-   the fix, and no clause that explains the symptom („obwohl …“, „weil …“): the
-   explanation is the Zusammenfassung's. About ten words.
+   native Einbettung das iframe ablöst"), never an outcome nobody has decided. A chore
+   or story names exactly what changes, with the condition when it holds only under
+   one („Gescheitertes Speichern … wird wiederholt“, not „Nachrichten werden erneut
+   versucht“). Never the fix, and no clause that explains the symptom („obwohl …“,
+   „weil …“): the explanation is the Zusammenfassung's. About ten words.
 2. **Zusammenfassung** (story, bug, chore, clarification ticket; an epic or initiative has a short
    Kontext instead, Skeleton). Two or three sentences, about 40 to 80 words; the reader may
    stop after it, and for many readers it is the whole ticket. A bug tells where and

@@ -18,9 +18,13 @@ Every ticket has one kind; the profile maps the kinds to the issue types of its 
 |---|---|---|
 | Feature | new or changed behaviour | someone outside the team notices it: a user role of the profile, the support, the consumer of an interface |
 | Bug | a defect in behaviour that was accepted | the defect is gone |
-| Chore | needed work without behaviour change: refactoring, an upgrade, removing a deprecated API | none of its own; it states why it is needed. A chore that changes what someone notices is a feature |
+| Chore | needed work without behaviour change: refactoring, an upgrade, removing a deprecated API | none of its own; it states why it is needed. A chore that changes what someone notices is a feature, unless that change is a rare side effect and the goal lies in the code |
 
 (Pivotal Labs' feature, bug and chore.)
+
+A bug needs behaviour nobody decided. When a ticket, a merge request, an ADR or a code
+comment decided today's behaviour, changing it is a feature or a chore, however wrong the
+behaviour looks now.
 
 Every ticket, of any kind and level, is **one thing with an end**: one kind of change, and a
 Ziel that says when it is done. A ticket that gathers fixes of one kind ("alle Rechtschreibfehler
@@ -130,7 +134,8 @@ one it finds; a cut with none is fine as it is.
 | Uneven | all | nearly all the work sits in one ticket of the cut |
 | No demo | feature | its behaviour cannot be shown in one sentence without another open ticket |
 | Too big | story, bug, chore | more than one result that could be checked apart |
-| Disguised feature | chore | it changes what someone notices |
+| Disguised feature | chore | it changes what someone notices, beyond a rare side effect |
+| Wrong kind | all | the kind does not fit (Kinds and levels), e.g. a bug whose behaviour was decided |
 | Solution | all | the ticket prescribes the implementation |
 
 Mike Cohn's story-splitting mistakes, Thoughtworks on horizontal slicing and epics, and Shape
