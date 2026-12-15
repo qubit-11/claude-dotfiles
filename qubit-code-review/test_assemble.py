@@ -1233,6 +1233,29 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment(startLine=200, anchor='file')])]
         self.ok()
 
+    # the lines a line comment marks in GitLab, from change.diff, with up to three lines of context in its hunk
+    def test_line_comment_carries_its_diff_lines(self):
+        self.p.cards = [card(self.p.findings[0], [comment(endLine=12)])]
+        self.ok()
+        self.assertIn('"lines": [[10, 10, " ", "a", false], [null, 11, "+", "b", true], [11, 12, " ", "c", true], '
+                      '[12, 13, " ", "d", false]]', self.p.page)
+        self.assertNotIn('"lines"', (self.p.dir / 'data.json').read_text())
+
+    def test_old_side_comment_marks_old_lines(self):
+        self.p.cards = [card(self.p.findings[0], [comment(startLine=10, endLine=12, side='old')])]
+        self.ok()
+        self.assertIn('"lines": [[10, 10, " ", "a", true], [null, 11, "+", "b", false], [11, 12, " ", "c", true], '
+                      '[12, 13, " ", "d", true]]', self.p.page)
+
+    def test_no_lines_without_a_line_anchor_or_a_diff(self):
+        self.p.cards = [card(self.p.findings[0], [comment(startLine=200, anchor='file')])]
+        self.ok()
+        self.assertNotIn('"lines"', self.p.page)
+        (self.p.sp / 'inputs' / 'change.diff').unlink()
+        self.p.cards = [card(self.p.findings[0], [comment()])]
+        self.ok()
+        self.assertNotIn('"lines"', self.p.page)
+
     def test_three_comments_fail(self):
         self.p.cards = [card(self.p.findings[0], [comment(), comment(startLine=12), comment(startLine=13)])]
         self.fails('two at most')
@@ -3673,6 +3696,31 @@ class CardRenderTest(unittest.TestCase):
         self.assertEqual(r['afterFilter'], [True, 'true'], 'a filter closed the disclosures "Expand all details" opened')
         self.assertEqual(r['byHand'][0], 'false')
         self.assertIn('Expand all details', r['byHand'][1])
+
+
+    LINES_PROBE = ("<script>(function(){var q=function(s){return document.querySelector(s)},r={};"
+                   "var c=q('#F1');c.open=true;var box=q('#F1 dd[data-part=\"comment\"] > details.pt');"
+                   "var l=q('#F1 .glc-lines');r.closed=!l.open;"
+                   "r.marked=l.querySelectorAll('.dl-mark').length;r.rows=l.querySelectorAll('.dl').length;"
+                   "r.added=l.querySelectorAll('.dl-add').length;"
+                   "l.querySelector('summary').click();r.opened=l.open;r.commentStays=!box.open;"
+                   "r.text=l.querySelector('.dl-mark').textContent;"
+                   "r.inList=!!q('#gitlab-list .glc-lines');"
+                   "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+
+    def test_comment_shows_its_lines_on_a_click(self):
+        p = Report()
+        p.cards = [card(p.findings[0], [comment(endLine=12)])]
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        i = at_end(p.page)
+        r = DoneMarkTest.run_page(self, p.page[:i] + self.LINES_PROBE + p.page[i:])
+        self.assertTrue(r['closed'], 'the lines are open before a click')
+        self.assertEqual((r['rows'], r['marked'], r['added']), (4, 2, 1))
+        self.assertTrue(r['opened'])
+        self.assertTrue(r['commentStays'], 'opening the lines opened the comment details')
+        self.assertEqual(r['text'], '11+b')
+        self.assertTrue(r['inList'], 'the GitLab list (3.5) shows no lines')
 
 
 @unittest.skipUnless(render_check.chrome(), 'Chrome not installed')

@@ -297,6 +297,17 @@ summary:focus-visible > .pill[data-tip]::after { opacity: 1; transition-delay: .
 /* the proof word and the effort level the page puts before the writer's sentence */
 .card .pw { font-weight: 600; }
 .glc-item + .glc-item { margin-top: 10px; }
+/* the lines a line comment marks in GitLab, from the diff (assemble.py comment_lines): folded under the place line */
+.glc-lines { margin: 0 0 6px; font-size: .8rem; }
+.glc-lines > summary { cursor: pointer; color: var(--accent); width: max-content; }
+.glc-lines > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.glc-diff { margin: 4px 0 0; padding: 6px 0; font-size: .78rem; }
+.glc-diff .dl { display: block; padding: 0 10px; white-space: pre; }
+.glc-diff .dl-no { display: inline-block; min-width: 3em; color: var(--muted); user-select: none; }
+.glc-diff .dl-k { display: inline-block; width: 1.4em; color: var(--muted); user-select: none; }
+.glc-diff .dl-add { background: var(--new-soft); }
+.glc-diff .dl-del { background: var(--warn-soft); }
+.glc-diff .dl-mark { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
 .glc-at { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .8rem; margin-bottom: 4px; }
 .glc-at code { overflow-wrap: anywhere; }
 .glc-at a { font-family: var(--font-mono); }
@@ -993,8 +1004,20 @@ html, body { overflow-anchor: none; }
       anchor = '<span class="glc-anchor">' + label + '</span>';
     }
     return '<div class="glc-item"' + (anchorId ? ' id="' + anchorId + '"' : '') + '><div class="glc-at">' + (withId ? '<a href="#' + f.id + '">' + f.id + '</a>' : '') +
-      where + anchor + '</div>' +
+      where + anchor + '</div>' + commentLines(c) +
       commentBox(f, c, 0) + commentBox(f, c, 1) + '</div>';
+  }
+  /* the lines a line comment marks in GitLab, folded: each [old, new, kind, text, marked] (assemble.py comment_lines), the
+     number of the side the comment is on, the marked lines with a bar */
+  function commentLines(c) {
+    if (!Array.isArray(c.lines) || !c.lines.length) { return ''; }
+    var col = c.side === 'old' ? 0 : 1;
+    return '<details class="glc-lines"><summary>' + pair(['Show lines', 'Zeilen zeigen']) + '</summary><pre class="glc-diff"><code>' +
+      c.lines.map(function (r) {
+        var no = r[col] === null || r[col] === undefined ? '' : r[col];
+        return '<span class="dl' + (r[2] === '+' ? ' dl-add' : r[2] === '-' ? ' dl-del' : '') + (r[4] ? ' dl-mark' : '') + '">' +
+          '<span class="dl-no">' + esc(String(no)) + '</span><span class="dl-k">' + esc(r[2]) + '</span>' + esc(r[3]) + '</span>';
+      }).join('') + '</code></pre></details>';
   }
   /* the core of the comment part: the GitLab comments as posted, each with its Copy button; without them its text */
   function commentCore(f, v) {

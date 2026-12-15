@@ -759,7 +759,13 @@ a pair when it has none. The comment part opens on a click like every other
 part: its summary is the GitLab comments, each with its Copy button, its
 details the cause in the code; the disclosure has no label of its own, since
 it is no longer version of the comment but its explanation. 3.5 lists the
-comments without the details. A Blocker always has `comment.more` with the
+comments without the details. Under the place line of each `line` comment a
+folded "Show lines" / "Zeilen zeigen" holds the lines it marks in GitLab,
+from `change.diff`, with up to three lines of context inside their hunk,
+the marked ones with a bar and the number of the comment's side
+(`assemble.py` `comment_lines`; on the card and in 3.5 alike); a `file`,
+`mr` or `thread` comment, or a run without `change.diff`, has none. No
+writer writes them. A Blocker always has `comment.more` with the
 path through the code, at least one `file:line` up to the faulty spot, and
 `evidence.more`: what the review read or ran and how the reader can check it
 again (a file to read, a test, a request, a command). The GitLab comment
@@ -918,7 +924,9 @@ text in both languages.
 template, the fragments and `data.json`, and checks it. `data.json` is
 parsed, never executed, and the report carries exactly the checked array,
 each card with the proof word's key and the effort level added from
-`findings.json` (`page_cards`), which the cold read input adds the same way.
+`findings.json` (`page_cards`), which the cold read input adds the same way,
+and each `line` comment with the lines it marks from `change.diff`
+(`with_comment_lines`).
 `test_assemble.py` holds a failing case for each check listed here:
 
 - against `findings.json`: same ids F1..Fn (gaps only for ids in
