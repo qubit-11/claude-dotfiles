@@ -62,9 +62,9 @@ Ziel in the negative.>
 - **Erwartet:** <behaviour>
 - **Tatsächlich:** <behaviour>
 
-### Befund                                          <- bug, when a cause is known
+### Ursache                                         <- bug, when a cause is known
 
-*geprüft*: <how>, <date>   or   *Vermutung*
+*geprüft*: <how>   or   *Vermutung*
 
 - <the cause, one fact per bullet>
 
@@ -133,7 +133,7 @@ for an epic, what is missing today. It says something the Ziel does not: a sente
 that only states the Ziel in the negative ("heute buchen sie noch nicht mit
 der neuen Buchungsstrecke") is cut, and so is a sentence about the state of the children, which
 goes stale as soon as the next one is done ("die erledigten Epics stammen aus der Zeit
-vor dem Neuzuschnitt"). An epic or initiative has no Beobachtet, Reproduktion, Befund or Akzeptanzkriterien, makes no
+vor dem Neuzuschnitt"). An epic or initiative has no Beobachtet, Reproduktion, Ursache or Akzeptanzkriterien, makes no
 claim about the code (no *geprüft* line, branch, route or service name: that evidence
 belongs to its stories), and never lists its child tickets: the tracker shows them under the
 parent, and a copy in the text goes stale.
@@ -172,7 +172,7 @@ and the budget apply to it as to every other section.
 | Text the user sees in the UI: buttons, messages, menu entries | „German quotes“ | „Jetzt kostenpflichtig buchen“ |
 | A label at the start of a bullet or line | **bold** | **Erwartet:**, **User Story:** |
 | The status of a claim | *italic* | *geprüft*, *Vermutung* |
-| Console or log output | a code block of at most five lines, in Reproduktion or Befund | the first lines of a stack trace |
+| Console or log output | a code block of at most five lines, in Reproduktion or Ursache | the first lines of a stack trace |
 | A link | `[text](url)` | [Buchungsseite](https://app.example.com/…) |
 
 Product names stay plain text (the profile's `ticket.md` names them).
@@ -193,7 +193,8 @@ The rules follow the ticket from top to bottom; the last three hold for all of i
    state afterwards („`Router.getCurrentNavigation()` in otk-booking ersetzt“). A story: the
    outcome. A clarification ticket: the decision that is pending ("Klären, ob die
    native Einbettung das iframe ablöst"), never an outcome nobody has decided. Never
-   the fix. About ten words.
+   the fix, and no clause that explains the symptom („obwohl …“, „weil …“): the
+   explanation is the Zusammenfassung's. About ten words.
 2. **Zusammenfassung** (story, bug, chore, clarification ticket; an epic or initiative has a short
    Kontext instead, Skeleton). Two or three sentences, about 40 to 80 words; the reader may
    stop after it, and for many readers it is the whole ticket. A bug tells where and
@@ -203,7 +204,9 @@ The rules follow the ticket from top to bottom; the last three hold for all of i
    needed now, and that no one notices a difference. A clarification ticket tells what is to be
    decided and why it is still open. The words are those of the UI and of the user: a
    name only developers use (a code area, a service, an error code, an internal step)
-   is said in plain words or moved to Kontext. Every statement agrees with Kontext.
+   is said in plain words or moved to Kontext. Short sentences, one statement each: the
+   first says what the user sees, the condition follows in a sentence of its own, never
+   as a clause in front of it. Every statement agrees with Kontext.
 3. **User Story.** Only in a feature, when a real user gains something: a customer, or a
    user of the practice. Never a developer as the role; a chore has none. One sentence in the form of the skeleton.
 4. **Problem**, in any type, whenever something goes wrong today and has a consequence
@@ -222,7 +225,7 @@ The rules follow the ticket from top to bottom; the last three hold for all of i
    reproduced before the ticket (SKILL.md, Verify).
 6. **Ziel is an outcome, not a place, in one sentence.** "Jede erfolgreiche Zahlung
    wird erfasst", not "die Webhook-Hooks im Zahlungsserver". A code location appears only
-   inside Befund, as where the cause was seen. Details go below it (Akzeptanzkriterien,
+   inside Ursache, as where the cause was seen. Details go below it (Akzeptanzkriterien,
    Umfang), never into a second sentence; the context goes into the Kontext or
    Zusammenfassung above it. In an epic or initiative the Ziel names who gains what, in
    the words of the business
@@ -250,8 +253,10 @@ The rules follow the ticket from top to bottom; the last three hold for all of i
    so the tracker links and notifies them; a team or a document stays plain text. The
    tracker's document says how to find the account; with no unique match, write the
    name as plain text.
-10. **Every claim about the code or a cause carries its status**: *geprüft* with how
-    and when, *Vermutung*, or it is a question under Offen. A claim without a status is
+10. **Every claim about the code or a cause carries its status**: *geprüft* with how,
+    *Vermutung*, or it is a question under Offen. No date: the tracker shows when the
+    ticket was written. A version or commit only when the cause depends on that code
+    state (a release in production, code that is changing). A claim without a status is
     cut. The status line under a heading covers its bullets; a bullet whose status
     differs starts with its own (*Vermutung*: …). An epic or initiative makes no such
     claim at all (Skeleton).
@@ -261,7 +266,7 @@ The rules follow the ticket from top to bottom; the last three hold for all of i
     Count the description without table pipes and divider rows:
     `sed -e 's/|/ /g' -e '/^[ -]*$/d' draft.md | wc -w`.
     - Over 500: cut in this order: bullets that repeat another section, code detail
-      outside Befund and Reproduktion, then Kontext down to the Problem's consequence.
+      outside Ursache and Reproduktion, then Kontext down to the Problem's consequence.
       Cut whole bullets; never shorten sentences into fragments to save words.
     - Over 600 after cutting: stop cutting; the Small row is not met (SLICING.md).
       Propose the cut; the planner decides.
@@ -301,9 +306,9 @@ allen anderen.
 - **Erwartet:** das Widget klappt auf.
 - **Tatsächlich:** die Leiste bleibt eingeklappt, nach 30 s Timeout.
 
-### Befund
+### Ursache
 
-*geprüft*: Wix-Viewer-Modell und Konsole, 2026-10-28
+*geprüft*: Wix-Viewer-Modell und Konsole
 
 - Wix macht u. a. `EventTarget.prototype` nicht beschreibbar.
 - `zone.js` wirft beim Laden des Cores.
@@ -330,10 +335,11 @@ pasted text must leave out) is in the tracker's document under [trackers/](track
 
 ## Checklist (run it on the draft)
 
-- The title names symptom and condition, the outcome, or the pending decision; no fix.
+- The title names symptom and condition, the outcome, or the pending decision; no fix,
+  no clause that explains the symptom.
 - Story, bug or chore: the Zusammenfassung alone tells someone who knows only the UI what
-  happens, what it means for the user, and what is true afterwards; it agrees with
-  Kontext.
+  happens, what it means for the user, and what is true afterwards, in short sentences
+  of one statement each; it agrees with Kontext.
 - Epic or initiative: a short Kontext paragraph (initiative two or three sentences, epic one
   or two) that says something the Ziel does not, then the one-sentence Ziel; no
   Zusammenfassung, no groups under Kontext, no claim about code.
@@ -346,7 +352,7 @@ pasted text must leave out) is in the tracker's document under [trackers/](track
 - A bug's Reproduktion works on any own instance: settings and data, no personal
   instance, no local data state; production or customer pages only under Beobachtet.
 - Beobachtet has numbered steps and what was seen; neither group has a status line.
-- Befund stands only in a bug; what the check of a story's current state confirmed goes
+- Ursache stands only in a bug; what the check of a story's current state confirmed goes
   into the report, never into the ticket.
 - Ziel is one outcome in one sentence. Each Akzeptanzkriterium is a whole sentence
   without internal words, with where it shows, and has a source.
@@ -356,7 +362,7 @@ pasted text must leave out) is in the tracker's document under [trackers/](track
 - Ticket keys appear only in the Out of Scope of a story or bug; an epic or initiative
   has none; other relations are tracker links. Out of Scope repeats nothing the parent
   already leaves out.
-- No file lists, steps or test scripts outside Befund and Reproduktion.
+- No file lists, steps or test scripts outside Ursache and Reproduktion.
 - Offen holds questions for the implementer; a product question stands there only as a
   **Produkt:** bullet the planner left open. Nothing from the report (readiness, size
   signals, a remark about the title) is in the ticket.
