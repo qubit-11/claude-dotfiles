@@ -14,7 +14,7 @@ script; the template's tokens hold every skeleton token with the same value
 and add the review's own colours. Allowed
 to differ: `keyOf`, `notePlace` and `restorePlace`, and the template's own
 `LABELS` selector, with which the template also keeps the reader's place on
-finding cards and their fields. The cards render after the expand-all
+finding cards and their parts. The cards render after the expand-all
 script binds its disclosures, so the template calls `syncToggle()` itself
 when a card disclosure opens or closes and after every render, and a filter
 that renders the cards again while every disclosure is open opens theirs
@@ -119,7 +119,10 @@ files, the system or process they describe.
                   "proposed": "blocking | possibly-blocking | non-blocking" /* the strongest proposal of any source; picks the check */,
                   "aspect": "<aspect key>", "topic": "<topic id> | cross",
                   "package": "<package>" | ["<EN>", "<DE>"], "file": "<path>:<line>",
-                  "trigger": "…", "impact": "…", "cause": "…", "fix": "…", "evidence": "…" /* the record, the fields its kind requires (Findings 3.2); the card fields of the same names come from it */,
+                  "trigger": "…", "impact": "…", "cause": "…", "fix": "…", "evidence": "…" /* the record, what its kind needs (Findings 3.2); the card's parts are written from it */,
+                  "reason": "broken-intent | gap | vulnerability | code-health | missing-test" /* why it is a finding: the Blocker reason the checks confirmed, for a non-blocking finding the closest one */,
+                  "proof": "reproduced | traced | quoted | searched" /* how the checks proved it (Card, Evidence); left out when check is unchecked */,
+                  "effort": { "level": "small | medium | large | unclear | none", "text": "<the facts: scope, contract, test, dependency, model>" } /* what the fix costs (Card, Effort) */,
                   "principle": "<names, comma-separated: DRY, KISS>" | null /* architecture and complexity only: required there, null when the check named none; never on another aspect; acronym where one exists */,
                   "triggers": [ { "trigger": "<case>", "wrong": "<wrong result>" } ] /* two or more, worst first; else left out */,
                   "removes": ["F<n>"] /* other findings this finding's fix also removes (SKILL.md §4, step 3, Shared fix); else left out */,
@@ -177,7 +180,11 @@ out. `reference` and `subjectLine` are header values: names,
 paths and ticket keys, no prose, so they read the same in both languages.
 
 The orchestrator starts the file in step 4 and writes each decision as it
-falls, so a compaction loses nothing. `sources` and `check` are its working
+falls, so a compaction loses nothing. `reason`, `proof` and
+`effort` are facts the checks state (SKILL.md §4, step 5), copied, never
+judged; `assemble.py` copies `proof` and `effort.level` into the card it
+puts on the page, so the card shows the word and the findings writer writes
+only the sentence after it. `sources` and `check` are its working
 state: `sources` feeds the method table's counts and never reaches a card;
 `assemble.py` fails while a finding's `check` is still `pending` or
 `running`. A final `check` names the strongest check that ran: `batch`,
@@ -231,7 +238,7 @@ number means the same thing in every review:
 No section or fixed subsection is skipped: an empty one holds one line
 ("No open questions." / "Keine offenen Fragen."). Sections 3 and 4 are
 language-switched (every text as an EN/DE pair) and fully visible: a card's
-fields show their text, and a field's details open on a click. A card's
+parts show their text, and a part's details open on a click. A card's
 GitLab comments and the GitLab comments subsection (3.5) are always visible:
 the comments are what gets posted, not an explanation. The card holds its own
 comments; 3.5 lists all of them by file, for posting in file order.
@@ -559,11 +566,12 @@ one object per finding; the shape, written here with comments:
 ```js
 { id: 'F1', severity: 'blocking|non-blocking', kind: 'problem|question|improvement|nit|note', aspect: '<aspect key>', package: '<package>' | ['<EN>', '<DE>'], file: '<path>:<line>',
   t: ['<EN title>', '<DE title>'],
-  fields: { trigger: { text: ['<EN>', '<DE>'], more: ['<EN>', '<DE>'] | null },
-            impact: { text: [...], more: [...] | null }, cause: { text: [...], more: [...] | null },
-            fix: { text: [...], more: [...] | null },
-            evidence: { text: [...], more: [...] | null } /* what the investigator or the grounding check read or ran */ }
-          /* the fields the kind requires, others only when they have something to say (Findings 3.2) */,
+  parts: { context: { text: ['<EN>', '<DE>'], more: ['<EN>', '<DE>'] | null },
+           example: { text: [...], more: [...] | null }, reason: { text: [...], more: [...] | null },
+           evidence: { text: [...], more: [...] | null } /* the sentence after the proof word; more: the proof itself */,
+           effort: { text: [...], more: [...] | null } /* the sentence after the level word; more: every option with its effort */,
+           comment: { text: [...] | null /* only without gitlab entries */, more: [...] | null /* the cause in the code */ } }
+         /* every part on every card (Card, below) */,
   gitlab: [{ path: '<path>', startLine: 11, endLine: 13 /* a range, line comment only */,
              anchor: 'line|file|mr|thread', side: 'old' /* removed lines only */,
              note: 1001, discussion: '<discussion id>' /* thread comment only: a reply in that MR thread, no path or lines */,
@@ -602,21 +610,24 @@ investigator (or the grounding check) read or ran, never a
 reviewer's claim. `principle` names the principles the checks confirmed or
 named in their `# Principle` sections (SKILL.md §4), all of them when they
 differ; `null` when they answered NONE. A check's `# Before the change`
-other than NONE becomes `before`, and its `trigger` and `fields.trigger.more`
-say it in one sentence. A check's OPTIONS with a recommendation become
-`options`, one entry per option, the recommended one first;
-`fields.fix.text` names the recommended one and that there are others, `fix`
-and `fields.fix.more` name every option and say why the recommended one
-(from the check's `Recommended:` line). A check's OPTIONS with
+other than NONE becomes `before`, and its `trigger` and `parts.context.text`
+say it in one sentence (the code was there before). A check's OPTIONS with a recommendation become
+`options`, one entry per option, the recommended one first; the GitLab
+comment's `Suggestion:` names the recommended one, `fix` and
+`parts.effort.more` name every option with its effort and say why the
+recommended one (from the check's `Recommended:` line). A check's OPTIONS with
 `Recommended: NONE` become `fixOpen`, the fact the choice depends on, and
-`fix` and `fields.fix.more` name every option; when that fact is whether a
+`fix` and `parts.effort.more` name every option; when that fact is whether a
 limitation is accepted (an option states it in the description), the
 finding is a `question` (Kinds). A check's PARTIAL becomes `fixLeaves`,
-its OPEN `fixOpen`; `fix` and `fields.fix.text` say what is left or open.
+its OPEN `fixOpen`; `fix` and `parts.effort.text` say what is left or open.
+A check's `Proof:` becomes `proof`, its `Effort:` `effort`, and the Blocker
+reason it confirmed (or, for a non-blocking finding, names as the closest)
+`reason`.
 
 A finding with a `principle` (only Architecture and Complexity carry one) gives
-it inside its `cause`, in the consolidated text and in `fields.cause.text`: the
-sentence that names the cause also says why the code should be
+it inside its `cause` (the consolidated text) and in `parts.reason.text`: the
+sentence that names the reason also says why the code should be
 different. The reason is the concrete consequence (what goes wrong, gets
 harder or has to be kept in step); the principle joins that sentence at
 most as a short classification, and stands as the reason only when the
@@ -627,11 +638,11 @@ acronym where one exists (DRY, KISS, YAGNI, SRP), else as a developer can
 look it up (single source of truth, dependency inversion, an ADR by its
 title), never a name the review forms; several may stand together.
 
-A finding with `removes` says in its `fix` (the consolidated text and
-`fields.fix.text`) what its change also removes, in plain words; each
-finding it removes names that change as
-the alternative in its own `fix`, so a reader of either card sees the
-link. Cards name the other finding's id (the page turns every `F<n>` in a
+A finding with `removes` says in its `fix` (the consolidated text) what
+its change also removes, in plain words, and its `parts.context.text` names
+each removed finding by id; each finding it removes names that change as
+the alternative in its own `fix` and the removing finding in its
+`parts.context.text`, so a reader of either card sees the link. Cards name the other finding's id (the page turns every `F<n>` in a
 card's text into a link to that card); GitLab comments never do
 ([gitlab-comments.md](gitlab-comments.md)). A Blocker's `evidence` states the proof its
 reason needs (SKILL.md, Severity): the trigger in live use, the exploit path, the
@@ -652,73 +663,131 @@ for the line wraps in its own column, each line under its first word. On a
 phone the title takes its own line under the id and the badge. The title says the
 effect only, what happens, without its trigger; at most one technical term,
 no paths, no numbers. Under it stands the location line (package · file),
-then the fields, then the ticket line (only with `tickets`), then the GitLab
-comments. All of it is visible without a switch. The location line takes the
+then the parts, the ticket line (only with `tickets`) before the last part,
+the comment. All of it is visible without a switch. The location line takes the
 card's full width and as few lines as it can: it breaks before the path when
 the path fits a line of its own, else the path starts beside the package and
 breaks after a slash, never at a hyphen.
 
-The card reads like a GitLab comment written out: the title says what
-happens, and each field opens with its core, so a reader who reads only the
-visible text knows when it happens, whom it hits, what causes it, what
-changes and how sure the finding is. The details of a field only explain
-its core further, as the paragraphs after a comment's core do; they never
-hold a point the core does not name. The fields, in this order:
+The card lets a reader who does not know the code understand the finding
+without asking: what the mechanism is, what happens, why that counts, how
+it is proven, what the fix costs, and last what the author is told. The
+order tells it that way; the evidence stands before the comment because it
+says how to read the comment, as a fact or as a question. Every card holds
+every part, whatever its kind and severity, in this order: no part is left
+out, and none moves into a disclosure. Each part opens with its core, which
+is visible; its details explain the core further on a click and never hold
+a point the core does not name. The parts:
 
-| Field | Label (EN / DE) | Core | Details |
+| Part | Label (EN / DE) | Core | Details |
 | --- | --- | --- | --- |
-| `trigger` | Trigger / Auslöser | the trigger under which it happens ("once a user without `team` exists"); with `triggers`, what they share and how many there are | the list of `triggers`, variants of the trigger, `before` |
-| `impact` | Impact / Auswirkung | whom it hits (a user, a feature, stored data) and what it means for them | one concrete example of the failure, its weight |
-| `cause` | Cause / Ursache | what causes it, with the `principle` where the finding has one | the path through the code with `file:line` |
-| `fix` | Fix / Lösung | the change; with `options` the recommended one; with `fixLeaves` or `fixOpen` what is left or open | where exactly, every option, alternatives |
-| `evidence` | Evidence / Beleg | how the finding is proven: reproduced (a test, a request), read in the code, or unchecked and why | what was read or run, and how to check it again |
+| `context` | Context / Kontext | two or three sentences: how the mechanism works, what the change wanted with it, whether the code is new or was there before (`before`); a sentence naming related findings by id where it helps (always with `removes`) | rarely needed |
+| `example` | Example / Beispiel | the case in one sentence with concrete values; what it shows follows the kind (below); with `triggers`, what they share and how many there are | the steps, numbered, for a case that unfolds in time; with `triggers` the list; how often it happens, when that is known or open |
+| `reason` | Reason / Grund | why it is a finding, from `reason`: the broken intent with its quote, the gap, the vulnerability, the code health with its rule or `principle`, the missing test; for a non-blocking finding why it is named and what keeps it from blocking | the investigator's reasoning |
+| `evidence` | Evidence / Beleg | after the proof word the page shows (from `proof`): what proves it, in one sentence; for a `question` also what only the author can answer | the proof itself (the test and its output, the quote, where was searched) and how the reader checks it again |
+| `effort` | Effort / Aufwand | after the level word the page shows (from `effort.level`): the facts of the fix in one sentence (Effort, below) | every option with its effort, and why the recommended one |
+| `comment` | Comment / Kommentar | the GitLab comments as posted (`gitlab`); without GitLab comments (a patch, code files) its `text`: what the author is told | the cause in the code: the path with `file:line`, a code excerpt where it helps |
 
-Which fields a card holds follows its kind; a field that has nothing to
-say is left out, never filled:
+What the example shows follows the kind:
 
-| Kind | Title | `trigger` | `impact` | `cause` | `fix` | `evidence` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `problem` | what breaks | when the effect depends on a situation; left out when it always holds (a missing test, a design flaw) | required | required | required | required |
-| `question` | the decision | when it matters, if needed | required: what depends on the answer | required: what raises it | required: the options | required |
-| `improvement` | what gets better | when it pays off, if needed | required: who gains | required: what the code does today | required | required |
-| `nit` | the change | – | – | the rule it follows, if needed | the places, if needed | if needed |
-| `note` | the information | – | – | its context, if needed | what to do, if anything | if needed |
+| Kind | Example |
+| --- | --- |
+| `problem` | the case that goes wrong, with values |
+| `question` | the two plausible answers and what each means |
+| `improvement` | the code today and the proposed code (the code itself in the details) |
+| `nit` | today's wording and the proposed one |
+| `note` | the case it applies to (the release step, the follow-up) |
 
-Each field is `{"text": [en, de], "more": [en, de] | null}`:
+**Evidence.** The card shows no confidence level: the kind already holds it.
+A finding the review cannot decide is a `question` (Kinds), so every other
+finding is proven, and a `question` is proven in what was found (the
+contradiction, the path through the code) while the author answers the rest.
+What the card shows is how it is proven, which follows what the finding
+claims:
 
-| Part | Shown | Written as |
+| Claim | Typical for | `proof` |
 | --- | --- | --- |
-| `text` | always, as the field | the core of the field: one paragraph under the sentence rule of the visible text (one sentence, a second only to split the core readably, never a third), exact and readable, with the real names of the components; only what its field says (the trigger never in the cause, the cause never in the trigger); no `file:line`, no list, no alternatives, no context clause ("With X now …"); never starts with its label ("Fix: …"). A reference to a rule or a document says what it says ("rule 2 lets only the main server migrate a replica"), never just its number. No word limit, and `assemble.py` fails a third sentence: what keeps it short is what it leaves to its details, and the cold read judges it |
-| `more` | on a click on the field (a paragraph disclosure, `details.pt`), or `null` | the body of the field, which explains its core further: each fact with its consequence ("…, so the dialog stays busy"); `file:line` allowed, as many as the evidence path needs; one point per paragraph, a bold lead where it holds several points; a list stands here, never in the core |
+| behaviour: something goes wrong | `broken-intent`, `gap`, `vulnerability` | `reproduced` (a test, a run or a script showed the wrong result), or `traced` (the path read step by step) where it cannot run: a race, data only production holds |
+| rule: the code breaks a rule | `code-health`, a `nit` | `quoted`: the rule word for word and the spot |
+| absence: something does not exist | `missing-test`, unused code | `searched`: where, and nothing found |
+| contradiction: two sources disagree | a `question` | `quoted`: both sources |
+| better: another way, same behaviour | an `improvement` | `reproduced` (the tests pass the same) or `traced` (every caller read) |
 
-A field whose core says everything has `more: null`. A Blocker always has
-`fields.cause.more` with the path through the code, at least one `file:line`
-up to the faulty spot, and `fields.evidence.more`: what the review read or ran
-and how the reader can check it again (a file to read, a test, a request, a
-command). The way out carries the label "Fix" (DE "Lösung"); the GitLab
-comment keeps its own `Suggestion:` (DE `Vorschlag:`), since it is posted to
-the author as a proposal; a `problem` with `fixOpen` has none, and a
-`question` or an `unchecked` finding ends with `Question:` (DE `Frage:`)
-instead (gitlab-comments.md, What it says).
+A suspected finding has no proof: it is checked, or it is a `question`. How
+often a case happens is no evidence: it goes into the example or the context.
+Whether a behaviour is intended goes into the reason, and the finding is a
+`question`. An `unchecked` finding shows the word Unchecked / Ungeprüft and
+why. The proof words the page shows: Reproduced / Reproduziert, Traced in the
+code / Im Code nachvollzogen, Quoted / Zitiert, Searched / Gesucht.
+
+**Effort.** The effort rates the proposed fix, never the finding. It counts
+no lines (a few lines of timing logic can be delicate, a trivial text can
+need someone else) but names what the fix touches and pulls along:
+
+| Fact | Question |
+| --- | --- |
+| scope | one place, several files, several modules or services? |
+| contract | does it change a signature, an API, a schema or stored data, and who has to follow? |
+| test | does it need a new test or change one? |
+| dependency | does it need a decision first, or someone else (a translator, another team)? |
+| model | does the code already hold the pattern to copy? |
+
+The level word follows from the facts:
+
+| `effort.level` | Label (EN / DE) | When |
+| --- | --- | --- |
+| `small` | Small / Klein | the fix stays in one module and changes no contract another module relies on; a test that comes with it, or a signature changed together with its callers, keeps it small |
+| `medium` | Medium / Mittel | several modules, or logic whose correctness is delicate (timing, concurrency, state across calls) |
+| `large` | Large / Groß | across services or repositories, stored data to migrate, a public API or wire format |
+| `unclear` | Unclear / Unklar | the fix is open (`fixOpen`): a decision comes first |
+| `none` | None / Keiner | a `note`: nothing to change; every `note`, and only a `note` |
+
+A dependency on someone else is named in the sentence and does not raise
+the level. A `question` takes the level of its costliest answer, and its
+sentence names the effort of each answer.
+
+Each part is `{"text": [en, de], "more": [en, de] | null}`:
+
+| Field | Shown | Written as |
+| --- | --- | --- |
+| `text` | always, as the part | the core of the part: one paragraph under the sentence rule of the visible text (one sentence, a second only to split the core readably, never a third; the context up to three), exact and readable, with the real names of the components; only what its part says (the example never in the reason, the cause in the code only in the comment's details); no `file:line`, no list, no context clause ("With X now …"); never starts with its label ("Reason: …") or, in the evidence and the effort, with the word the page puts before it. A reference to a rule or a document says what it says ("rule 2 lets only the main server migrate a replica"), never just its number. No word limit, and `assemble.py` fails a sentence over the limit: what keeps it short is what it leaves to its details, and the cold read judges it |
+| `more` | on a click on the part (a paragraph disclosure, `details.pt`), or `null` | the body of the part, which explains its core further: each fact with its consequence ("…, so the dialog stays busy"); `file:line` allowed, as many as the evidence path needs; one point per paragraph, a bold lead where it holds several points; a list stands here, never in the core; a code excerpt as a block between two lines of three backticks |
+
+A part whose core says everything has `more: null`. `comment.text` is
+`null` when the finding has GitLab comments (the comments are its core) and
+a pair when it has none. The comment part opens on a click like every other
+part: its summary is the GitLab comments, each with its Copy button, its
+details the cause in the code; the disclosure has no label of its own, since
+it is no longer version of the comment but its explanation. 3.5 lists the
+comments without the details. A Blocker always has `comment.more` with the
+path through the code, at least one `file:line` up to the faulty spot, and
+`evidence.more`: what the review read or ran and how the reader can check it
+again (a file to read, a test, a request, a command). The GitLab comment
+keeps its own `Suggestion:` (DE `Vorschlag:`), since it is posted to the
+author as a proposal; a `problem` with `fixOpen` has none, and a `question`
+or an `unchecked` finding ends with `Question:` (DE `Frage:`) instead
+(gitlab-comments.md, What it says).
 
 A finding with `triggers` (SKILL.md §4, Merge) shows every trigger in
-`fields.trigger.more`, so no reader misses a reason the fix has to cover. Its
-title `t` names the effect all triggers share. The core of its `trigger`
+`parts.example.more`, so no reader misses a reason the fix has to cover. Its
+title `t` names the effect all triggers share. The core of its example
 names what the triggers share and how many there are ("in two cases: …");
 its details list them, one line per trigger in `triggers` order, each
 starting with "- " and naming the case and its wrong result. The renderer
 makes a list only of a paragraph whose every line starts with "- ", so the
-list stands alone, with blank lines around it. `impact` names the worst
-wrong result. `assemble.py` checks that `fields.trigger.more` lists at least
-as many items as `triggers` holds, per language.
+list stands alone, with blank lines around it. The example's core names the
+worst wrong result. `assemble.py` checks that `parts.example.more` lists at
+least as many items as `triggers` holds, per language.
 
 `trigger`, `impact`, `cause`, `fix` and `evidence` in `findings.json` stay the consolidated
 finding as settled in step 4: the record, which no writer changes and which
-`data.json` does not carry. The findings writer writes each card's `text`
-and `more` from it and adds no facts. In every text field, identifiers,
+`data.json` does not carry. The findings writer writes each card's parts
+from it, the explorer's trace (for the context) and the checks' outputs, and
+adds no facts. In every text field, identifiers,
 paths, routes and keys stand in backticks and render as code; a blank line
 starts a paragraph, a block of lines starting with "- " becomes a list, a
-block of lines starting with "1. " a numbered list, and a paragraph that
+block of lines starting with "1. " a numbered list, a block between two
+lines of three backticks (in a `more` only) a code block, and a paragraph that
 opens with `**…**` gets that as its bold lead. The person who uses what the subject
 changes is "a user" or "the user" (DE "ein User", "der User") in every text
 of the report, the explanation sections included, never a collective word
@@ -845,22 +914,30 @@ parsed, never executed, and the report carries exactly the checked array.
   finding's `topic` an id of `topics` or `cross`, and `subject.html`'s
   `#topics` linking every topic exactly once, in the order of `topics`, and no
   other `#topic-` target;
-  no finding with a `reason` field (a Blocker's `evidence` states
-  the proof);
-- the card shape: `t` and `fields` with only `trigger`, `impact`,
-  `cause`, `fix` and `evidence`, every field the kind requires among them
-  (`trigger` is never required),
-  each `{"text": [en, de], "more": [en, de] | null}`; none of these keys
-  outside `fields` in `data.json`; a card without `fields` fails once;
+  on every finding a `reason` of `broken-intent`, `gap`, `vulnerability`,
+  `code-health`, `missing-test`; a `proof` of `reproduced`, `traced`,
+  `quoted`, `searched` on every checked finding and none on an `unchecked`
+  one; an `effort` with a `level` of `small`, `medium`, `large`,
+  `unclear`, `none` (`none` on every `note` and only there) and a
+  non-empty `text`;
+- the card shape: `t` and `parts` with exactly `context`, `example`,
+  `reason`, `evidence`, `effort` and `comment`, each
+  `{"text": [en, de], "more": [en, de] | null}`, `comment.text` `null` when
+  the finding has GitLab comments and a pair when it has none; no record
+  key (`trigger`, `impact`, `cause`, `fix`, `evidence`, `reason`, `proof`,
+  `effort`) outside `parts` in `data.json`; a card with the earlier `fields`
+  fails once, asking for the findings writer to run again;
 - the card text: no `file:line` in a `text`; no `text` that starts with its
-  label (Trigger, Impact, Cause, Fix, Evidence; Auslöser, Auswirkung,
-  Ursache, Lösung, Beleg); each `text` one paragraph without a list (no
-  word count, at most two sentences: the cold read judges the core); a
-  Blocker with a `file:line` in `fields.cause.more` in each language and a
-  `fields.evidence.more`; a `principle` named in the English
-  `fields.cause.text`; a finding with `removes` names each removed id in its
-  `fields.fix.text`, each removed finding names it back in its own, in each
-  language, and every id in `removes` is another finding;
+  label (Context, Example, Reason, Evidence, Effort, Comment; Kontext,
+  Beispiel, Grund, Beleg, Aufwand, Kommentar) or, in the evidence and the
+  effort, with the word the page puts before it; each `text` one paragraph
+  without a list (no word count, at most two sentences, the context three:
+  the cold read judges the core); a Blocker with a `file:line` in
+  `parts.comment.more` in each language and a `parts.evidence.more`; a
+  `principle` named in the English `parts.reason.text`; a finding with
+  `removes` names each removed id in its `parts.context.text`, each removed
+  finding names it back in its own, in each language, and every id in
+  `removes` is another finding;
 - the verdict: `verdict.word` fits the open Blockers, a lead `<strong>`
   verdict word agrees with it, each language names every open Blocker in id
   order and no id that is not a finding;
@@ -920,7 +997,7 @@ parsed, never executed, and the report carries exactly the checked array.
   anchors are then not checked); `Sie` or `Ihr…` after `.`, `!`, `?` or `:`
   counts as sentence-initial;
 - a finding with `triggers`: at least two, each with a `trigger` and a
-  `wrong` text; `fields.trigger.more` lists at least one item per trigger in
+  `wrong` text; `parts.example.more` lists at least one item per trigger in
   each language; each GitLab comment has one "- " line per
   trigger, three at most, in each language;
 - with GitLab comments, `notes.coldRead` in its shape: `comments` the number
