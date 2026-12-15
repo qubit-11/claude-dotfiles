@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the cold reader's input: every GitLab comment beside the code at its place, and every finding card's visible
-text (its title and the core of each field), without the report.
+text (its title and the core of each part), without the report.
 
 Usage: python3 cold_read_input.py [--de] <report dir> <worktree> [--name <name>] [--since <name>]
 
@@ -15,7 +15,8 @@ file does not hold, compared by text, so a card dropped since then shifts nothin
 gitlab-comments.md, Cold read). Labels are C1, C2, … in data.json
 order and carry no finding id, no severity and no kind; cards get K1, K2, … the same way. The packet holds per comment the
 place, the code around it (CONTEXT lines before and after, the commented lines marked; a removed line from the diff's old
-side) and the text, and per card its title and each field's label and core, nothing else.
+side) and the text, and per card its title and each part's label and core, nothing else (the comment part's core is
+the GitLab comments, listed as comments; a card without them shows the comment's text).
 Prints the paths written; exit 1 on a missing input, 2 on wrong usage.
 """
 import hashlib
@@ -25,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from assemble import CARD_FIELDS, FIELD_LABELS, header_path, unquote_path  # noqa: E402
+from assemble import CARD_PARTS, PART_LABELS, header_path, unquote_path  # noqa: E402
 
 CONTEXT = 12
 LANGS = {'en': (0, 'English'), 'de': (1, 'German')}
@@ -168,9 +169,11 @@ def comments(data):
 
 
 def visible(card):
-    """What a card shows before any click: its title and the core of each field it holds."""
-    fields = card.get('fields') or {}
-    return {'t': card.get('t'), 'fields': {k: (fields[k] or {}).get('text') for k in CARD_FIELDS if k in fields}}
+    """What a card shows before any click: its title and the core of each part; the comment part's core only when the
+    card has no GitLab comments, which are read as comments."""
+    parts = card.get('parts') or {}
+    return {'t': card.get('t'), 'parts': {k: (parts[k] or {}).get('text') for k in CARD_PARTS
+                                          if k in parts and (parts[k] or {}).get('text') is not None}}
 
 
 def card_hash(card):
@@ -186,8 +189,8 @@ def card_block(label, card, i):
     v = visible(card)
     t = (v['t'] or ['', ''])[i] or ''
     lines = ['## %s\n' % label, 'Title: %s\n' % t]
-    for k, text in v['fields'].items():
-        lines.append('%s: %s\n' % (FIELD_LABELS[k][i], ((text or ['', ''])[i] or '').strip()))
+    for k, text in v['parts'].items():
+        lines.append('%s: %s\n' % (PART_LABELS[k][i], ((text or ['', ''])[i] or '').strip()))
     return '\n'.join(lines)
 
 

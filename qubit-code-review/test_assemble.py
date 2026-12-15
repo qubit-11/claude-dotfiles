@@ -26,7 +26,7 @@ import assemble  # noqa: E402
 import render_check  # noqa: E402
 import save_output  # noqa: E402
 
-CARD_FIELDS = assemble.CARD_FIELDS
+CARD_PARTS = assemble.CARD_PARTS
 
 
 def at_end(page):
@@ -94,22 +94,28 @@ def finding(fid='F1', severity='blocking', kind='problem', **kw):
          'file': 'src/a.ts:11', 'trigger': 'When it happens.', 'impact': 'Whom it hits.', 'cause': 'What causes it.',
          'fix': 'The fix.', 'evidence': 'Checked.', 'sources': ['core'], 'check': 'investigator',
          'authorDecides': 'YES' if kind == 'question' else 'NO', 'stepElsewhere': 'NONE'}
+    f.update(reason='code-health' if kind in ('nit', 'improvement') else 'broken-intent', proof='traced',
+             effort={'level': 'none', 'text': 'Nothing to change.'} if kind == 'note' else {'level': 'small', 'text': 'One place.'})
     if kind == 'nit':
         f['aspect'] = 'style'
     f.update(kw)
+    if f.get('check') == 'unchecked' and 'proof' not in kw:
+        del f['proof']
     return f
 
 
 def card(f, gitlab=None):
-    """The findings writer's card for a finding: every field a visible text; cause and evidence with their details, as
-    a Blocker needs them, the others without, so both render paths run."""
-    fields = {k: {'text': ['Card %s.' % k, 'Karte %s.' % k], 'more': None} for k in CARD_FIELDS}
-    fields['cause']['more'] = ['The path runs through `src/a.ts:11`.', 'Der Weg führt durch `src/a.ts:11`.']
-    fields['evidence']['more'] = ['Read `src/a.ts:11` again.', '`src/a.ts:11` erneut gelesen.']
+    """The findings writer's card for a finding: every part a visible text; the comment and the evidence with their
+    details, as a Blocker needs them, the others without, so both render paths run. The comment's text is null with
+    GitLab comments, which are its core, and a pair without them."""
+    parts = {k: {'text': ['Card %s.' % k, 'Karte %s.' % k], 'more': None} for k in CARD_PARTS}
+    parts['comment'] = {'text': None if gitlab else ['Increment the counter once.', 'Den Zähler einmal erhöhen.'],
+                        'more': ['The path runs through `src/a.ts:11`.', 'Der Weg führt durch `src/a.ts:11`.']}
+    parts['evidence']['more'] = ['Read `src/a.ts:11` again.', '`src/a.ts:11` erneut gelesen.']
     if isinstance(f.get('principle'), str) and f['principle'].strip():
-        fields['cause']['text'] = ['Card cause, against %s.' % f['principle'], 'Karte cause, gegen %s.' % f['principle']]
+        parts['reason']['text'] = ['Card reason, against %s.' % f['principle'], 'Karte reason, gegen %s.' % f['principle']]
     c = {'id': f['id'], 'severity': f['severity'], 'kind': f['kind'], 'aspect': f['aspect'], 'package': f['package'],
-         'file': f['file'], 't': ['Title', 'Titel'], 'fields': fields}
+         'file': f['file'], 't': ['Title', 'Titel'], 'parts': parts}
     if 'tickets' in f:
         c['tickets'] = list(f['tickets'])
     if gitlab is not None:
@@ -325,7 +331,7 @@ class AssembleTest(unittest.TestCase):
     # placeholders in writer content stay as written
     def test_quoted_interpolation_is_not_replaced(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['cause']['text'] = ['The template binds `{{title}}` and `{{customerName}}`.',
+        self.p.cards[0]['parts']['reason']['text'] = ['The template binds `{{title}}` and `{{customerName}}`.',
                                                      'Die Vorlage bindet `{{title}}` und `{{customerName}}`.']
         self.ok()
         self.assertIn('{{title}}', self.p.page)
@@ -780,7 +786,7 @@ class AssembleTest(unittest.TestCase):
 
     def test_report_carries_the_checked_array_with_script_tags_escaped(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact']['text'] = ['The text closes </script> early.', 'Der Text schließt </script> zu früh.']
+        self.p.cards[0]['parts']['example']['text'] = ['The text closes </script> early.', 'Der Text schließt </script> zu früh.']
         self.ok()
         self.assertNotIn('closes </script>', self.p.page)
         self.assertIn('closes \\u003c/script>', self.p.page)
@@ -792,87 +798,119 @@ class AssembleTest(unittest.TestCase):
         self.assertIn('data-set-lang="en"', self.p.page)
         self.assertIn('data-set-lang="de"', self.p.page)
 
-    # card fields: trigger, impact, cause, fix and evidence, each a visible core and its details (more) or null
-    def test_field_not_an_object_fails(self):
+    # card parts: context, example, reason, evidence, effort and comment, each a visible core and its details (more)
+    # or null; every card holds every part
+    def test_part_not_an_object_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact'] = ['Why.', 'Warum.']
-        self.fails('F1: fields.impact must be {"text": [en, de], "more": [en, de] or null}')
+        self.p.cards[0]['parts']['example'] = ['Why.', 'Warum.']
+        self.fails('F1: parts.example must be {"text": [en, de], "more": [en, de] or null}')
 
-    def test_fields_missing_one_fails(self):
+    def test_parts_missing_one_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        del self.p.cards[0]['fields']['evidence']
-        self.fails('F1: a problem card needs fields.evidence')
+        del self.p.cards[0]['parts']['evidence']
+        self.fails('F1: parts must hold exactly context, example, reason, evidence, effort, comment')
 
-    def test_unknown_field_fails(self):
+    def test_unknown_part_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['what'] = {'text': ['What.', 'Was.'], 'more': None}
-        self.fails('F1: fields must hold only trigger, impact, cause, fix, evidence')
+        self.p.cards[0]['parts']['what'] = {'text': ['What.', 'Was.'], 'more': None}
+        self.fails('F1: parts must hold exactly context, example, reason, evidence, effort, comment')
 
-    def test_fields_follow_the_kind(self):
-        # a nit needs no field; a problem and a question need impact, cause, fix and evidence, never trigger
+    def test_every_kind_holds_every_part(self):
+        # a nit and a note hold the same parts as a problem: the parts never change with the kind
+        for kind in ['nit', 'note']:
+            with self.subTest(kind=kind):
+                self.p.findings = [finding(severity='non-blocking', kind=kind)]
+                self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
+                self.p.frags['verdict'] = verdict()
+                self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
+                self.ok()
+                del self.p.cards[0]['parts']['context']
+                self.fails('F1: parts must hold exactly context, example, reason, evidence, effort, comment')
+
+    def test_comment_text_only_without_gitlab(self):
+        # with GitLab comments the comments are the core of the comment part; without them its text is
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        del self.p.cards[0]['fields']['trigger']
-        self.ok()
-        self.p.findings = [finding(severity='non-blocking', kind='nit')]
-        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
-        self.p.frags['verdict'] = verdict()
-        self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
-        self.p.cards[0]['fields'] = {'fix': self.p.cards[0]['fields']['fix']}
-        self.ok()
-        self.assertNotIn('data-field="trigger"', self.p.page)
-        self.p.findings = [finding(severity='non-blocking', kind='question')]
-        self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
-        del self.p.cards[0]['fields']['trigger']
-        self.ok()
-        del self.p.cards[0]['fields']['impact']
-        self.fails('F1: a question card needs fields.impact')
+        self.p.cards[0]['parts']['comment']['text'] = ['Increment `x`.', '`x` erhöhen.']
+        self.fails('F1: parts.comment.text must be null when the finding has GitLab comments')
+        self.p.spec['meta']['subjectType'] = 'files'
+        self.p.spec['gitlab'] = False
+        self.p.spec['topics'] = []
+        self.p.findings[0]['topic'] = 'cross'
+        self.p.cards = [card(self.p.findings[0])]
+        self.p.cards[0]['parts']['comment']['text'] = None
+        self.fails('F1: parts.comment.text must be an [en, de] pair when the finding has no GitLab comments')
 
     def test_more_not_a_pair_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['fix']['more'] = ['Only English.']
-        self.fails('F1: fields.fix.more is neither a complete [en, de] pair nor null')
+        self.p.cards[0]['parts']['effort']['more'] = ['Only English.']
+        self.fails('F1: parts.effort.more is neither a complete [en, de] pair nor null')
 
-    def test_card_without_fields_fails(self):
+    def test_card_without_parts_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        del self.p.cards[0]['fields']
-        self.fails('F1: data.json card has no fields')
+        del self.p.cards[0]['parts']
+        self.fails('F1: data.json card has no parts')
         self.assertIn('FAILED, 1 problem(s)', self.p.out)
 
-    def test_consolidated_text_in_data_fails(self):
-        # the consolidated cause stays in findings.json, the record; the card shows the writer's fields
+    def test_card_with_the_earlier_fields_fails_once(self):
+        # a run started before the parts existed: one clear failure, no second format
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['cause'] = ['What causes it.', 'Was es verursacht.']
-        self.fails('F1: data.json carries the consolidated cause; it stays in findings.json')
+        self.p.cards[0]['fields'] = self.p.cards[0].pop('parts')
+        self.fails('F1: data.json card has the earlier fields; run the findings writer again')
+        self.assertIn('FAILED, 1 problem(s)', self.p.out)
+
+    def test_record_field_in_data_fails(self):
+        # the consolidated record stays in findings.json; the card shows the writer's parts
+        for k in ['cause', 'reason', 'proof', 'effort']:
+            with self.subTest(k=k):
+                self.p.cards = [card(self.p.findings[0], [comment()])]
+                self.p.cards[0][k] = ['What causes it.', 'Was es verursacht.']
+                self.fails('F1: data.json carries the record field %s; it stays in findings.json' % k)
 
     def test_file_line_in_card_text_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact']['text'] = ['The loop in `src/a.ts:11` never ends.', 'Die Schleife in `src/a.ts:11` endet nie.']
-        self.fails('F1: the English fields.impact.text names src/a.ts:11; file:line belongs in its more')
-        self.p.cards[0]['fields']['impact'] = {'text': ['The loop never ends.', 'Die Schleife endet nie.'],
-                                            'more': ['It loops at `src/a.ts:11`, `src/a.ts:12`, `src/b.ts:3` and `src/c.ts:4`.',
-                                                     'Sie kreist bei `src/a.ts:11`, `src/a.ts:12`, `src/b.ts:3` und `src/c.ts:4`.']}
+        self.p.cards[0]['parts']['example']['text'] = ['The loop in `src/a.ts:11` never ends.', 'Die Schleife in `src/a.ts:11` endet nie.']
+        self.fails('F1: the English parts.example.text names src/a.ts:11; file:line belongs in its more')
+        self.p.cards[0]['parts']['example'] = {'text': ['The loop never ends.', 'Die Schleife endet nie.'],
+                                               'more': ['It loops at `src/a.ts:11`, `src/a.ts:12`, `src/b.ts:3` and `src/c.ts:4`.',
+                                                        'Sie kreist bei `src/a.ts:11`, `src/a.ts:12`, `src/b.ts:3` und `src/c.ts:4`.']}
         self.ok()  # a card's details may cite more than three places: the evidence path needs them
 
     def test_card_text_starting_with_its_label_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['fix']['text'] = ['Fix: increment `x`.', '`x` erhöhen.']
-        self.fails("F1: the English fields.fix.text starts with its label 'Fix'")
-        self.p.cards[0]['fields']['fix']['text'] = ['Increment `x`.', '**Lösung:** `x` erhöhen.']
-        self.fails("F1: the German fields.fix.text starts with its label 'Lösung'")
+        self.p.cards[0]['parts']['reason']['text'] = ['Reason: it breaks the intent.', 'Es bricht die Absicht.']
+        self.fails("F1: the English parts.reason.text starts with its label 'Reason'")
+        self.p.cards[0]['parts']['reason']['text'] = ['It breaks the intent.', '**Grund:** Es bricht die Absicht.']
+        self.fails("F1: the German parts.reason.text starts with its label 'Grund'")
+
+    def test_evidence_and_effort_text_never_repeat_their_word(self):
+        # the page puts the proof word and the effort level before the text
+        self.p.cards = [card(self.p.findings[0], [comment()])]
+        self.p.cards[0]['parts']['evidence']['text'] = ['Traced in the code: the counter never resets.', 'Der Zähler setzt nie zurück.']
+        self.fails("F1: the English parts.evidence.text starts with 'Traced in the code', the word the page puts before it")
+        self.p.cards[0]['parts']['evidence']['text'] = ['The counter never resets.', 'Der Zähler setzt nie zurück.']
+        self.p.cards[0]['parts']['effort']['text'] = ['One place.', 'Klein: eine Stelle.']
+        self.fails("F1: the German parts.effort.text starts with 'Klein', the word the page puts before it")
 
     def test_card_core_has_no_word_limit(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact']['text'] = [' '.join(['word'] * 150) + '.', ' '.join(['Wort'] * 150) + '.']
-        self.p.cards[0]['fields']['fix']['more'] = [' '.join(['word'] * 300) + '.', ' '.join(['Wort'] * 300) + '.']
+        self.p.cards[0]['parts']['example']['text'] = [' '.join(['word'] * 150) + '.', ' '.join(['Wort'] * 150) + '.']
+        self.p.cards[0]['parts']['effort']['more'] = [' '.join(['word'] * 300) + '.', ' '.join(['Wort'] * 300) + '.']
         self.ok()
 
     def test_card_core_has_at_most_two_sentences(self):
         # the count caps the core; whether a second sentence adds a point, the cold read judges
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact']['text'] = ['One, e.g. `a. b.` here. Two.', 'Eins, z. B. hier. Zwei.']
+        self.p.cards[0]['parts']['example']['text'] = ['One, e.g. `a. b.` here. Two.', 'Eins, z. B. hier. Zwei.']
         self.ok()
-        self.p.cards[0]['fields']['impact']['text'] = ['One. Two. Three.', 'Eins. Zwei.']
-        self.fails('F1: the English fields.impact.text has 3 sentences, at most 2')
+        self.p.cards[0]['parts']['example']['text'] = ['One. Two. Three.', 'Eins. Zwei.']
+        self.fails('F1: the English parts.example.text has 3 sentences, at most 2')
+
+    def test_context_core_has_at_most_three_sentences(self):
+        self.p.cards = [card(self.p.findings[0], [comment()])]
+        self.p.cards[0]['parts']['context']['text'] = ['One. Two. Three.', 'Eins. Zwei. Drei.']
+        self.ok()
+        self.p.cards[0]['parts']['context']['text'] = ['One. Two. Three. Four.', 'Eins. Zwei. Drei.']
+        self.fails('F1: the English parts.context.text has 4 sentences, at most 3')
 
     def test_visible_paragraph_has_at_most_two_sentences(self):
         self.p.frags['subject'] = (subsec('goal', body=para('One. Two. Three.', 'Eins. Zwei. Drei.') + disclosure()) +
@@ -881,58 +919,96 @@ class AssembleTest(unittest.TestCase):
 
     def test_card_core_is_one_paragraph_without_a_list(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact']['text'] = ['One.\n\nTwo.', 'Eins. Zwei.']
-        self.fails('F1: the English fields.impact.text has more than one paragraph')
-        self.p.cards[0]['fields']['impact']['text'] = ['Two cases:\n- one\n- two', 'Zwei Fälle.']
-        self.fails('F1: the English fields.impact.text holds a list')
-        self.p.cards[0]['fields']['impact'] = {'text': ['Two cases.', 'Zwei Fälle.'],
+        self.p.cards[0]['parts']['example']['text'] = ['One.\n\nTwo.', 'Eins. Zwei.']
+        self.fails('F1: the English parts.example.text has more than one paragraph')
+        self.p.cards[0]['parts']['example']['text'] = ['Two cases:\n- one\n- two', 'Zwei Fälle.']
+        self.fails('F1: the English parts.example.text holds a list')
+        self.p.cards[0]['parts']['example'] = {'text': ['Two cases.', 'Zwei Fälle.'],
                                                'more': ['Two cases:\n\n- one\n- two', 'Zwei Fälle:\n\n- eins\n- zwei']}
         self.ok()
 
     def test_blocker_needs_evidence_and_verify_details(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['cause']['more'] = None
-        self.fails('F1: a Blocker needs the evidence path in fields.cause.more, with at least one file:line (English)')
-        self.p.cards[0]['fields']['cause']['more'] = ['The path runs through `src/a.ts:11`.', 'Der Weg führt durch den Zähler.']
-        self.fails('F1: a Blocker needs the evidence path in fields.cause.more, with at least one file:line (German)')
-        self.p.cards[0]['fields']['cause']['more'] = ['The path runs through `src/a.ts:11`.', 'Der Weg führt durch `src/a.ts:11`.']
-        self.p.cards[0]['fields']['evidence']['more'] = None
-        self.fails('F1: a Blocker needs fields.evidence.more')
+        self.p.cards[0]['parts']['comment']['more'] = None
+        self.fails('F1: a Blocker needs the evidence path in parts.comment.more, with at least one file:line (English)')
+        self.p.cards[0]['parts']['comment']['more'] = ['The path runs through `src/a.ts:11`.', 'Der Weg führt durch den Zähler.']
+        self.fails('F1: a Blocker needs the evidence path in parts.comment.more, with at least one file:line (German)')
+        self.p.cards[0]['parts']['comment']['more'] = ['The path runs through `src/a.ts:11`.', 'Der Weg führt durch `src/a.ts:11`.']
+        self.p.cards[0]['parts']['evidence']['more'] = None
+        self.fails('F1: a Blocker needs parts.evidence.more')
 
     def test_non_blocker_needs_no_details(self):
         self.p.findings = [finding(severity='non-blocking', kind='nit')]
         self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
-        for k in CARD_FIELDS:
-            self.p.cards[0]['fields'][k]['more'] = None
+        for k in CARD_PARTS:
+            self.p.cards[0]['parts'][k]['more'] = None
         self.ok()
 
-    def test_principle_stands_in_the_cause_text(self):
+    def test_principle_stands_in_the_reason_text(self):
         self.p.spec['meta']['date'] = '2026-11-05'
         self.p.findings = [finding(aspect='complexity', principle='DRY, KISS')]
         self.p.cards = [card(self.p.findings[0], [comment()])]
         self.ok()
-        self.p.cards[0]['fields']['cause']['text'] = ['The mapping is written twice (DRY).', 'Die Zuordnung steht doppelt (DRY).']
-        self.fails('F1: the English fields.cause.text does not name the principle KISS')
+        self.p.cards[0]['parts']['reason']['text'] = ['The mapping is written twice (DRY).', 'Die Zuordnung steht doppelt (DRY).']
+        self.fails('F1: the English parts.reason.text does not name the principle KISS')
 
     def test_removes_named_on_both_cards(self):
         self.p.findings = [finding('F1', removes=['F2']), finding('F2')]
         self.p.spec['verdict']['openBlockers'] = ['F1', 'F2']
         self.p.frags['verdict'] = verdict()
         self.p.cards = [card(f, [comment()]) for f in self.p.findings]
-        self.fails('F1: the English fields.fix.text does not name F2, which its fix also removes')
-        self.p.cards[0]['fields']['fix']['text'] = ['Drop the timer; this also removes F2.', 'Den Timer entfernen; das behebt auch F2.']
-        self.fails('F2: the English fields.fix.text does not name F1, whose fix also removes it')
-        self.p.cards[1]['fields']['fix']['text'] = ['Fix the offset, or drop the timer (F1).', 'Den Versatz beheben, oder den Timer entfernen (F1).']
+        self.fails('F1: the English parts.context.text does not name F2, which its fix also removes')
+        self.p.cards[0]['parts']['context']['text'] = ['The timer drives the count; its removal also settles F2.',
+                                                       'Der Timer treibt den Zähler; ihn zu entfernen erledigt auch F2.']
+        self.fails('F2: the English parts.context.text does not name F1, whose fix also removes it')
+        self.p.cards[1]['parts']['context']['text'] = ['The offset is computed per event; F1 removes the timer.',
+                                                       'Der Versatz wird je Ereignis berechnet; F1 entfernt den Timer.']
         self.ok()
         self.p.findings[0]['removes'] = ['F9']
         self.fails('F1: removes names F9, which is no other finding')
 
-    # no reason field: a Blocker's verify states the proof
-    def test_reason_field_fails(self):
+    # reason, proof and effort: facts the checks state, copied into findings.json
+    def test_reason_must_be_known(self):
         self.p.findings[0]['reason'] = 'a'
-        self.fails("F1: findings carry no reason; a Blocker's verify states the proof")
+        self.fails("F1: reason is 'a' in findings.json (must be broken-intent, gap, vulnerability, code-health, missing-test)")
+        del self.p.findings[0]['reason']
+        self.fails('F1: reason is None in findings.json')
+
+    def test_proof_must_be_known_and_absent_when_unchecked(self):
+        self.p.findings[0]['proof'] = 'guessed'
+        self.fails("F1: proof is 'guessed' in findings.json (must be reproduced, traced, quoted, searched)")
+        del self.p.findings[0]['proof']
+        self.fails('F1: proof is None in findings.json')
+        self.p.findings = [finding(check='unchecked', proof='traced')]
+        self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
+        self.fails('F1: an unchecked finding has no proof in findings.json')
+
+    def test_effort_shape_and_level(self):
+        self.p.findings[0]['effort'] = 'small'
+        self.fails('F1: effort in findings.json must be {"level": ..., "text": ...}')
+        self.p.findings[0]['effort'] = {'level': 'tiny', 'text': 'One place.'}
+        self.fails("F1: effort.level is 'tiny' in findings.json (must be small, medium, large, unclear, none)")
+        self.p.findings[0]['effort'] = {'level': 'none', 'text': 'Nothing.'}
+        self.fails('F1: effort.level none is for a note only: every other kind changes something')
+        self.p.findings[0]['effort'] = {'level': 'small', 'text': ''}
+        self.fails('F1: effort in findings.json must be {"level": ..., "text": ...}')
+
+    def test_note_effort_is_none(self):
+        self.p.findings = [finding(severity='non-blocking', kind='note', effort={'level': 'small', 'text': 'One place.'})]
+        self.p.spec['verdict'] = {'word': 'approved', 'openBlockers': []}
+        self.p.frags['verdict'] = verdict()
+        self.p.cards = [card(self.p.findings[0], [comment_for(self.p.findings[0])])]
+        self.fails('F1: a note has effort.level none: nothing to change')
+
+    def test_page_shows_proof_word_and_effort_level(self):
+        self.p.findings[0]['proof'] = 'reproduced'
+        self.p.findings[0]['effort'] = {'level': 'medium', 'text': 'Two modules.'}
+        self.ok()
+        self.assertIn('"proof": "reproduced"', self.p.page)
+        self.assertIn('"effortLevel": "medium"', self.p.page)
+        self.assertNotIn('"proof"', (self.p.dir / 'data.json').read_text())
 
     def test_no_trigger_left(self):
         for doc in ['SKILL.md', 'reviewer-prompt.md', 'report-sections.md', 'tooling.md', 'review-report-template.html', 'assemble.py']:
@@ -955,7 +1031,7 @@ class AssembleTest(unittest.TestCase):
         self.assertNotIn('data-level', self.p.page)
         self.assertIn('id="toggle-all"', self.p.page)
         self.assertIn('<span data-lang="en">Expand all details</span><span data-lang="de">Alle Details aufklappen</span>', self.p.page)
-        self.assertIn("['impact', ['Impact', 'Auswirkung']]", self.p.page)
+        self.assertIn('["context", ["Context", "Kontext"]]', self.p.page)
 
     # verdict: the line from verdict.word, one text, every open Blocker named
     def test_verdict_banner_comes_from_the_word(self):
@@ -1709,7 +1785,7 @@ class AssembleTest(unittest.TestCase):
         del self.p.findings[0]['authorDecides']
         self.fails("authorDecides None is not one of YES, NO")
         self.p.findings[0].update(authorDecides='YES', check='unchecked')
-        del self.p.findings[0]['stepElsewhere']
+        del self.p.findings[0]['stepElsewhere'], self.p.findings[0]['proof']
         self.ok()
 
     def test_question_without_basis_fails(self):
@@ -2161,12 +2237,12 @@ class AssembleTest(unittest.TestCase):
 
     def test_untranslated_card_field_fails(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
-        self.p.cards[0]['fields']['impact']['text'] = ['The loop never ends.', 'The loop never ends.']
-        self.fails('F1: the German fields.impact.text is the English text')
-        self.p.cards[0]['fields']['impact']['text'] = ['Card impact.', 'Karte impact.']
-        self.p.cards[0]['fields']['fix']['more'] = ['Increment the counter once.', 'Increment the counter once.']
-        self.fails('F1: the German fields.fix.more is the English text')
-        self.p.cards[0]['fields']['fix']['more'] = None
+        self.p.cards[0]['parts']['example']['text'] = ['The loop never ends.', 'The loop never ends.']
+        self.fails('F1: the German parts.example.text is the English text')
+        self.p.cards[0]['parts']['example']['text'] = ['Card example.', 'Karte example.']
+        self.p.cards[0]['parts']['effort']['more'] = ['Increment the counter once.', 'Increment the counter once.']
+        self.fails('F1: the German parts.effort.more is the English text')
+        self.p.cards[0]['parts']['effort']['more'] = None
         self.p.cards[0]['gitlab'] = [comment(de=comment()['text'][0])]
         self.fails('F1: the German GitLab text at src/a.ts:11 is the English text')
 
@@ -2530,15 +2606,15 @@ class AssembleTest(unittest.TestCase):
         del self.p.spec['verdict']['word']
         self.fails("verdict word '' is not one of")
 
-    def test_card_fields_must_be_pairs(self):
+    def test_card_parts_must_be_pairs(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
         self.p.cards[0]['t'] = ['Only English.']
         self.fails('F1: t is not a complete [en, de] pair')
-        for k in CARD_FIELDS:
+        for k in [k for k in CARD_PARTS if k != 'comment']:  # the comment's text: test_comment_text_only_without_gitlab
             with self.subTest(k=k):
                 self.p.cards = [card(self.p.findings[0], [comment()])]
-                self.p.cards[0]['fields'][k]['text'] = ['Only English.']
-                self.fails('F1: fields.%s.text is not a complete [en, de] pair' % k)
+                self.p.cards[0]['parts'][k]['text'] = ['Only English.']
+                self.fails('F1: parts.%s.text is not a complete [en, de] pair' % k)
 
     def test_data_slot_twice_in_template_fails(self):
         self.assertIn('data slot found 2 times', self.with_template(lambda t: t.replace('/* /slot:data */', '/* /slot:data */\n/* slot:data */ /* /slot:data */', 1)))
@@ -2757,7 +2833,7 @@ class TriggersTest(unittest.TestCase):
         f = f or finding(triggers=triggers(n))
         c = card(f, gitlab or [trigger_comment(min(n, 3))])
         en_n, de_n = lists if lists is not None else (n, n)
-        c['fields']['trigger'] = {'text': ['The counter goes wrong in several cases.', 'Der Zähler geht in mehreren Fällen schief.'],
+        c['parts']['example'] = {'text': ['The counter goes wrong in several cases.', 'Der Zähler geht in mehreren Fällen schief.'],
                                   'more': [trigger_more(en_n), trigger_more(de_n, 'Der Zähler ist eine Differenz von Ereignissen.', 'Fall %d geht schief.')]}
         self.p.findings, self.p.cards = [f], [c]
 
@@ -2790,22 +2866,22 @@ class TriggersTest(unittest.TestCase):
 
     def test_trigger_more_without_list_fails(self):
         self.build(lists=(0, 2))
-        self.run_fails('fields.trigger.more (English) lists 0 of 2 triggers')
+        self.run_fails('parts.example.more (English) lists 0 of 2 triggers')
 
     def test_trigger_without_more_fails(self):
         self.build()
-        self.p.cards[0]['fields']['trigger']['more'] = None
-        self.run_fails('F1: a finding with 2 triggers lists them in fields.trigger.more')
+        self.p.cards[0]['parts']['example']['more'] = None
+        self.run_fails('F1: a finding with 2 triggers lists them in parts.example.more')
 
     def test_german_short_list_fails(self):
         self.build(lists=(2, 1))
-        self.run_fails('fields.trigger.more (German) lists 1 of 2 triggers')
+        self.run_fails('parts.example.more (German) lists 1 of 2 triggers')
 
     def test_list_inside_a_paragraph_is_no_list(self):
         # the renderer makes a list only of a paragraph whose every line starts with "- "
         self.build()
-        self.p.cards[0]['fields']['trigger']['more'][0] = 'The counter is a difference of events:\n- Case 1 goes wrong.\n- Case 2 goes wrong.'
-        self.run_fails('fields.trigger.more (English) lists 0 of 2 triggers')
+        self.p.cards[0]['parts']['example']['more'][0] = 'The counter is a difference of events:\n- Case 1 goes wrong.\n- Case 2 goes wrong.'
+        self.run_fails('parts.example.more (English) lists 0 of 2 triggers')
 
     def test_comment_with_too_few_lines_fails(self):
         self.build(gitlab=[trigger_comment(1)])
@@ -2877,7 +2953,7 @@ class OptionsTest(unittest.TestCase):
         en = '`x` resets the counter:\n\n- Case one goes wrong.\n- Case two goes wrong.\n\nSuggestion: A, which fixes both.'
         de = '`x` setzt den Zähler zurück:\n\n- Fall eins geht schief.\n- Fall zwei geht schief.\n\nVorschlag: A, was beide behebt.'
         c = card(f, [comment(en=en, de=de)])
-        c['fields']['trigger']['more'] = [trigger_more(2), trigger_more(2, 'Der Zähler ist eine Differenz von Ereignissen.', 'Fall %d geht schief.')]
+        c['parts']['example']['more'] = [trigger_more(2), trigger_more(2, 'Der Zähler ist eine Differenz von Ereignissen.', 'Fall %d geht schief.')]
         self.p.findings, self.p.cards = [f], [c]
         self.run_ok()
 
@@ -3525,8 +3601,9 @@ class TooltipCssTest(unittest.TestCase):
 
 
 class CardRenderTest(unittest.TestCase):
-    """A card shows its location line, its fields, each a paragraph disclosure where it has details, the follow-up and
-    the GitLab comments, all visible without a switch; "Expand all details" opens the card disclosures too."""
+    """A card shows its location line, its parts, each a paragraph disclosure where it has details, the follow-up
+    before the comment, and last the comment part, whose summary is the GitLab comment and whose details are the cause;
+    all visible without a switch; "Expand all details" opens the card disclosures too."""
 
     PROBE = ("<script>(function(){var q=function(s){return document.querySelector(s)},r={};"
              "var vis=function(e){return !!(e&&e.getClientRects().length)};"
@@ -3534,41 +3611,51 @@ class CardRenderTest(unittest.TestCase):
              "var dds=function(id){return Array.prototype.slice.call(document.querySelectorAll('#'+id+' > dl:not(.glc) > dd'))};"
              "var d=dds('F1');r.n=d.length;"
              "r.disclosure=d.map(function(x){return !!x.querySelector(':scope > details.pt')});"
-             "r.triggerText=d[0].innerText;"
-             "r.whatSummary=d[2].querySelector('summary').innerText;r.whatMore=d[2].querySelector('details.pt').open;"
-             "r.chev=!!d[2].querySelector('.ptxt[data-lang=\"en\"] p:last-child .chev');"
-             "r.why=d[1].innerText;"
-             "r.fixList=d[3].querySelectorAll('.more-body [data-lang=\"en\"] ol li').length;r.fixLead=(d[3].querySelector('.more-body p strong')||{}).textContent||'';"
+             "r.labels=Array.prototype.map.call(document.querySelectorAll('#F1 > dl > dt'),function(x){return x.dataset.field});"
+             "r.contextText=d[0].innerText;"
+             "r.whatSummary=d[3].querySelector('summary').innerText;r.whatMore=d[3].querySelector('details.pt').open;"
+             "r.chev=!!d[3].querySelector('.ptxt[data-lang=\"en\"] p:last-child .chev');"
+             "r.why=d[1].innerText;r.effort=d[4].querySelector('summary').innerText;"
+             "r.fixList=d[4].querySelectorAll('.more-body [data-lang=\"en\"] ol li').length;r.fixLead=(d[4].querySelector('.more-body p strong')||{}).textContent||'';"
+             "r.commentSummary=!!d[5].querySelector('summary .glc-item');r.pre=(d[5].querySelector('.more-body [data-lang=\"en\"] pre code')||{}).textContent||'';"
              "r.file=vis(q('#F1 > p.file'))?q('#F1 > p.file').innerText:'';"
              "r.aspect=(q('#F1 .head .aspect')||{}).textContent||'';"
              "r.followUp=dds('F2').map(function(x){return x.innerText}).join('|');"
-             "var g=q('#F1 .glc');r.glc=vis(g);"
+             "var g=q('#F1 .glc-item');r.glc=vis(g);"
              "q('#toggle-all').click();"
              "r.allOpen=Array.prototype.every.call(document.querySelectorAll('#cards details.pt'),function(x){return x.open});"
-             "r.whatMoreOpen=d[2].querySelector('.more-body').checkVisibility();r.pressed=q('#toggle-all').getAttribute('aria-pressed');"
+             "r.whatMoreOpen=d[3].querySelector('.more-body').checkVisibility();r.pressed=q('#toggle-all').getAttribute('aria-pressed');"
              "q('.chip[data-filter=\"severity\"][data-value=\"blocking\"]').click();"
              "r.afterFilter=[q('#F1 details.pt').open,q('#toggle-all').getAttribute('aria-pressed')];"
              "q('#F1 details.pt').open=false;"
              "setTimeout(function(){r.byHand=[q('#toggle-all').getAttribute('aria-pressed'),q('#toggle-all').innerText];"
              "document.documentElement.setAttribute('data-probe',JSON.stringify(r))},50)})()</script>")
 
-    def test_card_fields_details_and_expand_all(self):
+    def test_card_parts_details_and_expand_all(self):
         p = Report()
         p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement', tickets=['PROJ-7'])]
         p.cards = [card(f, [comment_for(f)]) for f in p.findings]
-        p.cards[0]['fields']['fix']['more'] = ['**Two steps.** In this order:\n\n1. Stop the job.\n2. Start it again.',
-                                               '**Zwei Schritte.** In dieser Reihenfolge:\n\n1. Job anhalten.\n2. Neu starten.']
+        p.cards[0]['parts']['effort']['more'] = ['**Two steps.** In this order:\n\n1. Stop the job.\n2. Start it again.',
+                                                 '**Zwei Schritte.** In dieser Reihenfolge:\n\n1. Job anhalten.\n2. Neu starten.']
+        p.cards[0]['parts']['comment']['more'] = ['The loop at `src/a.ts:11` never ends:\n\n```\nwhile (x < 3) {\n  run();\n}\n```',
+                                                  'Die Schleife bei `src/a.ts:11` endet nie:\n\n```\nwhile (x < 3) {\n  run();\n}\n```']
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         i = at_end(p.page)
         r = DoneMarkTest.run_page(self, p.page[:i] + self.PROBE + p.page[i:])
-        self.assertEqual(r['n'], 5)
-        self.assertEqual(r['disclosure'], [False, False, True, True, True])
-        self.assertIn('Card trigger.', r['triggerText'])
-        self.assertIn('Card cause.', r['whatSummary'])
+        self.assertEqual(r['n'], 6)
+        self.assertEqual(r['labels'], ['context', 'example', 'reason', 'evidence', 'effort', 'comment'])
+        self.assertEqual(r['disclosure'], [False, False, False, True, True, True])
+        self.assertIn('Card context.', r['contextText'])
+        self.assertIn('Traced in the code', r['whatSummary'])
+        self.assertIn('Card evidence.', r['whatSummary'])
         self.assertFalse(r['whatMore'], 'the details are open before a click')
         self.assertTrue(r['chev'], 'the arrow does not end the last paragraph of the summary')
-        self.assertIn('Card impact.', r['why'])
+        self.assertIn('Card example.', r['why'])
+        self.assertIn('Small', r['effort'])
+        self.assertTrue(r['commentSummary'], 'the GitLab comment is not the summary of the comment part')
+        # the probe's attribute serialises < as &lt;; the text itself holds one <, escaped once
+        self.assertEqual(r['pre'].replace('&lt;', '<'), 'while (x < 3) {\n  run();\n}')
         self.assertEqual(r['fixList'], 2)
         self.assertEqual(r['fixLead'], 'Two steps.')
         self.assertIn('server', r['file'])
@@ -3701,7 +3788,7 @@ class SwitchKeepsPlaceTest(unittest.TestCase):
         p.cards = []
         for f in p.findings:
             c = card(f, [comment()])
-            c['fields']['impact'] = {'text': [long_core(repeat), 'DE ' + long_core(repeat)],
+            c['parts']['example'] = {'text': [long_core(repeat), 'DE ' + long_core(repeat)],
                                      'more': [long_text(repeat), 'DE ' + long_text(repeat)]}
             p.cards.append(c)
         self.assertEqual(p.run(), 0, p.out)
@@ -3742,13 +3829,13 @@ class SwitchKeepsPlaceTest(unittest.TestCase):
         self.assertLessEqual(abs(r['after'] - 140), 2, r)
 
     def tall_neighbours(self):
-        """Eight Blockers; F2's Evidence and F3's Impact long, each with long details."""
+        """Eight Blockers; F2's Evidence and F3's Example long, each with long details."""
         p = Report()
         p.findings = [finding('F%d' % n) for n in range(1, 9)]
         p.spec['verdict']['openBlockers'] = [f['id'] for f in p.findings]
         p.cards = [card(f, [comment()]) for f in p.findings]
-        p.cards[1]['fields']['evidence'] = {'text': [long_core(20), 'DE ' + long_core(20)], 'more': [long_text(20), 'DE ' + long_text(20)]}
-        p.cards[2]['fields']['impact'] = {'text': [long_core(20), 'DE ' + long_core(20)], 'more': [long_text(20), 'DE ' + long_text(20)]}
+        p.cards[1]['parts']['evidence'] = {'text': [long_core(20), 'DE ' + long_core(20)], 'more': [long_text(20), 'DE ' + long_text(20)]}
+        p.cards[2]['parts']['example'] = {'text': [long_core(20), 'DE ' + long_core(20)], 'more': [long_text(20), 'DE ' + long_text(20)]}
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         return p.page
@@ -3784,7 +3871,7 @@ class SwitchKeepsPlaceTest(unittest.TestCase):
         p.findings = [finding('F%d' % n) for n in range(1, 9)]
         p.spec['verdict']['openBlockers'] = [f['id'] for f in p.findings]
         p.cards = [card(f, [comment()]) for f in p.findings]
-        p.cards[5]['fields']['impact']['more'] = [long_text(6), 'DE ' + long_text(6)]
+        p.cards[5]['parts']['example']['more'] = [long_text(6), 'DE ' + long_text(6)]
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         r = self.probe(p.page,
@@ -3803,13 +3890,13 @@ class SwitchKeepsPlaceTest(unittest.TestCase):
         p.spec['verdict']['openBlockers'] = [f['id'] for f in p.findings]
         p.cards = [card(f, [comment()]) for f in p.findings]
         for c in p.cards:
-            for k in ['impact', 'cause', 'evidence']:
-                c['fields'][k] = {'text': [long_core(40), 'DE ' + long_core(40)],
+            for k in ['example', 'reason', 'effort']:
+                c['parts'][k] = {'text': [long_core(40), 'DE ' + long_core(40)],
                                   'more': [long_text(40) + ' `src/a.ts:11`', 'DE ' + long_text(40) + ' `src/a.ts:11`']}
         self.assertEqual(p.run(), 0, p.out)
         p.tmp.cleanup()
         r = self.probe(p.page,
-            "var el=function(){return vis('#F6 dt[data-field=\"fix\"]')},r={};"
+            "var el=function(){return vis('#F6 dt[data-field=\"evidence\"]')},r={};"
             "scrollTo(0,scrollY+el().getBoundingClientRect().top-line()-40);scrollTo(0,scrollY+el().getBoundingClientRect().top-line()-40);"
             "r.titles=Array.prototype.filter.call(document.querySelectorAll('.card > summary'),function(s){var b=s.getBoundingClientRect();return b.bottom>line()&&b.top<innerHeight}).length;"
             "r.before=Math.round(el().getBoundingClientRect().top-line());"
@@ -4508,12 +4595,12 @@ class PlaceholderTest(unittest.TestCase):
         self.run_fails('F1: t[1] in data.json holds the placeholder TODO-DE: the translator fills it')
 
     def test_field_text_fails(self):
-        self.c['fields']['cause']['text'][1] = 'TODO-DE'
-        self.run_fails('F1: fields.cause.text[1] in data.json holds the placeholder TODO-DE')
+        self.c['parts']['reason']['text'][1] = 'TODO-DE'
+        self.run_fails('F1: parts.reason.text[1] in data.json holds the placeholder TODO-DE')
 
     def test_field_more_fails(self):
-        self.c['fields']['evidence']['more'][1] = '`src/a.ts:11` gelesen. TODO-DE'
-        self.run_fails('F1: fields.evidence.more[1] in data.json holds the placeholder TODO-DE')
+        self.c['parts']['evidence']['more'][1] = '`src/a.ts:11` gelesen. TODO-DE'
+        self.run_fails('F1: parts.evidence.more[1] in data.json holds the placeholder TODO-DE')
 
     def test_gitlab_text_fails(self):
         self.c['gitlab'][0]['text'][1] = 'TODO-DE'
@@ -4597,7 +4684,7 @@ class ColdReadInputTest(unittest.TestCase):
         cards = en.split('# Cards')[1]
         self.assertEqual(re.findall(r'^## (K\d+)', cards, flags=re.M), ['K1', 'K2', 'K3'])
         self.assertIn('Title: Title', cards)
-        self.assertIn('Trigger: Card trigger.', cards)
+        self.assertIn('Context: Card context.', cards)
         self.assertIn('Evidence: Card evidence.', cards)
         self.assertNotIn('The path runs through', cards)  # details stay out
         self.assertNotIn('Karte', cards)
@@ -4606,12 +4693,12 @@ class ColdReadInputTest(unittest.TestCase):
         (self.sp / 'state' / 'cold-read-en.md').write_text('## C1\nclaim: …\nok\n')
         rc, out = self.call('--de', str(self.sp / 'report'), str(self.wt))
         self.assertEqual(rc, 0, out)
-        self.assertIn('Auslöser: Karte trigger.', self.state('cold-read-input-de.md'))
+        self.assertIn('Kontext: Karte context.', self.state('cold-read-input-de.md'))
 
     def test_second_round_keeps_changed_cards_only(self):
         self.build()
-        self.cards[1]['fields']['impact']['text'] = ['A changed core.', 'Ein geänderter Kern.']
-        self.cards[2]['fields']['fix']['more'] = ['Changed details only.', 'Nur die Details geändert.']
+        self.cards[1]['parts']['example']['text'] = ['A changed core.', 'Ein geänderter Kern.']
+        self.cards[2]['parts']['effort']['more'] = ['Changed details only.', 'Nur die Details geändert.']
         self.write()
         out = self.build('--name', 'cold-read-2', '--since', 'cold-read')
         self.assertIn('0 comments, 1 cards', out)

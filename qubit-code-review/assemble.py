@@ -75,14 +75,25 @@ from page_check import (  # noqa: E402
 
 TEMPLATE = Path(__file__).with_name('review-report-template.html')
 SLOTS = ['verdict', 'summary', 'background', 'subject', 'questions', 'good', 'checks', 'method', 'glossary']
-# a card's fields, in render order, with the labels the renderer shows; no field text starts with its label. The
-# consolidated record in findings.json uses the same names, so data.json carries none of them outside `fields`
-CARD_FIELDS = ['trigger', 'impact', 'cause', 'fix', 'evidence']
-FIELD_LABELS = {'trigger': ['Trigger', 'Auslöser'], 'impact': ['Impact', 'Auswirkung'],
-                'cause': ['Cause', 'Ursache'], 'fix': ['Fix', 'Lösung'], 'evidence': ['Evidence', 'Beleg']}
-# the fields a card of each kind must hold; any other field of CARD_FIELDS is left out when it has nothing to say
-REQUIRED_FIELDS = {'problem': ['impact', 'cause', 'fix', 'evidence'], 'question': ['impact', 'cause', 'fix', 'evidence'],
-                   'improvement': ['impact', 'cause', 'fix', 'evidence'], 'nit': [], 'note': []}
+# a card's parts, in render order, with the labels the renderer shows; every card holds every part, whatever its
+# kind (report-sections.md, Findings 3.2), and no part's text starts with its label
+CARD_PARTS = ['context', 'example', 'reason', 'evidence', 'effort', 'comment']
+PART_LABELS = {'context': ['Context', 'Kontext'], 'example': ['Example', 'Beispiel'], 'reason': ['Reason', 'Grund'],
+               'evidence': ['Evidence', 'Beleg'], 'effort': ['Effort', 'Aufwand'], 'comment': ['Comment', 'Kommentar']}
+# the most sentences a part's core holds: the context explains a mechanism, every other core is one point
+PART_SENTENCES_MAX = {'context': 3}
+# the record of a finding in findings.json: data.json carries none of these keys, the card shows them as parts
+RECORD_KEYS = ['trigger', 'impact', 'cause', 'fix', 'evidence', 'reason', 'proof', 'effort']
+# why a finding is one: the Blocker reason its checks confirmed, for a non-blocking finding the closest (SKILL.md §4)
+REASONS = ['broken-intent', 'gap', 'vulnerability', 'code-health', 'missing-test']
+# how the checks proved a finding, and the word the evidence part opens with; an unchecked finding has no proof
+PROOFS = ['reproduced', 'traced', 'quoted', 'searched']
+PROOF_LABELS = {'reproduced': ['Reproduced', 'Reproduziert'], 'traced': ['Traced in the code', 'Im Code nachvollzogen'],
+                'quoted': ['Quoted', 'Zitiert'], 'searched': ['Searched', 'Gesucht'], 'unchecked': ['Unchecked', 'Ungeprüft']}
+# what the fix costs, and the word the effort part opens with; none for a note, which changes nothing
+EFFORT_LEVELS = ['small', 'medium', 'large', 'unclear', 'none']
+EFFORT_LABELS = {'small': ['Small', 'Klein'], 'medium': ['Medium', 'Mittel'], 'large': ['Large', 'Groß'],
+                 'unclear': ['Unclear', 'Unklar'], 'none': ['None', 'Keiner']}
 META = ['title', 'key', 'subject', 'subjectLine', 'state', 'author', 'reference', 'depth', 'date',
         'sources', 'lines', 'worktree', 'runDir', 'resume']
 # the severity, the only thing the verdict depends on (SKILL.md, Severity)
@@ -873,8 +884,7 @@ def check_spec(spec):
                     and x.get('discussion') and x.get('result') in THREAD_RESULTS for x in th)):
                 fail('%s: threads must list {note: <number>, discussion: "<id>", result: settles | leaves | decision}; '
                      'a finding without a matched thread has no threads field' % f.get('id'))
-        if 'reason' in f:
-            fail("%s: findings carry no reason; a Blocker's verify states the proof" % f.get('id'))
+        check_facts(f)
         p = f.get('principle')
         if 'principle' in f and p is not None and not (isinstance(p, str) and p.strip()):
             fail('%s: principle must name the principles or be null (SKILL.md §4, step 9)' % f.get('id'))
@@ -920,6 +930,43 @@ def tickets_of(f):
     return t
 
 
+def check_facts(f):
+    """The facts the checks state about a finding, copied into findings.json (SKILL.md §4, step 5): why it is one
+    (reason), how it is proven (proof; none on an unchecked finding) and what its fix costs (effort)."""
+    fid = f.get('id')
+    if f.get('reason') not in REASONS:
+        fail('%s: reason is %r in findings.json (must be %s)' % (fid, f.get('reason'), ', '.join(REASONS)))
+    if f.get('check') == 'unchecked':
+        if 'proof' in f:
+            fail('%s: an unchecked finding has no proof in findings.json: no check proved it' % fid)
+    elif f.get('proof') not in PROOFS:
+        fail('%s: proof is %r in findings.json (must be %s)' % (fid, f.get('proof'), ', '.join(PROOFS)))
+    e = f.get('effort')
+    if not (isinstance(e, dict) and sorted(e) == ['level', 'text'] and isinstance(e['text'], str) and e['text'].strip()):
+        fail('%s: effort in findings.json must be {"level": ..., "text": ...}, the text the facts of the fix '
+             '(report-sections.md, Effort)' % fid)
+    elif e['level'] not in EFFORT_LEVELS:
+        fail('%s: effort.level is %r in findings.json (must be %s)' % (fid, e['level'], ', '.join(EFFORT_LEVELS)))
+    elif f.get('kind') == 'note' and e['level'] != 'none':
+        fail('%s: a note has effort.level none: nothing to change' % fid)
+    elif f.get('kind') != 'note' and e['level'] == 'none':
+        fail('%s: effort.level none is for a note only: every other kind changes something' % fid)
+
+
+def page_cards(spec, data):
+    """The cards as the page gets them: each with the proof word and the effort level from findings.json, so the
+    card shows the word and data.json holds only the writer's sentence after it."""
+    facts = {f.get('id'): f for f in spec['findings']}
+    out = []
+    for g in data:
+        f = facts.get(g.get('id')) or {}
+        c = dict(g)
+        c['proof'] = 'unchecked' if f.get('check') == 'unchecked' else f.get('proof')
+        c['effortLevel'] = f['effort'].get('level') if isinstance(f.get('effort'), dict) else None
+        out.append(c)
+    return out
+
+
 def check_findings(spec, data):
     want = {f['id']: f for f in spec['findings']}
     got = {f.get('id'): f for f in data}
@@ -930,9 +977,13 @@ def check_findings(spec, data):
         g = got.get(fid)
         if not g:
             continue
-        if 'fields' not in g:
-            fail('%s: data.json card has no fields: a card holds fields of %s, each {"text", "more"} '
-                 '(report-sections.md)' % (fid, ', '.join(CARD_FIELDS)))
+        if 'fields' in g:
+            fail('%s: data.json card has the earlier fields; run the findings writer again: a card now holds the parts '
+                 '%s (report-sections.md, Findings 3.2)' % (fid, ', '.join(CARD_PARTS)))
+            continue
+        if 'parts' not in g:
+            fail('%s: data.json card has no parts: a card holds %s, each {"text", "more"} '
+                 '(report-sections.md)' % (fid, ', '.join(CARD_PARTS)))
             continue
         if 'sources' in g or 'check' in g:
             fail('%s: data.json carries sources or check; findings name no source' % fid)
@@ -943,12 +994,12 @@ def check_findings(spec, data):
             fail('%s: t is not a complete [en, de] pair' % fid)
         elif untranslated(*g['t']):
             fail('%s: the German t is the English text' % fid)
-        for k in CARD_FIELDS:
+        for k in RECORD_KEYS:
             if k in g:
-                fail('%s: data.json carries the consolidated %s; it stays in findings.json, the card shows '
-                     'fields.%s' % (fid, k, k))
-        if check_card_fields(w, g):
-            cards[fid] = g['fields']
+                fail('%s: data.json carries the record field %s; it stays in findings.json, the card shows its '
+                     'parts' % (fid, k))
+        if check_card_parts(w, g):
+            cards[fid] = g['parts']
             check_trigger_lists(w, g)
             check_principle(w, g)
         if 'proposed' in g:
@@ -957,86 +1008,97 @@ def check_findings(spec, data):
     check_removes(spec, cards)
 
 
-def check_card_fields(w, g):
-    """A card's fields, each a visible `text` (the field's core) and its `more` (the details) or null: the fields its
-    kind requires (REQUIRED_FIELDS) and any other of CARD_FIELDS. The core is one paragraph without a list or a
-    file:line, at most PARAGRAPH_SENTENCES_MAX sentences; no word count, what keeps it short is what it leaves to its
-    details (the cold read judges it). Returns False when the
-    shape is broken, so the later checks skip the card."""
-    fid, fields = w['id'], g.get('fields')
-    if not isinstance(fields, dict) or not set(fields) <= set(CARD_FIELDS):
-        fail('%s: fields must hold only %s' % (fid, ', '.join(CARD_FIELDS)))
-        return False
-    missing = [k for k in REQUIRED_FIELDS.get(w.get('kind'), []) if k not in fields]
-    if missing:
-        fail('%s: a %s card needs fields.%s (report-sections.md, Findings 3.2)'
-             % (fid, w.get('kind'), ', fields.'.join(missing)))
+def check_card_parts(w, g):
+    """A card's parts, each a visible `text` (the part's core) and its `more` (the details) or null: exactly CARD_PARTS,
+    whatever the kind. The core is one paragraph without a list or a file:line, at most PARAGRAPH_SENTENCES_MAX
+    sentences (the context more, PART_SENTENCES_MAX); no word count, what keeps it short is what it leaves to its
+    details (the cold read judges it). The comment's text is null with GitLab comments, which are its core, and a pair
+    without them. Returns False when the shape is broken, so the later checks skip the card."""
+    fid, parts = w['id'], g.get('parts')
+    if not isinstance(parts, dict) or sorted(parts) != sorted(CARD_PARTS):
+        fail('%s: parts must hold exactly %s (report-sections.md, Findings 3.2)' % (fid, ', '.join(CARD_PARTS)))
         return False
     ok = True
-    for k in [k for k in CARD_FIELDS if k in fields]:
-        v = fields[k]
+    for k in CARD_PARTS:
+        v = parts[k]
         if not isinstance(v, dict) or sorted(v) != ['more', 'text']:
-            fail('%s: fields.%s must be {"text": [en, de], "more": [en, de] or null}' % (fid, k))
+            fail('%s: parts.%s must be {"text": [en, de], "more": [en, de] or null}' % (fid, k))
             ok = False
             continue
         text, more = v['text'], v['more']
-        if not is_pair(text):
-            fail('%s: fields.%s.text is not a complete [en, de] pair' % (fid, k))
+        if k == 'comment' and g.get('gitlab'):
+            if text is not None:
+                fail('%s: parts.comment.text must be null when the finding has GitLab comments: they are its core' % fid)
+            text = None
+        elif k == 'comment' and not is_pair(text):
+            fail('%s: parts.comment.text must be an [en, de] pair when the finding has no GitLab comments: what the '
+                 'author is told' % fid)
             ok = False
-        elif untranslated(*text):
-            fail('%s: the German fields.%s.text is the English text' % (fid, k))
+            text = None
+        elif not is_pair(text):
+            fail('%s: parts.%s.text is not a complete [en, de] pair' % (fid, k))
+            ok = False
+            text = None
+        if text is not None and untranslated(*text):
+            fail('%s: the German parts.%s.text is the English text' % (fid, k))
         if more is not None and not is_pair(more):
-            fail('%s: fields.%s.more is neither a complete [en, de] pair nor null' % (fid, k))
+            fail('%s: parts.%s.more is neither a complete [en, de] pair nor null' % (fid, k))
             ok = False
         elif more is not None and untranslated(*more):
-            fail('%s: the German fields.%s.more is the English text' % (fid, k))
+            fail('%s: the German parts.%s.more is the English text' % (fid, k))
+        if text is None:
+            continue
+        words = {'evidence': PROOF_LABELS.values(), 'effort': EFFORT_LABELS.values()}.get(k, [])
+        limit = PART_SENTENCES_MAX.get(k, PARAGRAPH_SENTENCES_MAX)
         for i, lang in enumerate(['English', 'German']):
-            if is_pair(text):
-                t = text[i]
-                refs = sorted(set(FILE_LINE.findall(t)))
-                if refs:
-                    fail('%s: the %s fields.%s.text names %s; file:line belongs in its more' % (fid, lang, k, ', '.join(refs)))
-                for label in FIELD_LABELS[k]:
-                    if re.match(r'\s*\**\s*%s\s*\**\s*:' % re.escape(label), t, re.I):
-                        fail('%s: the %s fields.%s.text starts with its label %r; the card shows the label' % (fid, lang, k, label))
-                if re.search(r'\n\s*\n', t.strip()):
-                    fail('%s: the %s fields.%s.text has more than one paragraph; the visible text is the core, the '
-                         'rest goes into its more' % (fid, lang, k))
-                n = sentence_count(t)
-                if n > PARAGRAPH_SENTENCES_MAX:
-                    fail('%s: the %s fields.%s.text has %d sentences, at most %d: move the rest into its more, never '
-                         'merge sentences' % (fid, lang, k, n, PARAGRAPH_SENTENCES_MAX))
-                if any(re.match(r'\s*(- |\d+\. )', l) for l in t.split('\n')):
-                    fail('%s: the %s fields.%s.text holds a list; the core names the count, the list goes into its '
-                         'more' % (fid, lang, k))
+            t = text[i]
+            refs = sorted(set(FILE_LINE.findall(t)))
+            if refs:
+                fail('%s: the %s parts.%s.text names %s; file:line belongs in its more' % (fid, lang, k, ', '.join(refs)))
+            for label in PART_LABELS[k]:
+                if re.match(r'\s*\**\s*%s\s*\**\s*:' % re.escape(label), t, re.I):
+                    fail('%s: the %s parts.%s.text starts with its label %r; the card shows the label' % (fid, lang, k, label))
+            for word in sorted({pair[i] for pair in words}, key=len, reverse=True):
+                if re.match(r'\s*\**\s*%s\b' % re.escape(word), t, re.I):
+                    fail('%s: the %s parts.%s.text starts with %r, the word the page puts before it' % (fid, lang, k, word))
+                    break
+            if re.search(r'\n\s*\n', t.strip()):
+                fail('%s: the %s parts.%s.text has more than one paragraph; the visible text is the core, the '
+                     'rest goes into its more' % (fid, lang, k))
+            n = sentence_count(t)
+            if n > limit:
+                fail('%s: the %s parts.%s.text has %d sentences, at most %d: move the rest into its more, never '
+                     'merge sentences' % (fid, lang, k, n, limit))
+            if any(re.match(r'\s*(- |\d+\. )', l) for l in t.split('\n')):
+                fail('%s: the %s parts.%s.text holds a list; the core names the count, the list goes into its '
+                     'more' % (fid, lang, k))
     if ok and w.get('severity') == 'blocking':
-        cause_more = fields['cause']['more']
-        evidence_more = fields['evidence']['more']
+        comment_more = parts['comment']['more']
+        evidence_more = parts['evidence']['more']
         for i, lang in enumerate(['English', 'German']):
-            if not (is_pair(cause_more) and FILE_LINE.search(cause_more[i])):
-                fail('%s: a Blocker needs the evidence path in fields.cause.more, with at least one file:line (%s)'
+            if not (is_pair(comment_more) and FILE_LINE.search(comment_more[i])):
+                fail('%s: a Blocker needs the evidence path in parts.comment.more, with at least one file:line (%s)'
                      % (fid, lang))
         if not is_pair(evidence_more):
-            fail('%s: a Blocker needs fields.evidence.more: what was read or run, and how to check it again' % fid)
+            fail('%s: a Blocker needs parts.evidence.more: what was read or run, and how to check it again' % fid)
     return ok
 
 
 def check_principle(w, g):
-    """A finding with a principle names it in the English fields.cause.text (report-sections.md, Findings 3.2)."""
+    """A finding with a principle names it in the English parts.reason.text (report-sections.md, Findings 3.2)."""
     p = w.get('principle')
     if not (isinstance(p, str) and p.strip()):
         return
-    cause = g['fields'].get('cause')
-    text = cause['text'][0].lower() if cause else ''
+    text = g['parts']['reason']['text'][0].lower()
     for name in (x.strip() for x in p.split(',')):
         if name and name.lower() not in text:
-            fail('%s: the English fields.cause.text does not name the principle %s; it joins the sentence that gives '
-                 'the cause (report-sections.md, Findings 3.2)' % (w['id'], name))
+            fail('%s: the English parts.reason.text does not name the principle %s; it joins the sentence that gives '
+                 'the reason (report-sections.md, Findings 3.2)' % (w['id'], name))
 
 
 def check_removes(spec, cards):
-    """A finding whose fix also removes others names each by id in its fields.fix.text, and each removed finding names
-    it back in its own, so a reader of either card sees the link."""
+    """A finding whose fix also removes others names each by id in its parts.context.text, and each removed finding
+    names it back in its own, so a reader of either card sees the link."""
     ids = [f.get('id') for f in spec['findings']]
     for f in spec['findings']:
         if 'removes' not in f:
@@ -1052,13 +1114,9 @@ def check_removes(spec, cards):
             for a, b, why in ((f['id'], rid, 'which its fix also removes'), (rid, f['id'], 'whose fix also removes it')):
                 if a not in cards:
                     continue
-                fix = cards[a].get('fix')
-                if not fix:
-                    fail('%s: removes links it to %s, so its card needs fields.fix naming %s' % (a, b, b))
-                    continue
-                for lang, t in zip(['English', 'German'], fix['text']):
+                for lang, t in zip(['English', 'German'], cards[a]['context']['text']):
                     if b not in ['F' + m for m in FINDING_ID.findall(t)]:
-                        fail('%s: the %s fields.fix.text does not name %s, %s (report-sections.md, Findings 3.2)'
+                        fail('%s: the %s parts.context.text does not name %s, %s (report-sections.md, Findings 3.2)'
                              % (a, lang, b, why))
 
 
@@ -1318,20 +1376,20 @@ def core_missing(text, kind, labels, unchecked=False):
 
 
 def check_trigger_lists(w, g):
-    """A finding with several triggers lists each in fields.trigger.more, so no reader misses one; the core names
+    """A finding with several triggers lists each in parts.example.more, so no reader misses one; the core names
     how many there are."""
     t = triggers_of(w)
     if not t:
         return
-    more = (g['fields'].get('trigger') or {}).get('more')
+    more = (g['parts']['example']).get('more')
     if not is_pair(more):
-        fail('%s: a finding with %d triggers lists them in fields.trigger.more (report-sections.md, Findings 3.2)'
+        fail('%s: a finding with %d triggers lists them in parts.example.more (report-sections.md, Findings 3.2)'
              % (w['id'], len(t)))
         return
     for lang, text in zip(['English', 'German'], more):
         n = list_items(text)
         if n < len(t):
-            fail('%s: fields.trigger.more (%s) lists %d of %d triggers; each trigger is a "- " line in a paragraph of '
+            fail('%s: parts.example.more (%s) lists %d of %d triggers; each trigger is a "- " line in a paragraph of '
                  'its own (report-sections.md, Findings 3.2)' % (w['id'], lang, n, len(t)))
 
 
@@ -1791,6 +1849,8 @@ def fill_template(spec, data, diff, blockers):
     page = page.replace('{{aspects}}', script_json(dict(used)))
     page = page.replace('{{topics}}', script_json(topic_groups(spec)))
     page = page.replace('{{kindLabels}}', script_json(KIND_LABELS)).replace('{{severityLabels}}', script_json(SEVERITY_LABELS))
+    page = page.replace('{{partLabels}}', script_json([[k, PART_LABELS[k]] for k in CARD_PARTS]))
+    page = page.replace('{{proofLabels}}', script_json(PROOF_LABELS)).replace('{{effortLabels}}', script_json(EFFORT_LABELS))
     links = gitlab_links(spec, data, diff)
     page = page.replace('{{gitlabLinks}}', script_json(links))
     jira_ticket = str(meta.get('ticket') or '').strip()
@@ -2044,6 +2104,7 @@ def main():
     tokens['manual'] = 'var manual = %s;\n' % script_json(manual)
     toc_mark = '  <!-- toc: generated by assemble.py from the section and subsection headings -->'
     page = page.replace(toc_mark, '\x00toc\x00')
+    data = page_cards(spec, data)
     tokens['data'] = 'var findings = %s;\n' % script_json_lines(data)
 
     known = [f.get('id') for f in spec['findings']]
