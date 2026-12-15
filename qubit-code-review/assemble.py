@@ -1048,7 +1048,11 @@ def check_card_parts(w, g):
             fail('%s: the German parts.%s.more is the English text' % (fid, k))
         if text is None:
             continue
-        words = {'evidence': PROOF_LABELS.values(), 'effort': EFFORT_LABELS.values()}.get(k, [])
+        # the card's own word only: another level's word ("None of the callers …") is ordinary prose
+        effort = w.get('effort') if isinstance(w.get('effort'), dict) else {}
+        own = {'evidence': PROOF_LABELS.get('unchecked' if w.get('check') == 'unchecked' else w.get('proof')),
+               'effort': EFFORT_LABELS.get(effort.get('level'))}.get(k)
+        words = [own] if own else []
         limit = PART_SENTENCES_MAX.get(k, PARAGRAPH_SENTENCES_MAX)
         for i, lang in enumerate(['English', 'German']):
             t = text[i]

@@ -120,9 +120,9 @@ files, the system or process they describe.
                   "aspect": "<aspect key>", "topic": "<topic id> | cross",
                   "package": "<package>" | ["<EN>", "<DE>"], "file": "<path>:<line>",
                   "trigger": "…", "impact": "…", "cause": "…", "fix": "…", "evidence": "…" /* the record, what its kind needs (Findings 3.2); the card's parts are written from it */,
-                  "reason": "broken-intent | gap | vulnerability | code-health | missing-test" /* why it is a finding: the Blocker reason the checks confirmed, for a non-blocking finding the closest one */,
-                  "proof": "reproduced | traced | quoted | searched" /* how the checks proved it (Card, Evidence); left out when check is unchecked */,
-                  "effort": { "level": "small | medium | large | unclear | none", "text": "<the facts: scope, contract, test, dependency, model>" } /* what the fix costs (Card, Effort) */,
+                  "reason": "broken-intent | gap | vulnerability | code-health | missing-test" /* why it is a finding: the Blocker reason the checks confirmed, for a non-blocking finding the closest one (SKILL.md §4, step 5) */,
+                  "proof": "reproduced | traced | quoted | searched" /* how the checks proved it (Findings 3.2, Evidence); left out when check is unchecked */,
+                  "effort": { "level": "small | medium | large | unclear | none", "text": "<the facts: scope, contract, test, dependency, model>" } /* what the fix costs (Findings 3.2, Effort) */,
                   "principle": "<names, comma-separated: DRY, KISS>" | null /* architecture and complexity only: required there, null when the check named none; never on another aspect; acronym where one exists */,
                   "triggers": [ { "trigger": "<case>", "wrong": "<wrong result>" } ] /* two or more, worst first; else left out */,
                   "removes": ["F<n>"] /* other findings this finding's fix also removes (SKILL.md §4, step 3, Shared fix); else left out */,
@@ -779,6 +779,20 @@ list stands alone, with blank lines around it. The example's core names the
 worst wrong result. `assemble.py` checks that `parts.example.more` lists at
 least as many items as `triggers` holds, per language.
 
+Which record fields a finding needs, and what its title says, follows its
+kind; a record field that has nothing to say is left out, never filled:
+
+| Kind | Title | `trigger` | `impact` | `cause` | `fix` | `evidence` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `problem` | what breaks | when the effect depends on a situation; left out when it always holds (a missing test, a design flaw) | required | required | required | required |
+| `question` | the decision | when it matters, if needed | required: what depends on the answer | required: what raises it | required: the options | required |
+| `improvement` | what gets better | when it pays off, if needed | required: who gains | required: what the code does today | required | required |
+| `nit` | the change | – | – | the rule it follows, if needed | the places, if needed | if needed |
+| `note` | the information | – | – | its context, if needed | what to do, if anything | if needed |
+
+The card holds all six parts whatever the record leaves out: a `nit`'s
+example is the two wordings, a `note`'s the case it applies to.
+
 `trigger`, `impact`, `cause`, `fix` and `evidence` in `findings.json` stay the consolidated
 finding as settled in step 4: the record, which no writer changes and which
 `data.json` does not carry. The findings writer writes each card's parts
@@ -902,7 +916,9 @@ text in both languages.
 
 `python3 <skill dir>/assemble.py "$SP/report"` builds `review.html` from the
 template, the fragments and `data.json`, and checks it. `data.json` is
-parsed, never executed, and the report carries exactly the checked array.
+parsed, never executed, and the report carries exactly the checked array,
+each card with the proof word's key and the effort level added from
+`findings.json` (`page_cards`), which the cold read input adds the same way.
 `test_assemble.py` holds a failing case for each check listed here:
 
 - against `findings.json`: same ids F1..Fn (gaps only for ids in

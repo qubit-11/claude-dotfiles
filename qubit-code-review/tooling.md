@@ -557,9 +557,8 @@ real tool set.
   is an `[en, de]` pair from the start, written as `["<English>", ""]`; the
   translator fills index 1. `severity`, `kind` and `tickets` are copied
   unchanged. It also gets `$SP/state/trace.md` (the explorer's trace of
-  the mechanism, for each card's context) and the checks' outputs in
-  `$SP/reviews/` the findings name (for the reason and the evidence). A
-  finding with `triggers` lists them in its `parts.example.more` and in its
+  the mechanism, for each card's context; a state file, no raw reviewer
+  output). A finding with `triggers` lists them in its `parts.example.more` and in its
   GitLab comment, in `triggers` order (`report-sections.md`,
   `gitlab-comments.md`). It writes each card's six parts (`context`,
   `example`, `reason`, `evidence`, `effort`, `comment`; every card holds

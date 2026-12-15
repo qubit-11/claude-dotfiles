@@ -890,6 +890,10 @@ class AssembleTest(unittest.TestCase):
         self.p.cards[0]['parts']['evidence']['text'] = ['The counter never resets.', 'Der Zähler setzt nie zurück.']
         self.p.cards[0]['parts']['effort']['text'] = ['One place.', 'Klein: eine Stelle.']
         self.fails("F1: the German parts.effort.text starts with 'Klein', the word the page puts before it")
+        # another level's or proof's word is ordinary prose: only the card's own word repeats
+        self.p.cards[0]['parts']['effort']['text'] = ['None of the callers changes.', 'Keiner der Aufrufer ändert sich.']
+        self.p.cards[0]['parts']['evidence']['text'] = ['Searched nothing: the test reads the counter.', 'Gesucht wurde nichts: der Test liest den Zähler.']
+        self.ok()
 
     def test_card_core_has_no_word_limit(self):
         self.p.cards = [card(self.p.findings[0], [comment()])]
@@ -4655,6 +4659,8 @@ class ColdReadInputTest(unittest.TestCase):
 
     def write(self):
         (self.sp / 'report' / 'data.json').write_text(json.dumps(self.cards, ensure_ascii=False))
+        findings = [finding(c['id'], severity=c['severity'], kind=c['kind']) for c in self.cards]
+        (self.sp / 'report' / 'findings.json').write_text(json.dumps({'findings': findings}, ensure_ascii=False))
 
     def call(self, *args):
         out = subprocess.run([sys.executable, '-I', str(HERE / 'cold_read_input.py'), *args], capture_output=True, text=True)
@@ -4685,7 +4691,9 @@ class ColdReadInputTest(unittest.TestCase):
         self.assertEqual(re.findall(r'^## (K\d+)', cards, flags=re.M), ['K1', 'K2', 'K3'])
         self.assertIn('Title: Title', cards)
         self.assertIn('Context: Card context.', cards)
-        self.assertIn('Evidence: Card evidence.', cards)
+        # the words the page puts before the evidence and the effort, from findings.json, as the reader of the page sees them
+        self.assertIn('Evidence: Traced in the code · Card evidence.', cards)
+        self.assertIn('Effort: Small · Card effort.', cards)
         self.assertNotIn('The path runs through', cards)  # details stay out
         self.assertNotIn('Karte', cards)
         labels = json.loads(self.state('cold-read-labels.json'))
@@ -4694,6 +4702,7 @@ class ColdReadInputTest(unittest.TestCase):
         rc, out = self.call('--de', str(self.sp / 'report'), str(self.wt))
         self.assertEqual(rc, 0, out)
         self.assertIn('Kontext: Karte context.', self.state('cold-read-input-de.md'))
+        self.assertIn('Beleg: Im Code nachvollzogen · Karte evidence.', self.state('cold-read-input-de.md'))
 
     def test_second_round_keeps_changed_cards_only(self):
         self.build()

@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from assemble import CARD_PARTS, PART_LABELS, header_path, unquote_path  # noqa: E402
+from assemble import CARD_PARTS, PART_LABELS, EFFORT_LABELS, PROOF_LABELS, header_path, page_cards, unquote_path  # noqa: E402
 
 CONTEXT = 12
 LANGS = {'en': (0, 'English'), 'de': (1, 'German')}
@@ -172,8 +172,17 @@ def visible(card):
     """What a card shows before any click: its title and the core of each part; the comment part's core only when the
     card has no GitLab comments, which are read as comments."""
     parts = card.get('parts') or {}
-    return {'t': card.get('t'), 'parts': {k: (parts[k] or {}).get('text') for k in CARD_PARTS
-                                          if k in parts and (parts[k] or {}).get('text') is not None}}
+    words = {'evidence': PROOF_LABELS.get(card.get('proof')), 'effort': EFFORT_LABELS.get(card.get('effortLevel'))}
+    out = {}
+    for k in CARD_PARTS:
+        text = (parts.get(k) or {}).get('text')
+        if text is None:
+            continue
+        # the page puts the proof word and the effort level before the text; the reader sees them as it does
+        if words.get(k) and isinstance(text, list) and len(text) == 2:
+            text = ['%s · %s' % (w, t) for w, t in zip(words[k], text)]
+        out[k] = text
+    return {'t': card.get('t'), 'parts': out}
 
 
 def card_hash(card):
@@ -244,6 +253,10 @@ def main(argv):
     diff_file = sp / 'inputs' / 'change.diff'
     diff = diff_lines(diff_file.read_text(errors='replace')) if diff_file.exists() else {}
     data = json.loads(data_file.read_text())
+    spec_file = report / 'findings.json'
+    if spec_file.exists():
+        # the proof word and the effort level come from the record, as on the page (assemble.py page_cards)
+        data = page_cards(json.loads(spec_file.read_text()), data)
     items, card_items = comments(data), cards(data)
     if '--since' in opts:
         prev_file = state / ('%s-labels.json' % opts['--since'])

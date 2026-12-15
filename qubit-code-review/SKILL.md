@@ -731,14 +731,24 @@ The steps, in order:
    with neither `authorDecides: "YES"` nor `stepElsewhere: "UNDECLARED"`:
    what no one but the author can answer, or a step outside the change no
    text declares, is a question; anything else the checks already settled.
-   It copies three more facts the card shows, never judging them: `reason`
-   from `Reason` (lower case), `proof` from `Proof` (the strongest any
-   confirming check states: `reproduced`, `traced`, `quoted`, `searched`;
-   none on an `unchecked` finding) and `effort` from `Effort` (`level` and
-   `text`, of the fix the finding recommends; when checks differ, the one
-   whose fix it takes; with OPTIONS the recommended option's, the others'
-   go into `options`; `none` for a `note`, whatever the check said)
-   ([report-sections.md](report-sections.md), Card). A `possibly-blocking` claim decided
+   It copies three more facts the card shows, never judging them, from the
+   check whose verdict the finding follows (its own investigator over a
+   batch): `reason` from `Reason` (lower case), `proof` from `Proof` (none
+   on an `unchecked` finding) and `effort` from `Effort` (`level` and
+   `text`, of the fix the finding takes: with OPTIONS and a recommendation
+   the recommended option's, the others stay in `options`; with OPEN or
+   `Recommended: NONE`, `unclear`; for a `question` the level of its
+   costliest answer, the text naming each answer's effort; a check's NONE
+   on a finding that is no `note` is `unclear`; step 9 sets `none` when the
+   kind is `note`) ([report-sections.md](report-sections.md), Findings
+   3.2, Effort). An `unchecked` finding takes `reason` from its sources'
+   proposals (each states its Blocker reason, or the closest) and `effort`
+   from the facts of the fix they name, `unclear` when they name none. A
+   finding recorded before these facts existed (an update of an earlier
+   report, `publish-report` on an older run) takes them from its checks'
+   outputs where they state them, else from the record (`evidence` names
+   the reason and how it was proven), and `notes.method` says they were
+   filled in afterwards. A `possibly-blocking` claim decided
    non-blocking gets no second investigator at `deep`. `proposed` in
    `findings.json` is the strongest proposal of any source; `assemble.py`
    checks the check against the stronger of what `proposed` and the final
@@ -918,7 +928,8 @@ The steps, in order:
    defect; a finding a source already accepts or excludes is a `note` when
    nothing contradicts the acceptance and a `question` when the code, the
    goal or another source does (the kind table); a non-blocking finding gets the kind its facts say, any
-   of the five. The aspect never decides the kind, and a kind never sends a
+   of the five. A `note` gets `effort.level` `none` (nothing to change); a
+   finding that is no `note` keeps the level step 5 copied. The aspect never decides the kind, and a kind never sends a
    finding back to a check or changes its severity. Then the principle: the
    one its check confirmed or named (`# Principle`), else the one a source
    named when the check failed for good, `null` when the check answered
@@ -1000,7 +1011,7 @@ F1  question · <topic> · <file:line> · <aspect>
     Cause:    <one sentence>
     Fix:      <one sentence>
     Evidence: <one sentence: investigator, or unchecked and why, and the proof that decided it>
-    Reason:   <reason>: <one sentence: why it is a finding>
+    Reason:   <reason>
     Proof:    <proof>
     Effort:   <effort.level>: <effort.text>
 ── non-blocking ──
@@ -1096,7 +1107,7 @@ topic, package, principle, verdict or consolidated text, or reads raw reviewer o
 2. **Write and translate.** Two writers start in the same turn, both writing
    English only: the explanation writer (sections 1 and 2, glossary) and the
    findings writer (the card parts per finding, written from the
-   consolidated text, the checks' outputs and the explorer's trace, the verdict text, the findings summary, sections 3.3, 3.4, 4.1 and 4.2 from the notes, and the GitLab
+   consolidated text and the explorer's trace, the verdict text, the findings summary, sections 3.3, 3.4, 4.1 and 4.2 from the notes, and the GitLab
    comments). Each writer's files get their own translator subagent on a
    smaller model, started as soon as that writer is back, so the two
    translations run side by side: it adds the German twin of every English
@@ -1328,8 +1339,8 @@ One line each; the rule stands where the pointer says.
 - The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, a sent part without `--mark-published`, a `pin` on a republish, or the publish adapter read before the publish step (§6.3).
 - A writer changing an id, severity, aspect, topic, package, principle, verdict or the consolidated text, or reading raw outputs (§6).
 - A card whose title holds more than the effect, or a part whose visible text is more than its core: another part's content, a `file:line`, a list, its label, a sentence over the limit or a second that adds a point; a card that misses a part (every card holds all six, whatever its kind); a Blocker card without the evidence path (`file:line`) in `parts.comment.more` or without `parts.evidence.more` (report-sections.md, Findings 3.2).
-- A confidence level or a percentage on a card, or an evidence part that says how often a case happens or whether it is intended: the proof word says how it is proven, the example how often, the reason and the kind whether it is intended (report-sections.md, Evidence).
-- An effort counted in lines, or a level that is no fact of the fix (report-sections.md, Effort).
+- A confidence level or a percentage on a card, or an evidence part that says how often a case happens or whether it is intended: the proof word says how it is proven, the example how often, the reason and the kind whether it is intended (report-sections.md, Findings 3.2, Evidence).
+- An effort counted in lines, or a level that is no fact of the fix (report-sections.md, Findings 3.2, Effort).
 - An Architecture or Complexity finding without `principle`; a `principle` on a finding of another aspect; a principle the orchestrator or a writer formed instead of copying it from a check or a source (§4, step 9).
 - A principle as a sentence or paragraph of its own in a GitLab comment or a card's reason, or as the reason where the finding has a concrete consequence (gitlab-comments.md, report-sections.md).
 - A principle written out where a common acronym exists ("Don't Repeat Yourself" instead of DRY), or a principle field that explains instead of naming (§4, step 9).
