@@ -1324,6 +1324,14 @@ class AssembleTest(unittest.TestCase):
         self.more_with('example', 'Proposed:\n\n```\nc\ne\n```')
         self.ok()
 
+    def test_code_block_copying_one_long_line_fails(self):
+        # one line counts from 20 characters on; a shorter one ("}", "c") may match by chance
+        (self.p.sp / 'inputs' / 'change.diff').write_text(DIFF.replace('+b\n', '+return status === 0 || status >= 500;\n'))
+        self.more_with('example', 'Today:\n\n```\nreturn status === 0 || status >= 500;\n```')
+        self.fails('the English parts.example.more copies a.ts:11 of the change as a code block')
+        self.more_with('example', 'Today:\n\n```\nc\n```')
+        self.ok()
+
     def test_code_refs_without_a_diff_are_not_checked(self):
         (self.p.sp / 'inputs' / 'change.diff').unlink()
         self.more_with('comment', 'See:\n\n`src/a.ts:40`')

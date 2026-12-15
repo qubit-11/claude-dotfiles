@@ -1648,6 +1648,10 @@ def ref_lines(rows, path, start, end):
     return None
 
 
+# a code block of one line counts as copied from the change from this many characters on
+COPIED_LINE_MIN = 20
+
+
 def short_path(rows, path):
     """The shortest end of a path of change.diff that names only that file (diff_path), for a readable reference."""
     parts = path.split('/')
@@ -1659,10 +1663,11 @@ def short_path(rows, path):
 
 
 def copied_place(rows, block):
-    """The place of the change a code block copies: 'path:start-end' when its lines, two or more that are not blank,
-    stand one after another on the new side of one hunk, indentation aside; else None."""
+    """The place of the change a code block copies: 'path:start-end' when its lines that are not blank, two or more or
+    one of COPIED_LINE_MIN characters, stand one after another on the new side of one hunk, indentation aside; else
+    None. A shorter single line ("}") may match by chance."""
     want = [l.strip() for l in block.split('\n') if l.strip()]
-    if len(want) < 2:
+    if not want or (len(want) == 1 and len(want[0]) < COPIED_LINE_MIN):
         return None
     for path, hunks in rows.items():
         for hunk in hunks:
