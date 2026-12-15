@@ -134,7 +134,7 @@ The card lets a reader who does not know the code understand the finding without
 | Reason / Grund | why it is a finding: broken intent, gap, vulnerability, code health, missing test | the investigator's reasoning |
 | Evidence / Beleg | how it is proven: reproduced, traced in the code, quoted or searched | the proof and how to check it again |
 | Effort / Aufwand | the fix's level (small, medium, large, unclear, none) and its facts | every option with its effort |
-| Comment / Kommentar | the GitLab comment as posted | the cause in the code |
+| Comment / Kommentar | the GitLab comment as posted | the cause in the code, with the code of every place it names |
 
 There is no confidence level: a finding the review cannot decide is a question, so every other finding is proven, and the evidence says how.
 

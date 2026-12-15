@@ -111,6 +111,10 @@ def card(f, gitlab=None):
     parts = {k: {'text': ['Card %s.' % k, 'Karte %s.' % k], 'more': None} for k in CARD_PARTS}
     parts['comment'] = {'text': None if gitlab else ['Increment the counter once.', 'Den Zähler einmal erhöhen.'],
                         'more': ['The path runs through `src/a.ts:11`.', 'Der Weg führt durch `src/a.ts:11`.']}
+    # the place the details name shows its code, unless a line comment marks it (report-sections.md, Code in the details)
+    if not any(isinstance(c, dict) and c.get('anchor') == 'line' and c.get('path') == 'src/a.ts' and c.get('side') != 'old'
+               and c.get('startLine') == 11 for c in gitlab or []):
+        parts['comment']['more'] = [t + '\n\n`src/a.ts:11`' for t in parts['comment']['more']]
     parts['evidence']['more'] = ['Read `src/a.ts:11` again.', '`src/a.ts:11` erneut gelesen.']
     if isinstance(f.get('principle'), str) and f['principle'].strip():
         parts['reason']['text'] = ['Card reason, against %s.' % f['principle'], 'Karte reason, gegen %s.' % f['principle']]
@@ -1255,6 +1259,67 @@ class AssembleTest(unittest.TestCase):
         self.p.cards = [card(self.p.findings[0], [comment()])]
         self.ok()
         self.assertNotIn('"lines"', self.p.page)
+
+    # a paragraph that is only a code span naming a place in the change shows that place's lines from change.diff
+    def more_with(self, part, en, de=None, gitlab=None):
+        """The part's details in English; the German twin the same with its words translated, unless given."""
+        words = {'The counter starts here': 'Der Zähler beginnt hier', 'The counter starts at': 'Der Zähler beginnt bei',
+                 'so it ends at': 'also endet er bei', 'The caller at': 'Der Aufrufer bei', 'Today': 'Heute',
+                 'See': 'Siehe', 'Here': 'Hier'}
+        if de is None:
+            de = en
+            for k, v in words.items():
+                de = de.replace(k, v)
+        c = card(self.p.findings[0], gitlab or [comment()])
+        c['parts'][part]['more'] = [en, de]
+        self.p.cards = [c]
+
+    def test_code_ref_carries_its_lines(self):
+        self.more_with('comment', 'The counter starts here:\n\n`a.ts:12-13`')
+        self.ok()
+        self.assertIn('"code": {"a.ts:12-13": [[11, 12, " ", "c"], [12, 13, " ", "d"]]}', self.p.page)
+        self.assertNotIn('"code"', (self.p.dir / 'data.json').read_text())
+
+    def test_code_ref_in_any_part(self):
+        # only the comment may not repeat the lines it marks; the example may show them
+        self.more_with('example', 'Today:\n\n`src/a.ts:11`')
+        self.ok()
+        self.assertIn('"code": {"src/a.ts:11": [[null, 11, "+", "b"]]}', self.p.page)
+
+    def test_code_ref_outside_the_diff_fails(self):
+        for ref in ('src/a.ts:40-42', 'src/z.ts:1', 'a.ts:13-14'):
+            with self.subTest(ref=ref):
+                self.more_with('reason', 'See:\n\n`%s`' % ref)
+                self.fails('`%s` is not in change.diff' % ref)
+
+    def test_code_ref_naming_two_files_fails(self):
+        (self.p.sp / 'inputs' / 'change.diff').write_text(DIFF + DIFF.replace('src/a.ts', 'lib/a.ts'))
+        self.more_with('example', 'Today:\n\n`a.ts:11`')
+        self.fails('`a.ts:11` names 2 files of change.diff')
+
+    def test_comment_ref_repeating_its_marked_lines_fails(self):
+        self.more_with('comment', 'Here:\n\n`src/a.ts:12-13`', gitlab=[comment(endLine=12)])
+        self.fails('`src/a.ts:12-13` repeats the lines the comment marks')
+
+    def test_comment_place_without_its_code_fails(self):
+        self.more_with('comment', 'The counter starts at `src/a.ts:13`, so it ends at `src/a.ts:11`.')
+        self.fails('the English parts.comment.more names src/a.ts:13 in the diff without its code')
+        self.more_with('comment', 'The counter starts at `src/a.ts:13`:\n\n`src/a.ts:12-13`',
+                       'Der Zähler beginnt bei `src/a.ts:13`.')
+        self.fails('the German parts.comment.more names src/a.ts:13 in the diff without its code')
+        self.more_with('comment', 'The counter starts at `src/a.ts:13`:\n\n`src/a.ts:12-13`')
+        self.ok()
+
+    def test_comment_place_outside_the_diff_needs_no_ref(self):
+        # code the change does not touch is copied as a code block; assemble.py has no lines to check it against
+        self.more_with('comment', 'The caller at `src/b.ts:5`:\n\n```\nrun();\n```')
+        self.ok()
+
+    def test_code_refs_without_a_diff_are_not_checked(self):
+        (self.p.sp / 'inputs' / 'change.diff').unlink()
+        self.more_with('comment', 'See:\n\n`src/a.ts:40`')
+        self.ok()
+        self.assertNotIn('"code"', self.p.page)
 
     def test_three_comments_fail(self):
         self.p.cards = [card(self.p.findings[0], [comment(), comment(startLine=12), comment(startLine=13)])]
@@ -3737,6 +3802,36 @@ class CardRenderTest(unittest.TestCase):
                 self.assertEqual(pre, 'rgb(24, 32, 41)')
         self.assertEqual(r['text'], '11+b')
         self.assertTrue(r['inList'], 'the GitLab list (3.5) shows no lines')
+
+    REF_PROBE = ("<script>(function(){var q=function(s){return document.querySelector(s)},r={};"
+                 "q('#F1').open=true;var box=q('#F1 dd[data-part=\"comment\"] > details.pt');box.open=true;"
+                 "var b=box.querySelector('.more-body [data-lang=\"en\"]');var x=b.querySelector('.code-ref');"
+                 "r.at=x?x.querySelector('.cr-at').textContent:'';r.rows=x?x.querySelectorAll('pre.glc-diff .dl').length:0;"
+                 "r.marked=x?x.querySelectorAll('.dl-sel, .dl-mark').length:-1;"
+                 "r.text=x?x.querySelector('.dl').textContent:'';r.visible=!!x&&x.querySelector('pre').checkVisibility();"
+                 "r.pre=x?getComputedStyle(x.querySelector('pre')).backgroundColor:'';"
+                 "r.paras=Array.prototype.map.call(b.querySelectorAll('p'),function(p){return p.textContent});"
+                 "r.de=!!box.querySelector('.more-body [data-lang=\"de\"] .code-ref');"
+                 "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+
+    def test_code_ref_shows_its_lines(self):
+        p = Report()
+        c = card(p.findings[0], [comment()])
+        c['parts']['comment']['more'] = ['The counter starts at `src/a.ts:12`:\n\n`a.ts:12-13`\n\nso it never ends.',
+                                         'Der Zähler beginnt bei `src/a.ts:12`:\n\n`a.ts:12-13`\n\nalso endet er nie.']
+        p.cards = [c]
+        self.assertEqual(p.run(), 0, p.out)
+        p.tmp.cleanup()
+        i = at_end(p.page)
+        r = DoneMarkTest.run_page(self, p.page[:i] + self.REF_PROBE + p.page[i:])
+        # the reference becomes the place's heading over its lines, on the dark code block of the comment lines, unmarked
+        self.assertEqual(r['at'], 'a.ts:12-13')
+        self.assertEqual((r['rows'], r['marked']), (2, 0))
+        self.assertEqual(r['text'], '12 c')
+        self.assertTrue(r['visible'])
+        self.assertEqual(r['pre'], 'rgb(24, 32, 41)')
+        self.assertEqual(r['paras'], ['The counter starts at src/a.ts:12:', 'a.ts:12-13', 'so it never ends.'])
+        self.assertTrue(r['de'], 'the German details show no code')
 
 
 @unittest.skipUnless(render_check.chrome(), 'Chrome not installed')

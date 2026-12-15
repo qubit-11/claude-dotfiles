@@ -1607,6 +1607,126 @@ def with_comment_lines(data, diff_text):
     return out
 
 
+# a paragraph of a part's details that is only a code span naming a place in the change, `path:N` or `path:N-M`: the
+# page shows that place's lines from change.diff under it (report-sections.md, Findings 3.2, Code in the details)
+CODE_REF = re.compile(r'^`([^`\s]+?):(\d+)(?:[-–](\d+))?`$')
+FENCE = re.compile(r'^```[^\n]*\n[\s\S]*?\n```[ \t]*$', re.M)
+
+
+def prose(text):
+    """A part's details without its code blocks and without its code reference paragraphs: the text that names places."""
+    return '\n\n'.join(p for p in re.split(r'\n\s*\n', FENCE.sub('', text)) if not CODE_REF.match(p.strip()))
+
+
+def code_refs(text):
+    """The code reference paragraphs of a part's details, outside its code blocks: [(ref as written, path, start, end)]."""
+    out = []
+    for para in re.split(r'\n\s*\n', FENCE.sub('', text)):
+        m = CODE_REF.match(para.strip())
+        if m:
+            start = int(m.group(2))
+            out.append((para.strip()[1:-1], m.group(1), start, int(m.group(3)) if m.group(3) else start))
+    return out
+
+
+def diff_path(rows, path):
+    """The file of change.diff a written path names: the same path, else the one file whose path ends in it.
+    Returns (path, None) or (None, the number of files it names)."""
+    if path in rows:
+        return path, None
+    hits = [p for p in rows if p.endswith('/' + path.lstrip('/'))]
+    return (hits[0], None) if len(hits) == 1 else (None, len(hits))
+
+
+def ref_lines(rows, path, start, end):
+    """The lines start..end (new side) of a file of change.diff, each [old, new, kind, text], from the first to the
+    last inside one hunk, removed lines between them included; None unless every line of the range is in one hunk."""
+    for hunk in rows.get(path, []):
+        hit = [i for i, r in enumerate(hunk) if r[1] is not None and start <= r[1] <= end]
+        if hit and len(hit) == end - start + 1:
+            return [r[:4] for r in hunk[hit[0]:hit[-1] + 1]]
+    return None
+
+
+def marked_ranges(g):
+    """The new-side ranges the card's line comments mark: [(path, start, end)]."""
+    out = []
+    for c in g.get('gitlab') or []:
+        if isinstance(c, dict) and c.get('anchor') == 'line' and c.get('side') != 'old' and isinstance(c.get('startLine'), int):
+            end = c['endLine'] if isinstance(c.get('endLine'), int) and not isinstance(c.get('endLine'), bool) else c['startLine']
+            out.append((c.get('path'), c['startLine'], end))
+    return out
+
+
+def check_code_refs(data, diff_text):
+    """Every code reference in a part's details names lines of change.diff; in the comment's details none repeats the
+    lines the comment marks, and every place in the diff the details name, outside the marked lines, has its code: a
+    reference paragraph whose range holds it. Without change.diff nothing is checked."""
+    rows = diff_rows(diff_text) if diff_text else {}
+    if not rows:
+        return
+    for g in data:
+        if not (isinstance(g, dict) and isinstance(g.get('parts'), dict)):
+            continue
+        fid, marked = g.get('id'), marked_ranges(g)
+        for k in CARD_PARTS:
+            more = (g['parts'].get(k) or {}).get('more') if isinstance(g['parts'].get(k), dict) else None
+            if not is_pair(more):
+                continue
+            for i, lang in enumerate(['English', 'German']):
+                shown = []
+                for ref, path, start, end in code_refs(more[i]):
+                    full, n = diff_path(rows, path)
+                    if n:
+                        fail('%s: the %s parts.%s.more: `%s` names %d files of change.diff; give more of the path'
+                             % (fid, lang, k, ref, n))
+                        continue
+                    if not full or end < start or ref_lines(rows, full, start, end) is None:
+                        fail('%s: the %s parts.%s.more: `%s` is not in change.diff; code the change does not touch '
+                             'is copied as a block between three backticks, its file:line before it' % (fid, lang, k, ref))
+                        continue
+                    if k == 'comment' and any(p == full and s <= end and start <= e for p, s, e in marked):
+                        fail('%s: the %s parts.comment.more: `%s` repeats the lines the comment marks, which stand '
+                             'under its place line' % (fid, lang, ref))
+                    shown.append((full, start, end))
+                if k != 'comment':
+                    continue
+                text = prose(more[i])
+                for m in FILE_LINE.finditer(text):
+                    rest = re.match(r'[-–](\d+)', text[m.end():])
+                    place = m.group(0) + (rest.group(0) if rest else '')
+                    path, start = m.group(0).rsplit(':', 1)
+                    start = int(start)
+                    end = int(rest.group(1)) if rest else start
+                    full, _ = diff_path(rows, path)
+                    if not full or end < start or ref_lines(rows, full, start, end) is None:
+                        continue  # outside the diff: copied as a code block, which nothing here can check
+                    if any(p == full and s <= end and start <= e for p, s, e in marked):
+                        continue
+                    if not any(p == full and s <= start and end <= e for p, s, e in shown):
+                        fail('%s: the %s parts.comment.more names %s in the diff without its code: add the paragraph '
+                             '`%s` (report-sections.md, Findings 3.2, Code in the details)' % (fid, lang, place, place))
+
+
+def with_code_refs(data, diff_text):
+    """The cards as the page gets them, each with `code`: the lines of every code reference in its parts' details,
+    by the reference as written (ref_lines); data.json holds none of them."""
+    rows = diff_rows(diff_text) if diff_text else {}
+    out = []
+    for g in data:
+        code = {}
+        if rows and isinstance(g, dict) and isinstance(g.get('parts'), dict):
+            for v in g['parts'].values():
+                for text in (v.get('more') if isinstance(v, dict) and is_pair(v.get('more')) else []):
+                    for ref, path, start, end in code_refs(text):
+                        full, _ = diff_path(rows, path)
+                        lines = ref_lines(rows, full, start, end) if full else None
+                        if lines:
+                            code[ref] = lines
+        out.append(dict(g, code=code) if code else g)
+    return out
+
+
 def parse_diff(text):
     """Map each file of a unified diff to the GitLab line codes of its lines.
 
@@ -2167,6 +2287,7 @@ def main():
     diff_file = d.parent / 'inputs' / 'change.diff'
     diff = parse_diff(diff_file.read_text()) if diff_file.exists() else {}
     notes = check_anchors(spec, data, diff, diff_file)
+    check_code_refs(data, diff_file.read_text() if diff_file.exists() else '')
     page, n_links, fill_notes = fill_template(spec, data, diff, blockers)
     notes += fill_notes + manual_notes
 
@@ -2185,7 +2306,8 @@ def main():
     tokens['manual'] = 'var manual = %s;\n' % script_json(manual)
     toc_mark = '  <!-- toc: generated by assemble.py from the section and subsection headings -->'
     page = page.replace(toc_mark, '\x00toc\x00')
-    data = with_comment_lines(page_cards(spec, data), diff_file.read_text() if diff_file.exists() else '')
+    diff_text = diff_file.read_text() if diff_file.exists() else ''
+    data = with_code_refs(with_comment_lines(page_cards(spec, data), diff_text), diff_text)
     tokens['data'] = 'var findings = %s;\n' % script_json_lines(data)
 
     known = [f.get('id') for f in spec['findings']]

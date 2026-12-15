@@ -579,8 +579,15 @@ real tool set.
   fix after the level word (from `effort`), every option with its effort
   in its details; the comment's text is `null` when the finding has GitLab
   comments (they are its core) and what the author is told when it has
-  none, its details the cause in the code with `file:line` and a code
-  excerpt where it helps. The title says only what happens. `text` is the
+  none, its details the cause in the code with `file:line` and the code of
+  every place they name, the places the GitLab comment names included
+  (report-sections.md, Findings 3.2, Code in the details).
+  A place in the change gets a paragraph that is only its reference,
+  `` `path:N-M` ``, written the same in both languages: the page shows
+  its lines from `change.diff`, so the writer never copies code of the
+  change; only code the change does not touch, or lines it removes, is
+  copied between two lines of three backticks. The comment's details never
+  reference the lines the comment marks, which the page already shows. The title says only what happens. `text` is the
   part's core: one paragraph, one sentence, a second only to split the core
   readably, never a third (the context up to three), only what its part says, with the real names, no `file:line`, no
   list, never opening with its label or the word the page puts before it.
@@ -589,7 +596,8 @@ real tool set.
   `more` is the body of the part and
   holds most of the text: it explains the core further, each fact with its
   consequence, `file:line` allowed, a sequence as "1. " lines, parallel cases
-  as "- " lines, a code excerpt between two lines of three backticks, at
+  as "- " lines, code as a reference paragraph or between two lines of
+  three backticks (as for the comment's details), at
   most one bold lead (`**…**`) per paragraph; `null` only
   where the core says everything. A Blocker's `parts.comment.more` traces
   the path through the code with `file:line` up to the faulty spot, and its
@@ -648,7 +656,9 @@ real tool set.
   `url(#…)`, so no id occurs twice; `data.json` stays valid JSON. In the
   fragments every `.ptxt` gets its German twin `.ptxt` right after it, inside
   the same summary; in `data.json` the `text` and `more` pair of every card
-  part is translated (a `text` or `more` that is `null` stays `null`). The GitLab
+  part is translated (a `text` or `more` that is `null` stays `null`); a
+  paragraph that is only a code reference (`` `path:N-M` ``) and a code
+  block stay as written. The GitLab
   comments are translated too; for the comments it also gets
   gitlab-comments.md and `$SP/inputs/sources/glossary/` and keeps its rules
   and their brevity. It gets the

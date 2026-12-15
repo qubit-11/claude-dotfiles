@@ -686,7 +686,7 @@ a point the core does not name. The parts:
 | `reason` | Reason / Grund | why it is a finding, from `reason`: the broken intent with its quote, the gap, the vulnerability, the code health with its rule or `principle`, the missing test; for a non-blocking finding why it is named and what keeps it from blocking | the investigator's reasoning |
 | `evidence` | Evidence / Beleg | after the proof word the page shows (from `proof`): what proves it, in one sentence; for a `question` also what only the author can answer | the proof itself (the test and its output, the quote, where was searched) and how the reader checks it again |
 | `effort` | Effort / Aufwand | after the level word the page shows (from `effort.level`): the facts of the fix in one sentence (Effort, below) | every option with its effort, and why the recommended one |
-| `comment` | Comment / Kommentar | the GitLab comments as posted (`gitlab`); without GitLab comments (a patch, code files) its `text`: what the author is told | the cause in the code: the path with `file:line`, a code excerpt where it helps |
+| `comment` | Comment / Kommentar | the GitLab comments as posted (`gitlab`); without GitLab comments (a patch, code files) its `text`: what the author is told | the cause in the code: the path with `file:line`, and the code of every place it names (Code in the details, below) |
 
 What the example shows follows the kind:
 
@@ -751,7 +751,7 @@ Each part is `{"text": [en, de], "more": [en, de] | null}`:
 | Field | Shown | Written as |
 | --- | --- | --- |
 | `text` | always, as the part | the core of the part: one paragraph under the sentence rule of the visible text (one sentence, a second only to split the core readably, never a third; the context up to three), exact and readable, with the real names of the components; only what its part says (the example never in the reason, the cause in the code only in the comment's details); no `file:line`, no list, no context clause ("With X now …"); never starts with its label ("Reason: …") or, in the evidence and the effort, with the word the page puts before it. A reference to a rule or a document says what it says ("rule 2 lets only the main server migrate a replica"), never just its number. No word limit, and `assemble.py` fails a sentence over the limit: what keeps it short is what it leaves to its details, and the cold read judges it |
-| `more` | on a click on the part (a paragraph disclosure, `details.pt`), or `null` | the body of the part, which explains its core further: each fact with its consequence ("…, so the dialog stays busy"); `file:line` allowed, as many as the evidence path needs; one point per paragraph, a bold lead where it holds several points; a list stands here, never in the core; a code excerpt as a block between two lines of three backticks |
+| `more` | on a click on the part (a paragraph disclosure, `details.pt`), or `null` | the body of the part, which explains its core further: each fact with its consequence ("…, so the dialog stays busy"); `file:line` allowed, as many as the evidence path needs; one point per paragraph, a bold lead where it holds several points; a list stands here, never in the core; code as a paragraph that is only a reference to a place in the change, or as a block between two lines of three backticks (Code in the details, below) |
 
 A part whose core says everything has `more: null`. `comment.text` is
 `null` when the finding has GitLab comments (the comments are its core) and
@@ -776,6 +776,26 @@ keeps its own `Suggestion:` (DE `Vorschlag:`), since it is posted to the
 author as a proposal; a `problem` with `fixOpen` has none, and a `question`
 or an `unchecked` finding ends with `Question:` (DE `Frage:`) instead
 (gitlab-comments.md, What it says).
+
+**Code in the details.** Code stands in a part's details where it is the
+evidence: in the comment, in the example of an `improvement`, in the
+evidence when a test or a command gives the output; never in the context,
+the reason or the effort. A place in the change is shown by a paragraph
+that is only its reference in backticks, `` `path:N` `` or `` `path:N-M` ``
+(the path as `change.diff` names it, or its end when only one file of the
+diff ends in it), the same in both languages: the page shows that range's
+lines from `change.diff` under it, on the dark code block of the comment
+lines, numbered on the new side, nothing marked (`assemble.py`
+`with_code_refs`). No writer copies code of the change, so what the page
+shows is what the change holds. Code the change does not touch, or lines
+it removes, is copied as a block between two lines of three backticks, its
+`file:line` in the sentence before it. The comment's details show the code
+of every place they name, so the reader sees what the comment refers to
+without opening the code: each place in the diff outside the lines the
+comment marks has its reference paragraph, and none repeats the marked
+lines, which stand under the place line. A place the GitLab comment names
+("lines 26–35", a method it calls) is named in the details too, and so
+gets its code.
 
 A finding with `triggers` (SKILL.md §4, Merge) shows every trigger in
 `parts.example.more`, so no reader misses a reason the fix has to cover. Its
@@ -928,8 +948,9 @@ template, the fragments and `data.json`, and checks it. `data.json` is
 parsed, never executed, and the report carries exactly the checked array,
 each card with the proof word's key and the effort level added from
 `findings.json` (`page_cards`), which the cold read input adds the same way,
-and each `line` comment with the lines it marks from `change.diff`
-(`with_comment_lines`).
+each `line` comment with the lines it marks from `change.diff`
+(`with_comment_lines`), and each card with the lines of its code
+references (`with_code_refs`).
 `test_assemble.py` holds a failing case for each check listed here:
 
 - against `findings.json`: same ids F1..Fn (gaps only for ids in
@@ -965,6 +986,12 @@ and each `line` comment with the lines it marks from `change.diff`
   `removes` names each removed id in its `parts.context.text`, each removed
   finding names it back in its own, in each language, and every id in
   `removes` is another finding;
+- the code in the details, with `change.diff`: every code reference
+  paragraph names lines of one hunk of a file of the diff (a path end
+  naming one file only); in `parts.comment.more` none overlaps the lines a
+  `line` comment of the card marks, and every `file:line` it names inside
+  the diff and outside those lines lies in the range of one of its
+  reference paragraphs, in each language;
 - the verdict: `verdict.word` fits the open Blockers, a lead `<strong>`
   verdict word agrees with it, each language names every open Blocker in id
   order and no id that is not a finding;

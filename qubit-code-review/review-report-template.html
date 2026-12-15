@@ -309,6 +309,8 @@ summary:focus-visible > .pill[data-tip]::after { opacity: 1; transition-delay: .
 .glc-diff .dl-del { background: #3d1f1d; }
 .glc-diff .dl-sel { display: block; background: #693c14; border: 1px solid #ab6100; }
 .glc-diff .dl-mark { background: none; }
+.code-ref { margin: .5em 0; }
+.code-ref .cr-at { margin: 0 0 3px; font-size: .78rem; color: var(--muted); }
 .glc-at { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .8rem; margin-bottom: 4px; }
 .glc-at code { overflow-wrap: anywhere; }
 .glc-at a { font-family: var(--font-mono); }
@@ -921,15 +923,29 @@ html, body { overflow-anchor: none; }
     var m = /^\*\*([^*\n]+)\*\*/.exec(s);
     return m ? '<strong>' + inline(m[1]) + '</strong>' + inline(s.slice(m[0].length)) : inline(s);
   }
-  /* a block between two lines of three backticks is a code block, kept as written; the rest splits into paragraphs */
-  function block(s) {
+  /* a block between two lines of three backticks is a code block, kept as written; the rest splits into paragraphs.
+     code: the card's lines of each code reference (assemble.py with_code_refs), shown under a paragraph that is only
+     that reference */
+  function block(s, code) {
     return String(s).split(/(^```[^\n]*\n[\s\S]*?\n```[ \t]*$)/m).map(function (seg, i) {
       if (i % 2) { return '<pre><code>' + esc(seg.replace(/^```[^\n]*\n/, '').replace(/\n```[ \t]*$/, '')) + '</code></pre>'; }
-      return seg.trim() ? paragraphs(seg.trim()) : '';
+      return seg.trim() ? paragraphs(seg.trim(), code) : '';
     }).join('');
   }
-  function paragraphs(s) {
+  /* a place in the change with its lines, each [old, new, kind, text], on the dark code block of the comment lines,
+     numbered on the new side, nothing marked */
+  function codeRef(ref, rows) {
+    return '<div class="code-ref"><p class="cr-at"><code>' + esc(ref) + '</code></p><pre class="glc-diff"><code>' +
+      rows.map(function (r) {
+        return '<span class="dl' + (r[2] === '+' ? ' dl-add' : r[2] === '-' ? ' dl-del' : '') + '"><span class="dl-no">' +
+          esc(r[1] === null || r[1] === undefined ? '' : String(r[1])) + '</span><span class="dl-k">' + esc(r[2]) + '</span>' +
+          esc(r[3]) + '</span>';
+      }).join('') + '</code></pre></div>';
+  }
+  function paragraphs(s, code) {
     return String(s).split(/\n\s*\n/).map(function (para) {
+      var ref = /^`([^`\s]+?:\d+(?:[-\u2013]\d+)?)`$/.exec(para.trim());
+      if (ref && code && code[ref[1]]) { return codeRef(ref[1], code[ref[1]]); }
       var lines = para.split('\n');
       if (lines.every(function (l) { return /^- /.test(l); })) {
         return '<ul>' + lines.map(function (l) { return '<li>' + lead(l.slice(2)) + '</li>'; }).join('') + '</ul>';
@@ -940,7 +956,7 @@ html, body { overflow-anchor: none; }
       return '<p>' + lead(para) + '</p>';
     }).join('');
   }
-  function rich(v) { return Array.isArray(v) ? '<div data-lang="en">' + block(v[0]) + '</div><div data-lang="de">' + block(v[1]) + '</div>' : block(v); }
+  function rich(v, code) { return Array.isArray(v) ? '<div data-lang="en">' + block(v[0], code) + '</div><div data-lang="de">' + block(v[1], code) + '</div>' : block(v, code); }
   function richInline(v) { return Array.isArray(v) ? '<span data-lang="en">' + inline(v[0]) + '</span><span data-lang="de">' + inline(v[1]) + '</span>' : inline(v); }
   function matches(f, row, v) {
     if (v === 'all') { return true; }
@@ -1080,17 +1096,17 @@ html, body { overflow-anchor: none; }
   var PROOF_LABEL = {{proofLabels}}; var EFFORT_LABEL = {{effortLabels}};
   var CHEV = '<span class="chev" aria-hidden="true"></span>';
   function withChev(html) { return html.replace(/(<\/(?:p|li)>)((?:<\/[uo]l>)?)$/, CHEV + '$1$2'); }
-  function fieldText(v, word) {
+  function fieldText(v, word, code) {
     var text = v.text || ['', ''];
     if (word) { text = [0, 1].map(function (i) { return '**' + word[i] + '** · ' + text[i]; }); }
     if (!v.more) { return rich(text); }
     return '<details class="pt"><summary>' +
       '<div data-lang="en" class="ptxt">' + withChev(block(text[0])) + '</div><div data-lang="de" class="ptxt">' + withChev(block(text[1])) + '</div>' +
-      '</summary><div class="more-body">' + rich(v.more) + '</div></details>';
+      '</summary><div class="more-body">' + rich(v.more, code) + '</div></details>';
   }
   function commentPart(f, v) {
     if (!v.more) { return commentCore(f, v); }
-    return '<details class="pt"><summary>' + commentCore(f, v) + CHEV + '</summary><div class="more-body">' + rich(v.more) +
+    return '<details class="pt"><summary>' + commentCore(f, v) + CHEV + '</summary><div class="more-body">' + rich(v.more, f.code) +
       '</div></details>';
   }
   function parts(f) {
@@ -1098,7 +1114,7 @@ html, body { overflow-anchor: none; }
     var html = PARTS.map(function (k) {
       var v = src[k[0]] || { text: null, more: null };
       var row = '<dt data-field="' + k[0] + '">' + pair(k[1]) + '</dt><dd data-part="' + k[0] + '">' +
-        (k[0] === 'comment' ? commentPart(f, v) : fieldText(v, words[k[0]])) + '</dd>';
+        (k[0] === 'comment' ? commentPart(f, v) : fieldText(v, words[k[0]], f.code)) + '</dd>';
       /* the ticket line stands before the comment, which ends the card */
       if (k[0] === 'comment' && tickets(f).length) {
         row = '<dt>' + pair('Ticket') + '</dt><dd>' + jira(esc(tickets(f).join(', '))) + '</dd>' + row;
