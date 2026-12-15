@@ -299,14 +299,15 @@ summary:focus-visible > .pill[data-tip]::after { opacity: 1; transition-delay: .
 .glc-item + .glc-item { margin-top: 10px; }
 /* the lines a line comment marks in GitLab, from the diff (assemble.py comment_lines): always shown under the place line */
 .glc-lines { margin: 0 0 6px; }
-.glc-diff { margin: 0; padding: 6px 0; font-size: .78rem; }
+/* dark in either theme, as GitLab shows code (the dark theme's colours); the lines the comment marks in GitLab's own
+   highlight, over the green or red of an added or removed line */
+.glc-diff { margin: 0; padding: 6px 0; font-size: .78rem; background: #182029; color: #e5eaf0; border-color: #2b3745; }
 .glc-diff .dl { display: block; padding: 0 10px; white-space: pre; }
-.glc-diff .dl-no { display: inline-block; min-width: 3em; color: var(--muted); user-select: none; }
-.glc-diff .dl-k { display: inline-block; width: 1.4em; color: var(--muted); user-select: none; }
-.glc-diff .dl-add { background: var(--new-soft); }
-.glc-diff .dl-del { background: var(--warn-soft); }
-/* the lines the comment marks: orange as GitLab marks a selection, over the green or red of an added or removed line */
-.glc-diff .dl-mark { background: var(--mid-soft); box-shadow: inset 3px 0 0 var(--mid); font-weight: 600; }
+.glc-diff .dl-no { display: inline-block; min-width: 3em; color: #9aa6b4; user-select: none; }
+.glc-diff .dl-k { display: inline-block; width: 1.4em; color: #9aa6b4; user-select: none; }
+.glc-diff .dl-add { background: #153b36; }
+.glc-diff .dl-del { background: #3d1f1d; }
+.glc-diff .dl-mark { background: #693c14; box-shadow: inset 3px 0 0 #ab6100; font-weight: 600; }
 .glc-at { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .8rem; margin-bottom: 4px; }
 .glc-at code { overflow-wrap: anywhere; }
 .glc-at a { font-family: var(--font-mono); }

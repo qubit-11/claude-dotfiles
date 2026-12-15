@@ -762,8 +762,9 @@ it is no longer version of the comment but its explanation. 3.5 lists the
 comments without the details. Under the place line of each `line` comment stand,
 always visible, the lines it marks in GitLab,
 from `change.diff`, with up to three lines of context inside their hunk,
-the marked ones orange (bar and background, as GitLab marks a selection)
-and the number of the comment's side
+on a dark code block in either theme, as GitLab shows code, the marked
+ones in GitLab's own highlight (background `#693c14`, bar `#ab6100`), and
+the number of the comment's side
 (`assemble.py` `comment_lines`; on the card and in 3.5 alike); a `file`,
 `mr` or `thread` comment, or a run without `change.diff`, has none. No
 writer writes them. A Blocker always has `comment.more` with the
