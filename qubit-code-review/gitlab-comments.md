@@ -481,7 +481,11 @@ excepted. `Suggestion:` (DE `Vorschlag:`) stands only in a `problem` or an
 `improvement`, and every `improvement` has it, and every `problem` except
 one with `fixOpen`, which has none. `Question:` (DE `Frage:`) stands only in
 a `question` and an `unchecked` finding, each of which ends with a paragraph
-that starts with it, and their core is no question (it does not end in "?"). With GitLab comments, `notes.coldRead`
+that starts with it, and their core is no question (it does not end in "?"). The comment of a finding whose
+`proof` is not `reproduced` uses "reproduce" in no form, in either language,
+unless negated in the same clause or as an instruction ("how to reproduce",
+"zum Reproduzieren"): the word names only a run that showed the wrong
+result ([report-sections.md](report-sections.md), Findings 3.2, Evidence). With GitLab comments, `notes.coldRead`
 records the cold read (below), its counts adding up. The forbidden words, as whole
 words:
 
@@ -588,20 +592,38 @@ Cold reader.
   English text then goes to the translator with its German set to `TODO-DE`,
   as for any fix ([tooling.md](tooling.md), Translators). The orchestrator
   never fixes a comment in place.
-- **Second round, the last.** The comments these fixes changed get one more
-  cold read: `cold_read_input.py "$SP/report" <worktree> --name cold-read-2
-  --since cold-read` takes only the comments and cards whose visible text
-  changed since the first round. What that round names is
-  fixed or left; there is no third round.
+- **Second round, the last before the publish.** The comments these fixes
+  changed get one more cold read: `cold_read_input.py "$SP/report"
+  <worktree> --name cold-read-2 --since cold-read` takes only the comments
+  and cards whose visible text changed since the first round. What that
+  round names is fixed or left; there is no third round before the publish.
+- **After the publish.** A comment or card whose visible text changes after
+  the first publish (a fix, a new proof, a merge) gets one cold read of its
+  own before the republish: `cold_read_input.py "$SP/report" <worktree>
+  --name cold-read-p<n> --since published` takes only the texts changed
+  since the last publish (`assemble.py --mark-published` records them once
+  every findings file of the publish folder is recorded as sent), in both
+  languages, one run of steps 1 to 3. What it names is fixed or left as in
+  the second round. `assemble.py` fails a comment or card whose visible
+  text differs from the published one while no entry of
+  `notes.coldReadAfterPublish` names its finding. A report published before that record existed
+  has none: its first read after the publish takes every text (no
+  `--since`), and the republish records them.
 - **Record.** `notes.coldRead` in `findings.json`, both rounds together:
   `{"comments": <n>, "cards": <n>, "rounds": 1 | 2, "items": {"ref": <n>, "core": <n>, "excess": <n>,
   "calque": <n>, "mismatch": <n>}, "fixed": <n>, "left": ["F<n> <type>: <reason>"]}`.
   `comments` is the number of comments in `data.json`, `cards` the number of
-  cards, all of them read;
+  cards, all of them read, until the first publish; after it both stay as
+  read, and a comment or card withdrawn or added later changes neither;
   `fixed` plus the entries of `left` is the sum of `items`. The method
   section names it ([report-sections.md](report-sections.md), 4.2).
   `assemble.py` fails a report with GitLab comments without it, unless the
-  report was published before the cold read existed.
+  report was published before the cold read existed. Each read after the
+  publish adds an entry to `notes.coldReadAfterPublish`: `{"findings":
+  ["F<n>"], "items": {…}, "fixed": <n>, "left": ["F<n> <type>: <reason>"]}`,
+  `findings` the findings whose texts it read, the same sum, and the method
+  section names each; `notes.coldRead` keeps the rounds before the first
+  publish.
 
 ## Posting (only when asked)
 

@@ -13,7 +13,10 @@ flowchart TD
     Q -->|"yes"| U["Ask the user"]
     U --> B
     Q -->|"no"| C["2 Pick depth and roster"]
-    C --> D["3 Dispatch all reviewers in parallel<br/>same prompt, no hints;<br/>tests start in their own worktree"]
+    C --> DK{"deep: a file a container runs<br/>or a full stack, and Docker off?"}
+    DK -->|"yes"| DQ["Ask: start Docker now<br/>or go on without it"]
+    DQ --> D
+    DK -->|"no"| D["3 Dispatch all reviewers in parallel<br/>same prompt, no hints;<br/>tests start in their own worktree"]
     D --> E["4 Consolidate: merge, grounding check,<br/>investigators, severity, kind, aspect"]
     E --> F["5 Findings list in chat"]
     F --> G{"skip-report?"}
@@ -22,7 +25,10 @@ flowchart TD
     H --> I["assemble.py checks"]
     I -->|"fails"| H
     I -->|"passes"| J["Publish and pin the report<br/>(publish target)"]
-    J --> K["Comments become GitLab drafts<br/>(by hand or through the API)"]
+    J --> NR{"Something could run here<br/>but did not (notRun)?"}
+    NR -->|"yes"| NQ["Ask: run the open checks now?<br/>yes: run them, republish"]
+    NQ --> K
+    NR -->|"no"| K["Comments become GitLab drafts<br/>(by hand or through the API)"]
     K --> G2["The user submits the review in GitLab:<br/>summary pasted, Approve or Request changes"]
     G2 --> S["hand-back: outcome read from GitLab,<br/>ticket back, Slack reaction"]
     S --> L["Author answers or pushes fixes"]
@@ -30,7 +36,7 @@ flowchart TD
     M --> G2
 ```
 
-From dispatch until the report is published the run asks nothing; open points go into the method section.
+From dispatch until the report is published the run asks nothing; open points go into the method section. After the publish it asks one question when a check, a suite or the full stack could run on this machine but did not: run the open checks now? The report shows those under the verdict as "Not run", and each finding they would settle carries a red mark beside its proof word.
 
 ## Who reviews
 

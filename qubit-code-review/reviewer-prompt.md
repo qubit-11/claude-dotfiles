@@ -585,7 +585,10 @@ are judged separately (see the severity scale); a failure that needs an unmet re
 precondition: do the description, the repository's docs, the ticket or the
 author's reply in an MR thread name it in writing (quote it)?>. One exception to the read-only rules: to reproduce the
 claim you may create, read and run files inside
-<scratchpad>/investigate/<draft id>/ only, never in the subject.
+<scratchpad>/investigate/<draft id>/ only, never in the subject, and run a
+container from them when `docker info` succeeds (pulling an image is
+fine). Never start Docker yourself, never bind a port another stack uses,
+and remove your containers when you are done.
 Three checks before the verdict, where they apply:
 - A case derived from one side of an interface (a field a client treats as
   optional, an argument a function accepts, a value a reader handles)
@@ -680,7 +683,18 @@ choice is behind it. A name a developer can look up, never one you form.
   (a race, data only production holds); QUOTED, the rule word for word and
   the spot, or both sources of a contradiction; SEARCHED, where you looked
   and found nothing; NONE when REFUTED. Run it where it can run: a case you
-  could reproduce and only read is TRACED, and says why it did not run)
+  could reproduce and only read is TRACED, and says why it did not run.
+  The word "reproduce", in any form, names only a run that showed the
+  wrong result: a run of one step that by itself shows no wrong result is
+  named by what it showed ("the query, run on a copy of the table,
+  returned two rows"))
+- Not run: <what would run, why it did not, the command or step that runs
+  it> | NONE (a check of this claim that could run on this machine but
+  did not: the tool or service is here but was not available, such as
+  the Docker daemon off, a port another stack holds, or the stack not
+  started; NONE when the proof is REPRODUCED, QUOTED or SEARCHED, or when
+  the case cannot run anywhere locally: a race, data only production
+  holds)
 - Effort: SMALL | MEDIUM | LARGE | UNCLEAR | NONE: <the facts of the fix you
   answered OK, PARTIAL or recommended: scope (one place, files, modules,
   services), contract (signature, API, schema, stored data, and who has to

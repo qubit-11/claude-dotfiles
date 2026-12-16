@@ -133,6 +133,13 @@ details.pt[open] > summary .chev::after { transform: rotate(90deg); }
 .verdict.ok .verdict-icon { background: var(--new); }
 .verdict.fail .verdict-word { background: var(--warn-soft); border-color: var(--warn); }
 .verdict.fail .verdict-icon { background: var(--warn); }
+/* what could run on this machine but did not (findings.json notRun): a red box under the banner, a red mark on each
+   card it names */
+.not-run { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--warn); border-radius: 12px; background: var(--warn-soft); }
+.not-run-head { margin: 0 0 6px; color: var(--warn); font-weight: 700; }
+.not-run ul { margin: 0; padding-left: 1.2em; }
+.not-run li { overflow-wrap: anywhere; }
+.nr-mark { color: var(--warn); font-weight: 600; text-decoration: none; white-space: nowrap; }
 /* the stats: tiles as wide as their content, the total alone, its two parts one group with a shared frame, so they read as its split */
 .stats { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 28px; margin: 14px 0 6px; }
 .stat { display: block; min-width: 120px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; color: inherit; text-decoration: none; }
@@ -399,6 +406,7 @@ html, body { overflow-anchor: none; }
   <div class="verdict {{verdictClass}}"><!-- class set by assemble.py: ok without an open Blocker, else fail -->
     <p class="verdict-label"><span data-lang="en">Verdict</span><span data-lang="de">Urteil</span></p>
     <p class="verdict-word">{{verdictLine}}</p><!-- assemble.py: icon and "Approved" from verdict.word -->
+    <!-- notRun box: assemble.py writes it from findings.json notRun when it holds an entry -->
     <!-- slot:verdict: verdict.html, written by the findings writer, without the verdict word (assemble.py writes the banner above): an abstract, 2 to 4 short sentences, its first sentence the core, no details, no ids, no code: what the subject is for, then the gist of why it is or is not fit -->
     <p data-lang="en">What the subject is for, in words a user understands. The gist of why it is or is not fit: it works as intended, it does not do what it promises, it breaks something, or it violates the architecture.</p><p data-lang="de">Wofür der Gegenstand da ist, in Worten, die ein User versteht. Der Kern, warum er taugt oder nicht: er funktioniert wie gedacht, er hält nicht, was er verspricht, er macht etwas kaputt oder verletzt die Architektur.</p>
     <!-- /slot:verdict -->
@@ -846,7 +854,8 @@ html, body { overflow-anchor: none; }
          never starting with its label), and more, its details (everything else the part says: the steps, file:line, the
          list, a code excerpt) or null. Every card holds every part (report-sections.md, Findings 3.2). The findings writer
          writes both from the consolidated finding in findings.json, which stays the record. assemble.py adds proof and
-         effortLevel from findings.json: the words the page puts before the evidence and the effort. */
+         effortLevel from findings.json: the words the page puts before the evidence and the effort; and notRun: true
+         when a findings.json notRun entry names the finding, for the mark beside the proof word. */
       parts: {
         context: { text: ['<how the mechanism works, what the change wanted, new or old code>', '<DE>'], more: null },
         example: { text: ['<the case with values>', '<der Fall mit Werten>'], more: ['<the steps>', '<die Schritte>'] },
@@ -1097,14 +1106,21 @@ html, body { overflow-anchor: none; }
      PROOF_LABELS, EFFORT_LABELS); the comment part's summary is the GitLab comments */
   var PARTS = {{partLabels}};
   var PROOF_LABEL = {{proofLabels}}; var EFFORT_LABEL = {{effortLabels}};
+  /* a card a notRun entry names (assemble.py page_cards) shows a red mark beside its proof word, a link to the box
+     under the verdict banner */
+  var NOT_RUN = {{notRunCard}};
   var CHEV = '<span class="chev" aria-hidden="true"></span>';
   function withChev(html) { return html.replace(/(<\/(?:p|li)>)((?:<\/[uo]l>)?)$/, CHEV + '$1$2'); }
-  function fieldText(v, word, code) {
+  function withMark(html, i, mark) {
+    return mark ? html.replace('</strong>', '</strong> <a class="nr-mark" href="#not-run">\u2757 ' + esc(NOT_RUN[i]) + '</a>') : html;
+  }
+  function fieldText(v, word, code, mark) {
     var text = v.text || ['', ''];
     if (word) { text = [0, 1].map(function (i) { return '**' + word[i] + '** · ' + text[i]; }); }
-    if (!v.more) { return rich(text); }
+    var en = withMark(block(text[0]), 0, word && mark), de = withMark(block(text[1]), 1, word && mark);
+    if (!v.more) { return '<div data-lang="en">' + en + '</div><div data-lang="de">' + de + '</div>'; }
     return '<details class="pt"><summary>' +
-      '<div data-lang="en" class="ptxt">' + withChev(block(text[0])) + '</div><div data-lang="de" class="ptxt">' + withChev(block(text[1])) + '</div>' +
+      '<div data-lang="en" class="ptxt">' + withChev(en) + '</div><div data-lang="de" class="ptxt">' + withChev(de) + '</div>' +
       '</summary><div class="more-body">' + rich(v.more, code) + '</div></details>';
   }
   function commentPart(f, v) {
@@ -1117,7 +1133,7 @@ html, body { overflow-anchor: none; }
     var html = PARTS.map(function (k) {
       var v = src[k[0]] || { text: null, more: null };
       var row = '<dt data-field="' + k[0] + '">' + pair(k[1]) + '</dt><dd data-part="' + k[0] + '">' +
-        (k[0] === 'comment' ? commentPart(f, v) : fieldText(v, words[k[0]], f.code)) + '</dd>';
+        (k[0] === 'comment' ? commentPart(f, v) : fieldText(v, words[k[0]], f.code, k[0] === 'evidence' && f.notRun)) + '</dd>';
       /* the ticket line stands before the comment, which ends the card */
       if (k[0] === 'comment' && tickets(f).length) {
         row = '<dt>' + pair('Ticket') + '</dt><dd>' + jira(esc(tickets(f).join(', '))) + '</dd>' + row;

@@ -676,8 +676,10 @@ real tool set.
 - Cold reader (SKILL.md §6.2, for a branch, MR or PR):
   `general-purpose` without a `model` override, so it runs on the
   orchestrator's model: it has to catch what the translator on the smaller
-  model missed. Never `fork`: it must not know the report. One per run, a
-  second only for the comments changed after the first
+  model missed. Never `fork`: it must not know the report. One per run
+  before the first publish, a second only for the comments changed after
+  the first; after the publish, one for each change of comments or cards
+  before its republish
   ([gitlab-comments.md](gitlab-comments.md), Cold read). The first round
   runs in two parts, so the English read does not wait for the German. When
   the findings writer returns, build the English input with `python3 <skill
@@ -696,7 +698,9 @@ real tool set.
   does the whole round in one run, as the second
   round does (its brief without `<stop>`), output `cold-read`. The second round (`--name cold-read-2 --since
   cold-read`) is one run of steps 1 to 3, since the German exists by then;
-  its reader builds the German packet itself. A reader gets the paths, never
+  its reader builds the German packet itself. A read after the publish
+  (`--name cold-read-p<n> --since published`, n counting from 1) runs the
+  same way. A reader gets the paths, never
   `cold-read-labels.json`, `findings.json`, `data.json` or a fragment.
   Output names `cold-read` and `cold-read-de` (`cold-read-2`), saved with
   `save_output.py`. Brief, with `<name>` `cold-read` or `cold-read-2`,
@@ -755,7 +759,11 @@ real tool set.
 - Investigator: `general-purpose` with the investigator or batch variant,
   read-only, every depth, as the check table in SKILL.md §4 says. One
   verdict per claim, each stating the facts and then a final severity. It may build fixtures only under
-  `$SP/investigate/<draft id>/`.
+  `$SP/investigate/<draft id>/`, and run a container from them when
+  `docker info` succeeds (pulling an image is fine). It never starts Docker
+  itself, never binds a port another stack uses, and removes its
+  containers. A check it could run here but did not goes into its `Not
+  run` line (SKILL.md §5, Not run).
 - Ticket search (SKILL.md §4, step 9): one `general-purpose` subagent after
   the last check, output name `ticket-search`, only when the session has the
   tracker's tools and the profile names `ticketProjects`. It never sees a
@@ -886,7 +894,10 @@ and `state.after-late` after it, then the same `diff`). Suites with
 `pnpm --filter '<package>' run test '<spec path>'`, lint via the package's
 staged-lint script over the changed files, the AOT build when templates
 changed. Known pre-existing failures are named in the report, not attributed to
-the change. A passing suite is read for its console lines too: `grep -E
+the change. A suite that could run here but did not (a service it needs was
+not available, such as the Docker daemon off or a port another stack holds)
+is a `skipped` row in 4.1 and a `notRun` entry (SKILL.md §5, Not run).
+A passing suite is read for its console lines too: `grep -E
 'console\.(error|warn)|Error:' "$SP/checks/<suite>.txt"`, one claim per
 distinct message ("the suite prints <message> at <spec file>"), each
 through steps 3 to 7 like any claim only a test raised. Its investigator's
@@ -922,8 +933,8 @@ through steps 3 to 7.
 these steps and records its times in the skill notes.
 1. Only when no other local stack runs (the profile says how to check,
    without printing any process's environment). A stack that runs means
-   "full stack not run: a stack runs in <directory>" in 4.1, and the review
-   goes on without it.
+   "full stack not run: a stack runs in <directory>" in 4.1 and a `notRun`
+   entry (SKILL.md §5, Not run), and the review goes on without it.
 2. Before starting, dump the local databases the stack writes into
    `$SP/checks/db-before/` (the profile's command), so step 6 can restore them.
 3. In the test worktree, after its last suite: the profile's builds and

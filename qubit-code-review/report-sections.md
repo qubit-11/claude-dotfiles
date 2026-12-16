@@ -109,7 +109,11 @@ files, the system or process they describe.
              "ranking": "<foreign scope ranking and the scopes that got runs>",
              "manualPublished": ["<manual test ids on the page at the last publish>"],
              "coldRead": { "comments": 16, "cards": 9, "rounds": 1, "items": { "ref": 2, "core": 0, "excess": 1, "calque": 3, "mismatch": 0 }, "fixed": 4,
-                           "left": ["F<n> <ref | core | excess | calque | mismatch>: <reason>"] } /* with GitLab comments; gitlab-comments.md, Cold read */ },
+                           "left": ["F<n> <ref | core | excess | calque | mismatch>: <reason>"] } /* with GitLab comments; gitlab-comments.md, Cold read */,
+             "coldReadAfterPublish": [ { "findings": ["F<n>"], "items": { "ref": 0, "core": 1, "excess": 0, "calque": 0, "mismatch": 0 }, "fixed": 1,
+                                         "left": ["F<n> <type>: <reason>"] } ] /* one per cold read after the first publish; gitlab-comments.md, Cold read */ },
+  "notRun": [ { "what": "<the check, suite or stack>", "why": "<why it did not run here>", "how": "<the command or step that runs it>",
+                "findings": ["F<n>"] } ] /* what could run on this machine but did not, [] when everything ran (SKILL.md §5, Not run) */,
   "topics": [ { "id": "T1", "name": ["<EN>", "<DE>"], "approach": true | false /* false: a part the goal does not need */,
                 "files": ["<changed path or path pattern>"] } ] /* the explorer's # Topics, copied (SKILL.md §3); never `cross` */,
   "manual": null | { "setup": "<one shared setup: stack, URL, accounts>",
@@ -156,6 +160,12 @@ findings in the fragments link to their cards, as in the cards.
 ([gitlab-comments.md](gitlab-comments.md), Prefix); without it the review
 uses `google`. With GitLab comments, `assemble.py` fails a name without a
 usable preset.
+`notRun` lists what could run on this machine but did not (SKILL.md §5,
+Not run): each entry's `what`, `why` and `how` in English, `findings` the
+ids it would settle, `[]` for none. It is written with the first decisions
+and is `[]` when everything ran; `assemble.py` fails a run without it,
+unless the report was published before `notRun` existed. It never changes
+a severity, a kind, a proof or the verdict.
 `effort` records how much ran and how long, for the first line of 4.2, which
 `assemble.py` builds from it (no writer touches it). Each phase has `started`
 and `ended`, ISO 8601 times with a time zone (`date -u
@@ -327,6 +337,16 @@ No finding id, no code name (`<code>`), no count, and nothing the banner and
 the stats row show (no verdict word, no Blocker count). The abstract adds no
 fact the findings lack. `assemble.py` fails each of these. What the verdict covers and what the depth does not
 search stands in 4.2.
+
+When `notRun` holds an entry, `assemble.py` puts a box directly under the
+banner, before the abstract: a red ❗, the heading "Not run" / "Nicht
+gelaufen", and one line per entry with its `what`, its `why`, its `how`
+(a command in backticks shows as code) and the ids it names as links to
+their cards. The labels are German in the German view; the fields stay as
+`findings.json` holds them, as the header values do. Each card an entry
+names shows a red ❗ "not run" / "nicht gelaufen" beside its proof word,
+a link to the box. No writer writes either; the box changes nothing in the
+verdict or the abstract.
 
 ## Manual tests (3.1)
 
@@ -623,7 +643,8 @@ finding is a `question` (Kinds). A check's PARTIAL becomes `fixLeaves`,
 its OPEN `fixOpen`; `fix` and `parts.effort.text` say what is left or open.
 A check's `Proof:` becomes `proof`, its `Effort:` `effort`, and the Blocker
 reason it confirmed (or, for a non-blocking finding, names as the closest)
-`reason`.
+`reason`. Its `Not run:`, when not NONE, becomes a `notRun` entry with the
+finding's id.
 
 A finding with a `principle` (only Architecture and Complexity carry one) gives
 it inside its `cause` (the consolidated text) and in `parts.reason.text`: the
@@ -719,6 +740,21 @@ Whether a behaviour is intended goes into the reason, and the finding is a
 `question`. An `unchecked` finding shows the word Unchecked / Ungeprüft and
 why. The proof words the page shows: Reproduced / Reproduziert, Traced in the
 code / Im Code nachvollzogen, Quoted / Zitiert, Searched / Gesucht.
+
+The word "reproduce" in every form (reproduced, reproduces, reproduction,
+reproducible; reproduziert, reproduzieren, Reproduktion, reproduzierbar)
+names only a run that showed the wrong result, the proof `reproduced`. A
+run of one step that by itself shows no wrong result is named by what it
+showed ("the query, run on a copy of the table, returned two rows"). A
+`traced` proof of a case that could run on this machine names why it did
+not run, and the finding has a `notRun` entry. For a finding whose proof is
+not `reproduced`, `assemble.py` fails the word in its `evidence` in
+`findings.json` (the record the chat list prints), in its evidence text and
+details and in its GitLab comments, in either language, unless a negation
+stands in the same clause ("not reproduced", "could not be reproduced",
+"nicht reproduziert", "ließ sich nicht reproduzieren") or it is an
+instruction ("how to reproduce", "zum Reproduzieren"). Code in backticks
+is no claim.
 
 **Effort.** The effort rates the proposed fix, never the finding. It counts
 no lines (a few lines of timing logic can be delicate, a trivial text can
@@ -892,7 +928,8 @@ Gegenstand."
 
 A table: check, result pill (green, red, skipped), one line of detail. One row
 per suite, lint run, build, merge test, promotion checks, and the final
-`git status`. Say what was not run and why.
+`git status`. Say what was not run and why; what could run here but did
+not is also a `notRun` entry, which the box under the banner shows.
 
 ## Method and sources (4.2)
 
@@ -923,7 +960,7 @@ checked by its own investigator, or `unchecked` after it failed for good;
 severity from the investigators' final severities, a Blocker standing when two
 disagree across the Blocker line; a claim refuted only when every
 investigator refuted it),
-refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for an MR, the threads: how many the run read (after the reviewers, who did not see them), how many findings they matched and with which result (settles, leaves, decision), how many threads no finding matched and what their batch found (`notes.threads`), or that the fetch failed; for GitLab comments, the cold read (`notes.coldRead`): how many comments and cards a reader without the report read, in how many rounds, how many unclear references, comments whose first paragraph is not their core, words or parts a comment loses nothing without, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason. This is the only place a
+refuted claims named here, every id withdrawn after publish (`notes.withdrawn`, "fixed in <sha>" after an update at a new sha), for an updated report each run in `meta.runs` with its date and sha and which findings each raised, severity from the investigators' final severities; how many side findings the investigators named and how many became findings (`notes.sideFindings`); for an MR, the threads: how many the run read (after the reviewers, who did not see them), how many findings they matched and with which result (settles, leaves, decision), how many threads no finding matched and what their batch found (`notes.threads`), or that the fetch failed; for GitLab comments, the cold read (`notes.coldRead`): how many comments and cards a reader without the report read, in how many rounds, how many unclear references, comments whose first paragraph is not their core, words or parts a comment loses nothing without, translated German sentences and differences between the languages it named, how many were fixed, and each one left with its reason; and each cold read after the publish (`notes.coldReadAfterPublish`): the findings whose texts it read, how many items it named and fixed, and each one left. This is the only place a
 source is named; the findings below carry no attribution.
 
 The consolidation paragraph also names what no run covered: failed runs,
@@ -1060,13 +1097,34 @@ references (`with_code_refs`).
   each language; each GitLab comment has one "- " line per
   trigger, three at most, in each language;
 - with GitLab comments, `notes.coldRead` in its shape: `comments` the number
-  of comments in `data.json`, `cards` the number of cards, `rounds` 1 or 2, `fixed` plus the entries of
+  of comments in `data.json`, `cards` the number of cards (until the first
+  publish; after it both stay as read, so a finding withdrawn or added
+  later changes neither), `rounds` 1 or 2, `fixed` plus the entries of
   `left` the sum of `items`, each entry of `left` "F<n> <type>: <reason>"
   for a finding of the report; a report published before the cold read
   existed passes without it, with a printed note;
 - with `notes.coldRead`, each language of `method.html` names it: the
   `comments` and `cards` numbers, the `fixed` number when it is not 0, and every finding
   id that starts an entry of `left`;
+- `notes.coldReadAfterPublish`, when given, a list and only after the first
+  publish; each entry with `findings` (ids of the report), the five
+  `items`, `fixed` plus the entries of `left` the sum of `items`, each entry
+  of `left` "F<n> <type>: <reason>" for one of its findings; each language
+  of `method.html` names every id of its `findings` and its `fixed` number
+  when it is not 0;
+- after a publish (`<SP>/state/published-labels.json`, which
+  `--mark-published` writes from the findings files of the publish folder
+  once each is recorded as sent): every comment or card whose visible text
+  differs from the published one belongs to a finding an entry of
+  `notes.coldReadAfterPublish` names;
+- `notRun` a list, each entry with a non-empty `what`, `why` and `how` and a
+  `findings` list of ids of the report; a run without it fails, unless the
+  report was published before `notRun` existed (a printed note then says
+  the proof word was not checked);
+- for a finding whose `proof` is not `reproduced` (an `unchecked` one
+  included), no affirmative "reproduce" in any form in its `evidence` in
+  `findings.json`, its `parts.evidence.text`, `parts.evidence.more` or
+  GitLab comments, in either language (Findings 3.2, Evidence);
 - each language of `method.html` names every finding id that starts an
   entry of `notes.withdrawn`;
 - no `TODO-DE` left in `data.json`, a fragment or `manual.json`: the

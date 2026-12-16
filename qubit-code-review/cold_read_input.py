@@ -12,7 +12,9 @@ read in both languages (the English packet may be built before the German exists
 longer match the findings and places of the English packet. <SP> is the report dir's parent;
 <name> defaults to cold-read. --since <name> keeps only the comments and cards whose visible text that round's labels
 file does not hold, compared by text, so a card dropped since then shifts nothing back in (the second round,
-gitlab-comments.md, Cold read). Labels are C1, C2, … in data.json
+gitlab-comments.md, Cold read). --since published compares with the texts as last published, which
+`assemble.py --mark-published` keeps in <SP>/state/published-labels.json (a cold read after the publish).
+Labels are C1, C2, … in data.json
 order and carry no finding id, no severity and no kind; cards get K1, K2, … the same way. The packet holds per comment the
 place, the code around it (CONTEXT lines before and after, the commented lines marked; a removed line from the diff's old
 side) and the text, and per card its title and each part's label and core, nothing else (the comment part's core is
@@ -228,6 +230,25 @@ def labels_of(items, card_items):
     return labels
 
 
+def load_cards(report):
+    """data.json as the page gets it: the proof word and the effort level from findings.json (assemble.py page_cards)."""
+    data = json.loads((report / 'data.json').read_text())
+    spec_file = report / 'findings.json'
+    if spec_file.exists():
+        data = page_cards(json.loads(spec_file.read_text()), data)
+    return data
+
+
+def current_labels(report):
+    """The labels of every comment and card as they are now; assemble.py --mark-published keeps them as the texts
+    published. None without a readable data.json."""
+    try:
+        data = load_cards(report)
+    except (OSError, ValueError, TypeError, AttributeError, KeyError):
+        return None
+    return labels_of(comments(data), cards(data))
+
+
 def main(argv):
     de = '--de' in argv
     args = [a for a in argv if a != '--de']
@@ -252,14 +273,15 @@ def main(argv):
         return 1
     diff_file = sp / 'inputs' / 'change.diff'
     diff = diff_lines(diff_file.read_text(errors='replace')) if diff_file.exists() else {}
-    data = json.loads(data_file.read_text())
-    spec_file = report / 'findings.json'
-    if spec_file.exists():
-        # the proof word and the effort level come from the record, as on the page (assemble.py page_cards)
-        data = page_cards(json.loads(spec_file.read_text()), data)
+    # the proof word and the effort level come from the record, as on the page (assemble.py page_cards)
+    data = load_cards(report)
     items, card_items = comments(data), cards(data)
     if '--since' in opts:
         prev_file = state / ('%s-labels.json' % opts['--since'])
+        if not prev_file.exists() and opts['--since'] == 'published':
+            print('no published texts recorded in %s: assemble.py --mark-published records them after each publish; '
+                  'a report published before that record existed reads every text (no --since)' % prev_file)
+            return 1
         if not prev_file.exists():
             print('missing %s: --since names the round whose labels file holds the texts read' % prev_file)
             return 1

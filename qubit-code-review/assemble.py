@@ -10,7 +10,10 @@ check fails. The orchestrator reads only the check result.
 The second form prints the run-folder name of the review from findings.json (key, ticket, name, date, short sha, run).
 The first form also writes <report dir>/publish/ (the page and its files) and names the files that changed since the
 last publish; how they go out is the publish target's (_publish/README.md). The third form, run after a publish with
-the files it sent (or with none: the whole folder), records them as published (publish/manifest.json).
+the files it sent (or with none: the whole folder), records them as published (publish/manifest.json), and, once
+every findings file is recorded as sent, the visible texts of the comments and cards in them
+(<report dir>/../state/published-labels.json, for cold_read_input.py --since published and the check that a text
+changed after the publish got a cold read of its own).
 The page checks (parser, language twins, paragraph disclosures, citations, table of contents, active content) come from
 qubit-explanation-page/page_check.py, which also checks a standalone explanation page.
 """
@@ -196,6 +199,27 @@ MANUAL_TEXT = ['do', 'expect']
 COLD_READ_TYPES = ('ref', 'core', 'excess', 'calque', 'mismatch')
 # what a writer puts in the German side of a text it changed after the translator ran (tooling.md, Translators)
 PLACEHOLDER = 'TODO-DE'
+# the word "reproduce" in every form, English and German: it names only a run that showed the wrong result, the proof
+# reproduced (report-sections.md, Findings 3.2, Evidence)
+REPRODUCE = re.compile(r'reprodu(?:c|z|kt)\w*', re.I)
+# where a clause ends: a sentence or clause mark, or a word that joins two clauses
+CLAUSE_END = re.compile(r'[.;:!?,()\n]|\s(?:and|but|while|whereas|und|aber|sondern|doch|während)\s', re.I)
+# a negation that takes the word back in its clause, per language [en, de]: English puts it before the word ("not
+# reproduced", "could not reproduce"), German also after it ("reproduzierte den Fehler nicht"). "without" and "ohne"
+# count only when they govern the word itself ("without reproducing it", "ohne ihn zu reproduzieren"), never when they
+# govern a noun ("without a cache")
+NEGATION_BEFORE = [re.compile(r"\b(?:not|never|no|cannot|unable)\b|n't\b|\bwithout\s+$", re.I),
+                   re.compile(r'\b(?:nicht|nichts|nie|niemals|kein\w*|weder)\b|\bohne\b.*\bzu\s+$', re.I)]
+NEGATION_AFTER = [None, re.compile(r'\b(?:nicht|nichts|nie|niemals|kein\w*|weder)\b', re.I)]
+# an instruction, which claims no run
+INSTRUCTION = [re.compile(r'\bhow to reproduce\b', re.I), re.compile(r'\bzum reproduzieren\b', re.I)]
+# findings.json notRun: what could run on this machine but did not (SKILL.md §5, Not run); the box under the verdict
+# banner and the mark beside the proof word of each finding an entry names
+NOT_RUN_KEYS = ['what', 'why', 'how', 'findings']
+NOT_RUN_MARK = '\x00notRun\x00'
+NOT_RUN_LABEL = ['Not run', 'Nicht gelaufen']
+NOT_RUN_CARD = ['not run', 'nicht gelaufen']
+NOT_RUN_LINE = {'run': ['Run', 'Ausführen'], 'findings': ['Findings', 'Findings']}
 TICKET = re.compile(r'^[A-Z][A-Z0-9]*-\d+$')
 # the name leads the browser tab, which cuts the end off
 NAME_MAX = 40
@@ -957,14 +981,139 @@ def page_cards(spec, data):
     """The cards as the page gets them: each with the proof word and the effort level from findings.json, so the
     card shows the word and data.json holds only the writer's sentence after it."""
     facts = {f.get('id'): f for f in spec['findings']}
+    not_run = not_run_ids(spec)
     out = []
     for g in data:
         f = facts.get(g.get('id')) or {}
         c = dict(g)
         c['proof'] = 'unchecked' if f.get('check') == 'unchecked' else f.get('proof')
         c['effortLevel'] = f['effort'].get('level') if isinstance(f.get('effort'), dict) else None
+        if g.get('id') in not_run:
+            c['notRun'] = True
         out.append(c)
     return out
+
+
+def not_run_ids(spec):
+    """The ids the notRun entries name: their cards carry the Not run mark beside the proof word."""
+    nr = spec.get('notRun')
+    return {x for e in nr if isinstance(e, dict) and isinstance(e.get('findings'), list) for x in e['findings']
+            if isinstance(x, str)} if isinstance(nr, list) else set()
+
+
+def check_not_run(spec):
+    """findings.json notRun: what could run on this machine but did not (SKILL.md §5, Not run), each entry
+    {what, why, how, findings}, `findings` the ids it would settle ([] for none). Returns the checked entries; a run
+    published before notRun existed has none."""
+    if 'notRun' not in spec:
+        if not (spec.get('meta') or {}).get('published'):
+            fail('notRun missing: findings.json lists what could run here but did not, [] when everything ran '
+                 '(report-sections.md, findings.json)')
+        return []
+    nr = spec['notRun']
+    if not isinstance(nr, list):
+        fail('notRun must be a list of {"what", "why", "how", "findings"} (report-sections.md, findings.json)')
+        return []
+    known = {f.get('id') for f in spec['findings']}
+    out = []
+    for i, e in enumerate(nr):
+        if not isinstance(e, dict):
+            fail('notRun[%d] must be {"what", "why", "how", "findings"}' % i)
+            continue
+        ok = True
+        for k in NOT_RUN_KEYS[:3]:
+            if not (isinstance(e.get(k), str) and e[k].strip()):
+                fail('notRun[%d] lacks %s' % (i, k))
+                ok = False
+        ids = e.get('findings')
+        if not (isinstance(ids, list) and all(isinstance(x, str) for x in ids)):
+            fail('notRun[%d] lacks findings: the ids it would settle, [] for none' % i)
+            ok = False
+        else:
+            for x in ids:
+                if x not in known:
+                    fail('notRun[%d] names %s, which is no finding of the report' % (i, x))
+                    ok = False
+        if ok:
+            out.append(e)
+    return out
+
+
+def not_run_box(entries):
+    """The box under the verdict banner: a red mark, the heading, one line per notRun entry in each language, the
+    English fields as data (a command or step in backticks shown as code) and the ids as links to their cards."""
+    if not entries:
+        return ''
+
+    def text(t):
+        return re.sub(r'`([^`\n]+)`', r'<code>\1</code>', html.escape(t.strip()))
+    lines = []
+    for e in entries:
+        langs = []
+        for i, lang in enumerate(['en', 'de']):
+            line = '<strong>%s</strong> · %s · %s: %s' % (text(e['what']), text(e['why']), NOT_RUN_LINE['run'][i], text(e['how']))
+            if e['findings']:
+                line += ' · %s: %s' % (NOT_RUN_LINE['findings'][i], ', '.join('<a href="#%s">%s</a>' % (x, x) for x in e['findings']))
+            langs.append('<span data-lang="%s">%s</span>' % (lang, line))
+        lines.append('      <li>%s</li>\n' % ''.join(langs))
+    return ('    <div class="not-run" id="not-run">\n      <p class="not-run-head"><span class="nr-icon" aria-hidden="true">❗</span> '
+            '%s</p>\n      <ul>\n%s      </ul>\n    </div>\n' % (lang_pair(NOT_RUN_LABEL), ''.join('  ' + l for l in lines)))
+
+
+def reproduce_claims(text, lang):
+    """The forms of "reproduce" a text uses in the affirmative, outside code (lang 0 English, 1 German): each without
+    a negation in its clause (before the word in English, before or after it in German) and outside an instruction
+    ("how to reproduce", "zum Reproduzieren")."""
+    text = re.sub(r'`[^`\n]*`', ' ', FENCE.sub(' ', text))
+    ends = list(CLAUSE_END.finditer(text))
+    out = []
+    for m in REPRODUCE.finditer(text):
+        start = max([e.end() for e in ends if e.end() <= m.start()], default=0)
+        stop = min([e.start() for e in ends if e.start() >= m.end()], default=len(text))
+        before, after = text[start:m.start()], text[m.end():stop]
+        if INSTRUCTION[lang].search(text[start:stop]) or NEGATION_BEFORE[lang].search(before) or (
+                NEGATION_AFTER[lang] and NEGATION_AFTER[lang].search(after)):
+            continue
+        out.append(m.group(0))
+    return out
+
+
+def check_proof_word(spec, data, notes):
+    """The word "reproduce" names only a run that showed the wrong result (report-sections.md, Findings 3.2, Evidence):
+    a finding whose proof is not `reproduced` never uses it in the affirmative, in its `evidence` in findings.json, its
+    card's evidence (text and details) or its GitLab comments, in either language. A run published before notRun
+    existed is exempt."""
+    if 'notRun' not in spec and (spec.get('meta') or {}).get('published'):
+        notes.append('proof word not checked: published before notRun existed')
+        return
+    facts = {f.get('id'): f for f in spec['findings']}
+    for f in spec['findings']:
+        # the record the chat list prints (SKILL.md §5), English only
+        proof = 'unchecked' if f.get('check') == 'unchecked' else f.get('proof')
+        words = reproduce_claims(f['evidence'], 0) if proof != 'reproduced' and isinstance(f.get('evidence'), str) else []
+        if words:
+            fail('%s: the findings.json evidence says %r, but its proof is %s: "reproduce" names only a run that showed '
+                 'the wrong result; name what the run showed, or say in the same clause that it did not reproduce '
+                 '(report-sections.md, Findings 3.2, Evidence)' % (f.get('id'), words[0], proof))
+    for g in data:
+        f = facts.get(g.get('id')) if isinstance(g, dict) else None
+        if not f:
+            continue
+        proof = 'unchecked' if f.get('check') == 'unchecked' else f.get('proof')
+        if proof == 'reproduced':
+            continue
+        ev = g['parts'].get('evidence') if isinstance(g.get('parts'), dict) else None
+        places = [('parts.evidence.text', ev.get('text')), ('parts.evidence.more', ev.get('more'))] if isinstance(ev, dict) else []
+        places += [('GitLab comment %d' % n, c.get('text')) for n, c in enumerate(g.get('gitlab') or [], 1) if isinstance(c, dict)]
+        for where, pair in places:
+            if not is_pair(pair):
+                continue
+            for i, lang in enumerate(['English', 'German']):
+                words = reproduce_claims(pair[i], i)
+                if words:
+                    fail('%s: the %s %s says %r, but its proof is %s: "reproduce" names only a run that showed the wrong '
+                         'result; name what the run showed, or say in the same clause that it did not reproduce '
+                         '(report-sections.md, Findings 3.2, Evidence)' % (g['id'], lang, where, words[0], proof))
 
 
 def check_findings(spec, data):
@@ -1223,10 +1372,12 @@ def check_cold_read(spec, data, notes):
              '"excess": n, "calque": n, "mismatch": n}, '
              '"fixed": n, "left": ["F<n> <type>: <reason>"]} (gitlab-comments.md, Cold read)')
         return
-    if cr['comments'] != n:
+    # the counts of the rounds before the first publish: checked until it, then kept as read; a comment or card
+    # withdrawn or added after it changes data.json, not them (notes.coldReadAfterPublish covers the later reads)
+    if cr['comments'] != n and not (spec.get('meta') or {}).get('published'):
         fail('notes.coldRead.comments is %d, but data.json holds %d GitLab comments: every comment gets a cold read, '
              'a changed or added one in the second round' % (cr['comments'], n))
-    if cr['cards'] != len(data):
+    if cr['cards'] != len(data) and not (spec.get('meta') or {}).get('published'):
         fail('notes.coldRead.cards is %d, but data.json holds %d cards: every card\'s visible text gets a cold read, '
              'a changed one in the second round' % (cr['cards'], len(data)))
     known = {f.get('id') for f in spec['findings']}
@@ -1263,6 +1414,89 @@ def check_method_cold_read(root, spec):
         if missing:
             fail('method.html: the %s text does not name the cold read (notes.coldRead): %s (report-sections.md, 4.2)'
                  % (lang, '; '.join(missing)))
+
+
+def check_cold_read_after(spec):
+    """notes.coldReadAfterPublish: one cold read per change of GitLab comments or cards after the first publish
+    (gitlab-comments.md, Cold read), each naming the findings whose texts it read, with every item fixed or left."""
+    after = (spec.get('notes') or {}).get('coldReadAfterPublish')
+    if after is None:
+        return
+    if not isinstance(after, list):
+        fail('notes.coldReadAfterPublish must be a list, one entry per cold read after the publish')
+        return
+    if after and not (spec.get('meta') or {}).get('published'):
+        fail('notes.coldReadAfterPublish holds a read, but the report was never published (meta.published): the cold '
+             'reads before the first publish go to notes.coldRead')
+    known = {f.get('id') for f in spec['findings']}
+    for n, e in enumerate(after):
+        items = e.get('items') if isinstance(e, dict) else None
+        if not (isinstance(e, dict) and isinstance(e.get('findings'), list) and e['findings']
+                and all(isinstance(x, str) for x in e['findings'])
+                and isinstance(items, dict) and sorted(items) == sorted(COLD_READ_TYPES) and all(is_count(v) for v in items.values())
+                and is_count(e.get('fixed')) and isinstance(e.get('left'), list)):
+            fail('notes.coldReadAfterPublish[%d] must be {"findings": ["F<n>"], "items": {"ref": n, "core": n, "excess": n, '
+                 '"calque": n, "mismatch": n}, "fixed": n, "left": ["F<n> <type>: <reason>"]} (gitlab-comments.md, Cold read)' % n)
+            continue
+        for x in e['findings']:
+            if x not in known:
+                fail('notes.coldReadAfterPublish[%d] names %s, which is no finding of the report' % (n, x))
+        for w in e['left']:
+            m = re.fullmatch(r'(F\d+) (%s): \S.*' % '|'.join(COLD_READ_TYPES), str(w), flags=re.S)
+            if not m or m.group(1) not in e['findings']:
+                fail('notes.coldReadAfterPublish[%d].left %r is not "F<n> <type>: <reason>" for a finding of the read'
+                     % (n, w))
+        if e['fixed'] + len(e['left']) != sum(items.values()):
+            fail('notes.coldReadAfterPublish[%d]: fixed (%d) plus left (%d) is not the %d items the cold read named; each '
+                 'item is fixed or left with a reason' % (n, e['fixed'], len(e['left']), sum(items.values())))
+
+
+def check_published_texts(d, spec):
+    """After a publish (<SP>/state/published-labels.json, written by --mark-published): every GitLab comment or card
+    whose visible text differs from the published one belongs to a finding a notes.coldReadAfterPublish entry names
+    (gitlab-comments.md, Cold read)."""
+    record = d.parent / 'state' / 'published-labels.json'
+    if not record.exists():
+        return
+    import cold_read_input  # it imports this module, so only here
+    try:
+        published = {v.get('sha256') for v in json.loads(record.read_text()).values() if isinstance(v, dict)}
+    except (ValueError, AttributeError):
+        fail('%s is not a labels file: run assemble.py --mark-published after the next publish' % record)
+        return
+    labels = cold_read_input.current_labels(d)
+    if labels is None:
+        return
+    after = (spec.get('notes') or {}).get('coldReadAfterPublish')
+    read = {x for e in after if isinstance(e, dict) and isinstance(e.get('findings'), list) for x in e['findings']} \
+        if isinstance(after, list) else set()
+    order = [f.get('id') for f in spec['findings']]
+    changed = {v['finding'] for v in labels.values() if v['sha256'] not in published}
+    for fid in sorted(changed - read, key=lambda i: order.index(i) if i in order else len(order)):
+        fail('%s: a GitLab comment or card text differs from the published one, but no notes.coldReadAfterPublish entry '
+             'names %s: a text changed after the publish gets a cold read of its own before the republish '
+             '(gitlab-comments.md, Cold read)' % (fid, fid))
+
+
+def check_method_cold_read_after(root, spec):
+    """The method section names each cold read after the publish in each language (report-sections.md, 4.2): the
+    findings whose texts it read and how many items were fixed (when any)."""
+    after = (spec.get('notes') or {}).get('coldReadAfterPublish')
+    if not isinstance(after, list):
+        return
+    for lang in ['en', 'de']:
+        text = ' '.join(text_of(e) for e in walk(root) if e['attrs'].get('data-lang') == lang)
+        numbers = set(re.findall(r'(?<![\w.])\d+(?![\w.])', text))
+        named = set('F' + m for m in FINDING_ID.findall(text))
+        for n, e in enumerate(after):
+            if not (isinstance(e, dict) and isinstance(e.get('findings'), list) and is_count(e.get('fixed'))):
+                continue
+            missing = [x for x in e['findings'] if x not in named]
+            if e['fixed'] and str(e['fixed']) not in numbers:
+                missing.append('the %d items fixed' % e['fixed'])
+            if missing:
+                fail('method.html: the %s text does not name the cold read after the publish (notes.coldReadAfterPublish[%d]): '
+                     '%s (report-sections.md, 4.2)' % (lang, n, '; '.join(missing)))
 
 
 def check_method_withdrawn(root, spec):
@@ -2089,6 +2323,10 @@ def fill_template(spec, data, diff, blockers):
     page = page.replace('{{kindLabels}}', script_json(KIND_LABELS)).replace('{{severityLabels}}', script_json(SEVERITY_LABELS))
     page = page.replace('{{partLabels}}', script_json([[k, PART_LABELS[k]] for k in CARD_PARTS]))
     page = page.replace('{{proofLabels}}', script_json(PROOF_LABELS)).replace('{{effortLabels}}', script_json(EFFORT_LABELS))
+    page = page.replace('{{notRunCard}}', script_json(NOT_RUN_CARD))
+    # filled in main after the placeholder check: a command in an entry may hold braces
+    page = page.replace('    <!-- notRun box: assemble.py writes it from findings.json notRun when it holds an entry -->\n',
+                        NOT_RUN_MARK, 1)
     links = gitlab_links(spec, data, diff)
     page = page.replace('{{gitlabLinks}}', script_json(links))
     jira_ticket = str(meta.get('ticket') or '').strip()
@@ -2280,8 +2518,33 @@ def mark_published(d, names=()):
     shas = read_manifest(pub) if names else {}
     shas.update({str(f.relative_to(pub)): hashlib.sha256(f.read_bytes()).hexdigest() for f in paths})
     (pub / 'manifest.json').write_text(json.dumps(shas, indent=1, sort_keys=True))
+    record_published_texts(d)
     print('marked %d files as published' % len(paths))
     return 0
+
+
+def record_published_texts(d):
+    """The visible texts of the comments and cards as published, in the form of a cold read labels file, in
+    <SP>/state/published-labels.json: a cold read after the publish takes only the texts changed since
+    (cold_read_input.py --since published; gitlab-comments.md, Cold read). Read from the findings files of the
+    publish folder, and only once the manifest records each as sent: a batch without them keeps the earlier record."""
+    import cold_read_input  # it imports this module, so only here
+    pub = d / 'publish'
+    manifest = read_manifest(pub)
+    files = sorted(pub.glob('findings*.js'), key=lambda f: int(re.sub(r'\D', '', f.stem) or 0))
+    if not files or any(manifest.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest() for f in files):
+        return
+    sent = []
+    try:
+        for f in files:
+            js = f.read_text()
+            sent += json.loads('[' + js[js.index('.push(\n') + len('.push(\n'):js.rindex('\n);\n')] + ']')
+    except ValueError:
+        return
+    labels = cold_read_input.labels_of(cold_read_input.comments(sent), cold_read_input.cards(sent))
+    state = d.parent / 'state'
+    state.mkdir(exist_ok=True)
+    (state / 'published-labels.json').write_text(json.dumps(labels, ensure_ascii=False, indent=2) + '\n')
 
 
 def main():
@@ -2319,6 +2582,10 @@ def main():
     manual_notes = []
     manual = check_manual(spec, d, manual_notes)
     check_cold_read(spec, data, manual_notes)
+    check_cold_read_after(spec)
+    check_published_texts(d, spec)
+    check_proof_word(spec, data, manual_notes)
+    not_run = check_not_run(spec)
     check_placeholders(d, data)
 
     diff_file = d.parent / 'inputs' / 'change.diff'
@@ -2374,11 +2641,13 @@ def main():
             points = good_points(root)
         if name == 'method' and root:
             check_method_cold_read(root, spec)
+            check_method_cold_read_after(root, spec)
             check_method_withdrawn(root, spec)
         frag = link_text(frag, set(known), str((spec.get('meta') or {}).get('ticket') or '').strip(),
                          ticket_base(spec.get('meta')))
         tokens[name] = frag
     page = page.replace(REVIEW_COMMENT_MARK, review_comment(spec, points))
+    page = page.replace(NOT_RUN_MARK, not_run_box(not_run))
     page = page.replace(REVIEW_TOP_MARK, review_comment(spec, points, top=True))
     tokenized = page
     page = re.sub(r'\x00slot:(\w+)\x00', lambda m: tokens.get(m.group(1), ''), page)

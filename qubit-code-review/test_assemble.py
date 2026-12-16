@@ -174,6 +174,20 @@ def cold_read_paragraph(cr, en=True, de=True):
                 % (cr.get('comments'), cr.get('cards'), cr.get('fixed'), left) if de else '<p>Kalt-Lesen.</p>')
 
 
+def cold_read_after(findings=('F1',), ref=0, core=0, calque=0, mismatch=0, excess=0, fixed=None, left=()):
+    """One entry of notes.coldReadAfterPublish: a cold read of the texts changed after the first publish."""
+    items = {'ref': ref, 'core': core, 'excess': excess, 'calque': calque, 'mismatch': mismatch}
+    return {'findings': list(findings), 'items': items,
+            'fixed': sum(items.values()) - len(left) if fixed is None else fixed, 'left': list(left)}
+
+
+def cold_read_after_paragraph(entry):
+    """The method section's sentence on a cold read after the publish: its findings and its fixed items."""
+    ids = ', '.join(str(i) for i in entry.get('findings') or [])
+    return twin('<p>Cold read after the publish: %s, %s fixed.</p>' % (ids, entry.get('fixed')),
+                '<p>Kalt-Lesen nach der Veröffentlichung: %s, %s behoben.</p>' % (ids, entry.get('fixed')))
+
+
 def manual_step(mid, do='Open the admin login and sign in.', expect='The dashboard opens.'):
     return {'id': mid, 'do': do, 'expect': expect, 'flow': 'login'}
 
@@ -240,7 +254,7 @@ class Report:
                      'sources': 3, 'lines': 10, 'worktree': '/w', 'runDir': '/w/review-runs/', 'resume': 'claude --resume x',
                      'ticketBrowseUrl': 'https://example.atlassian.net/browse/', 'effort': effort()},
             'gitlab': True, 'verdict': {'word': 'not approved', 'openBlockers': ['F1']},
-            'concepts': [], 'notes': {}, 'topics': [topic()],
+            'concepts': [], 'notes': {}, 'topics': [topic()], 'notRun': [],
             'manual': {'setup': 'Start the stack.', 'steps': [manual_step('M1')]}}
         self.manual = None  # manual.json; None builds it from spec['manual'], False leaves the file out
         self.frags = {
@@ -258,6 +272,7 @@ class Report:
         self.cold_read = True  # True: a clean cold read of every comment unless notes set one; False: none
         self.method_cold_read = True  # True: method.html gets a paragraph naming the run's notes.coldRead
         self.method_withdrawn = True  # True: method.html gets a paragraph naming the ids in notes.withdrawn
+        self.method_after_publish = True  # True: method.html names each read of notes.coldReadAfterPublish
         self.files_topics = False  # True: a files subject keeps the default topics, to test that they fail
 
     def run(self):
@@ -301,6 +316,9 @@ class Report:
             if k == 'method' and self.method_withdrawn and withdrawn:
                 ids = ' '.join(str(w).split(':', 1)[0] for w in withdrawn)
                 v += twin('<p>Withdrawn: %s.</p>' % ids, '<p>Zurückgezogen: %s.</p>' % ids)
+            after = (spec.get('notes') or {}).get('coldReadAfterPublish') if isinstance(spec.get('notes'), dict) else None
+            if k == 'method' and self.method_after_publish and isinstance(after, list):
+                v += ''.join(cold_read_after_paragraph(e) for e in after if isinstance(e, dict))
             (self.dir / (k + '.html')).write_text(v)
         (self.dir / 'data.json').write_text(raw)
         if self.manual is None and self.spec.get('manual'):
@@ -4648,6 +4666,18 @@ class ColdReadTest(unittest.TestCase):
         self.p.spec['notes']['coldRead'] = cold_read(1, cards=2)
         self.run_fails('notes.coldRead.cards is 2, but data.json holds 1 cards')
 
+    def test_counts_stay_as_read_after_the_publish(self):
+        """A finding withdrawn after the publish takes its comment and card out of data.json; one added brings more:
+        the counts of the rounds before the publish stay as they were."""
+        self.p.spec['meta']['published'] = True
+        self.p.spec['notes']['withdrawn'] = ['F2: answered by the author after the publish']
+        self.p.spec['notes']['coldRead'] = cold_read(2, cards=2)
+        self.run_ok()
+        self.p.spec['notes']['withdrawn'] = []
+        self.p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement')]
+        self.p.spec['notes']['coldRead'] = cold_read(1, cards=1)
+        self.run_ok()
+
     def test_unaccounted_item_fails(self):
         self.p.spec['notes']['coldRead'] = cold_read(1, ref=2, fixed=1)
         self.run_fails('fixed (1) plus left (0) is not the 2 items')
@@ -4995,6 +5025,48 @@ class ColdReadInputTest(unittest.TestCase):
         out = self.build('--name', 'cold-read-2', '--since', 'cold-read')
         self.assertIn('0 comments, 0 cards', out)
 
+    def publish(self):
+        """The publish step's record: assemble.py --mark-published, which keeps the texts as published."""
+        pub = self.sp / 'report' / 'publish'
+        pub.mkdir(exist_ok=True)
+        (pub / 'index.html').write_text('<!DOCTYPE html>\n')
+        spec = json.loads((self.sp / 'report' / 'findings.json').read_text())
+        sent = assemble.page_cards(spec, json.loads((self.sp / 'report' / 'data.json').read_text()))
+        for name, js in assemble.pushed_files('findings', [assemble.script_json(c) for c in sent], 'REPORT_FINDINGS').items():
+            (pub / name).write_text(js)
+        out = subprocess.run([sys.executable, str(HERE / 'assemble.py'), '--mark-published', str(self.sp / 'report')],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+    def test_after_publish_read_takes_only_texts_changed_since_the_publish(self):
+        """A text fixed after round 1 (read in round 2) and one fixed after round 2 (published unread) stay out; only
+        the text changed after the last publish is read."""
+        self.build()
+        self.cards[0]['gitlab'][0]['text'][0] = 'EN one, fixed after round 1.'
+        self.write()
+        self.build('--name', 'cold-read-2', '--since', 'cold-read')
+        self.cards[1]['gitlab'][0]['text'][0] = 'EN old, fixed after round 2.'
+        self.write()
+        self.publish()
+        self.cards[2]['gitlab'][0]['text'][0] = 'EN mr, changed after the publish.'
+        self.cards[2]['parts']['example']['text'] = ['A card changed after the publish.', 'Eine Karte nach der Veröffentlichung geändert.']
+        self.write()
+        out = self.build('--name', 'cold-read-p1', '--since', 'published')
+        self.assertIn('1 comments, 1 cards', out)
+        en = self.state('cold-read-p1-input-en.md')
+        self.assertIn('EN mr, changed after the publish.', en)
+        self.assertIn('A card changed after the publish.', en)
+        self.assertNotIn('fixed after round', en)
+        # one round's labels alone take more: the round-2 fix and every text that round did not read
+        self.build('--name', 'other', '--since', 'cold-read-2')
+        self.assertIn('EN old, fixed after round 2.', self.state('other-input-en.md'))
+
+    def test_since_published_without_a_publish_record_fails(self):
+        self.build()
+        rc, out = self.call(str(self.sp / 'report'), str(self.wt), '--name', 'cold-read-p1', '--since', 'published')
+        self.assertEqual(rc, 1, out)
+        self.assertIn('no published texts recorded', out)
+
     def test_german_packet_refuses_labels_that_moved(self):
         self.build()
         del self.cards[0]
@@ -5004,6 +5076,394 @@ class ColdReadInputTest(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn('no longer match', out)
         self.assertFalse((self.sp / 'state' / 'cold-read-input-de.md').exists())
+
+
+class PublishedTextsTest(unittest.TestCase):
+    """After a publish, assemble.py --mark-published keeps the comments' and cards' visible texts as sent; a text that
+    differs from them needs a notes.coldReadAfterPublish entry naming its finding (gitlab-comments.md, Cold read)."""
+
+    def setUp(self):
+        self.p = Report()
+        self.p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement')]
+        self.p.cards = [card(f, [comment_for(f)]) for f in self.p.findings]
+        self.p.spec['meta']['published'] = True
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        self.mark()
+        self.record = self.p.sp / 'state' / 'published-labels.json'
+
+    def tearDown(self):
+        self.p.tmp.cleanup()
+
+    def mark(self, *names):
+        out = subprocess.run([sys.executable, str(HERE / 'assemble.py'), '--mark-published', str(self.p.dir), *names],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+    def run_fails(self, *texts):
+        rc = self.p.run()
+        self.assertEqual(rc, 1, self.p.out)
+        for t in texts:
+            self.assertIn(t, self.p.out)
+
+    def test_unchanged_texts_pass(self):
+        self.assertTrue(self.record.exists())
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_changed_comment_needs_a_read_after_the_publish(self):
+        self.p.cards[1]['gitlab'][0]['text'][0] = self.p.cards[1]['gitlab'][0]['text'][0].replace('`retries`', '`attempts`')
+        self.run_fails('F2: a GitLab comment or card text differs from the published one, but no '
+                       'notes.coldReadAfterPublish entry names F2')
+        self.assertNotIn('names F1', self.p.out)
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after(findings=['F2'])]
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_changed_card_core_needs_a_read_after_the_publish(self):
+        self.p.cards[0]['parts']['example']['text'] = ['Two clients read at once.', 'Zwei Clients lesen gleichzeitig.']
+        self.run_fails('no notes.coldReadAfterPublish entry names F1')
+
+    def test_new_proof_word_needs_a_read_after_the_publish(self):
+        self.p.findings[0]['proof'] = 'quoted'
+        self.run_fails('no notes.coldReadAfterPublish entry names F1')
+
+    def test_changed_details_pass(self):
+        self.p.cards[0]['parts']['evidence']['more'] = ['Read `src/a.ts:11` once more.', '`src/a.ts:11` noch einmal gelesen.']
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_batch_without_the_findings_file_records_no_texts(self):
+        self.p.cards[1]['gitlab'][0]['text'][0] = self.p.cards[1]['gitlab'][0]['text'][0].replace('`retries`', '`attempts`')
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after(findings=['F2'])]
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        before = self.record.read_text()
+        self.mark('index.html')
+        self.assertEqual(self.record.read_text(), before, 'texts recorded as published that the batch did not send')
+        self.mark('findings.js')
+        self.assertNotEqual(self.record.read_text(), before)
+        # sent now: the changed comment no longer needs a read
+        del self.p.spec['notes']['coldReadAfterPublish']
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+
+class ProofWordMatcherTest(unittest.TestCase):
+    """The word "reproduce" in every form names only a run that showed the wrong result (report-sections.md, Findings
+    3.2, Evidence): assemble.reproduce_claims finds the affirmative uses, per language."""
+
+    REFUSED_EN = [
+        'The script reproduced the stale read.',
+        'A run reproduces the stale read on every start.',
+        'The reproduction shows the stale read.',
+        'The stale read is reproducible with two clients.',
+        '**Reproduced** with a copy of the config tree.',
+        'The cache miss was reproduced and the worker did not restart.',
+        'Without a cache the script reproduced the stale read.',
+        'The stale read was reproduced with no cache.',
+        'The test was able to reproduce the stale read.',
+    ]
+    REFUSED_DE = [
+        'Das Skript reproduzierte den veralteten Wert.',
+        'Ein Lauf reproduziert den veralteten Wert bei jedem Start.',
+        'Die Reproduktion zeigt den veralteten Wert.',
+        'Der veraltete Wert ist mit zwei Clients reproduzierbar.',
+        '**Reproduziert** mit einer Kopie des Konfigurationsbaums.',
+        'Der Cache-Fehler wurde reproduziert und der Worker startete nicht neu.',
+        'Der veraltete Wert wurde ohne laufenden Cache reproduziert.',
+    ]
+    ALLOWED_EN = [
+        'The stale read was not reproduced.',
+        'It could not be reproduced on this machine.',
+        "The script couldn't reproduce it.",
+        'No run reproduced it.',
+        'The case was never reproduced.',
+        'How to reproduce: start two clients, then read the value.',
+        'The run of `reproduce.sh` found no stale value.',
+        'The query, run on a copy of the table, returned two rows.',
+        'The stale read shows in the code, without reproducing it.',
+        'The path was read step by step; the server did not run, since its daemon was off.',
+    ]
+    ALLOWED_DE = [
+        'Der veraltete Wert wurde nicht reproduziert.',
+        'Der Fehler ließ sich nicht reproduzieren.',
+        'Der Lauf reproduzierte den Fehler nicht.',
+        'Kein Lauf hat ihn reproduziert.',
+        'Zum Reproduzieren zwei Clients starten, dann den Wert lesen.',
+        'Der Lauf von `reproduce.sh` fand keinen veralteten Wert.',
+        'Der Wert zeigt sich im Code, ohne ihn zu reproduzieren.',
+    ]
+
+    def test_affirmative_forms_are_found(self):
+        for lang, texts in ((0, self.REFUSED_EN), (1, self.REFUSED_DE)):
+            for t in texts:
+                with self.subTest(text=t):
+                    self.assertTrue(assemble.reproduce_claims(t, lang), 'not refused')
+
+    def test_negated_and_instruction_forms_pass(self):
+        for lang, texts in ((0, self.ALLOWED_EN), (1, self.ALLOWED_DE)):
+            for t in texts:
+                with self.subTest(text=t):
+                    self.assertEqual(assemble.reproduce_claims(t, lang), [])
+
+    def test_code_block_is_no_claim(self):
+        self.assertEqual(assemble.reproduce_claims('Run it:\n\n```\n./reproduce --all\n```', 0), [])
+
+
+class ProofWordTest(unittest.TestCase):
+    """A finding whose proof is not `reproduced` never says "reproduced" in the affirmative: not in its card's evidence
+    text or details, not in its GitLab comments, in neither language."""
+
+    MSG = 'but its proof is traced: "reproduce" names only a run that showed the wrong result'
+
+    def setUp(self):
+        self.p = Report()
+
+    def tearDown(self):
+        self.p.tmp.cleanup()
+
+    def card(self):
+        f = self.p.findings[0]
+        self.p.cards = [card(f, [comment_for(f)])]
+        return self.p.cards[0]
+
+    def run_fails(self, *texts):
+        rc = self.p.run()
+        self.assertEqual(rc, 1, self.p.out)
+        for t in texts:
+            self.assertIn(t, self.p.out)
+
+    def test_evidence_text_in_english_fails(self):
+        self.card()['parts']['evidence']['text'] = ['The script reproduced the stale read.', 'Das Skript zeigte den veralteten Wert.']
+        self.run_fails("F1: the English parts.evidence.text says 'reproduced'", self.MSG)
+
+    def test_evidence_details_in_german_fail(self):
+        self.card()['parts']['evidence']['more'] = ['Read `src/a.ts:11` again.', 'Reproduziert mit einer Kopie von `src/a.ts:11`.']
+        self.run_fails("F1: the German parts.evidence.more says 'Reproduziert'", self.MSG)
+
+    def test_gitlab_comment_fails(self):
+        c = self.card()
+        c['gitlab'][0]['text'][0] = 'The queue stops once a send fails; a test reproduces it.\n\nSuggestion: increment `x`.'
+        self.run_fails("F1: the English GitLab comment 1 says 'reproduces'", self.MSG)
+
+    def test_negation_and_instruction_pass(self):
+        c = self.card()
+        c['parts']['evidence']['text'] = ['The stale read was not reproduced.', 'Der Fehler ließ sich nicht reproduzieren.']
+        c['parts']['evidence']['more'] = ['How to reproduce: read `src/a.ts:11` with two clients.',
+                                          'Zum Reproduzieren `src/a.ts:11` mit zwei Clients lesen.']
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_reproduced_proof_allows_the_word(self):
+        self.p.findings[0]['proof'] = 'reproduced'
+        self.card()['parts']['evidence']['more'] = ['The script reproduced it at `src/a.ts:11`.',
+                                                    'Das Skript reproduzierte es bei `src/a.ts:11`.']
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_unchecked_finding_fails(self):
+        self.p.findings = [finding(check='unchecked')]
+        self.card()['parts']['evidence']['text'] = ['A run reproduced it.', 'Ein Lauf zeigte es.']
+        self.run_fails("F1: the English parts.evidence.text says 'reproduced', but its proof is unchecked")
+
+    def test_record_evidence_fails(self):
+        self.p.findings[0]['evidence'] = 'A script reproduced the stale read at src/a.ts:11.'
+        self.run_fails("F1: the findings.json evidence says 'reproduced'", self.MSG)
+
+    def test_record_evidence_negated_or_reproduced_passes(self):
+        self.p.findings[0]['evidence'] = 'The stale read was not reproduced; the path was read at src/a.ts:11.'
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        self.p.findings[0]['evidence'] = 'A script reproduced the stale read at src/a.ts:11.'
+        self.p.findings[0]['proof'] = 'reproduced'
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_record_evidence_of_a_run_published_before_the_rule_is_exempt(self):
+        self.p.findings[0]['evidence'] = 'A script reproduced the stale read at src/a.ts:11.'
+        self.p.spec['meta']['published'] = True
+        del self.p.spec['notRun']
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_run_published_before_the_rule_is_exempt(self):
+        self.card()['parts']['evidence']['text'] = ['The script reproduced the stale read.', 'Das Skript zeigte den veralteten Wert.']
+        self.p.spec['meta']['published'] = True
+        del self.p.spec['notRun']
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        self.assertIn('note: proof word not checked: published before notRun existed', self.p.out)
+
+    def test_published_run_with_not_run_is_checked(self):
+        self.card()['parts']['evidence']['text'] = ['The script reproduced the stale read.', 'Das Skript zeigte den veralteten Wert.']
+        self.p.spec['meta']['published'] = True
+        self.run_fails("F1: the English parts.evidence.text says 'reproduced'")
+
+
+NOT_RUN = {'what': 'The e2e suite of the server', 'why': 'the Docker daemon was off',
+           'how': 'Start Docker, then `pnpm --filter server run e2e`', 'findings': ['F1']}
+
+
+class NotRunTest(unittest.TestCase):
+    """findings.json notRun: what could run on this machine but did not; a box under the verdict banner and a mark on
+    each named card (report-sections.md, Header)."""
+
+    def setUp(self):
+        self.p = Report()
+
+    def tearDown(self):
+        self.p.tmp.cleanup()
+
+    def run_fails(self, *texts):
+        rc = self.p.run()
+        self.assertEqual(rc, 1, self.p.out)
+        for t in texts:
+            self.assertIn(t, self.p.out)
+
+    def box(self):
+        m = re.search(r'<div class="not-run" id="not-run".*?</div>', self.p.page, re.S)
+        self.assertIsNotNone(m, 'no Not run box')
+        return m.group(0)
+
+    def test_box_stands_under_the_banner_in_both_languages(self):
+        self.p.spec['notRun'] = [dict(NOT_RUN), dict(NOT_RUN, what='The full stack', why='another stack holds its port',
+                                                                    how='`docker info`', findings=[])]
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        box = self.box()
+        page = self.p.page
+        self.assertLess(page.index('<p class="verdict-word">'), page.index(box))
+        self.assertLess(page.index(box), page.index('The MR lets customers book again.'))
+        self.assertIn('❗', box)
+        self.assertIn('<span data-lang="en">Not run</span><span data-lang="de">Nicht gelaufen</span>', box)
+        self.assertEqual(box.count('<li>'), 2)
+        self.assertEqual(box.count('<strong>The e2e suite of the server</strong>'), 2)
+        self.assertEqual(box.count('the Docker daemon was off'), 2)
+        self.assertEqual(box.count('<code>pnpm --filter server run e2e</code>'), 2)
+        self.assertEqual(box.count('<a href="#F1">F1</a>'), 2)
+        self.assertIn('"notRun": true', page)
+        self.assertIn('"notRun": true', (self.p.dir / 'publish' / 'findings.js').read_text())
+
+    def test_fields_are_data(self):
+        self.p.spec['notRun'] = [dict(NOT_RUN, how='`docker ps --format {{.Names}}` <b>x</b>')]
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        box = self.box()
+        self.assertIn('<code>docker ps --format {{.Names}}</code> &lt;b&gt;x&lt;/b&gt;', box)
+
+    def test_no_box_when_empty_or_missing(self):
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        self.assertNotIn('id="not-run"', self.p.page)
+        self.assertNotIn('"notRun"', self.p.page)
+        self.p.spec['meta']['published'] = True
+        del self.p.spec['notRun']
+        self.assertEqual(self.p.run(), 0, self.p.out)
+        self.assertNotIn('id="not-run"', self.p.page)
+
+    def test_missing_before_publish_fails(self):
+        del self.p.spec['notRun']
+        self.run_fails('notRun missing')
+
+    def test_entry_without_a_field_fails(self):
+        for k in ('what', 'why', 'how', 'findings'):
+            with self.subTest(field=k):
+                e = dict(NOT_RUN)
+                del e[k]
+                self.p.spec['notRun'] = [e]
+                self.run_fails('notRun[0] lacks %s' % k)
+        self.p.spec['notRun'] = [dict(NOT_RUN, why=' ')]
+        self.run_fails('notRun[0] lacks why')
+
+    def test_unknown_finding_fails(self):
+        self.p.spec['notRun'] = [dict(NOT_RUN, findings=['F1', 'F9'])]
+        self.run_fails('notRun[0] names F9, which is no finding of the report')
+
+    def test_not_a_list_fails(self):
+        self.p.spec['notRun'] = {'what': 'x'}
+        self.run_fails('notRun must be a list')
+
+
+@unittest.skipUnless(render_check.chrome(), 'Chrome not installed')
+class NotRunRenderTest(unittest.TestCase):
+    """The Not run mark on a card stands beside the proof word, in each language, and links to the box; the box and
+    the mark fit at 1280 and 390 px."""
+
+    PROBE = ("<script>(function(){var q=function(s){return document.querySelector(s)},r={};"
+             "q('#F1').open=true;q('#F2').open=true;"
+             "var m=q('#F1 dd[data-part=\"evidence\"] [data-lang=\"en\"] a.nr-mark');"
+             "var d=q('#F1 dd[data-part=\"evidence\"] [data-lang=\"de\"] a.nr-mark');"
+             "r.en=m?[m.getAttribute('href'),m.textContent,m.previousElementSibling.textContent]:null;"
+             "r.de=d?[d.getAttribute('href'),d.textContent,d.previousElementSibling.textContent]:null;"
+             "r.f2=!!q('#F2 a.nr-mark');r.box=!!q('#not-run');"
+             "r.colour=m?getComputedStyle(m).color:'';"
+             "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
+
+    def build(self):
+        p = Report()
+        self.addCleanup(p.tmp.cleanup)
+        p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement')]
+        p.spec['notRun'] = [dict(NOT_RUN, how='Start Docker, then `docker compose -f deploy/compose.e2e.yml run --rm '
+                                              'server-e2e-suite-with-a-long-unbroken-name-for-the-check`')]
+        self.assertEqual(p.run(), 0, p.out)
+        return p
+
+    def test_mark_beside_the_proof_word(self):
+        p = self.build()
+        i = at_end(p.page)
+        r = DoneMarkTest.run_page(self, p.page[:i] + self.PROBE + p.page[i:])
+        self.assertTrue(r['box'])
+        self.assertEqual(r['en'], ['#not-run', '❗ not run', 'Traced in the code'])
+        self.assertEqual(r['de'], ['#not-run', '❗ nicht gelaufen', 'Im Code nachvollzogen'])
+        self.assertFalse(r['f2'], 'a card no entry names has the mark')
+
+    def test_box_and_mark_fit_both_widths(self):
+        p = self.build()
+        out = subprocess.run([sys.executable, str(EXPLAIN / 'render_check.py'), str(p.dir / 'review.html')],
+                             capture_output=True, text=True, timeout=300)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+
+class ColdReadAfterPublishTest(unittest.TestCase):
+    """notes.coldReadAfterPublish: one cold read per change of comments or cards after the first publish, each with
+    its items fixed or left (gitlab-comments.md, Cold read)."""
+
+    def setUp(self):
+        self.p = Report()
+        self.p.spec['meta']['published'] = True
+
+    def tearDown(self):
+        self.p.tmp.cleanup()
+
+    def run_fails(self, *texts):
+        rc = self.p.run()
+        self.assertEqual(rc, 1, self.p.out)
+        for t in texts:
+            self.assertIn(t, self.p.out)
+
+    def test_entries_pass(self):
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after(ref=1),
+                                                        cold_read_after(core=2, left=['F1 core: the case needs both values'])]
+        self.assertEqual(self.p.run(), 0, self.p.out)
+
+    def test_wrong_shape_fails(self):
+        self.p.spec['notes']['coldReadAfterPublish'] = [dict(cold_read_after(), items={'ref': 0})]
+        self.run_fails('notes.coldReadAfterPublish[0] must be {"findings": ["F<n>"]')
+        self.p.spec['notes']['coldReadAfterPublish'] = cold_read_after()
+        self.run_fails('notes.coldReadAfterPublish must be a list')
+
+    def test_unknown_finding_fails(self):
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after(findings=['F9'])]
+        self.run_fails('notes.coldReadAfterPublish[0] names F9, which is no finding of the report')
+
+    def test_unaccounted_item_fails(self):
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after(ref=2, fixed=1)]
+        self.run_fails('notes.coldReadAfterPublish[0]: fixed (1) plus left (0) is not the 2 items')
+
+    def test_left_needs_a_finding_of_the_entry(self):
+        self.p.findings = [finding('F1'), finding('F2', 'non-blocking', kind='improvement')]
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after(ref=1, fixed=0, left=['F2 ref: another card'])]
+        self.run_fails("notes.coldReadAfterPublish[0].left 'F2 ref: another card' is not")
+
+    def test_before_the_first_publish_fails(self):
+        self.p.spec['meta']['published'] = False
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after()]
+        self.run_fails('notes.coldReadAfterPublish holds a read, but the report was never published')
+
+    def test_method_names_each_read(self):
+        self.p.method_after_publish = False
+        self.p.spec['notes']['coldReadAfterPublish'] = [cold_read_after(ref=2)]
+        self.p.frags['method'] = twin('<p>Method.</p>', '<p>Methode.</p>') + twin(
+            '<p>After the publish a cold read of F1 fixed 2 items.</p>', '<p>Nach der Veröffentlichung ein Kalt-Lesen.</p>')
+        self.run_fails('method.html: the de text does not name the cold read after the publish '
+                       '(notes.coldReadAfterPublish[0]): F1; the 2 items fixed')
+        self.assertNotIn('the en text does not name the cold read after the publish', self.p.out)
 
 
 if __name__ == '__main__':

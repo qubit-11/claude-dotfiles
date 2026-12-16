@@ -522,10 +522,21 @@ open a secret file; name a variable, never its value).
 ## 3. Dispatch unbiased
 
 Every question to the user comes before dispatch (the worktree, the subject,
-a failed fetch). From dispatch until the report is published (or the list is
-printed with `skip-report`), the run asks nothing and waits for nothing: the
-user reads the result. What the run cannot decide goes into the method
-section (4.2) and the chat list as an open point.
+a failed fetch, at `deep` Docker). From dispatch until the report is
+published (or the list is printed with `skip-report`), the run asks nothing
+and waits for nothing: the user reads the result. What the run cannot decide goes into the method
+section (4.2) and the chat list as an open point. After the publish the run
+asks one question when `notRun` holds an entry (§6).
+
+**Docker, `deep` only.** When the diff touches a file a container can run
+(a `Dockerfile`, a compose file, an nginx or other server config or
+template, an Ansible role or playbook that renders one), or the profile's
+full stack needs Docker, and `docker info` fails, the run asks with its
+other questions before dispatch: start Docker now (`open -a Docker` on
+macOS, then wait until `docker info` succeeds), or go on without it. Without
+it, each check that then cannot run becomes a `notRun` entry (§5, Not run).
+At `standard` the run never asks: it uses Docker when `docker info`
+succeeds and records a `notRun` entry otherwise.
 
 One shared prompt from [reviewer-prompt.md](reviewer-prompt.md), the same
 text for every reviewer the depth starts, plus one scope line per reviewer
@@ -741,7 +752,9 @@ The steps, in order:
    costliest answer, the text naming each answer's effort; a check's NONE
    on a finding that is no `note` is `unclear`; step 9 sets `none` when the
    kind is `note`) ([report-sections.md](report-sections.md), Findings
-   3.2, Effort). An `unchecked` finding takes `reason` from its sources'
+   3.2, Effort). A check's `Not run` other than NONE becomes a `notRun`
+   entry with the finding's id, copied the same way (§5, Not run). An
+   `unchecked` finding takes `reason` from its sources'
    proposals (each states its Blocker reason, or the closest) and `effort`
    from the facts of the fix they name, `unclear` when they name none. A
    finding recorded before these facts existed (an update of an earlier
@@ -1019,6 +1032,7 @@ F2  question · … the same lines (question, problem)
 F3  improvement · <file:line>  <one line> (improvement, nit, note)
 
 Tests/lint: <summary line per suite; failures by name>
+Not run:    <what> (<why>) → <finding ids>; run with: <how>, one per line
 Refuted:    <claim> (raised by <source>; refuted by <what>), one per line
 Saved:      <run folder subfolder>
 Settle first: <the ids of the blocking questions, for the user (§9)>, or none
@@ -1031,8 +1045,13 @@ The verdict closes the list, the last thing the user reads, in a block:
 ```md
 ════════════════════════════════════════════════════════════
 ┃ **Verdict:** <✅ | ❌> <Verdict word>: <n> Blocker(s) open (<ids>)
+┃ ❗ Not run: <what> (<why>) → <finding ids>
 ════════════════════════════════════════════════════════════
 ```
+
+The `Not run` line stands once per `notRun` entry, right under the verdict
+line and in the same part, and is left out when the list is empty; an
+entry without findings ends after its reason.
 
 **The block.** Every block this skill prints for the user (this verdict,
 the re-review's verdict, the reminder in
@@ -1070,7 +1089,8 @@ the top, the bottom and the left edge:
   comments.
 - With `skip-report` the Full report line reads `Full report:
   /qubit-code-review publish-report` instead; the verdict still follows it.
-- The list asks nothing, and the run never offers tickets: the user creates
+- The list asks nothing (the one question after the publish, §6, comes
+  later), and the run never offers tickets: the user creates
   any after reading the report (`qubit-ticket` where wanted); the keys the
   ticket search found are already in `tickets`. When the
   user later names the created tickets, the orchestrator writes the keys
@@ -1081,6 +1101,23 @@ the top, the bottom and the left edge:
   `findings.json`.
 - A subject without `manual` (code files) prints no manual tests
   block.
+
+**Not run.** `findings.json` `notRun` lists what could run on this machine
+but did not: a check of a finding, a test suite, the full stack, an e2e
+suite. Could run means the tool or service exists here but was not
+available (the Docker daemon off, a port another stack holds, the stack not
+started); a case that cannot run anywhere locally (a race, data only
+production holds) stays `traced` with no entry. Each entry is `{"what",
+"why", "how", "findings"}`, in English like every orchestrator note: an
+investigator's `Not run` line, copied, never judged, with its finding's id;
+a skipped suite, a full stack not run and the answer "go on without it" to
+the Docker question (§3) with the ids it would settle, or none. `notRun`
+never changes a severity, a kind, a proof or the verdict; `[]` when
+everything ran. A report published before `notRun` existed stays without
+it until a later check adds an entry (from then on `assemble.py` checks its
+cards' proof word too); an older run never published gets `[]`. The report
+shows it in a box under the verdict banner and a mark on each named card
+([report-sections.md](report-sections.md), Header).
 
 A run, with or without a report and also a `publish-report` run, writes
 nothing about the subject to memory: memory loads before dispatch in every
@@ -1176,8 +1213,20 @@ once per change of content. After the first publish set `meta.published` and
 `meta.reportUrl`, so a later republish, also after a compaction or a
 resume, goes to the same URL; `meta.run` stays as step 5 set it. After every
 publish set `notes.manualPublished` to the manual test ids on the page.
-The run ends in chat with the report link (`meta.reportUrl`), names a
-skipped or failed `pin`, and asks nothing (§5).
+The run ends in chat with the report link (`meta.reportUrl`) and names a
+skipped or failed `pin`. When `notRun` holds no entry it asks nothing (§5).
+Else its last action, after the link, is one question (the session's
+question tool): run the open checks now? Yes: start Docker first when an
+entry needs it, run each check, and take each result through the checks
+like any test result: a run that shows the wrong result raises the proof
+to `reproduced`; a run that passes is a claim for the finding's
+investigator, never a silent drop. Then remove the entry and republish
+(§7.2). No: the entries stay in the report.
+
+A GitLab comment or card whose visible text changes after the first
+publish (a fix, a new proof, a merge) gets one cold read of its own before
+the republish, recorded in `notes.coldReadAfterPublish`
+([gitlab-comments.md](gitlab-comments.md), Cold read).
 
 Then copy the report with a doctype, as
 `<N>.html`, N the name `assemble.py --run-name "$SP/report"` prints (key, ticket, name, date, short sha or
@@ -1277,7 +1326,8 @@ One line each; the rule stands where the pointer says.
 - A review in the main checkout or a worktree from `EnterWorktree name:` (worktree.md).
 - A forced worktree add; a detached worktree without the user's choice, the patch worktree and the skill's own `-test` and `-base` worktrees excepted (worktree.md; tooling.md, Tests and lint).
 - A review worktree reused, or a new one created, without asking when one already exists for the subject; an existing worktree deleted or reset (worktree.md).
-- A question to the user, or a wait for an answer, after dispatch; an open point asked instead of written into 4.2 and the list (§3).
+- A question to the user, or a wait for an answer, after dispatch and before the publish; an open point asked instead of written into 4.2 and the list (§3).
+- A Docker question at `standard`, or at `deep` without a touched file a container runs or a full stack that needs Docker; a run that starts Docker without the user's answer (§3).
 - An option marked as recommended in the worktree question, or its options out of their order; an update of an earlier report published as a new page, or a new independent report that reads the earlier one (worktree.md, §1).
 - In an update, an earlier finding dropped because the new run did not raise it again, or kept at a new sha without the re-check (§4.1).
 - A reused worktree not brought to the sha, or re-run in while dirty; HEAD recorded as the subject sha without comparing (worktree.md).
@@ -1333,7 +1383,9 @@ One line each; the rule stands where the pointer says.
 ### List and report
 
 - A run that ends without the list, or a report that starts before it; fields longer than one sentence (§5).
-- A run without `skip-report` whose list is printed in a response without a tool call; a list or run end that asks the user anything, tickets included (§5).
+- A run without `skip-report` whose list is printed in a response without a tool call; a list that asks the user anything, tickets included; a run end that asks anything but the one question on the open checks of `notRun` (§5, §6).
+- A `traced` Blocker that could have run here, with no `notRun` entry; a skipped suite or a full stack not run that could run here, with no `notRun` entry; a `notRun` entry that changes a severity, a kind, a proof or the verdict (§5, Not run).
+- "Reproduced" in the evidence or a comment of a finding whose proof is not `reproduced`; a passing run of an open check dropped without the finding's investigator (§6; report-sections.md, Findings 3.2, Evidence).
 - A list or verdict box without the depth's "covers" and "not searched" (§2, Regions); a report claiming no Blocker is left (§6.1).
 - A run with `skip-report` starting a writer, a translator or a publish (Commands).
 - The orchestrator writing report text, opening a fragment, or reading `review.html` or a publish file (§6); a publish by the orchestrator, publish workers in parallel, a republish that sends unchanged files, a sent part without `--mark-published`, a `pin` on a republish, or the publish adapter read before the publish step (§6.3).
@@ -1351,7 +1403,7 @@ One line each; the rule stands where the pointer says.
 - The verdict, the header or the stats reading the manual test results; a failed step turned into a finding without an investigator (§8).
 - A manual test id renumbered or reused after publish; manual tests written by the orchestrator instead of copied from the trace (§3, report-sections.md 3.1).
 - A GitLab comment with a forbidden word, several for one cause, an anchor outside the diff (gitlab-comments.md).
-- A first publish without a cold read of the GitLab comments and the cards; the cold reader given the report, a finding id or the German before its English notes exist; the orchestrator fixing a comment the cold read flagged instead of sending it to the writer or translator; a third cold read (gitlab-comments.md, Cold read).
+- A first publish without a cold read of the GitLab comments and the cards; the cold reader given the report, a finding id or the German before its English notes exist; the orchestrator fixing a comment the cold read flagged instead of sending it to the writer or translator; a third cold read before the first publish; a comment or card changed after the publish and republished without a cold read of its own (gitlab-comments.md, Cold read).
 - One translator for both writers, a translator waiting for the other writer, the English cold read waiting for the translator, or two subagents editing one report file at a time (§6.2; tooling.md, Translators).
 - `publish-report` dispatching reviewers again, changing a finding, guessing among runs, or creating a second report (§7).
 
