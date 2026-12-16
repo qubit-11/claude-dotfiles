@@ -762,9 +762,10 @@ it is no longer version of the comment but its explanation. 3.5 lists the
 comments without the details. Under the place line of each `line` comment stand,
 always visible, the lines it marks in GitLab,
 from `change.diff`, with up to three lines of context inside their hunk,
-on a dark code block in either theme, as GitLab shows code, the marked
-ones as GitLab marks a selection: one box around the consecutive marked
-lines, border `#ab6100`, inside `#693c14`, the text not bold, and
+on a code block that follows the theme, as GitLab shows code, the marked
+ones as a selection: one box around the consecutive marked lines, its
+border the page's `--accent`, inside a blue a little stronger than
+`--accent-soft`, the text not bold, and
 the number of the comment's side
 (`assemble.py` `comment_lines`; on the card and in 3.5 alike); a `file`,
 `mr` or `thread` comment, or a run without `change.diff`, has none. No
@@ -784,7 +785,7 @@ the reason or the effort. A place in the change is shown by a paragraph
 that is only its reference in backticks, `` `path:N` `` or `` `path:N-M` ``
 (the path as `change.diff` names it, or its end when only one file of the
 diff ends in it), the same in both languages: the page shows that range's
-lines from `change.diff` under it, on the dark code block of the comment
+lines from `change.diff` under it, on the code block of the comment
 lines, numbered on the new side, nothing marked (`assemble.py`
 `with_code_refs`). No writer copies code of the change, so what the page
 shows is what the change holds: `assemble.py` fails a code block whose

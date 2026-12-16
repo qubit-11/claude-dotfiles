@@ -299,15 +299,18 @@ summary:focus-visible > .pill[data-tip]::after { opacity: 1; transition-delay: .
 .glc-item + .glc-item { margin-top: 10px; }
 /* the lines a line comment marks in GitLab, from the diff (assemble.py comment_lines): always shown under the place line */
 .glc-lines { margin: 0 0 6px; }
-/* dark in either theme, as GitLab shows code (the dark theme's colours); the lines the comment marks as GitLab marks a
-   selection: one box around them, border #ab6100, inside #693c14, over the green or red of an added or removed line */
-.glc-diff { margin: 0; padding: 6px 0; font-size: .78rem; background: #182029; color: #e5eaf0; border-color: #2b3745; }
+/* follows the theme, as GitLab shows code; the lines the comment marks as a selection: one box around them in the
+   page's accent blue, a little stronger than --accent-soft, over the green or red of an added or removed line */
+.glc-diff { --mark: #d4e3f8; margin: 0; padding: 6px 0; font-size: .78rem; background: var(--surface); color: var(--fg);
+  border-color: var(--line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .glc-diff { --mark: #24406a; } }
+:root[data-theme="dark"] .glc-diff { --mark: #24406a; }
 .glc-diff .dl { display: block; padding: 0 10px; white-space: pre; }
-.glc-diff .dl-no { display: inline-block; min-width: 3em; color: #9aa6b4; user-select: none; }
-.glc-diff .dl-k { display: inline-block; width: 1.4em; color: #9aa6b4; user-select: none; }
-.glc-diff .dl-add { background: #153b36; }
-.glc-diff .dl-del { background: #3d1f1d; }
-.glc-diff .dl-sel { display: block; background: #693c14; border: 1px solid #ab6100; }
+.glc-diff .dl-no { display: inline-block; min-width: 3em; color: var(--muted); user-select: none; }
+.glc-diff .dl-k { display: inline-block; width: 1.4em; color: var(--muted); user-select: none; }
+.glc-diff .dl-add { background: var(--new-soft); }
+.glc-diff .dl-del { background: var(--warn-soft); }
+.glc-diff .dl-sel { display: block; background: var(--mark); border: 1px solid var(--accent); }
 .glc-diff .dl-mark { background: none; }
 .code-ref { margin: .5em 0; }
 .code-ref .cr-at { margin: 0 0 3px; font-size: .78rem; color: var(--muted); }
@@ -932,7 +935,7 @@ html, body { overflow-anchor: none; }
       return seg.trim() ? paragraphs(seg.trim(), code) : '';
     }).join('');
   }
-  /* a place in the change with its lines, each [old, new, kind, text], on the dark code block of the comment lines,
+  /* a place in the change with its lines, each [old, new, kind, text], on the code block of the comment lines,
      numbered on the new side, nothing marked */
   function codeRef(ref, rows) {
     return '<div class="code-ref"><p class="cr-at"><code>' + esc(ref) + '</code></p><pre class="glc-diff"><code>' +

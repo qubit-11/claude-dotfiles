@@ -3807,16 +3807,19 @@ class CardRenderTest(unittest.TestCase):
         self.assertTrue(r['visible'], 'the lines are not visible on the open card')
         self.assertFalse(r['folded'], 'the lines sit in a disclosure')
         self.assertEqual((r['rows'], r['marked'], r['added']), (4, 2, 1))
-        # GitLab's selection: one box around the consecutive marked lines, border #ab6100, inside #693c14, over the green
-        # of an added line, the text not bold; on a dark code block in either theme, since GitLab shows code dark
+        # a selection: one box around the consecutive marked lines in the page's accent blue, over the green of an added
+        # line, the text not bold; the code block follows the theme, as GitLab shows code
         self.assertEqual((r['boxes'], r['inBox']), (1, 2))
+        expected = {'light': ('rgb(212, 227, 248)', 'rgb(35, 87, 159)', 'rgb(255, 255, 255)'),
+                    'dark': ('rgb(36, 64, 106)', 'rgb(133, 173, 240)', 'rgb(24, 32, 41)')}
         for theme, (bg, border, line_bg, weight, pre) in zip(['light', 'dark'], r['themes']):
             with self.subTest(theme=theme):
-                self.assertEqual(bg, 'rgb(105, 60, 20)')
-                self.assertEqual(border, 'rgb(171, 97, 0) 1px rgb(171, 97, 0)')
+                mark, mark_line, block = expected[theme]
+                self.assertEqual(bg, mark)
+                self.assertEqual(border, f'{mark_line} 1px {mark_line}')
                 self.assertEqual(line_bg, 'rgba(0, 0, 0, 0)')
                 self.assertEqual(weight, '400')
-                self.assertEqual(pre, 'rgb(24, 32, 41)')
+                self.assertEqual(pre, block)
         self.assertEqual(r['text'], '11+b')
         self.assertTrue(r['inList'], 'the GitLab list (3.5) shows no lines')
 
@@ -3826,7 +3829,8 @@ class CardRenderTest(unittest.TestCase):
                  "r.at=x?x.querySelector('.cr-at').textContent:'';r.rows=x?x.querySelectorAll('pre.glc-diff .dl').length:0;"
                  "r.marked=x?x.querySelectorAll('.dl-sel, .dl-mark').length:-1;"
                  "r.text=x?x.querySelector('.dl').textContent:'';r.visible=!!x&&x.querySelector('pre').checkVisibility();"
-                 "r.pre=x?getComputedStyle(x.querySelector('pre')).backgroundColor:'';"
+                 "r.pre=x?['light','dark'].map(function(th){document.documentElement.setAttribute('data-theme',th);"
+                 "return getComputedStyle(x.querySelector('pre')).backgroundColor}):[];"
                  "r.paras=Array.prototype.map.call(b.querySelectorAll('p'),function(p){return p.textContent});"
                  "r.de=!!box.querySelector('.more-body [data-lang=\"de\"] .code-ref');"
                  "document.documentElement.setAttribute('data-probe',JSON.stringify(r))})()</script>")
@@ -3841,12 +3845,12 @@ class CardRenderTest(unittest.TestCase):
         p.tmp.cleanup()
         i = at_end(p.page)
         r = DoneMarkTest.run_page(self, p.page[:i] + self.REF_PROBE + p.page[i:])
-        # the reference becomes the place's heading over its lines, on the dark code block of the comment lines, unmarked
+        # the reference becomes the place's heading over its lines, on the code block of the comment lines, unmarked
         self.assertEqual(r['at'], 'a.ts:12-13')
         self.assertEqual((r['rows'], r['marked']), (2, 0))
         self.assertEqual(r['text'], '12 c')
         self.assertTrue(r['visible'])
-        self.assertEqual(r['pre'], 'rgb(24, 32, 41)')
+        self.assertEqual(r['pre'], ['rgb(255, 255, 255)', 'rgb(24, 32, 41)'], 'the code block does not follow the theme')
         self.assertEqual(r['paras'], ['The counter starts at src/a.ts:12:', 'a.ts:12-13', 'so it never ends.'])
         self.assertTrue(r['de'], 'the German details show no code')
 
