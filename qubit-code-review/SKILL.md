@@ -287,8 +287,8 @@ findings.json).
   follow [worktree.md](worktree.md) before anything else. Stop and ask the
   user where it says so: no remote at all; a review worktree or an earlier
   run that already exists for the subject (`find_runs.py`; stop, update the
-  existing report, in its worktree or a new one, or a new independent
-  report); a HEAD that is not an ancestor of the sha; a branch checked out
+  existing report, in its worktree or a new one, review in an existing
+  worktree that holds no run yet, or a new independent report); a HEAD that is not an ancestor of the sha; a branch checked out
   elsewhere. Code files need no worktree.
 - **Target.** Branch and target (default: the main branch, `profile.py get
   mainBranch`, else the remote's `HEAD`). The target is always the

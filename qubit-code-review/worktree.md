@@ -70,6 +70,16 @@ checkout, without the user having to ask.
       place. A worktree with changes (an earlier write, a test run, the
       user's own edits or dev stack) or behind a rebase or force-push is
       never re-run in; it stays as it is.
+  - **Review here**: a new review in this worktree, as if it had just been
+    created for it. Offered for each named worktree that holds no run
+    folder (`find_runs.py` lists none in it and it has no `review-runs/`),
+    is clean, and whose HEAD is the sha or an ancestor of it; without a run
+    there is nothing to update, and nothing from an earlier review can
+    reach the reviewers. Chosen, the worktree is brought to the sha as
+    below, the checks of "Every review worktree" run on it (a secret file
+    or `.envrc` in it is deleted), and `EnterWorktree path:` enters it. A
+    worktree that fails one condition is not offered this option; the
+    question says which condition fails.
   - **New report**: a new independent report: a new detached worktree at
     the subject sha, created as below, a new run and a new report at a new
     link; nothing from the earlier run is read or compared. The MR threads
