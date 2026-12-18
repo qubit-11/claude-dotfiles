@@ -9,9 +9,9 @@ argument-hint: "<KEY or link> | [<KEY or link>] implement"
 ## Overview
 
 Work on a ticket starts the same way every time: read the ticket, set up a worktree,
-build a picture of what has to be done, find what is open. This skill does all of it
-from one call, `/qubit-ticket-start <KEY or link>`, and ends with an overview and, when
-needed, a detailed plan. The same call in a later session finds the overview and the
+claim the ticket, build a picture of what has to be done, find what is open. This
+skill does all of it from one call, `/qubit-ticket-start <KEY or link>`, and ends with
+an overview and, when needed, a detailed plan. The same call in a later session finds the overview and the
 plan in the ticket's worktree and goes on from there (Work already started), up to
 carrying out the plan (step 8). `/qubit-ticket-start implement`, called in the
 worktree, carries out its saved plan without the key and without a question
@@ -49,6 +49,7 @@ from branch names.
 | Section | Default |
 |---|---|
 | `Ticket tracker` | Ask the user how to read the ticket. |
+| `Claim` | None: the ticket stays as it is. |
 | `Worktree` | Remote: the one the main branch tracks, else `origin`. Folder: `.claude/worktrees/` in the main checkout, ignored by git (check with `git check-ignore`). Install: the package manager whose lockfile is in the root. |
 | `Branch name` | `<KEY>-<short-title>` |
 | `Hotfix` | Ask when the ticket names production, a release, a released version or a hotfix. |
@@ -96,7 +97,13 @@ from branch names.
      the install, the build and the test runs of step 4.
    Then enter the worktree, and only then start the install in the background, from
    inside it. When a directory or a branch is in the way, stop and tell the user; never
-   delete, force, rename or retry. Done when the session is in the worktree.
+   delete, force, rename or retry.
+   - **Claim** the ticket, on New and Reuse, never on None: set what the profile's
+     `Claim` section names. Starting the ticket is starting the work, so its status
+     moves whatever it was before; open items of the session are part of that work. A
+     field that already holds its value is skipped. When the ticket is assigned to
+     someone else, ask before taking it over. Name in one line what changed.
+   Done when the session is in the worktree and the ticket is claimed.
 
 4. **Investigate** what the goal needs, with no depth limit: follow the calls, the data
    and the configuration as far as the plan needs.
@@ -283,9 +290,9 @@ decisions.
 
 - Commit before step 8.
 - Push, or open a merge request.
-- Write to the ticket, except the drafted question of step 6 after the user's explicit
-  OK. No status, assignee, field or link changes, even when a repository rule asks for
-  them.
+- Write to the ticket, except the claim of step 3 as the profile's `Claim` section
+  names it, and the drafted question of step 6 after the user's explicit OK. No other
+  status, assignee, field or link changes, even when a repository rule asks for them.
 - Delete, force, rename or retry when a worktree or branch is in the way.
 - Run e2e suites before step 8.
 - Hand the ticket to a subagent that implements it. In step 8, subagents carry out

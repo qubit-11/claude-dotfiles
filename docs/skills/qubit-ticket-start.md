@@ -12,7 +12,8 @@ flowchart TD
   A2 --> A3["Goal in one sentence<br/>bug or feature"]
   A3 --> A4["Pre-check: existing work<br/>before creating anything"]
   A4 --> A5["Set up the worktree<br/>install in the background"]
-  A5 --> A6["Investigate what the goal needs<br/>unit tests as baseline"]
+  A5 --> A16["Claim the ticket<br/>as the profile names it"]
+  A16 --> A6["Investigate what the goal needs<br/>unit tests as baseline"]
   A6 --> A7["Overview in chat<br/>and as a file"]
   A7 --> A8["Stop: wait for answers,<br/>or the go on the overview"]
   A8 -.->|"question for the author"| A13["Draft a ticket comment<br/>post only after OK"]
@@ -25,7 +26,7 @@ flowchart TD
   A11 --> A15["Stop, nothing implemented<br/>next: call the skill again<br/>in a new session"]
 ```
 
-Until the plan is carried out, the skill never commits or runs e2e suites; it never pushes or opens a merge request. The overview file holds the answers to its open items, so the overview or the detailed plan carries the work into a new session without this conversation. A detailed plan is carried out in a new session by calling the skill again; a small ticket's overview is carried out in the same one.
+Once the worktree stands, the skill claims the ticket as the profile's `Claim` section names it (for example status, sprint, assignee); without that section the ticket stays as it is, and a ticket assigned to someone else is taken over only after a question. Until the plan is carried out, the skill never commits or runs e2e suites; it never pushes or opens a merge request. The overview file holds the answers to its open items, so the overview or the detailed plan carries the work into a new session without this conversation. A detailed plan is carried out in a new session by calling the skill again; a small ticket's overview is carried out in the same one.
 
 ## Work already started
 

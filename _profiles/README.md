@@ -108,8 +108,8 @@ Without the key, the skill asks; it never guesses from branch names.
 ## Documents
 
 Company `<skill>.md` holds the company's rules for one skill: the tracker and the team
-rules for tickets (`ticket.md`), how to read a ticket (`ticket-start.md`), the ticket line
-of a merge request (`merge-request.md`), the platform's review-thread calls and the reply
+rules for tickets (`ticket.md`), how to read and claim a ticket (`ticket-start.md`), the
+ticket line of a merge request (`merge-request.md`), the platform's review-thread calls and the reply
 language (`merge-request-response.md`), the re-review, draft, claim and hand-back calls and the ticket statuses of a review (`code-review.md`).
 
 Repository `repo.md` holds its procedures by topic. The section names are fixed, so
