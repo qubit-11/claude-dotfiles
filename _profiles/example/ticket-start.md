@@ -11,6 +11,6 @@ project keys are the company's `ticketProjects`.>
 
 ## Claim
 
-<What the skill sets in the ticket once its worktree stands, each with the tracker
-call that sets it: e.g. the status the work moves to, the active sprint and how to find
-it, the assignee and other person fields (the user's account and how to look it up).>
+<What the skill sets in the ticket when the work starts, before its worktree, each with
+the tracker call that sets it: e.g. the status the work moves to, the active sprint and
+how to find it, the assignee and other person fields (the user's account and how to look it up).>

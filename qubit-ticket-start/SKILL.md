@@ -8,8 +8,8 @@ argument-hint: "<KEY or link> | [<KEY or link>] implement"
 
 ## Overview
 
-Work on a ticket starts the same way every time: read the ticket, set up a worktree,
-claim the ticket, build a picture of what has to be done, find what is open. This
+Work on a ticket starts the same way every time: read the ticket, claim it, set up a
+worktree, build a picture of what has to be done, find what is open. This
 skill does all of it from one call, `/qubit-ticket-start <KEY or link>`, and ends with
 an overview and, when needed, a detailed plan. The same call in a later session finds the overview and the
 plan in the ticket's worktree and goes on from there (Work already started), up to
@@ -87,7 +87,14 @@ from branch names.
    replaces the reuse question. Done when nothing matched or the
    user has decided.
 
-3. **Set up the worktree.**
+3. **Claim the ticket, then set up the worktree.**
+   - **Claim** the ticket first, on New and Reuse, never on None: set what the
+     profile's `Claim` section names. It comes before the worktree, so the team sees who
+     works on the ticket as early as possible. Starting the ticket is starting the work,
+     so its status moves whatever it was before; open items of the session are part of
+     that work. A field that already holds its value is skipped. When the ticket is
+     assigned to someone else, ask before taking it over; when step 2 asks too, both
+     questions go into one AskUserQuestion call. Name in one line what changed.
    - **Reuse:** enter the existing worktree; for an existing branch without a worktree,
      `git worktree add <dir> <branch>`, then provision and enter it as below.
    - **New:** type `DEV` based on `<remote>/<main branch>`; when `Hotfix` applies, ask,
@@ -97,13 +104,9 @@ from branch names.
      the install, the build and the test runs of step 4.
    Then enter the worktree, and only then start the install in the background, from
    inside it. When a directory or a branch is in the way, stop and tell the user; never
-   delete, force, rename or retry.
-   - **Claim** the ticket, on New and Reuse, never on None: set what the profile's
-     `Claim` section names. Starting the ticket is starting the work, so its status
-     moves whatever it was before; open items of the session are part of that work. A
-     field that already holds its value is skipped. When the ticket is assigned to
-     someone else, ask before taking it over. Name in one line what changed.
-   Done when the session is in the worktree and the ticket is claimed.
+   delete, force, rename or retry. A stop after the claim leaves the claim in place:
+   the stop names what stays claimed, and undoing it is the user's call.
+   Done when the ticket is claimed and the session is in the worktree.
 
 4. **Investigate** what the goal needs, with no depth limit: follow the calls, the data
    and the configuration as far as the plan needs.
