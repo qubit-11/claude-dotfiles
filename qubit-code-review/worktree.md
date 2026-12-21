@@ -89,6 +89,13 @@ checkout, without the user having to ask.
 
   Nothing is reused without this question. Never delete, reset, stash or
   check out anything in an existing worktree, the user's changes included.
+- **Claim.** For someone else's MR ([claim.md](claim.md)), the claim runs
+  here: once the subject sha is settled and the question above is answered
+  or was not due, and before any worktree is created, reused or entered,
+  so the team sees who reviews before the preparation starts. When the
+  question above and the claim's question about another reviewer are both
+  due, they go into one AskUserQuestion call. Re-review and Stop claim
+  nothing.
 - A new detached worktree (New report, or Update when the earlier
   worktree cannot be reused) goes into the directory
   `REVIEW-<ticket>-<name>-<short sha>`, created with `git worktree add

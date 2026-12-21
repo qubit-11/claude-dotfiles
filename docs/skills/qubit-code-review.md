@@ -8,7 +8,7 @@ Skill file: [SKILL.md](../../qubit-code-review/SKILL.md)
 
 ```mermaid
 flowchart TD
-    A["Subject: branch, MR, PR, patch, files<br/>or a Slack review request"] --> B["1 Frame: worktree, target, sources, standards;<br/>from a Slack or MR link: claim someone else's MR"]
+    A["Subject: branch, MR, PR, patch, files<br/>or a Slack review request"] --> B["1 Frame: from a Slack or MR link, claim someone else's MR first;<br/>then worktree, target, sources, standards"]
     B --> Q{"Something unclear?"}
     Q -->|"yes"| U["Ask the user"]
     U --> B
@@ -185,7 +185,7 @@ The posted comment is the measure, not the finding. The replies are drafts; the 
 
 ## Claim and hand back
 
-A review of someone else's MR started from a Slack link or an MR link is claimed when it starts and handed back after the user submitted it in GitLab ([claim.md](../../qubit-code-review/claim.md), [hand-back.md](../../qubit-code-review/hand-back.md)). The skill never posts a comment directly: every comment, reply and summary is a GitLab draft, so the author gets one notification per review. The skill publishes, approves and requests changes on no MR: the user submits every review by hand, and a run that drafted comments ends with a reminder that holds the summary to paste and the approval the comments allow.
+A review of someone else's MR started from a Slack link or an MR link is claimed as soon as the MR and its ticket are known, before its worktree is created, and handed back after the user submitted it in GitLab ([claim.md](../../qubit-code-review/claim.md), [hand-back.md](../../qubit-code-review/hand-back.md)). The skill never posts a comment directly: every comment, reply and summary is a GitLab draft, so the author gets one notification per review. The skill publishes, approves and requests changes on no MR: the user submits every review by hand, and a run that drafted comments ends with a reminder that holds the summary to paste and the approval the comments allow.
 
 | | Claim, when the review starts from a Slack or MR link | Hand back, `/qubit-code-review hand-back`, after the user's Submit review |
 | --- | --- | --- |

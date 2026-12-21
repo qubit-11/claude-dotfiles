@@ -284,12 +284,27 @@ findings.json).
   matching profile the review runs with the fallbacks the README names, and
   4.2 says so.
 - **Worktree.** A branch, MR, PR or patch is reviewed in its own worktree:
-  follow [worktree.md](worktree.md) before anything else. Stop and ask the
+  follow [worktree.md](worktree.md) before anything else; for someone else's
+  MR the claim runs inside it, before any worktree is created or entered
+  (Claim, below). Stop and ask the
   user where it says so: no remote at all; a review worktree or an earlier
   run that already exists for the subject (`find_runs.py`; stop, update the
   existing report, in its worktree or a new one, review in an existing
   worktree that holds no run yet, or a new independent report); a HEAD that is not an ancestor of the sha; a branch checked out
   elsewhere. Code files need no worktree.
+- **Claim.** Only for someone else's MR handed over as a Slack link or as
+  the MR itself (URL or number), unless the request says not to; as early
+  as it can run, so the team sees who reviews: once the subject sha is
+  settled and the question about earlier runs is answered, before any
+  worktree is created or entered ([worktree.md](worktree.md)), and so
+  before the inputs and the sources: the Slack reaction, the user as the
+  MR's reviewer, the ticket assigned to the user and in review
+  ([claim.md](claim.md)). The ticket key comes from the MR's branch, title
+  or description, the key the worktree's name takes; without one there, the
+  ticket part follows once the sources name it (Sources, below). A stop
+  after the claim leaves it in place, and the chat line says so. With
+  another reviewer already on the MR it asks first (second reviewer or take
+  over); it never stops the review.
 - **Target.** Branch and target (default: the main branch, `profile.py get
   mainBranch`, else the remote's `HEAD`). The target is always the
   freshly fetched remote ref `<remote>/<target>`, never the local branch,
@@ -329,12 +344,8 @@ findings.json).
   `$SP/inputs/sources/` as it is read: the commit messages and the MR
   description with `scripts/sources.sh` ([tooling.md](tooling.md),
   Preparation), never with improvised shell; the ticket from the Jira MCP.
-- **Claim.** Only for someone else's MR handed over as a Slack link or as
-  the MR itself (URL or number), unless the request says not to; once the
-  sources named the ticket and before dispatch: the Slack reaction, the
-  user as the MR's reviewer, the ticket assigned to the user and in review
-  ([claim.md](claim.md)). With another reviewer already on the MR
-  it asks first (second reviewer or take over); it never stops the review.
+  When the claim found no ticket key, its ticket part runs here, once the
+  sources name the ticket, before dispatch ([claim.md](claim.md)).
 - **Truth ranking:** the subject itself; then its description (MR text,
   commit messages, a cover note); then the ticket, the oldest and least
   reliable source. The description is the standard for intent: the MR
